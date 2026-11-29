@@ -267,6 +267,18 @@ class WorkflowContracts(unittest.TestCase):
                 self.assertEqual(d.main(), 0)
             native.assert_called_once_with("2026-11-29", root / "inputs", root / "output", root / "checkout")
 
+    def test_cfb_cli_preserves_separate_raw_artifact_roots(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            args = ["daily_card_workflow.py", "shared", "--league", "cfb", "--date", "2026-11-29",
+                    "--inputs", str(root / "recovery-date"), "--output", str(root / "output"),
+                    "--operational-inputs", str(root / "operational-date")]
+            with patch.object(sys, "argv", args), patch.object(d, "shared", return_value=0) as native, \
+                 patch.object(d, "stage", side_effect=lambda out, day, label, fn: fn(out)):
+                self.assertEqual(d.main(), 0)
+            native.assert_called_once_with("cfb", "2026-11-29", root / "recovery-date", root / "output",
+                                           root / "operational-date")
+
     def test_partial_native_exit_keeps_verified_rows_and_refuses_invalid_draws(self):
         import numpy as np
         day = "2026-11-29"
@@ -368,9 +380,10 @@ class WorkflowContracts(unittest.TestCase):
         wf = yaml.load((d.ROOT / ".github/workflows/daily-card.yml").read_text(), Loader=yaml.BaseLoader)
         self.assertIn("workflow_dispatch", wf["on"])
         self.assertEqual(wf["on"]["schedule"][0]["cron"], "17 12 * * *")
-        self.assertEqual(wf["on"]["push"]["paths"], [d.REVIEW_REQUEST_PATH])
-        self.assertEqual(wf["on"]["push"]["branches"], [d.REVIEW_REQUEST_REF.removeprefix("refs/heads/")])
-        self.assertIn("github.event_name == 'schedule'", wf["jobs"]["validate"]["if"])
+        self.assertNotIn("push", wf["on"])
+        self.assertEqual(wf["jobs"]["validate"]["if"],
+                         "${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}")
+        self.assertEqual(wf["jobs"]["checks"]["steps"][0]["with"]["fetch-depth"], "0")
         self.assertEqual(wf["permissions"], {"contents": "read"})
         for job in wf["jobs"].values():
             for step in job["steps"]:
@@ -378,6 +391,16 @@ class WorkflowContracts(unittest.TestCase):
                     self.assertNotIn("$" + "{{", step["run"])
                     subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)
         self.assertEqual(wf["jobs"]["cbb_card"]["needs"], "validate")
+        cbb_checkout = next(s for s in wf["jobs"]["cbb_card"]["steps"]
+                            if s.get("uses") == "actions/checkout@v4" and s.get("with", {}).get("path") == "cbb-research")
+        self.assertEqual(cbb_checkout["with"]["ref"], d.CBB_COMMIT)
+        cbb_checks = next(s for s in wf["jobs"]["checks"]["steps"]
+                         if s.get("name") == "Checkout reviewed CBB identity successor")
+        self.assertEqual(cbb_checks["with"]["ref"], d.CBB_COMMIT)
+        cfb = wf["jobs"]["cfb_card"]
+        self.assertEqual(cfb["needs"], ["validate", "recovery", "operational"])
+        cfb_paths = [s["with"]["path"] for s in cfb["steps"] if s.get("uses") == "actions/download-artifact@v4"]
+        self.assertEqual(cfb_paths, ["inputs-recovery", "inputs-operational"])
         self.assertEqual(wf["jobs"]["basketball_hockey"]["strategy"]["fail-fast"], "false")
         register = wf["jobs"]["register"]
         self.assertEqual(register["permissions"], {"contents": "write", "actions": "read"})

@@ -128,6 +128,45 @@ class DailyRegistrationContracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "CARD_CENSUS"):
             r.validate_stage(stage, "nfl", self.context)
 
+    def test_scoped_empty_cfb_requires_bound_native_card_and_census(self):
+        from scripts import daily_cfb_scope as scope
+        stage = self.stage("cfb")
+        card_path = stage / "card/diagnostic_card.json"
+        card = r.daily.read(card_path)
+        card.update(forecasts=[], forecast_count=0, scheduled_game_count=0)
+        card_path.write_text(json.dumps(card))
+        receipt = r.daily.read(stage / "stage_receipt.json")
+        receipt.update(r.daily.verify_draws(card_path, self.context["date"], "cfb"),
+                       status=r.daily.EMPTY_FBS_STATUS, native_exit_code=0,
+                       retained_empty_card=receipt.pop("card"), source_scope_census="cfb_scope_census.json")
+        census = {"schema": scope.SCHEMA, "scope": scope.SCOPE, "status": scope.STATUS,
+                  "date": self.context["date"], "run_id": "123", "run_attempt": "2",
+                  "code_sha": self.context["source_sha"], "source_scope_zero_verified": True,
+                  "independent_full_slate_census_verified": False, "espn_scope_status": "ESPN_SCOPE_LIMITED",
+                  "action_authority": False, "native_scheduled": 0, "native_forecast_count": 0,
+                  "native_card_sha256": receipt["card_sha256"]}
+        def seal(value):
+            (stage / "cfb_scope_census.json").write_text(json.dumps(value))
+            receipt["source_scope_census_sha256"] = r.daily.digest(stage / "cfb_scope_census.json")
+            (stage / "stage_receipt.json").write_text(json.dumps(receipt))
+            (stage / "stage_manifest.json").write_text(json.dumps(r.daily.manifest(stage, "stage_manifest.json")))
+        seal(census)
+        registered_card, observed = r.validate_stage(stage, "cfb", self.context)
+        self.assertIsNone(registered_card)
+        self.assertEqual(observed["status"], scope.STATUS)
+        for changes in ({"independent_full_slate_census_verified": True}, {"run_attempt": "1"},
+                        {"code_sha": "b" * 40}, {"native_card_sha256": "c" * 64},
+                        {"source_scope_zero_verified": False}, {"native_scheduled": 1}):
+            with self.subTest(changes=changes):
+                seal({**census, **changes})
+                with self.assertRaisesRegex(ValueError, "FBS_SOURCE_CENSUS_BINDING"):
+                    r.validate_stage(stage, "cfb", self.context)
+        seal(census)
+        receipt["card"] = receipt["retained_empty_card"]
+        seal(census)
+        with self.assertRaisesRegex(ValueError, "EMPTY_SCOPE_CONFLICT"):
+            r.validate_stage(stage, "cfb", self.context)
+
     def test_independent_failures_native_refusal_and_exact_bytes_retained(self):
         fixtures = {league: self.stage(league) for league in r.LEAGUES}
         original = {league: (stage / "card/diagnostic_card.json").read_bytes() for league, stage in fixtures.items()}

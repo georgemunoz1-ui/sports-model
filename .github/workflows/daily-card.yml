@@ -2,7 +2,7 @@ name: Daily Card Generation
 
 on:
   # Fixed UTC: 04:17 PST / 05:17 PDT, ahead of 08:00 Pacific delivery.
-  # Scheduled execution activates only after review and default-branch merge.
+  # Scheduled execution runs from the reviewed default branch.
   schedule:
     - cron: '17 12 * * *'
   workflow_dispatch:
@@ -11,15 +11,13 @@ on:
         description: 'Current Pacific slate date (YYYY-MM-DD)'
         type: string
         required: true
-  # Temporary, explicit owner-requested Nov 29 diagnostic acceptance only.
-  # A request-only commit must bind a CI-green parent; no standing branch deployment.
-  push:
-    branches: [research/daily-card-workflow-20261128]
-    paths: ['card_requests/daily/2026-11-29.json']
   pull_request:
     paths:
       - '.github/workflows/daily-card.yml'
       - 'scripts/daily_card_workflow.py'
+      - 'scripts/daily_cfb_scope.py'
+      - 'tests/test_daily_cfb_scope.py'
+      - 'tests/fixtures/daily_cfb_scope/**'
       - 'scripts/daily_nfl_recovery.py'
       - 'scripts/daily_nfl_verified_inference.py'
       - 'data/nfl/recovery_seed_20261122/**'
@@ -44,6 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -81,6 +80,7 @@ jobs:
         run: |
           python -m py_compile scripts/daily_card_workflow.py
           python -m unittest discover -s tests -p 'test_daily_card_workflow.py' -v
+          python -m unittest discover -s tests -p 'test_daily_cfb_scope.py' -v
           python -m unittest discover -s tests -p 'test_daily_nfl_recovery.py' -v
           python -m unittest discover -s tests -p 'test_register_daily_card.py' -v
           python -m unittest discover -s tests -p 'test_nhl_atomic_capture.py' -v
@@ -92,6 +92,15 @@ jobs:
           done
       - name: Lint workflow
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/daily-card.yml
+      - name: Checkout reviewed CBB identity successor
+        uses: actions/checkout@v4
+        with:
+          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          path: cbb-checks
+          persist-credentials: false
+      - name: Verify native CBB capture and immutable replay contracts
+        working-directory: cbb-checks
+        run: python -m pytest -q tests/test_cbb_daily_capture.py tests/test_cbb_nov29_reviewed_aliases.py
       - name: Build preserved native-lock artifact regression fixture
         run: |
           python - <<'PY'
@@ -146,23 +155,18 @@ jobs:
           PY
 
   validate:
-    # A single live research acceptance on this owner-authorized, same-repo
-    # review PR opening. Other PRs run offline checks only.
-    # The dated request push has its own strict parent/CI/scope gate.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'research/daily-card-workflow-20261128') || (github.event_name == 'pull_request' && github.event.action == 'opened' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/daily-card-workflow-20261128') }}
+    # Pull requests run offline checks only; dated review acceptance is retained
+    # in its original run and request commit, with no standing push bridge.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
     needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: read
     outputs:
       date: ${{ steps.date.outputs.date }}
       attempt: ${{ steps.date.outputs.attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -170,18 +174,7 @@ jobs:
       - id: date
         env:
           REQUESTED_DATE: ${{ inputs.date }}
-          REQUEST_EVENT_BEFORE: ${{ github.event.before }}
-          REQUEST_EVENT_AFTER: ${{ github.event.after }}
-          GH_TOKEN: ${{ github.token }}
         run: python scripts/daily_card_workflow.py validate
-      - name: Retain one-time review request gate receipt
-        if: ${{ always() && github.event_name == 'push' && hashFiles('review-request-receipt.json') != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: review-request-receipt-${{ github.run_id }}-${{ github.run_attempt }}
-          path: review-request-receipt.json
-          retention-days: 7
-          if-no-files-found: error
 
   operational:
     needs: validate
@@ -236,7 +229,7 @@ jobs:
           if-no-files-found: error
 
   cfb_card:
-    needs: [validate, recovery]
+    needs: [validate, recovery, operational]
     if: ${{ always() && !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.attempt == format('{0}', github.run_attempt) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -257,9 +250,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: evidence-raw-recovery-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: inputs
+          path: inputs-recovery
+      - name: Download separate operational census inputs
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: evidence-raw-operational-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: inputs-operational
       - name: CFB package, native inference and verification
-        run: python scripts/daily_card_workflow.py shared --league cfb --date "$DATE" --inputs "inputs/$DATE" --output artifact
+        run: python scripts/daily_card_workflow.py shared --league cfb --date "$DATE" --inputs "inputs-recovery/$DATE" --operational-inputs "inputs-operational/$DATE" --output artifact
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -339,7 +338,7 @@ jobs:
       - run: python -m pip install -r requirements-consolidated.txt
       - uses: actions/checkout@v4
         with:
-          ref: fd0634c324c720362e77b9be4042c34e0c730bdb
+          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
           path: cbb-research
           persist-credentials: false
       - name: Install pinned CBB environment

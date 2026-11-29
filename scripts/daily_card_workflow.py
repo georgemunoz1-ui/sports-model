@@ -25,10 +25,11 @@ sys.path.insert(0, str(ROOT))
 PACIFIC = ZoneInfo("America/Los_Angeles")
 EASTERN = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
-CBB_COMMIT = "fd0634c324c720362e77b9be4042c34e0c730bdb"
+CBB_COMMIT = "7efcddbba8d7b5fcc410cb6c4120be1fce44c522"
 SCOPE = ROOT / "research/nhl-season-scope-2026-27-v2.json"
 LEAGUES = ("cfb", "cbb", "nba", "nhl", "nfl")
 DRAWS = 100000
+EMPTY_FBS_STATUS = "NO_SCHEDULED_EVENTS_IN_FBS_SOURCE_SCOPE"
 SHA = re.compile(r"[0-9a-f]{64}")
 SCHEDULE_BASE = "https://site.api.espn.com/apis/site/v2/sports/"
 ROUTES = {"nba": "basketball/nba", "nhl": "hockey/nhl", "nfl": "football/nfl"}
@@ -247,7 +248,7 @@ def stage(output, day, label, fn):
             raise ValueError("RERUN_ALL_JOBS_OR_NEW_DISPATCH_REQUIRED")
         result = fn(output)
         receipt.update(result)
-        if result["status"] not in {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE"}:
+        if result["status"] not in {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS}:
             rc = 2
     except Exception as exc:
         receipt.update(status="BLOCKED_OR_FAILED", reason=type(exc).__name__ + ":" + str(exc))
@@ -447,8 +448,8 @@ def verify_nhl_transport(root):
     verify_manifest(root, "stage_manifest.json")
 
 
-def shared(league, day, inputs, output):
-    operational, recovery = inputs / "operational", inputs / "recovery"
+def shared(league, day, inputs, output, operational_inputs=None):
+    operational, recovery = (operational_inputs or inputs) / "operational", inputs / "recovery"
     packages = output / "packages"
     if league == "cfb":
         verify_manifest(recovery)
@@ -487,6 +488,16 @@ def shared(league, day, inputs, output):
                   native_exit_code=native_rc, card="card/diagnostic_card.json",
                   package_sha256=digest(packages / league / "package.json"), scope="NATIVE_PACKAGE_SCOPE_ONLY",
                   market_comparison="NOT_PERFORMED", independent_full_slate_census_verified=False)
+    if league == "cfb" and result["status"] == "NO_NATIVE_FORECAST_CENSUS_NOT_ESTABLISHED":
+        from scripts.daily_cfb_scope import verify_empty_cfb_scope
+        census = verify_empty_cfb_scope(recovery, operational, day, native_result=result)
+        if census.get("status") != EMPTY_FBS_STATUS or census.get("independent_full_slate_census_verified") is not False:
+            raise ValueError("CFB_EMPTY_SOURCE_SCOPE_IDENTITY")
+        census_path = output / "cfb_scope_census.json"
+        write(census_path, census)
+        result.update(status=EMPTY_FBS_STATUS, scope="CFB_FBS_VS_FBS_SOURCE_SCOPE",
+                      source_scope_census="cfb_scope_census.json", source_scope_census_sha256=digest(census_path),
+                      retained_empty_card=result.pop("card"))
     return result
 
 
@@ -775,7 +786,7 @@ def finalize(day, inputs, output):
     for league in ("mlb", "wnba", "mls"):
         stages[league] = {"status": "OUT_OF_SCOPE_THIS_FIVE_LEAGUE_WORKFLOW"}
     jobs = json.loads(os.getenv("JOB_RESULTS", "{}"))
-    accepted = {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE"}
+    accepted = {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS}
     failed = [k for k in ("raw-operational", "raw-recovery", *LEAGUES) if stages[k]["status"] not in accepted]
     failed_jobs = [k for k, v in jobs.items() if v.get("result") != "success"]
     status = "NATIVE_EVIDENCE_AVAILABLE_FULL_SLATE_NOT_CERTIFIED"
@@ -821,6 +832,8 @@ def main():
             s.add_argument("--kind", choices=("operational", "recovery"), required=True)
         if command == "shared":
             s.add_argument("--league", choices=("cfb", "nba", "nhl"), required=True)
+            s.add_argument("--operational-inputs", type=Path,
+                           help="Separate date root for independently retained CFB operational census")
         if command in {"shared", "nfl", "nfl-recovery", "finalize"}:
             s.add_argument("--inputs", type=Path, required=True)
         if command in {"cbb", "nfl-recovery"}:
@@ -858,7 +871,9 @@ def main():
     if a.command == "acquire":
         return stage(a.output, a.date, "raw-" + a.kind, lambda out: acquire(a.kind, a.date, out))
     if a.command == "shared":
-        return stage(a.output, a.date, a.league, lambda out: shared(a.league, a.date, a.inputs.resolve(), out))
+        return stage(a.output, a.date, a.league, lambda out: shared(
+            a.league, a.date, a.inputs.resolve(), out,
+            a.operational_inputs.resolve() if a.operational_inputs else None))
     if a.command == "cbb":
         return stage(a.output, a.date, "cbb", lambda out: cbb(a.date, a.checkout.resolve(), out))
     if a.command == "nfl-recovery":

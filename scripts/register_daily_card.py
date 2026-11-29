@@ -22,7 +22,7 @@ from scripts import daily_card_workflow as daily
 
 REPOSITORY = "georgemunoz1-ui/sports-model"
 LEAGUES = ("cfb", "nba", "nhl", "nfl")
-SUCCESS = {"REGISTERED", "ALREADY_REGISTERED", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE"}
+SUCCESS = {"REGISTERED", "ALREADY_REGISTERED", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", daily.EMPTY_FBS_STATUS}
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
@@ -101,9 +101,37 @@ def validate_stage(stage, league, context):
             or receipt.get("action_authority") is not False
             or receipt.get("official_units") != 0 or receipt.get("qualification") != "NO_PICK"):
         raise ValueError("REGISTRATION_STAGE_IDENTITY")
-    if receipt.get("status") == "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE":
+    if receipt.get("status") in {"NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", daily.EMPTY_FBS_STATUS}:
         if receipt.get("native_scheduled") != 0 or receipt.get("native_forecast_count") != 0 or receipt.get("card"):
             raise ValueError("REGISTRATION_EMPTY_SCOPE_CONFLICT")
+        if receipt["status"] == daily.EMPTY_FBS_STATUS:
+            from scripts import daily_cfb_scope as scope
+            if (league != "cfb" or receipt.get("source_scope_census") != "cfb_scope_census.json"
+                    or receipt.get("retained_empty_card") != "card/diagnostic_card.json"
+                    or receipt.get("native_exit_code") != 0):
+                raise ValueError("REGISTRATION_FBS_SOURCE_SCOPE_IDENTITY")
+            census_path = daily.inside(stage, receipt["source_scope_census"])
+            census = daily.read(census_path)
+            empty_card = daily.inside(stage, receipt["retained_empty_card"])
+            if (daily.digest(census_path) != receipt.get("source_scope_census_sha256")
+                    or daily.digest(empty_card) != receipt.get("card_sha256")
+                    or census.get("native_card_sha256") != receipt.get("card_sha256")
+                    or census.get("schema") != scope.SCHEMA or census.get("scope") != scope.SCOPE
+                    or census.get("status") != daily.EMPTY_FBS_STATUS
+                    or any(census.get(k) != context[k] for k in ("date", "run_id", "run_attempt"))
+                    or census.get("code_sha") != context["source_sha"]
+                    or census.get("source_scope_zero_verified") is not True
+                    or census.get("independent_full_slate_census_verified") is not False
+                    or census.get("espn_scope_status") != "ESPN_SCOPE_LIMITED"
+                    or census.get("action_authority") is not False
+                    or census.get("native_scheduled") != 0 or census.get("native_forecast_count") != 0):
+                raise ValueError("REGISTRATION_FBS_SOURCE_CENSUS_BINDING")
+            checked = daily.verify_draws(empty_card, context["date"], "cfb")
+            if (checked["native_scheduled"] != 0 or checked["native_forecast_count"] != 0
+                    or checked["native_incidents"] != 0 or checked["verified_event_ids"]
+                    or checked["late_event_ids"] or checked["missing_pregame_ids"]
+                    or checked["retained_winner_draws_verified"] != 0 or checked["pit_status"] != "PIT_ORDERED"):
+                raise ValueError("REGISTRATION_FBS_EMPTY_CARD_CONFLICT")
         return None, receipt
     if receipt.get("status") not in {"VERIFIED_NATIVE_OUTPUT", "PARTIAL_NATIVE_OUTPUT"}:
         raise ValueError("REGISTRATION_STAGE_NOT_VERIFIED:" + str(receipt.get("status")))
@@ -165,7 +193,7 @@ def register_all(context, inputs, reports, registry):
             outcome["source_stage_status"] = receipt["status"]
             outcome["stage_manifest_sha256"] = daily.digest(stage / "stage_manifest.json")
             if card is None:
-                outcome["status"] = "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE"
+                outcome["status"] = receipt["status"]
                 daily.write(report, {**context, **outcome})
             else:
                 outcome["card_sha256"] = daily.digest(card)

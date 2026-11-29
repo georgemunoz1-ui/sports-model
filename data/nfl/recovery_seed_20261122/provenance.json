@@ -1,0 +1,41 @@
+{
+  "action_authority": false,
+  "checkpoint_index_sha256": "dd67158844f77fd7932a5c8ef2887f9ecba91097b27b55b0721583dad4496ff4",
+  "compressed_bytes": 1121614,
+  "compressed_sha256": "a2e659fe87ee4c9cccd0dac2c03927c9d5daa485ed244a73b51aa8b3e385b60d",
+  "delivery_archive": {
+    "name": "All-Models-Recovery-Evidence-2026-11-22.zip",
+    "sha256": "b69eb651c83a9d0a977b7453e07d1171173991a5c1e8e2a9f3fcf51f6e783a27"
+  },
+  "externalized_seed_sha256": "db24da74c263c17a8bb7e7adaeef8f2ad5d263cac0e83cd5e781635b503b8357",
+  "future_execution": "Retain the original seed. Native advance recomputes a new descendant chain from newly captured complete prior weeks; this is not continuation of the November22 Week10 tip. Future source conflicts must refuse; no pin, receipt, clock or final is rewritten.",
+  "independent_delivery_manifest": {
+    "name": "Recovery-Evidence-Manifest.json",
+    "native_archive_sha256": "3a34611b88aa5de4175d125a4645262ed74b5120425b5e0e2ba3c77b4fc21196",
+    "source_archive_sha256": "9da3b80d8d02759286199ddf06a8a56f707c2d1001b7314fab17731488e210d2"
+  },
+  "native_archive": {
+    "name": "Football-Recovery-Native-Evidence-2026-11-22-v2.zip",
+    "sha256": "3a34611b88aa5de4175d125a4645262ed74b5120425b5e0e2ba3c77b4fc21196"
+  },
+  "native_code_commit": "4b6422951165834aa2216a332fc5a4849222ca20",
+  "native_code_repository": "georgemunoz1-ui/sports-model",
+  "native_code_url": "https://github.com/georgemunoz1-ui/sports-model/tree/4b6422951165834aa2216a332fc5a4849222ca20",
+  "native_helper_sha256": "fe842a3dfee5f959502c7ea43fbe235483019e09b6154e444cbe6fefe3c8bce8",
+  "official_units": 0,
+  "prior_research_freeze_utc": "2026-11-22T08:07:53.743037+00:00",
+  "reconstruction": "Exact top-level schedule_source.text reinserted from its separately hash-bound source bytes; canonical JSON reproduces the original seed object SHA-256. No state, adjudication, receipt or model field changed.",
+  "research_only": true,
+  "review_url": "https://github.com/georgemunoz1-ui/sports-model/pull/127",
+  "schema": "nfl.reviewed_seed_recovery.v1",
+  "seed_id": "72faec9a724ccb04fa3eb90d953a0b884874dc81fb73b9abc0d4ea5548b7ab67",
+  "seed_native_bytes": 9400354,
+  "seed_schedule_sha256": "58aa23a37994aa1c3af269e66b3ca5333ac00734cadee5c5a3c0481dc9fd2026",
+  "source_archive": {
+    "name": "Football-Recovery-Source-Archive-2026-11-22.zip",
+    "sha256": "9da3b80d8d02759286199ddf06a8a56f707c2d1001b7314fab17731488e210d2"
+  },
+  "wrapper_sha256": "d24ee6c5b9d4ec1cdcaa4e5b5d0b04590dffda6731a17cba77d8ef5a288e7928",
+  "wrapper_source_commit": "5383524f69e6bab26eb1b6a2dbd371ef3f00d82d",
+  "wrapper_source_path": "scripts/run_fresh_nfl_research.py"
+}

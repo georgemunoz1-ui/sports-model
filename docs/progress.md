@@ -5070,3 +5070,11 @@ two new harness modules missing from the module registry (one failing assertion;
 and the corresponding registry entries without changing exemptions, capabilities,
 or the audit. The successor requires its own hosted checks; prior-head evidence
 does not establish the successor result. No production execution is claimed.
+
+The successor cbad56cef4a9f904c7fef47e0c9fb5532fba943c exposed a separate
+source-preservation constraint: all existing data/ files, including the harness
+module registry, are frozen. Restored that registry exactly and moved the two new
+writer helpers beside finalize() in scripts/, updating imports and CI paths.
+The production admission/manifest logic, fixture assertions and protection checks
+are unchanged. This placement keeps writer implementation separate from the
+frozen harness registry; the final successor again requires exact-head hosted CI.

@@ -13,7 +13,7 @@ from unittest.mock import patch
 import yaml
 
 from scripts import daily_card_workflow as d
-from harness import daily_product_source as product_source
+from scripts import daily_product_source as product_source
 
 TEST_SOURCE_SHA = "a" * 40
 

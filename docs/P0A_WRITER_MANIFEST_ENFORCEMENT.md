@@ -6,8 +6,8 @@ not model qualification, a new forecast run, canonical registration, or action a
 ## Production path
 
 `scripts/daily_card_workflow.py:finalize()` loads producer evidence through
-`harness/daily_product_source.py`, admits every record through
-`harness/card_product_gate.py:admit_record()`, and renders only admitted typed
+`scripts/daily_product_source.py`, admits every record through
+`scripts/card_product_gate.py:admit_record()`, and renders only admitted typed
 records. Independent JSON/CSV/HTML readback and typed manifest validation happen
 before the isolated staging directory is renamed to the immutable final path.
 
@@ -72,6 +72,10 @@ python -m unittest discover -s tests -p 'test_nhl_atomic_capture.py' -v
 Daily Card CI runs the P0-A suite as a required step and retains case-level
 writer/readback artifacts for 14 days. `P0A_EVIDENCE_DIR` changes only the test
 artifact destination; it cannot enable fixture evidence in production.
+
+The two new helpers live beside the daily writer in `scripts/`. The existing
+`harness/` module registry and every other protected original under `data/` remain
+byte-for-byte unchanged. The source-preservation and module audits remain active.
 
 ## Explicit remaining boundaries
 

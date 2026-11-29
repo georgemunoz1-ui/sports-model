@@ -722,7 +722,7 @@ def nfl_recovery(day, inputs, output, checkout):
 def _load_product_sources(day, inputs):
     # Tests substitute only this trusted external-I/O boundary. There is no
     # command-line/environment flag accepting a fixture catalog or a PASS row.
-    from harness.daily_product_source import load_sources
+    from scripts.daily_product_source import load_sources
     return load_sources(day, inputs, sys.modules[__name__])
 
 
@@ -852,7 +852,7 @@ def _verify_table(root, stem, fields, rows):
 
 def finalize(day, inputs, output):
     """Single production admission path, staged rendering, independent readback."""
-    from harness import card_product_gate as gate
+    from scripts import card_product_gate as gate
     import tempfile
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)

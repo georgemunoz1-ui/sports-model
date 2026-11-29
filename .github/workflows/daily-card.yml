@@ -26,8 +26,8 @@ on:
       - 'tests/test_register_daily_card.py'
       - 'scripts/nhl_atomic_capture.py'
       - 'tests/test_daily_card_workflow.py'
-      - 'harness/card_product_gate.py'
-      - 'harness/daily_product_source.py'
+      - 'scripts/card_product_gate.py'
+      - 'scripts/daily_product_source.py'
       - 'tests/test_card_product_enforcement.py'
       - 'tests/fixtures/product-gate-fixtures-v2.json'
       - 'tests/fixtures/p0a-nov29-original.zip'
@@ -99,7 +99,7 @@ jobs:
         env:
           P0A_EVIDENCE_DIR: p0a-regression-evidence
         run: |
-          python -m py_compile harness/card_product_gate.py harness/daily_product_source.py
+          python -m py_compile scripts/card_product_gate.py scripts/daily_product_source.py
           python -m unittest discover -s tests -p 'test_card_product_enforcement.py' -v
       - name: Retain P0-A persisted writer and manifest regression evidence
         if: always()

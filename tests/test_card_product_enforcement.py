@@ -23,7 +23,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from scripts import daily_card_workflow as d
-from harness import card_product_gate as gate
+from scripts import card_product_gate as gate
 
 FIXTURES = Path(__file__).parent / "fixtures"
 PACKET_PATH = FIXTURES / "product-gate-fixtures-v2.json"
@@ -498,7 +498,7 @@ class ProductGateWriterContracts(unittest.TestCase):
     def test_ci_invokes_this_actual_finalize_regression_suite(self):
         workflow = (d.ROOT / ".github/workflows/daily-card.yml").read_text()
         self.assertIn("python -m unittest discover -s tests -p 'test_card_product_enforcement.py' -v", workflow)
-        self.assertIn("harness/card_product_gate.py", workflow)
+        self.assertIn("scripts/card_product_gate.py", workflow)
         self.assertIn("tests/fixtures/product-gate-fixtures-v2.json", workflow)
         self.assertIn("P0A_EVIDENCE_DIR", workflow)
 

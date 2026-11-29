@@ -65,7 +65,6 @@
     "harness/build_results_0725.py": "build_results_0725",
     "harness/build_wnba_overlay_0828.py": "build_wnba_overlay_0828",
     "harness/calibration.py": "calibration",
-    "harness/card_product_gate.py": "card_product_gate",
     "harness/cfb_acquire.py": "cfb_acquire",
     "harness/cfb_forecast_0829.py": "cfb_forecast_0829",
     "harness/cfb_spread_simulation_validator.py": "cfb_spread_simulation_validator",
@@ -79,7 +78,6 @@
     "harness/commit_0725.py": "commit_0725",
     "harness/commit_kboard_0726.py": "commit_kboard_0726",
     "harness/daily_baselines.py": "daily_baselines",
-    "harness/daily_product_source.py": "daily_product_source",
     "harness/decision_card.py": "decision_card",
     "harness/decision_view.py": "decision_view",
     "harness/distribution_identity.py": "distribution_identity",
@@ -227,4 +225,3 @@
   },
   "schema": "ops.module_manifest.v1"
 }
-

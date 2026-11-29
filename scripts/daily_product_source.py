@@ -18,7 +18,7 @@ import subprocess
 import tempfile
 from zipfile import ZipFile
 
-from harness import card_product_gate as gate
+from scripts import card_product_gate as gate
 
 MODULE_ID = "daily_product_source"
 REPOSITORY = "georgemunoz1-ui/sports-model"

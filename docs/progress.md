@@ -5036,3 +5036,27 @@ The original live aggregate remains PARTIAL_OR_BLOCKED for CBB and the unresolve
 A separate empty-CFB helper validates the original current-run raw artifact manifests, exact source bytes, fresh clocks and actual empty native card. The retained full-season source has 897 unique rows (770 FBS pairs, 127 mixed), zero current-Pacific-date rows and no ambiguous key/TBD fields. It returns only NO_SCHEDULED_EVENTS_IN_FBS_SOURCE_SCOPE; ESPN corroboration remains scope-limited (53 versus 25 prior-day observations), and independent full-slate certification stays false. Exact original Parquet bytes are retained as a TEST_ONLY hosted-parser fixture. This no-op receives zero canonical forecast credit.
 
 Prepared reviewed main deployment: daily 12:17 UTC cron, fresh source acquisition and per-league execution, pinned NFL recovery, explicit CBB routing, independently retained health transcript with full Git history, and unchanged canonical writer invoked only on scheduled/manual default-branch runs. Canonical persistence uses ordinary Git push and independent remote byte readback; branch acceptance never registers. The one-time request trigger and PR-opening live path are removed. Final deployment-head CI and the fresh default-branch registration receipt remain required before claiming those paths exercised. Seven-day Actions retention is not verified external archive durability. Repository-wide release/qualification debt remains separate. Action OFF, NO_PICK, zero units.
+
+
+## 2026-11-29 — P0-A writer and manifest enforcement implementation
+
+Owner requested implementation in the actual daily finalize writer and CI. Added
+one typed admission path for forecasting, betting evaluation and external
+diagnostics, exact producer/archive/native evidence binding, separate coverage
+and performance denominators, immutable staged publication, and independent
+JSON/CSV/HTML/manifest readback. Refusals remain audited; missing NFL margin and
+total products remain visible without zero imputation or inferred settlement.
+
+The supplied v2 regression packet is preserved byte-for-byte: 34 normative
+controls plus 12 additional writer/manifest controls. Local actual-finalizer
+regressions pass 46/46; existing daily workflow 19/19, canonical registration
+8/8, and NHL atomic capture 12/12 also pass. Tests include the native stage
+adapter with only external I/O substitutions. A8 replays the original archive
+counts/hashes and does not create a registered cohort. Full repository health
+is not certified by the targeted local snapshot. Hosted CI and deployment
+readback remain separate evidence milestones.
+
+The production settlement registry remains closed pending P0-B. No margin
+product invocation, model fit/default change, canonical write, original artifact
+rewrite, or authority transition is performed by this repair. ACTION_OFF,
+NO_PICK, zero official units. See docs/P0A_WRITER_MANIFEST_ENFORCEMENT.md.

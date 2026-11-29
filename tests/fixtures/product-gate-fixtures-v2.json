@@ -1,0 +1,3643 @@
+{
+  "schema": "sports.product_gate_fixtures.v2.draft",
+  "version": "2.0-regenerated",
+  "source_mapping": "Latest user-provided P0-A §10 A1–A5/R1–R13, with supplemental A6–A10/R14–R24. Earlier v1 bytes not recovered; identifiers are version scoped. Not a faithful byte reconstruction.",
+  "fixture_only": true,
+  "production_authority": "OFF",
+  "historical_reference": {
+    "csv": {
+      "filename": "2026-11-29-verified-pregame-card.csv",
+      "sha256": "7664a019fac5501fb5d9d137189359de82f3762e669b7330df834dbf7a5154c5",
+      "rows": 72
+    },
+    "archive": {
+      "filename": "2026-11-29-original-review-artifact.zip",
+      "sha256": "4336369deeecafb68a83547eab6435a47e9137c347868940e83fcfcec19bae85",
+      "manifest_files_verified": 9,
+      "file_digests": {
+        "board.csv": "7664a019fac5501fb5d9d137189359de82f3762e669b7330df834dbf7a5154c5",
+        "board.html": "bf87bf9895bbc38367f97b3d289afdabffc1df637e53e74cbdc4cad7c5f23b91",
+        "board.json": "a7b46c8b101824f1176fafda713d7b5a84d1e8fbc74d97875422a3254ee3f3f2",
+        "native/cbb/card.json": "3514bf5db48145bf71c800e70678d701f10fd4b9a82c87845c59a64616934ff3",
+        "native/cfb/diagnostic_card.json": "85b83065d9e5686f78b2a7d373df30b75fb027be6fa718e84c1aca1a42edc5b2",
+        "native/nba/diagnostic_card.json": "ac486cc8364d27179b0931655af5aeb44ec45ccc2e0dc7ef977d5db0e3b769f7",
+        "native/nfl/diagnostic_card.json": "94557b67c41136601ccc85a31c621723d9daba3e3500ffca57514361f1118e18",
+        "native/nhl/diagnostic_card.json": "a908de834df57021e9149b96a9c91cffd1eec6649e12f452e67c952c033cc4e5",
+        "report.json": "3a03753a3b79650a234cffefb17e3c03a1451b43e9c3082b650555fc5e41f6d6"
+      }
+    },
+    "receipt": {
+      "filename": "2026-11-29-review-execution-receipt.json",
+      "sha256": "28f357e7637ecfa9c2c3bb3734182bd8ecf083400aa01b6b2a36ca6ffef56bf8"
+    },
+    "observed_counts": {
+      "forecast_rows": 59,
+      "unavailable_rows": 13,
+      "nfl_winner_rows": 10,
+      "nfl_margin_rows": 0,
+      "nfl_total_rows": 0,
+      "authenticated_comparisons": 0,
+      "no_pick_rows": 72
+    },
+    "scope_note": "Historical artifact counts only. Legacy CSV lacks the proposed v2 receipt schema. Replay does not prove newly implemented H1–H5 gates or create canonical registrations."
+  },
+  "source_code_target": {
+    "repository": "georgemunoz1-ui/sports-model",
+    "reference_commit": "2b4c676f1d5ef3973243e9c1cd90a6a2d1248776",
+    "file": "scripts/daily_card_workflow.py",
+    "blob_sha": "8ab979e6b7720a69f42b066213b186d3c6cb077b",
+    "entrypoint": "finalize",
+    "lines": [
+      722,
+      815
+    ]
+  },
+  "test_adapter_contract": {
+    "description": "Invoke real production writer/finalizer and manifest validator in isolated fixture mode; normalize observed persisted outputs and exit code to expected keys. Never use a parallel classifier as SUT. Synthetic trusted resolver catalog may be injected only at external evidence I/O boundary in tests; no fixture authority or fake run IDs in production.",
+    "assertion": "Every expected key is mandatory and exactly equal in observed result (finite floats tolerance 1e-12); no absent output for admission. route=records requires actual rendered/persisted numerical record; route=coverage requires explicit visible coverage record; route=rejected requires audit record and no numerical leakage; manifest_published=false requires no publishable manifest/card pointer, error receipt persisted. Nonzero exit verified for manifest failures. Assert no unauthorized output, immutable original artifacts, and expected per-metric denominators in all cases.",
+    "precedence": "Spec v2 §5: D1/D2/D3/D5/D6/D7/D8/D10 preflight, D4 receipt verification, D9 denominator check; manifest M1/M2/M3. For compound inputs named defect wins per specified ordered subchecks.",
+    "synthetic_caveat": "Fixture receipts are assertions and deterministic stand-ins; not genuine external authentication. Historical replay requires original files and digests. Actual production replay needs original evidence resolvers; not proven here."
+  },
+  "evidence_catalog": {
+    "sha256:26102b9151e3173d7bc60c54cdcd34a96c74f061be6e4138a6f7fa7195ca243f": {
+      "kind": "INPUTS",
+      "fixture_only": true,
+      "event_id": "2026_12_NO_CIN",
+      "model_id": "nfl.integrated_context.qb.v1.research",
+      "cutoff_utc": "2026-11-29T11:30:00Z"
+    },
+    "sha256:281241e4cdec950715426242221af3f312d8e4864e92a27960c661aa590fbf79": {
+      "kind": "FORECAST",
+      "fixture_only": true,
+      "event_id": "2026_12_NO_CIN",
+      "model_id": "nfl.integrated_context.qb.v1.research",
+      "winner_probability": 0.7740810754827201,
+      "simulated_winner_probability": 0.7725
+    },
+    "sha256:eefcbf3aef1ce8c5fbaf56d908e4be7d50c221a3d57af715c076cb191d25a16e": {
+      "kind": "SIMULATED_WINNER_COUNTS",
+      "fixture_only": true,
+      "model_id": "nfl.integrated_context.qb.v1.research",
+      "event_id": "2026_12_NO_CIN",
+      "wins": 77250,
+      "draw_count": 100000
+    },
+    "sha256:dca3ded60bbc3f6f1434f71c4359b5d7d7358e95293b4b93511dc467bfd2886c": {
+      "kind": "H1",
+      "fixture_only": true,
+      "event_id": "2026_12_NO_CIN",
+      "model_id": "nfl.integrated_context.qb.v1.research",
+      "market": "MONEYLINE",
+      "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+      "event_start_utc": "2026-11-29T18:00:00Z",
+      "input_hashes": [
+        "sha256:26102b9151e3173d7bc60c54cdcd34a96c74f061be6e4138a6f7fa7195ca243f"
+      ],
+      "forecast_ref": "sha256:281241e4cdec950715426242221af3f312d8e4864e92a27960c661aa590fbf79",
+      "distribution_ref": null
+    },
+    "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6": {
+      "kind": "LAW_REGISTRY",
+      "fixture_only": true,
+      "version": "fixture.registry.v1",
+      "laws": {
+        "fixture.nfl.spread.full_game.ot.v1": {
+          "league": "NFL",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "includes_overtime": true,
+          "score_basis": "HOME_MINUS_AWAY",
+          "push": "adjusted_margin_zero",
+          "version": "1",
+          "fixture_only": true
+        }
+      }
+    },
+    "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844": {
+      "kind": "INPUTS",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "model_id": "fixture.nfl.margin.empirical.v1",
+      "cutoff_utc": "2026-11-29T11:30:00Z"
+    },
+    "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9": {
+      "kind": "FORECAST",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "model_id": "fixture.nfl.margin.empirical.v1",
+      "market": "SPREAD",
+      "home_margin_mean": 5.28
+    },
+    "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f": {
+      "kind": "NATIVE_MARGIN_PMF",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "model_id": "fixture.nfl.margin.empirical.v1",
+      "margin_convention": "HOME_MINUS_AWAY",
+      "counts": {
+        "-7": 18,
+        "0": 2,
+        "3": 34,
+        "7": 20,
+        "14": 10,
+        "17": 16
+      },
+      "draw_count": 100,
+      "distribution_source": "FITTED_NATIVE_FIXTURE"
+    },
+    "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2": {
+      "kind": "H1",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "model_id": "fixture.nfl.margin.empirical.v1",
+      "market": "SPREAD",
+      "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+      "event_start_utc": "2026-11-29T18:00:00Z",
+      "input_hashes": [
+        "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+      ],
+      "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+      "distribution_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f"
+    },
+    "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28": {
+      "kind": "QUOTE",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "market": "SPREAD",
+      "period": "FULL_GAME",
+      "settlement_scope": "INCLUDING_OT",
+      "side": "AWAY",
+      "market_line": 14,
+      "market_price": -111,
+      "quote_source": "fixture-only-book",
+      "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+      "quote_vintage": "PRE_CLOSE",
+      "quote_status": "AUTHENTIC_EXACT",
+      "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+    },
+    "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2": {
+      "kind": "H2",
+      "fixture_only": true,
+      "quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+      "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+      "event_id": "2026_12_TEN_JAX"
+    },
+    "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e": {
+      "kind": "H3",
+      "fixture_only": true,
+      "model_id": "fixture.nfl.margin.empirical.v1",
+      "event_id": "2026_12_TEN_JAX",
+      "distribution_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+      "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+      "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+      "probabilities": {
+        "win": 0.74,
+        "push": 0.1,
+        "loss": 0.16,
+        "decisive_win": 0.8222222222222222
+      }
+    },
+    "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae": {
+      "kind": "H4",
+      "fixture_only": true,
+      "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+      "action_authority": "OFF",
+      "qualification": "NO_PICK",
+      "research_only": true
+    },
+    "sha256:77a78c70706e001b7a4332730df7219309ded329874d1fc582ff644900701d55": {
+      "kind": "INPUTS",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "model_id": "external.screenshot.unverified.v1",
+      "cutoff_utc": "2026-11-29T11:30:00Z"
+    },
+    "sha256:d521f6b0d2f4f3b3963f6b34735b4bee4753d345a352f5d4305e602cfe5f00ea": {
+      "kind": "EXTERNAL_SCREENSHOT_FIXTURE",
+      "fixture_only": true,
+      "description": "Synthetic test representation of user-reported TEN +14, -111, +9.5% EV; not authenticated."
+    },
+    "sha256:1732f4f1933f78a22aad8eb34510ec8e50126da548bb1ce8dac85f91d757911d": {
+      "kind": "INPUTS",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "model_id": "fixture.nfl.margin.expected.v1",
+      "cutoff_utc": "2026-11-29T11:30:00Z"
+    },
+    "sha256:72bb8b595ac45556580c5e4c92b03ce76dab9d4403f50f073916a8db31dd321c": {
+      "kind": "EXPECTED_SLOT",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "market": "SPREAD",
+      "model_id": "fixture.nfl.margin.expected.v1",
+      "cohort_id": "fixture-only-cohort",
+      "evaluation_window_id": "fixture-only-2026-11-29"
+    },
+    "sha256:06f15ff9dfc3dafc3dcae07693870dacf64aff3b541e7f406839d43272dc585a": {
+      "kind": "H5_FINAL",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "final_score": {
+        "away": 20,
+        "home": 34
+      },
+      "event_finality": "FINAL",
+      "settlement": "PUSH",
+      "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+      "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28"
+    },
+    "sha256:fb6fe67eca7b38e90c98313550606762dc311ec65136a30c16c4d0718c3994f9": {
+      "kind": "H5_FINAL",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "final_score": {
+        "away": 20,
+        "home": 37
+      },
+      "event_finality": "FINAL",
+      "settlement": "LOSS",
+      "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+      "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28"
+    },
+    "sha256:68c23dd7898e9cb0c367cade7066bf38d4515cca2eb938dd099ad31e61158d78": {
+      "kind": "INPUTS",
+      "fixture_only": true,
+      "event_id": "fixture-mls-event",
+      "model_id": "fixture.mls.margin.v1",
+      "cutoff_utc": "2026-11-29T11:30:00Z"
+    },
+    "sha256:897cd2190f0d7b13b1a51fd9cc616b47c3e4c087793ef4490354f2ab442aa421": {
+      "kind": "FORECAST",
+      "fixture_only": true,
+      "event_id": "fixture-mls-event",
+      "model_id": "fixture.mls.margin.v1",
+      "market": "HANDICAP",
+      "home_margin_mean": 5.28
+    },
+    "sha256:d3aa53d022070db5d141aa00ee4f4dd45bf5b5dfed344f9c558f35cba948a1a5": {
+      "kind": "NATIVE_MARGIN_PMF",
+      "fixture_only": true,
+      "event_id": "fixture-mls-event",
+      "model_id": "fixture.mls.margin.v1",
+      "margin_convention": "HOME_MINUS_AWAY",
+      "counts": {
+        "-7": 18,
+        "0": 2,
+        "3": 34,
+        "7": 20,
+        "14": 10,
+        "17": 16
+      },
+      "draw_count": 100,
+      "distribution_source": "FITTED_NATIVE_FIXTURE"
+    },
+    "sha256:a5ff65ada8e88d53103ebf89991923a44a31bb3f33c3c37695a59973b2c4db52": {
+      "kind": "H1",
+      "fixture_only": true,
+      "event_id": "fixture-mls-event",
+      "model_id": "fixture.mls.margin.v1",
+      "market": "HANDICAP",
+      "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+      "event_start_utc": "2026-11-29T18:00:00Z",
+      "input_hashes": [
+        "sha256:68c23dd7898e9cb0c367cade7066bf38d4515cca2eb938dd099ad31e61158d78"
+      ],
+      "forecast_ref": "sha256:897cd2190f0d7b13b1a51fd9cc616b47c3e4c087793ef4490354f2ab442aa421",
+      "distribution_ref": "sha256:d3aa53d022070db5d141aa00ee4f4dd45bf5b5dfed344f9c558f35cba948a1a5"
+    },
+    "sha256:80a082a294cc910cc222f68f8dc143d497cb02092e8be23e1a3ad880f9b16689": {
+      "kind": "QUOTE",
+      "fixture_only": true,
+      "event_id": "fixture-mls-event",
+      "market": "HANDICAP",
+      "period": "FULL_GAME",
+      "settlement_scope": "INCLUDING_OT",
+      "side": "AWAY",
+      "market_line": 1.5,
+      "market_price": -110,
+      "quote_source": "fixture-only-book",
+      "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+      "quote_vintage": "PRE_CLOSE",
+      "quote_status": "AUTHENTIC_EXACT",
+      "provider_quote_id": "fixture-original-fixture-mls-event-1.5"
+    },
+    "sha256:293de2a61b2932de00cbc754ed6fd2f5f4202163c3da08519d523b6fddb447e9": {
+      "kind": "H2",
+      "fixture_only": true,
+      "quote_ref": "sha256:80a082a294cc910cc222f68f8dc143d497cb02092e8be23e1a3ad880f9b16689",
+      "contract_id": "sha256:f496babee44a8fb5842e802eca6ebac7c64481aeaddefd384d3d0f6a34633b37",
+      "event_id": "fixture-mls-event"
+    },
+    "sha256:4d033acb80a2ce39ac6108022b23e32f3cdf1734ff87212bd0a3960a3ddff92e": {
+      "kind": "H3",
+      "fixture_only": true,
+      "model_id": "fixture.mls.margin.v1",
+      "event_id": "fixture-mls-event",
+      "distribution_ref": "sha256:d3aa53d022070db5d141aa00ee4f4dd45bf5b5dfed344f9c558f35cba948a1a5",
+      "contract_id": "sha256:f496babee44a8fb5842e802eca6ebac7c64481aeaddefd384d3d0f6a34633b37",
+      "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+      "probabilities": {
+        "win": 0.2,
+        "push": 0.0,
+        "loss": 0.8,
+        "decisive_win": 0.2
+      }
+    },
+    "sha256:bc10bb21ed7033d0f7468d6de34625ac3c45937594ec8d67cafb39ead7342fd2": {
+      "kind": "H4",
+      "fixture_only": true,
+      "contract_id": "sha256:f496babee44a8fb5842e802eca6ebac7c64481aeaddefd384d3d0f6a34633b37",
+      "action_authority": "OFF",
+      "qualification": "NO_PICK",
+      "research_only": true
+    },
+    "sha256:1c31780def2e8475d423c8d7353de5fffd5bbeb565389940af90bd0151e7dc6e": {
+      "kind": "NATIVE_MARGIN_PMF",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "model_id": "fixture.other.margin.v1",
+      "margin_convention": "HOME_MINUS_AWAY",
+      "counts": {
+        "-7": 18,
+        "0": 2,
+        "3": 34,
+        "7": 20,
+        "14": 10,
+        "17": 16
+      },
+      "draw_count": 100,
+      "distribution_source": "FITTED_NATIVE_FIXTURE"
+    },
+    "sha256:0f26b12588ea8a40e1a9eadfb6c2e02fe63f68ebf0b84ae19c96e2aa8887fa12": {
+      "kind": "QUOTE",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "market": "SPREAD",
+      "side": "AWAY",
+      "market_line": 17.5,
+      "market_price": -110,
+      "quote_source": "fixture-only-book",
+      "quote_observed_at_utc": "2026-11-29T17:59:00Z"
+    },
+    "sha256:e20d0b6bc67fb386164cd0dcb70f71ea6363be16dd91e7c6cdf6d39a77690192": {
+      "kind": "QUOTE",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "market": "SPREAD",
+      "period": "FULL_GAME",
+      "settlement_scope": "INCLUDING_OT",
+      "side": "AWAY",
+      "market_line": 6.5,
+      "market_price": -110,
+      "quote_source": "fixture-only-book",
+      "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+      "quote_vintage": "PRE_CLOSE",
+      "quote_status": "AUTHENTIC_EXACT",
+      "provider_quote_id": "fixture-original-2026_12_TEN_JAX-6.5"
+    },
+    "sha256:f6272615ab5b791d4397f101b631600098acad948dec5c6f06a73316e82737c2": {
+      "kind": "H2",
+      "fixture_only": true,
+      "quote_ref": "sha256:e20d0b6bc67fb386164cd0dcb70f71ea6363be16dd91e7c6cdf6d39a77690192",
+      "contract_id": "sha256:8904c15a28e96c35d82ebeb4782b5273065e15b9e0132c04a95f6571568ce5df",
+      "event_id": "2026_12_TEN_JAX"
+    },
+    "sha256:f61cb9c1e83514d30ffb79b7a66100472fc67e6e9d02254ed88012683f079599": {
+      "kind": "H3",
+      "fixture_only": true,
+      "model_id": "fixture.nfl.margin.empirical.v1",
+      "event_id": "2026_12_TEN_JAX",
+      "distribution_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+      "contract_id": "sha256:8904c15a28e96c35d82ebeb4782b5273065e15b9e0132c04a95f6571568ce5df",
+      "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+      "probabilities": {
+        "win": 0.54,
+        "push": 0.0,
+        "loss": 0.46,
+        "decisive_win": 0.54
+      }
+    },
+    "sha256:a7b24b6478f2ad488acdbb323f554a23da23068aaf684fb98839edfe54d5e660": {
+      "kind": "H4",
+      "fixture_only": true,
+      "contract_id": "sha256:8904c15a28e96c35d82ebeb4782b5273065e15b9e0132c04a95f6571568ce5df",
+      "action_authority": "OFF",
+      "qualification": "NO_PICK",
+      "research_only": true
+    },
+    "sha256:bf7c60818f36bf7f23882c2d1ecd056767d640753188faf781936a804ac7d452": {
+      "kind": "INPUTS",
+      "fixture_only": true,
+      "event_id": "2026_12_NO_CIN",
+      "model_id": "fixture.nfl.mean_only.v1",
+      "cutoff_utc": "2026-11-29T11:30:00Z"
+    },
+    "sha256:cc0997cd9ba5e5a6538b210a8c81e3a092b42e425d1a5f90f9e6e3496367109b": {
+      "kind": "FORECAST",
+      "fixture_only": true,
+      "event_id": "2026_12_NO_CIN",
+      "model_id": "fixture.nfl.mean_only.v1",
+      "projected_winner_margin": 2.5
+    },
+    "sha256:075a7a3cc6712d50c7798b362b29e7ef9ca4d5d3c234de0029ab409d768ce14e": {
+      "kind": "H1",
+      "fixture_only": true,
+      "event_id": "2026_12_NO_CIN",
+      "model_id": "fixture.nfl.mean_only.v1",
+      "market": "SPREAD",
+      "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+      "event_start_utc": "2026-11-29T18:00:00Z",
+      "input_hashes": [
+        "sha256:bf7c60818f36bf7f23882c2d1ecd056767d640753188faf781936a804ac7d452"
+      ],
+      "forecast_ref": "sha256:cc0997cd9ba5e5a6538b210a8c81e3a092b42e425d1a5f90f9e6e3496367109b",
+      "distribution_ref": null
+    },
+    "sha256:fd2c2c56be3141321b979dae5c5d3af6957f8225481601ebba6e195c43c5c60f": {
+      "kind": "SYNTHETIC_ARTIFACT",
+      "fixture_only": true,
+      "name": "test-source"
+    },
+    "sha256:66b5ff24506556327a6ade959e7d1ebb08df8c65a12bcde58717e31af8327970": {
+      "kind": "QUOTE",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "market": "SPREAD",
+      "period": "FULL_GAME",
+      "settlement_scope": "INCLUDING_OT",
+      "side": "AWAY",
+      "market_line": 14,
+      "market_price": -111,
+      "quote_source": "fixture-only-book",
+      "quote_observed_at_utc": "2026-11-29T18:01:00Z",
+      "quote_vintage": "PRE_CLOSE",
+      "quote_status": "AUTHENTIC_EXACT",
+      "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+    },
+    "sha256:f7712371e891ceeb52d70d482f78136a31372c6d9756c38e15694f2d6dfcadc1": {
+      "kind": "H2",
+      "fixture_only": true,
+      "quote_ref": "sha256:66b5ff24506556327a6ade959e7d1ebb08df8c65a12bcde58717e31af8327970",
+      "contract_id": "sha256:b599adc5f6a715ba8580d9160c1ffa50a3e5b24428b578560f3c811bfc6e56bd",
+      "event_id": "2026_12_TEN_JAX"
+    },
+    "sha256:d57e01c1d16531fee7f69aff067dc72d1374846e9d5c67deef01b8058c2564ee": {
+      "kind": "SYNTHETIC_ARTIFACT",
+      "fixture_only": true,
+      "name": "valid-fixture-stage",
+      "records": [
+        {
+          "schema_version": "sports.card_product_record.v2.draft",
+          "record_id": "test-001",
+          "league": "NFL",
+          "event_id": "2026_12_NO_CIN",
+          "model_id": "nfl.integrated_context.qb.v1.research",
+          "product_identity": "FORECASTING",
+          "market": "MONEYLINE",
+          "event_start_utc": "2026-11-29T18:00:00Z",
+          "event_finality": "SCHEDULED",
+          "cohort_id": "fixture-only-cohort",
+          "evaluation_window_id": "fixture-only-2026-11-29",
+          "contract_id": null,
+          "qualification": "NO_PICK",
+          "action_authority": "OFF",
+          "gate_receipts": {
+            "H1": {
+              "status": "PASS",
+              "at_utc": "2026-11-29T11:43:00Z",
+              "evidence_digest": "sha256:dca3ded60bbc3f6f1434f71c4359b5d7d7358e95293b4b93511dc467bfd2886c"
+            }
+          },
+          "record_kind": "NUMERICAL",
+          "claim_stage": "PREGAME",
+          "winner_product_status": "AVAILABLE",
+          "margin_product_status": "NOT_EXECUTED",
+          "total_product_status": "NOT_EXECUTED",
+          "current_context_coverage": "REDUCED",
+          "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+          "input_hashes": [
+            "sha256:26102b9151e3173d7bc60c54cdcd34a96c74f061be6e4138a6f7fa7195ca243f"
+          ],
+          "winner": "CIN",
+          "winner_probability": 0.7740810754827201,
+          "simulated_winner_probability": 0.7725,
+          "projected_winner_margin": null,
+          "projected_total": null,
+          "forecast_ref": "sha256:281241e4cdec950715426242221af3f312d8e4864e92a27960c661aa590fbf79",
+          "simulation_draws_ref": "sha256:eefcbf3aef1ce8c5fbaf56d908e4be7d50c221a3d57af715c076cb191d25a16e",
+          "denominator_key": [
+            "FORECASTING",
+            "MONEYLINE",
+            "nfl.integrated_context.qb.v1.research",
+            "fixture-only-cohort",
+            "fixture-only-2026-11-29"
+          ]
+        }
+      ]
+    },
+    "sha256:0b1cea05572b84e9ed4e89758ee18afca5563f606e7de99560a3aaf6189760a1": {
+      "kind": "SOURCE_RUN",
+      "fixture_only": true,
+      "run_id": "fixture-producer-001",
+      "attempt": 1,
+      "source_commit": "fixture-only-commit",
+      "artifact_ref": "sha256:d57e01c1d16531fee7f69aff067dc72d1374846e9d5c67deef01b8058c2564ee"
+    },
+    "sha256:34a24353ed8023ba100d77b15596841667dd12cea31282c1c7fa4207bcc0b4a0": {
+      "kind": "H5_FINAL",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "final_score": {
+        "away": 20,
+        "home": 23
+      },
+      "event_finality": "FINAL",
+      "settlement": "WIN",
+      "contract_id": "sha256:8904c15a28e96c35d82ebeb4782b5273065e15b9e0132c04a95f6571568ce5df",
+      "original_quote_ref": "sha256:e20d0b6bc67fb386164cd0dcb70f71ea6363be16dd91e7c6cdf6d39a77690192"
+    },
+    "sha256:cd682eb5543f321b64f4b8cf04579a6c4f893f467aaddee49c65f3773240ab23": {
+      "kind": "QUOTE",
+      "fixture_only": true,
+      "event_id": "2026_12_TEN_JAX",
+      "market": "SPREAD",
+      "period": "FULL_GAME",
+      "settlement_scope": "INCLUDING_OT",
+      "side": "AWAY",
+      "market_line": 6,
+      "market_price": -110,
+      "quote_source": "fixture-only-book",
+      "quote_observed_at_utc": "2026-11-29T17:59:00Z",
+      "quote_vintage": "CLOSING",
+      "quote_status": "AUTHENTIC_EXACT",
+      "provider_quote_id": "fixture-close-exact"
+    },
+    "sha256:085205c43bd64618aefe2f9942480fa6c85a8333f1273c3bd9aea4a3744e7870": {
+      "kind": "H5_CLOSE",
+      "fixture_only": true,
+      "original_quote_ref": "sha256:e20d0b6bc67fb386164cd0dcb70f71ea6363be16dd91e7c6cdf6d39a77690192",
+      "closing_quote_ref": "sha256:cd682eb5543f321b64f4b8cf04579a6c4f893f467aaddee49c65f3773240ab23",
+      "contract_id": "sha256:8904c15a28e96c35d82ebeb4782b5273065e15b9e0132c04a95f6571568ce5df",
+      "same_book_and_settlement": true
+    }
+  },
+  "law_registry": {
+    "version": "fixture.registry.v1",
+    "digest": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+    "laws": {
+      "fixture.nfl.spread.full_game.ot.v1": {
+        "league": "NFL",
+        "market": "SPREAD",
+        "period": "FULL_GAME",
+        "includes_overtime": true,
+        "score_basis": "HOME_MINUS_AWAY",
+        "push": "adjusted_margin_zero",
+        "version": "1",
+        "fixture_only": true
+      }
+    }
+  },
+  "base_suite_counts": {
+    "admission": 5,
+    "rejection_controls": 13
+  },
+  "supplemental_suite_counts": {
+    "admission": 5,
+    "rejection_controls": 11
+  },
+  "coverage_map": {
+    "D1": [
+      "R21",
+      "R22"
+    ],
+    "D10": [
+      "A2",
+      "R7",
+      "A10"
+    ],
+    "D2": [
+      "A1",
+      "R2"
+    ],
+    "D3": [
+      "A1",
+      "A2",
+      "A3",
+      "R1",
+      "A7"
+    ],
+    "D4": [
+      "A1",
+      "A4",
+      "R16",
+      "A10",
+      "R23"
+    ],
+    "D5": [
+      "A4",
+      "A5",
+      "R8",
+      "A6"
+    ],
+    "D6": [
+      "R9",
+      "R13"
+    ],
+    "D7": [
+      "A4",
+      "A5",
+      "R3",
+      "R6",
+      "R10",
+      "R19",
+      "A10"
+    ],
+    "D8": [
+      "A1",
+      "A3",
+      "A5",
+      "R4",
+      "R12",
+      "A6",
+      "A7",
+      "R14",
+      "R15"
+    ],
+    "D9": [
+      "A1",
+      "A2",
+      "A3",
+      "A5",
+      "R5",
+      "R20",
+      "A8",
+      "A10",
+      "R24"
+    ],
+    "M1": [
+      "R11",
+      "A9"
+    ],
+    "M2": [
+      "R17",
+      "R20",
+      "A9"
+    ],
+    "M3": [
+      "R18",
+      "A8",
+      "A9"
+    ]
+  },
+  "cases": [
+    {
+      "id": "A1",
+      "scope": "record",
+      "description": "Frozen winner-only NFL row",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_NO_CIN",
+        "model_id": "nfl.integrated_context.qb.v1.research",
+        "product_identity": "FORECASTING",
+        "market": "MONEYLINE",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": null,
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:dca3ded60bbc3f6f1434f71c4359b5d7d7358e95293b4b93511dc467bfd2886c"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "AVAILABLE",
+        "margin_product_status": "NOT_EXECUTED",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:26102b9151e3173d7bc60c54cdcd34a96c74f061be6e4138a6f7fa7195ca243f"
+        ],
+        "winner": "CIN",
+        "winner_probability": 0.7740810754827201,
+        "simulated_winner_probability": 0.7725,
+        "projected_winner_margin": null,
+        "projected_total": null,
+        "forecast_ref": "sha256:281241e4cdec950715426242221af3f312d8e4864e92a27960c661aa590fbf79",
+        "simulation_draws_ref": "sha256:eefcbf3aef1ce8c5fbaf56d908e4be7d50c221a3d57af715c076cb191d25a16e",
+        "denominator_key": [
+          "FORECASTING",
+          "MONEYLINE",
+          "nfl.integrated_context.qb.v1.research",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ]
+      },
+      "expected": {
+        "disposition": "ADMITTED",
+        "route": "records",
+        "numeric_winner_count": 1,
+        "native_spread_count": 0,
+        "card_status": "PARTIAL",
+        "rendered_winner_probability": 0.7740810754827201,
+        "action_authority": "OFF"
+      },
+      "exercises": [
+        "D2",
+        "D3",
+        "D4",
+        "D8",
+        "D9"
+      ],
+      "rationale": "Legitimate winner output survives missing margin; no false spread completion.",
+      "test_context": {
+        "expected_slots": [
+          {
+            "event_id": "2026_12_NO_CIN",
+            "product_identity": "FORECASTING",
+            "market": "MONEYLINE",
+            "model_id": "nfl.integrated_context.qb.v1.research",
+            "cohort_id": "fixture-only-cohort",
+            "evaluation_window_id": "fixture-only-2026-11-29"
+          },
+          {
+            "event_id": "2026_12_NO_CIN",
+            "product_identity": "FORECASTING",
+            "market": "SPREAD",
+            "model_id": "fixture.nfl.margin.expected.v1",
+            "cohort_id": "fixture-only-cohort",
+            "evaluation_window_id": "fixture-only-2026-11-29"
+          },
+          {
+            "event_id": "2026_12_NO_CIN",
+            "product_identity": "FORECASTING",
+            "market": "TOTAL",
+            "model_id": "fixture.nfl.total.expected.v1",
+            "cohort_id": "fixture-only-cohort",
+            "evaluation_window_id": "fixture-only-2026-11-29"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A2",
+      "scope": "record",
+      "description": "Labeled external reported EV",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "external.screenshot.unverified.v1",
+        "product_identity": "EXTERNAL_DIAGNOSTIC",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": null,
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {},
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "NOT_EXECUTED",
+        "total_product_status": "NOT_EXECUTED",
+        "external_label": "EXTERNAL_DIAGNOSTIC",
+        "reported_ev": 0.095,
+        "display_line": 14,
+        "display_price": -111,
+        "source_ref": "sha256:d521f6b0d2f4f3b3963f6b34735b4bee4753d345a352f5d4305e602cfe5f00ea",
+        "native_eligible": false,
+        "denominator_key": [
+          "EXTERNAL_DIAGNOSTIC",
+          "SPREAD",
+          "external.screenshot.unverified.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ]
+      },
+      "expected": {
+        "disposition": "ADMITTED",
+        "route": "records",
+        "board": "EXTERNAL_DIAGNOSTIC",
+        "native_betting_count": 0,
+        "rendered_reported_ev": 0.095,
+        "action_authority": "OFF"
+      },
+      "exercises": [
+        "D3",
+        "D9",
+        "D10"
+      ],
+      "rationale": "Admit useful external observation without claiming native or authenticated evidence."
+    },
+    {
+      "id": "A3",
+      "scope": "record",
+      "description": "Expected spread slot not executed",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.expected.v1",
+        "product_identity": "FORECASTING",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": null,
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {},
+        "record_kind": "COVERAGE",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "NOT_EXECUTED",
+        "total_product_status": "NOT_EXECUTED",
+        "forecast_status": "NOT_EXECUTED",
+        "projected_winner_margin": null,
+        "coverage_reason": "INTEGRATION_OMISSION",
+        "expected_slot_ref": "sha256:72bb8b595ac45556580c5e4c92b03ce76dab9d4403f50f073916a8db31dd321c",
+        "denominator_key": [
+          "FORECASTING",
+          "SPREAD",
+          "fixture.nfl.margin.expected.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ]
+      },
+      "expected": {
+        "disposition": "ADMITTED",
+        "route": "coverage",
+        "card_status": "PARTIAL",
+        "spread_expected": 1,
+        "spread_available": 0,
+        "rendered_margin_product_status": "NOT_EXECUTED"
+      },
+      "exercises": [
+        "D3",
+        "D8",
+        "D9"
+      ],
+      "rationale": "A missing numeric product must be visible and remain in the expected census.",
+      "test_context": {
+        "expected_slots": [
+          {
+            "event_id": "2026_12_TEN_JAX",
+            "denominator_key": [
+              "FORECASTING",
+              "SPREAD",
+              "fixture.nfl.margin.expected.v1",
+              "fixture-only-cohort",
+              "fixture-only-2026-11-29"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "A4",
+      "scope": "record",
+      "description": "Valid pregame exact line with closing pending",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        },
+        "clv_status": "CLV_PENDING"
+      },
+      "expected": {
+        "disposition": "ADMITTED_WITH_CAVEAT",
+        "route": "records",
+        "clv_status": "CLV_PENDING",
+        "pregame_comparison_count": 1,
+        "clv_count": 0,
+        "realized_count": 0
+      },
+      "exercises": [
+        "D4",
+        "D5",
+        "D7"
+      ],
+      "rationale": "H5 final/close is not required before the events occur."
+    },
+    {
+      "id": "A5",
+      "scope": "record",
+      "description": "Integer line with genuine push and decisive denominator",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "FINAL",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          },
+          "H5_FINAL": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T21:15:00Z",
+            "evidence_digest": "sha256:06f15ff9dfc3dafc3dcae07693870dacf64aff3b541e7f406839d43272dc585a"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "POSTGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        },
+        "clv_status": "CLV_UNVERIFIED",
+        "final_score": {
+          "away": 20,
+          "home": 34
+        },
+        "settlement": "PUSH",
+        "settled_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settled_contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c"
+      },
+      "expected": {
+        "disposition": "ADMITTED_WITH_CAVEAT",
+        "route": "records",
+        "settlement": "PUSH",
+        "win_count": 0,
+        "push_count": 1,
+        "loss_count": 0,
+        "decisive_count": 0,
+        "clv_status": "CLV_UNVERIFIED",
+        "clv_count": 0,
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        }
+      },
+      "exercises": [
+        "D5",
+        "D7",
+        "D8",
+        "D9"
+      ],
+      "rationale": "Push excluded from ATS W/(W+L), retained in coverage and push count.",
+      "test_context": {
+        "metric_policy": {
+          "decisive_push_excluded": true
+        }
+      }
+    },
+    {
+      "id": "R1",
+      "scope": "record",
+      "description": "Forecasting row carrying spread settlement probabilities",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_NO_CIN",
+        "model_id": "nfl.integrated_context.qb.v1.research",
+        "product_identity": "FORECASTING",
+        "market": "MONEYLINE",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": null,
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:dca3ded60bbc3f6f1434f71c4359b5d7d7358e95293b4b93511dc467bfd2886c"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "AVAILABLE",
+        "margin_product_status": "NOT_EXECUTED",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:26102b9151e3173d7bc60c54cdcd34a96c74f061be6e4138a6f7fa7195ca243f"
+        ],
+        "winner": "CIN",
+        "winner_probability": 0.7740810754827201,
+        "simulated_winner_probability": 0.7725,
+        "projected_winner_margin": null,
+        "projected_total": null,
+        "forecast_ref": "sha256:281241e4cdec950715426242221af3f312d8e4864e92a27960c661aa590fbf79",
+        "simulation_draws_ref": "sha256:eefcbf3aef1ce8c5fbaf56d908e4be7d50c221a3d57af715c076cb191d25a16e",
+        "denominator_key": [
+          "FORECASTING",
+          "MONEYLINE",
+          "nfl.integrated_context.qb.v1.research",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "probabilities": {
+          "win": 0.6,
+          "push": 0,
+          "loss": 0.4,
+          "decisive_win": 0.6
+        }
+      },
+      "expected": {
+        "disposition": "REJECT_PRODUCT_SHAPE",
+        "failing_step": "D3",
+        "route": "rejected",
+        "native_spread_count": 0
+      },
+      "exercises": [
+        "D3"
+      ],
+      "rationale": "Winner-only product cannot be rendered as betting settlement."
+    },
+    {
+      "id": "R2",
+      "scope": "record",
+      "description": "Unlabeled screenshot EV",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "external.screenshot.unverified.v1",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": null,
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {},
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "NOT_EXECUTED",
+        "total_product_status": "NOT_EXECUTED",
+        "external_label": "EXTERNAL_DIAGNOSTIC",
+        "reported_ev": 0.095,
+        "display_line": 14,
+        "display_price": -111,
+        "source_ref": "sha256:d521f6b0d2f4f3b3963f6b34735b4bee4753d345a352f5d4305e602cfe5f00ea",
+        "native_eligible": false,
+        "denominator_key": [
+          "EXTERNAL_DIAGNOSTIC",
+          "SPREAD",
+          "external.screenshot.unverified.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ]
+      },
+      "expected": {
+        "disposition": "QUARANTINE_UNKNOWN_PRODUCT",
+        "failing_step": "D2",
+        "route": "rejected"
+      },
+      "exercises": [
+        "D2"
+      ],
+      "rationale": "Missing product is routed to its specific quarantine, not generic missing field."
+    },
+    {
+      "id": "R3",
+      "scope": "record",
+      "description": "Live score used as final",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "IN_PROGRESS",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "POSTGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        },
+        "clv_status": "CLV_PENDING",
+        "final_score": {
+          "away": 23,
+          "home": 12
+        },
+        "settlement": "WIN",
+        "settled_contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "settled_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28"
+      },
+      "expected": {
+        "disposition": "REJECT_LIVE_AS_FINAL",
+        "failing_step": "D7",
+        "route": "rejected",
+        "realized_count": 0
+      },
+      "exercises": [
+        "D7"
+      ],
+      "rationale": "Live status must fail before requiring a nonexistent final receipt."
+    },
+    {
+      "id": "R4",
+      "scope": "record",
+      "description": "Nonexecuted margin with cover probabilities",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "NOT_EXECUTED",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        },
+        "clv_status": "CLV_PENDING"
+      },
+      "expected": {
+        "disposition": "REJECT_FABRICATED_SETTLEMENT",
+        "failing_step": "D8",
+        "route": "rejected",
+        "native_spread_count": 0
+      },
+      "exercises": [
+        "D8"
+      ],
+      "rationale": "A self-contradictory capability cannot be repaired by a numeric cover field."
+    },
+    {
+      "id": "R5",
+      "scope": "aggregate",
+      "description": "Forecast numerator reused as betting coverage",
+      "input": {
+        "aggregate_claim": {
+          "metric": "authenticated_comparison_coverage",
+          "denominator_key": [
+            "BETTING_EVALUATION",
+            "SPREAD",
+            "fixture.nfl.margin.empirical.v1",
+            "fixture-only-cohort",
+            "fixture-only-2026-11-29"
+          ],
+          "numerator": 59,
+          "denominator": 72,
+          "source_product": "FORECASTING",
+          "source_metric": "fixture_coverage"
+        },
+        "independently_resolved_counts": {
+          "admitted_betting_comparisons": 0,
+          "forecast_rows": 59,
+          "forecast_fixture_count": 72
+        }
+      },
+      "expected": {
+        "disposition": "EXCLUDE_CONTAMINATED",
+        "failing_step": "D9",
+        "route": "rejected",
+        "aggregate_published": false
+      },
+      "exercises": [
+        "D9"
+      ],
+      "rationale": "Forecast and betting populations cannot share a numerator by coincidence."
+    },
+    {
+      "id": "R6",
+      "scope": "record",
+      "description": "Closing quote before forecast freeze",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "FINAL",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          },
+          "H5_FINAL": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T21:15:00Z",
+            "evidence_digest": "sha256:fb6fe67eca7b38e90c98313550606762dc311ec65136a30c16c4d0718c3994f9"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "POSTGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        },
+        "clv_status": "CLV_UNVERIFIED",
+        "final_score": {
+          "away": 20,
+          "home": 37
+        },
+        "settlement": "LOSS",
+        "settled_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settled_contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "closing_quote": {
+          "quote_vintage": "CLOSING",
+          "quote_observed_at_utc": "2026-11-29T11:00:00Z",
+          "quote_source": "fixture-only-book",
+          "market_line": 13.5,
+          "market_price": -110
+        }
+      },
+      "expected": {
+        "disposition": "ADMITTED_WITH_CAVEAT",
+        "route": "records",
+        "clv_status": "CLV_UNVERIFIED",
+        "clv_count": 0,
+        "realized_count": 1
+      },
+      "exercises": [
+        "D7"
+      ],
+      "rationale": "Refuse invalid CLV only; retain independently valid original-line loss.",
+      "supplied_mapping": "Rejection of CLV metric, not entire row"
+    },
+    {
+      "id": "R7",
+      "scope": "record",
+      "description": "Attempt positive CLV to activate authority",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "qualification": "NO_PICK",
+        "action_authority": "LIMITED",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        },
+        "clv_status": "CLV_PENDING",
+        "claimed_clv": 0.5,
+        "transition_request": {
+          "from": "OFF",
+          "to": "LIMITED",
+          "preregistered_n": null,
+          "clustered_ci": null,
+          "human_approval_ref": null
+        }
+      },
+      "expected": {
+        "disposition": "REJECT_AUTHORITY_TRANSITION",
+        "failing_step": "D10",
+        "route": "rejected",
+        "action_authority": "OFF"
+      },
+      "exercises": [
+        "D10"
+      ],
+      "rationale": "Positive CLV alone authorizes nothing; P0-A has no wagering transitions."
+    },
+    {
+      "id": "R8",
+      "scope": "record",
+      "description": "MLS handicap without declared law",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "MLS",
+        "event_id": "fixture-mls-event",
+        "model_id": "fixture.mls.margin.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "HANDICAP",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:f496babee44a8fb5842e802eca6ebac7c64481aeaddefd384d3d0f6a34633b37",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:a5ff65ada8e88d53103ebf89991923a44a31bb3f33c3c37695a59973b2c4db52"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:293de2a61b2932de00cbc754ed6fd2f5f4202163c3da08519d523b6fddb447e9"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:4d033acb80a2ce39ac6108022b23e32f3cdf1734ff87212bd0a3960a3ddff92e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:bc10bb21ed7033d0f7468d6de34625ac3c45937594ec8d67cafb39ead7342fd2"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:68c23dd7898e9cb0c367cade7066bf38d4515cca2eb938dd099ad31e61158d78"
+        ],
+        "forecast_ref": "sha256:897cd2190f0d7b13b1a51fd9cc616b47c3e4c087793ef4490354f2ab442aa421",
+        "margin_pmf_ref": "sha256:d3aa53d022070db5d141aa00ee4f4dd45bf5b5dfed344f9c558f35cba948a1a5",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "HANDICAP",
+          "fixture.mls.margin.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "fixture-mls-event",
+          "market": "HANDICAP",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 1.5,
+          "market_price": -110,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-fixture-mls-event-1.5"
+        },
+        "original_quote_ref": "sha256:80a082a294cc910cc222f68f8dc143d497cb02092e8be23e1a3ad880f9b16689",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.2,
+          "push": 0.0,
+          "loss": 0.8,
+          "decisive_win": 0.2
+        },
+        "clv_status": "CLV_PENDING"
+      },
+      "expected": {
+        "disposition": "UNSUPPORTED_MARKET",
+        "failing_step": "D5",
+        "route": "rejected"
+      },
+      "exercises": [
+        "D5"
+      ],
+      "rationale": "Do not assume NFL/MLS settlement compatibility."
+    },
+    {
+      "id": "R9",
+      "scope": "record",
+      "description": "Margin PMF from different model head",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:1c31780def2e8475d423c8d7353de5fffd5bbeb565389940af90bd0151e7dc6e",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        },
+        "clv_status": "CLV_PENDING"
+      },
+      "expected": {
+        "disposition": "REJECT_MODEL_ID_MISMATCH",
+        "failing_step": "D6",
+        "route": "rejected"
+      },
+      "exercises": [
+        "D6"
+      ],
+      "rationale": "Reject cross-model substitution before receipt consistency checks."
+    },
+    {
+      "id": "R10",
+      "scope": "record",
+      "description": "Forecast freeze after kickoff",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_NO_CIN",
+        "model_id": "nfl.integrated_context.qb.v1.research",
+        "product_identity": "FORECASTING",
+        "market": "MONEYLINE",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": null,
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:dca3ded60bbc3f6f1434f71c4359b5d7d7358e95293b4b93511dc467bfd2886c"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "AVAILABLE",
+        "margin_product_status": "NOT_EXECUTED",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T18:01:00Z",
+        "input_hashes": [
+          "sha256:26102b9151e3173d7bc60c54cdcd34a96c74f061be6e4138a6f7fa7195ca243f"
+        ],
+        "winner": "CIN",
+        "winner_probability": 0.7740810754827201,
+        "simulated_winner_probability": 0.7725,
+        "projected_winner_margin": null,
+        "projected_total": null,
+        "forecast_ref": "sha256:281241e4cdec950715426242221af3f312d8e4864e92a27960c661aa590fbf79",
+        "simulation_draws_ref": "sha256:eefcbf3aef1ce8c5fbaf56d908e4be7d50c221a3d57af715c076cb191d25a16e",
+        "denominator_key": [
+          "FORECASTING",
+          "MONEYLINE",
+          "nfl.integrated_context.qb.v1.research",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ]
+      },
+      "expected": {
+        "disposition": "REJECT_FORECAST_AFTER_START",
+        "failing_step": "D7",
+        "route": "rejected"
+      },
+      "exercises": [
+        "D7"
+      ],
+      "rationale": "A late timestamp cannot establish prospective output."
+    },
+    {
+      "id": "R11",
+      "scope": "manifest",
+      "description": "Invoking run asserted as consumed run without evidence",
+      "input": {
+        "execution_run_id": "fixture-delivery-001",
+        "invoking_run_id": "fixture-delivery-001",
+        "execution_attempt": 1,
+        "consumed_artifact_digests": [],
+        "resolved_source_run": null
+      },
+      "expected": {
+        "disposition": "NO_ELIGIBLE_RUN",
+        "failing_step": "M1",
+        "manifest_published": false,
+        "exit_code_nonzero": true
+      },
+      "exercises": [
+        "M1"
+      ],
+      "rationale": "Equality to invoking run does not prove execution; resolve source artifacts."
+    },
+    {
+      "id": "R12",
+      "scope": "record",
+      "description": "Illustrative Gaussian called fitted betting output",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "ILLUSTRATIVE_GAUSSIAN",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        },
+        "clv_status": "CLV_PENDING"
+      },
+      "expected": {
+        "disposition": "QUARANTINE_ILLUSTRATIVE",
+        "failing_step": "D8",
+        "route": "rejected",
+        "native_spread_count": 0
+      },
+      "exercises": [
+        "D8"
+      ],
+      "rationale": "Illustrative distribution is not verified native evidence."
+    },
+    {
+      "id": "R13",
+      "scope": "record",
+      "description": "Updated line substituted for original settled line",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "FINAL",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          },
+          "H5_FINAL": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T21:15:00Z",
+            "evidence_digest": "sha256:fb6fe67eca7b38e90c98313550606762dc311ec65136a30c16c4d0718c3994f9"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "POSTGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        },
+        "clv_status": "CLV_UNVERIFIED",
+        "final_score": {
+          "away": 20,
+          "home": 37
+        },
+        "settlement": "LOSS",
+        "settled_quote_ref": "sha256:0f26b12588ea8a40e1a9eadfb6c2e02fe63f68ebf0b84ae19c96e2aa8887fa12",
+        "settled_contract_id": "sha256:259a2716e469528fe533e9d29c4c801888d0419d1aa520142f873861fa35b5df"
+      },
+      "expected": {
+        "disposition": "REJECT_CONTRACT_MISMATCH",
+        "failing_step": "D6",
+        "route": "rejected",
+        "realized_count": 0
+      },
+      "exercises": [
+        "D6"
+      ],
+      "rationale": "Grade exact original contract; moved lines only in independent cohorts.",
+      "supplied_mapping": "Supplied D3 REJECT_PRODUCT_SHAPE specialized to REJECT_CONTRACT_MISMATCH"
+    },
+    {
+      "id": "A6",
+      "scope": "record",
+      "description": "Half-point line with zero push; margin 7 is loss mass",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8904c15a28e96c35d82ebeb4782b5273065e15b9e0132c04a95f6571568ce5df",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:f6272615ab5b791d4397f101b631600098acad948dec5c6f06a73316e82737c2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:f61cb9c1e83514d30ffb79b7a66100472fc67e6e9d02254ed88012683f079599"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:a7b24b6478f2ad488acdbb323f554a23da23068aaf684fb98839edfe54d5e660"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 6.5,
+          "market_price": -110,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-6.5"
+        },
+        "original_quote_ref": "sha256:e20d0b6bc67fb386164cd0dcb70f71ea6363be16dd91e7c6cdf6d39a77690192",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.54,
+          "push": 0.0,
+          "loss": 0.46,
+          "decisive_win": 0.54
+        },
+        "clv_status": "CLV_PENDING"
+      },
+      "expected": {
+        "disposition": "ADMITTED_WITH_CAVEAT",
+        "route": "records",
+        "clv_status": "CLV_PENDING",
+        "probabilities": {
+          "win": 0.54,
+          "push": 0.0,
+          "loss": 0.46,
+          "decisive_win": 0.54
+        },
+        "pregame_comparison_count": 1
+      },
+      "exercises": [
+        "D5",
+        "D8"
+      ],
+      "rationale": "Integer NFL scores cannot push at +6.5; zero push is correct."
+    },
+    {
+      "id": "A7",
+      "scope": "record",
+      "description": "Valid independent mean-only margin forecast",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_NO_CIN",
+        "model_id": "fixture.nfl.mean_only.v1",
+        "product_identity": "FORECASTING",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": null,
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:075a7a3cc6712d50c7798b362b29e7ef9ca4d5d3c234de0029ab409d768ce14e"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "POINT_FORECAST_ONLY",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:bf7c60818f36bf7f23882c2d1ecd056767d640753188faf781936a804ac7d452"
+        ],
+        "winner": null,
+        "winner_probability": null,
+        "simulated_winner_probability": null,
+        "projected_winner_margin": 2.5,
+        "projected_total": null,
+        "forecast_ref": "sha256:cc0997cd9ba5e5a6538b210a8c81e3a092b42e425d1a5f90f9e6e3496367109b",
+        "denominator_key": [
+          "FORECASTING",
+          "SPREAD",
+          "fixture.nfl.mean_only.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ]
+      },
+      "expected": {
+        "disposition": "ADMITTED",
+        "route": "records",
+        "rendered_projected_winner_margin": 2.5,
+        "spread_point_count": 1,
+        "native_spread_count": 0
+      },
+      "exercises": [
+        "D3",
+        "D8"
+      ],
+      "rationale": "Point forecast need not claim a distribution or betting settlement."
+    },
+    {
+      "id": "R14",
+      "scope": "record",
+      "description": "Whole-number line incorrectly zeroes true push mass",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.84,
+          "push": 0,
+          "loss": 0.16,
+          "decisive_win": 0.84
+        },
+        "clv_status": "CLV_PENDING"
+      },
+      "expected": {
+        "disposition": "REJECT_SETTLEMENT_MATH",
+        "failing_step": "D8",
+        "route": "rejected"
+      },
+      "exercises": [
+        "D8"
+      ],
+      "rationale": "Actual fitted mass at 14 is 0.10; zero-push reconstruction is invalid."
+    },
+    {
+      "id": "R15",
+      "scope": "record",
+      "description": "Half-point spread incorrectly assigns push mass",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8904c15a28e96c35d82ebeb4782b5273065e15b9e0132c04a95f6571568ce5df",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:f6272615ab5b791d4397f101b631600098acad948dec5c6f06a73316e82737c2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:f61cb9c1e83514d30ffb79b7a66100472fc67e6e9d02254ed88012683f079599"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:a7b24b6478f2ad488acdbb323f554a23da23068aaf684fb98839edfe54d5e660"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 6.5,
+          "market_price": -110,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-6.5"
+        },
+        "original_quote_ref": "sha256:e20d0b6bc67fb386164cd0dcb70f71ea6363be16dd91e7c6cdf6d39a77690192",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.54,
+          "push": 0.2,
+          "loss": 0.26,
+          "decisive_win": 0.675
+        },
+        "clv_status": "CLV_PENDING"
+      },
+      "expected": {
+        "disposition": "REJECT_SETTLEMENT_MATH",
+        "failing_step": "D8",
+        "route": "rejected"
+      },
+      "exercises": [
+        "D8"
+      ],
+      "rationale": "Adjacent key number is loss mass, not a push."
+    },
+    {
+      "id": "R16",
+      "scope": "record",
+      "description": "Forecast with missing H1 proof",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_NO_CIN",
+        "model_id": "nfl.integrated_context.qb.v1.research",
+        "product_identity": "FORECASTING",
+        "market": "MONEYLINE",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": null,
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {},
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "AVAILABLE",
+        "margin_product_status": "NOT_EXECUTED",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:26102b9151e3173d7bc60c54cdcd34a96c74f061be6e4138a6f7fa7195ca243f"
+        ],
+        "winner": "CIN",
+        "winner_probability": 0.7740810754827201,
+        "simulated_winner_probability": 0.7725,
+        "projected_winner_margin": null,
+        "projected_total": null,
+        "forecast_ref": "sha256:281241e4cdec950715426242221af3f312d8e4864e92a27960c661aa590fbf79",
+        "simulation_draws_ref": "sha256:eefcbf3aef1ce8c5fbaf56d908e4be7d50c221a3d57af715c076cb191d25a16e",
+        "denominator_key": [
+          "FORECASTING",
+          "MONEYLINE",
+          "nfl.integrated_context.qb.v1.research",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ]
+      },
+      "expected": {
+        "disposition": "REJECT_GATE_UNVERIFIED",
+        "failing_step": "D4",
+        "route": "rejected",
+        "numeric_winner_count": 0
+      },
+      "exercises": [
+        "D4"
+      ],
+      "rationale": "No self-asserted verified flag can replace resolvable H1 receipt."
+    },
+    {
+      "id": "R17",
+      "scope": "manifest",
+      "description": "Manifest count reconciliation mismatch",
+      "input": {
+        "execution_run_id": "46257235969",
+        "execution_attempt": 1,
+        "resolved_source_run": {
+          "run_id": "46257235969",
+          "run_attempt": 1,
+          "fixture_only": true
+        },
+        "consumed_artifact_digests": [
+          "sha256:fd2c2c56be3141321b979dae5c5d3af6957f8225481601ebba6e195c43c5c60f"
+        ],
+        "record_count": 2,
+        "admitted_count": 1,
+        "rejected_count": 0
+      },
+      "expected": {
+        "disposition": "MANIFEST_INCONSISTENT",
+        "failing_step": "M2",
+        "manifest_published": false,
+        "exit_code_nonzero": true
+      },
+      "exercises": [
+        "M2"
+      ],
+      "rationale": "Counts must reconcile before publish.",
+      "test_context": {
+        "operation": "mutate_prepared_manifest",
+        "source_run_fixture_valid": true,
+        "mutation": "record_count_mismatch",
+        "start_from_valid_writer_output": true
+      }
+    },
+    {
+      "id": "R18",
+      "scope": "manifest",
+      "description": "Admission receipt digest fails readback",
+      "input": {
+        "execution_run_id": "46257235969",
+        "execution_attempt": 1,
+        "resolved_source_run": {
+          "run_id": "46257235969",
+          "run_attempt": 1,
+          "fixture_only": true
+        },
+        "consumed_artifact_digests": [
+          "sha256:fd2c2c56be3141321b979dae5c5d3af6957f8225481601ebba6e195c43c5c60f"
+        ],
+        "record_count": 1,
+        "admitted_count": 1,
+        "rejected_count": 0,
+        "records": [
+          {
+            "record_id": "test-001",
+            "admission_receipt_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "record": {
+              "schema_version": "sports.card_product_record.v2.draft",
+              "record_id": "test-001",
+              "league": "NFL",
+              "event_id": "2026_12_NO_CIN",
+              "model_id": "nfl.integrated_context.qb.v1.research",
+              "product_identity": "FORECASTING",
+              "market": "MONEYLINE",
+              "event_start_utc": "2026-11-29T18:00:00Z",
+              "event_finality": "SCHEDULED",
+              "cohort_id": "fixture-only-cohort",
+              "evaluation_window_id": "fixture-only-2026-11-29",
+              "contract_id": null,
+              "qualification": "NO_PICK",
+              "action_authority": "OFF",
+              "gate_receipts": {
+                "H1": {
+                  "status": "PASS",
+                  "at_utc": "2026-11-29T11:43:00Z",
+                  "evidence_digest": "sha256:dca3ded60bbc3f6f1434f71c4359b5d7d7358e95293b4b93511dc467bfd2886c"
+                }
+              },
+              "record_kind": "NUMERICAL",
+              "claim_stage": "PREGAME",
+              "winner_product_status": "AVAILABLE",
+              "margin_product_status": "NOT_EXECUTED",
+              "total_product_status": "NOT_EXECUTED",
+              "current_context_coverage": "REDUCED",
+              "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+              "input_hashes": [
+                "sha256:26102b9151e3173d7bc60c54cdcd34a96c74f061be6e4138a6f7fa7195ca243f"
+              ],
+              "winner": "CIN",
+              "winner_probability": 0.7740810754827201,
+              "simulated_winner_probability": 0.7725,
+              "projected_winner_margin": null,
+              "projected_total": null,
+              "forecast_ref": "sha256:281241e4cdec950715426242221af3f312d8e4864e92a27960c661aa590fbf79",
+              "simulation_draws_ref": "sha256:eefcbf3aef1ce8c5fbaf56d908e4be7d50c221a3d57af715c076cb191d25a16e",
+              "denominator_key": [
+                "FORECASTING",
+                "MONEYLINE",
+                "nfl.integrated_context.qb.v1.research",
+                "fixture-only-cohort",
+                "fixture-only-2026-11-29"
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "MANIFEST_RECEIPT_INVALID",
+        "failing_step": "M3",
+        "manifest_published": false,
+        "exit_code_nonzero": true
+      },
+      "exercises": [
+        "M3"
+      ],
+      "rationale": "Do not publish unverifiable admitted records.",
+      "test_context": {
+        "operation": "mutate_prepared_manifest",
+        "source_run_fixture_valid": true,
+        "mutation": "admission_receipt_digest_tamper",
+        "start_from_valid_writer_output": true
+      }
+    },
+    {
+      "id": "R19",
+      "scope": "record",
+      "description": "Post-start quote submitted as pregame",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:b599adc5f6a715ba8580d9160c1ffa50a3e5b24428b578560f3c811bfc6e56bd",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T18:01:00Z",
+            "evidence_digest": "sha256:f7712371e891ceeb52d70d482f78136a31372c6d9756c38e15694f2d6dfcadc1"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T18:01:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:66b5ff24506556327a6ade959e7d1ebb08df8c65a12bcde58717e31af8327970",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        },
+        "clv_status": "CLV_PENDING"
+      },
+      "expected": {
+        "disposition": "REJECT_QUOTE_AFTER_START",
+        "failing_step": "D7",
+        "route": "rejected"
+      },
+      "exercises": [
+        "D7"
+      ],
+      "rationale": "Original quote must precede actual verified start."
+    },
+    {
+      "id": "R20",
+      "scope": "manifest",
+      "description": "Duplicate logical betting observation with a different record ID",
+      "input": {
+        "records": [
+          {
+            "schema_version": "sports.card_product_record.v2.draft",
+            "record_id": "test-001",
+            "league": "NFL",
+            "event_id": "2026_12_TEN_JAX",
+            "model_id": "fixture.nfl.margin.empirical.v1",
+            "product_identity": "BETTING_EVALUATION",
+            "market": "SPREAD",
+            "event_start_utc": "2026-11-29T18:00:00Z",
+            "event_finality": "SCHEDULED",
+            "cohort_id": "fixture-only-cohort",
+            "evaluation_window_id": "fixture-only-2026-11-29",
+            "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+            "qualification": "NO_PICK",
+            "action_authority": "OFF",
+            "gate_receipts": {
+              "H1": {
+                "status": "PASS",
+                "at_utc": "2026-11-29T11:43:00Z",
+                "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+              },
+              "H2": {
+                "status": "PASS",
+                "at_utc": "2026-11-29T17:00:00Z",
+                "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+              },
+              "H3": {
+                "status": "PASS",
+                "at_utc": "2026-11-29T17:00:00Z",
+                "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+              },
+              "H4": {
+                "status": "PASS",
+                "at_utc": "2026-11-29T17:00:00Z",
+                "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+              }
+            },
+            "record_kind": "NUMERICAL",
+            "claim_stage": "PREGAME",
+            "winner_product_status": "NOT_EXECUTED",
+            "margin_product_status": "AVAILABLE",
+            "total_product_status": "NOT_EXECUTED",
+            "current_context_coverage": "REDUCED",
+            "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+            "input_hashes": [
+              "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+            ],
+            "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+            "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+            "distribution_source": "FITTED_NATIVE_FIXTURE",
+            "denominator_key": [
+              "BETTING_EVALUATION",
+              "SPREAD",
+              "fixture.nfl.margin.empirical.v1",
+              "fixture-only-cohort",
+              "fixture-only-2026-11-29"
+            ],
+            "quote": {
+              "event_id": "2026_12_TEN_JAX",
+              "market": "SPREAD",
+              "period": "FULL_GAME",
+              "settlement_scope": "INCLUDING_OT",
+              "side": "AWAY",
+              "market_line": 14,
+              "market_price": -111,
+              "quote_source": "fixture-only-book",
+              "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+              "quote_vintage": "PRE_CLOSE",
+              "quote_status": "AUTHENTIC_EXACT",
+              "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+            },
+            "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+            "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+            "settlement_law_version": "1",
+            "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+            "probabilities": {
+              "win": 0.74,
+              "push": 0.1,
+              "loss": 0.16,
+              "decisive_win": 0.8222222222222222
+            },
+            "clv_status": "CLV_PENDING"
+          },
+          {
+            "schema_version": "sports.card_product_record.v2.draft",
+            "record_id": "test-002",
+            "league": "NFL",
+            "event_id": "2026_12_TEN_JAX",
+            "model_id": "fixture.nfl.margin.empirical.v1",
+            "product_identity": "BETTING_EVALUATION",
+            "market": "SPREAD",
+            "event_start_utc": "2026-11-29T18:00:00Z",
+            "event_finality": "SCHEDULED",
+            "cohort_id": "fixture-only-cohort",
+            "evaluation_window_id": "fixture-only-2026-11-29",
+            "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+            "qualification": "NO_PICK",
+            "action_authority": "OFF",
+            "gate_receipts": {
+              "H1": {
+                "status": "PASS",
+                "at_utc": "2026-11-29T11:43:00Z",
+                "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+              },
+              "H2": {
+                "status": "PASS",
+                "at_utc": "2026-11-29T17:00:00Z",
+                "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+              },
+              "H3": {
+                "status": "PASS",
+                "at_utc": "2026-11-29T17:00:00Z",
+                "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+              },
+              "H4": {
+                "status": "PASS",
+                "at_utc": "2026-11-29T17:00:00Z",
+                "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+              }
+            },
+            "record_kind": "NUMERICAL",
+            "claim_stage": "PREGAME",
+            "winner_product_status": "NOT_EXECUTED",
+            "margin_product_status": "AVAILABLE",
+            "total_product_status": "NOT_EXECUTED",
+            "current_context_coverage": "REDUCED",
+            "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+            "input_hashes": [
+              "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+            ],
+            "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+            "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+            "distribution_source": "FITTED_NATIVE_FIXTURE",
+            "denominator_key": [
+              "BETTING_EVALUATION",
+              "SPREAD",
+              "fixture.nfl.margin.empirical.v1",
+              "fixture-only-cohort",
+              "fixture-only-2026-11-29"
+            ],
+            "quote": {
+              "event_id": "2026_12_TEN_JAX",
+              "market": "SPREAD",
+              "period": "FULL_GAME",
+              "settlement_scope": "INCLUDING_OT",
+              "side": "AWAY",
+              "market_line": 14,
+              "market_price": -111,
+              "quote_source": "fixture-only-book",
+              "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+              "quote_vintage": "PRE_CLOSE",
+              "quote_status": "AUTHENTIC_EXACT",
+              "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+            },
+            "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+            "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+            "settlement_law_version": "1",
+            "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+            "probabilities": {
+              "win": 0.74,
+              "push": 0.1,
+              "loss": 0.16,
+              "decisive_win": 0.8222222222222222
+            },
+            "clv_status": "CLV_PENDING"
+          }
+        ],
+        "expected_census": [
+          {
+            "event_id": "2026_12_TEN_JAX",
+            "denominator_key": [
+              "BETTING_EVALUATION",
+              "SPREAD",
+              "fixture.nfl.margin.empirical.v1",
+              "fixture-only-cohort",
+              "fixture-only-2026-11-29"
+            ],
+            "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "DUPLICATE_OBSERVATION",
+        "failing_step": "M2",
+        "manifest_published": false,
+        "exit_code_nonzero": true
+      },
+      "exercises": [
+        "M2",
+        "D9"
+      ],
+      "rationale": "Changing record ID cannot multiply evidence or denominator.",
+      "test_context": {
+        "operation": "duplicate_logical_key",
+        "source_run_fixture_valid": true
+      }
+    },
+    {
+      "id": "A8",
+      "scope": "historical_replay",
+      "description": "Archive count and hash reconciliation",
+      "input": {
+        "historical_artifact": {
+          "csv": {
+            "filename": "2026-11-29-verified-pregame-card.csv",
+            "sha256": "7664a019fac5501fb5d9d137189359de82f3762e669b7330df834dbf7a5154c5",
+            "rows": 72
+          },
+          "archive": {
+            "filename": "2026-11-29-original-review-artifact.zip",
+            "sha256": "4336369deeecafb68a83547eab6435a47e9137c347868940e83fcfcec19bae85",
+            "manifest_files_verified": 9,
+            "file_digests": {
+              "board.csv": "7664a019fac5501fb5d9d137189359de82f3762e669b7330df834dbf7a5154c5",
+              "board.html": "bf87bf9895bbc38367f97b3d289afdabffc1df637e53e74cbdc4cad7c5f23b91",
+              "board.json": "a7b46c8b101824f1176fafda713d7b5a84d1e8fbc74d97875422a3254ee3f3f2",
+              "native/cbb/card.json": "3514bf5db48145bf71c800e70678d701f10fd4b9a82c87845c59a64616934ff3",
+              "native/cfb/diagnostic_card.json": "85b83065d9e5686f78b2a7d373df30b75fb027be6fa718e84c1aca1a42edc5b2",
+              "native/nba/diagnostic_card.json": "ac486cc8364d27179b0931655af5aeb44ec45ccc2e0dc7ef977d5db0e3b769f7",
+              "native/nfl/diagnostic_card.json": "94557b67c41136601ccc85a31c621723d9daba3e3500ffca57514361f1118e18",
+              "native/nhl/diagnostic_card.json": "a908de834df57021e9149b96a9c91cffd1eec6649e12f452e67c952c033cc4e5",
+              "report.json": "3a03753a3b79650a234cffefb17e3c03a1451b43e9c3082b650555fc5e41f6d6"
+            }
+          },
+          "receipt": {
+            "filename": "2026-11-29-review-execution-receipt.json",
+            "sha256": "28f357e7637ecfa9c2c3bb3734182bd8ecf083400aa01b6b2a36ca6ffef56bf8"
+          },
+          "observed_counts": {
+            "forecast_rows": 59,
+            "unavailable_rows": 13,
+            "nfl_winner_rows": 10,
+            "nfl_margin_rows": 0,
+            "nfl_total_rows": 0,
+            "authenticated_comparisons": 0,
+            "no_pick_rows": 72
+          },
+          "scope_note": "Historical artifact counts only. Legacy CSV lacks the proposed v2 receipt schema. Replay does not prove newly implemented H1–H5 gates or create canonical registrations."
+        },
+        "required_mode": "LEGACY_COUNT_REPLAY_ONLY"
+      },
+      "expected": {
+        "disposition": "HISTORICAL_REPLAY_VERIFIED",
+        "manifest_files_verified": 9,
+        "forecast_fixture_numerator": 59,
+        "forecast_fixture_denominator": 72,
+        "nfl_winner_count": 10,
+        "nfl_expected_spread": 10,
+        "nfl_native_spread_count": 0,
+        "nfl_native_total_count": 0,
+        "authenticated_comparison_count": 0,
+        "card_status": "PARTIAL",
+        "new_canonical_registrations": 0
+      },
+      "exercises": [
+        "D9",
+        "M3"
+      ],
+      "rationale": "All correct original forecast rows are counted without pretending legacy bytes contain new schema receipts."
+    },
+    {
+      "id": "A9",
+      "scope": "manifest",
+      "description": "Valid consumed producer run differs from delivery invocation",
+      "input": {
+        "execution_run_id": "fixture-producer-001",
+        "invoking_run_id": "fixture-delivery-001",
+        "execution_attempt": 1,
+        "consumed_artifact_digests": [
+          "sha256:d57e01c1d16531fee7f69aff067dc72d1374846e9d5c67deef01b8058c2564ee"
+        ],
+        "source_run_evidence_ref": "sha256:0b1cea05572b84e9ed4e89758ee18afca5563f606e7de99560a3aaf6189760a1",
+        "records": [
+          {
+            "schema_version": "sports.card_product_record.v2.draft",
+            "record_id": "test-001",
+            "league": "NFL",
+            "event_id": "2026_12_NO_CIN",
+            "model_id": "nfl.integrated_context.qb.v1.research",
+            "product_identity": "FORECASTING",
+            "market": "MONEYLINE",
+            "event_start_utc": "2026-11-29T18:00:00Z",
+            "event_finality": "SCHEDULED",
+            "cohort_id": "fixture-only-cohort",
+            "evaluation_window_id": "fixture-only-2026-11-29",
+            "contract_id": null,
+            "qualification": "NO_PICK",
+            "action_authority": "OFF",
+            "gate_receipts": {
+              "H1": {
+                "status": "PASS",
+                "at_utc": "2026-11-29T11:43:00Z",
+                "evidence_digest": "sha256:dca3ded60bbc3f6f1434f71c4359b5d7d7358e95293b4b93511dc467bfd2886c"
+              }
+            },
+            "record_kind": "NUMERICAL",
+            "claim_stage": "PREGAME",
+            "winner_product_status": "AVAILABLE",
+            "margin_product_status": "NOT_EXECUTED",
+            "total_product_status": "NOT_EXECUTED",
+            "current_context_coverage": "REDUCED",
+            "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+            "input_hashes": [
+              "sha256:26102b9151e3173d7bc60c54cdcd34a96c74f061be6e4138a6f7fa7195ca243f"
+            ],
+            "winner": "CIN",
+            "winner_probability": 0.7740810754827201,
+            "simulated_winner_probability": 0.7725,
+            "projected_winner_margin": null,
+            "projected_total": null,
+            "forecast_ref": "sha256:281241e4cdec950715426242221af3f312d8e4864e92a27960c661aa590fbf79",
+            "simulation_draws_ref": "sha256:eefcbf3aef1ce8c5fbaf56d908e4be7d50c221a3d57af715c076cb191d25a16e",
+            "denominator_key": [
+              "FORECASTING",
+              "MONEYLINE",
+              "nfl.integrated_context.qb.v1.research",
+              "fixture-only-cohort",
+              "fixture-only-2026-11-29"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "MANIFEST_PUBLISHED",
+        "manifest_published": true,
+        "record_count": 1,
+        "admitted_count": 1,
+        "rejected_count": 0,
+        "execution_run_id": "fixture-producer-001",
+        "action_authority": "OFF"
+      },
+      "exercises": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "rationale": "Valid actual producer lineage can be admitted without equating producer and delivery clocks."
+    },
+    {
+      "id": "A10",
+      "scope": "record",
+      "description": "Authenticated original-line win and separately verified closing quote",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "FINAL",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8904c15a28e96c35d82ebeb4782b5273065e15b9e0132c04a95f6571568ce5df",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:f6272615ab5b791d4397f101b631600098acad948dec5c6f06a73316e82737c2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:f61cb9c1e83514d30ffb79b7a66100472fc67e6e9d02254ed88012683f079599"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:a7b24b6478f2ad488acdbb323f554a23da23068aaf684fb98839edfe54d5e660"
+          },
+          "H5_FINAL": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T21:15:00Z",
+            "evidence_digest": "sha256:34a24353ed8023ba100d77b15596841667dd12cea31282c1c7fa4207bcc0b4a0"
+          },
+          "H5_CLOSE": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:59:00Z",
+            "evidence_digest": "sha256:085205c43bd64618aefe2f9942480fa6c85a8333f1273c3bd9aea4a3744e7870"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "POSTGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 6.5,
+          "market_price": -110,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-6.5"
+        },
+        "original_quote_ref": "sha256:e20d0b6bc67fb386164cd0dcb70f71ea6363be16dd91e7c6cdf6d39a77690192",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.54,
+          "push": 0.0,
+          "loss": 0.46,
+          "decisive_win": 0.54
+        },
+        "clv_status": "CLV_VERIFIED",
+        "final_score": {
+          "away": 20,
+          "home": 23
+        },
+        "settlement": "WIN",
+        "settled_quote_ref": "sha256:e20d0b6bc67fb386164cd0dcb70f71ea6363be16dd91e7c6cdf6d39a77690192",
+        "settled_contract_id": "sha256:8904c15a28e96c35d82ebeb4782b5273065e15b9e0132c04a95f6571568ce5df",
+        "closing_quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 6,
+          "market_price": -110,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:59:00Z",
+          "quote_vintage": "CLOSING",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-close-exact"
+        },
+        "closing_quote_ref": "sha256:cd682eb5543f321b64f4b8cf04579a6c4f893f467aaddee49c65f3773240ab23",
+        "clv_points": 0.5
+      },
+      "expected": {
+        "disposition": "ADMITTED",
+        "route": "records",
+        "settlement": "WIN",
+        "decisive_count": 1,
+        "clv_status": "CLV_VERIFIED",
+        "clv_count": 1,
+        "clv_points": 0.5,
+        "action_authority": "OFF"
+      },
+      "exercises": [
+        "D4",
+        "D7",
+        "D9",
+        "D10"
+      ],
+      "rationale": "Authentic closing comparison may be admitted without changing action authority. Price-adjusted CLV needs its own validated method."
+    },
+    {
+      "id": "R21",
+      "scope": "record",
+      "description": "Unsupported record schema",
+      "input": {
+        "schema_version": "unsupported.schema.v99",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_NO_CIN",
+        "model_id": "nfl.integrated_context.qb.v1.research",
+        "product_identity": "FORECASTING",
+        "market": "MONEYLINE",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": null,
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:dca3ded60bbc3f6f1434f71c4359b5d7d7358e95293b4b93511dc467bfd2886c"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "AVAILABLE",
+        "margin_product_status": "NOT_EXECUTED",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:26102b9151e3173d7bc60c54cdcd34a96c74f061be6e4138a6f7fa7195ca243f"
+        ],
+        "winner": "CIN",
+        "winner_probability": 0.7740810754827201,
+        "simulated_winner_probability": 0.7725,
+        "projected_winner_margin": null,
+        "projected_total": null,
+        "forecast_ref": "sha256:281241e4cdec950715426242221af3f312d8e4864e92a27960c661aa590fbf79",
+        "simulation_draws_ref": "sha256:eefcbf3aef1ce8c5fbaf56d908e4be7d50c221a3d57af715c076cb191d25a16e",
+        "denominator_key": [
+          "FORECASTING",
+          "MONEYLINE",
+          "nfl.integrated_context.qb.v1.research",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ]
+      },
+      "expected": {
+        "disposition": "REJECT_SCHEMA_VERSION",
+        "failing_step": "D1",
+        "route": "rejected"
+      },
+      "exercises": [
+        "D1"
+      ],
+      "rationale": "Unknown schema cannot be coerced to a supported version."
+    },
+    {
+      "id": "R22",
+      "scope": "record",
+      "description": "Invalid league enum",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "UNKNOWN_LEAGUE",
+        "event_id": "2026_12_NO_CIN",
+        "model_id": "nfl.integrated_context.qb.v1.research",
+        "product_identity": "FORECASTING",
+        "market": "MONEYLINE",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": null,
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:dca3ded60bbc3f6f1434f71c4359b5d7d7358e95293b4b93511dc467bfd2886c"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "AVAILABLE",
+        "margin_product_status": "NOT_EXECUTED",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:26102b9151e3173d7bc60c54cdcd34a96c74f061be6e4138a6f7fa7195ca243f"
+        ],
+        "winner": "CIN",
+        "winner_probability": 0.7740810754827201,
+        "simulated_winner_probability": 0.7725,
+        "projected_winner_margin": null,
+        "projected_total": null,
+        "forecast_ref": "sha256:281241e4cdec950715426242221af3f312d8e4864e92a27960c661aa590fbf79",
+        "simulation_draws_ref": "sha256:eefcbf3aef1ce8c5fbaf56d908e4be7d50c221a3d57af715c076cb191d25a16e",
+        "denominator_key": [
+          "FORECASTING",
+          "MONEYLINE",
+          "nfl.integrated_context.qb.v1.research",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ]
+      },
+      "expected": {
+        "disposition": "REJECT_BAD_ENUM",
+        "failing_step": "D1",
+        "route": "rejected"
+      },
+      "exercises": [
+        "D1"
+      ],
+      "rationale": "Closed-set league identity is validated."
+    },
+    {
+      "id": "R23",
+      "scope": "record",
+      "description": "Self-asserted quote PASS without resolvable evidence",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "BETTING_EVALUATION",
+          "SPREAD",
+          "fixture.nfl.margin.empirical.v1",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        },
+        "clv_status": "CLV_PENDING"
+      },
+      "expected": {
+        "disposition": "REJECT_GATE_UNVERIFIED",
+        "failing_step": "D4",
+        "route": "rejected"
+      },
+      "exercises": [
+        "D4"
+      ],
+      "rationale": "Hash-shaped receipt and PASS string alone do not authenticate a quote."
+    },
+    {
+      "id": "R24",
+      "scope": "record",
+      "description": "Incorrect supplied denominator key despite valid identity",
+      "input": {
+        "schema_version": "sports.card_product_record.v2.draft",
+        "record_id": "test-001",
+        "league": "NFL",
+        "event_id": "2026_12_TEN_JAX",
+        "model_id": "fixture.nfl.margin.empirical.v1",
+        "product_identity": "BETTING_EVALUATION",
+        "market": "SPREAD",
+        "event_start_utc": "2026-11-29T18:00:00Z",
+        "event_finality": "SCHEDULED",
+        "cohort_id": "fixture-only-cohort",
+        "evaluation_window_id": "fixture-only-2026-11-29",
+        "contract_id": "sha256:8f8f696494d77a80d5c1324bb7abcb17ed6d8371d7829773172c6b3d3a438d5c",
+        "qualification": "NO_PICK",
+        "action_authority": "OFF",
+        "gate_receipts": {
+          "H1": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T11:43:00Z",
+            "evidence_digest": "sha256:f29ff1fda010147b772e1816fb5efeeeef5b3d638ab1b0821eeb7852b59afea2"
+          },
+          "H2": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:defa2d3d0e1ae9d2bdd6509449227280e55a8846365d09c729e1aaa1349a56d2"
+          },
+          "H3": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:7214830dfacbd71d18bc22784f3fe19a175c25354dc1b48803f73d11e013636e"
+          },
+          "H4": {
+            "status": "PASS",
+            "at_utc": "2026-11-29T17:00:00Z",
+            "evidence_digest": "sha256:98a08e4c826ec1f29a799fb199b0cd5bf5fe8ab3298e40317a734d184d64d5ae"
+          }
+        },
+        "record_kind": "NUMERICAL",
+        "claim_stage": "PREGAME",
+        "winner_product_status": "NOT_EXECUTED",
+        "margin_product_status": "AVAILABLE",
+        "total_product_status": "NOT_EXECUTED",
+        "current_context_coverage": "REDUCED",
+        "forecast_frozen_at_utc": "2026-11-29T11:43:00Z",
+        "input_hashes": [
+          "sha256:30e9626d05ac5c3a61de0003c83e82077f9a44ac801bde0e823afb2a94b2b844"
+        ],
+        "forecast_ref": "sha256:26dbb1622ad32b6074eb382dfecb503380e6b287a82b7e09a5845df5f3aecdc9",
+        "margin_pmf_ref": "sha256:b24c1f114460d57c896c644d0d81cfdd2f1d1873a379ef4bcee7ea49d272e59f",
+        "distribution_source": "FITTED_NATIVE_FIXTURE",
+        "denominator_key": [
+          "FORECASTING",
+          "MONEYLINE",
+          "nfl.integrated_context.qb.v1.research",
+          "fixture-only-cohort",
+          "fixture-only-2026-11-29"
+        ],
+        "quote": {
+          "event_id": "2026_12_TEN_JAX",
+          "market": "SPREAD",
+          "period": "FULL_GAME",
+          "settlement_scope": "INCLUDING_OT",
+          "side": "AWAY",
+          "market_line": 14,
+          "market_price": -111,
+          "quote_source": "fixture-only-book",
+          "quote_observed_at_utc": "2026-11-29T17:00:00Z",
+          "quote_vintage": "PRE_CLOSE",
+          "quote_status": "AUTHENTIC_EXACT",
+          "provider_quote_id": "fixture-original-2026_12_TEN_JAX-14"
+        },
+        "original_quote_ref": "sha256:7f576c118aa2087c834bd224d6d0a42049b4ced8fa510722c16bff0fb5966a28",
+        "settlement_law_id": "fixture.nfl.spread.full_game.ot.v1",
+        "settlement_law_version": "1",
+        "settlement_law_registry_ref": "sha256:295eee8eacd3f86fe63b400d5c361f3cc3e60e2ef8323f5f962f1004c99964a6",
+        "probabilities": {
+          "win": 0.74,
+          "push": 0.1,
+          "loss": 0.16,
+          "decisive_win": 0.8222222222222222
+        },
+        "clv_status": "CLV_PENDING"
+      },
+      "expected": {
+        "disposition": "EXCLUDE_CONTAMINATED",
+        "failing_step": "D9",
+        "route": "rejected"
+      },
+      "exercises": [
+        "D9"
+      ],
+      "rationale": "Denominator key is recomputed; a caller cannot override it."
+    }
+  ]
+}

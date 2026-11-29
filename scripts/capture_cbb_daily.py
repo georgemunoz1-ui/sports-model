@@ -93,6 +93,8 @@ REVIEWED_NCAA_ALIASES = {
     "331": ("Eastern Wash.", "eastern-wash"),
     "2400": ("Mississippi Val.", "mississippi-val"),
     "2599": ("St. John's (NY)", "st-johns-ny"),
+    "2115": ("Central Conn. St.", "central-conn-st"),
+    "2717": ("Western Caro.", "western-caro"),
 }
 TIP_TOLERANCE_SECONDS = 60
 

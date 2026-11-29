@@ -1,0 +1,240 @@
+{
+  "archive_sha256": "459ab1a6b6803412cd9d6e37088c96033b08319b595d9f13f6686c798a13c739",
+  "artifact_id": 15308278942,
+  "coverage_sha256": "96d0888f58dd0cbcef214c66f57ae399b270ce026341b2f815f7cd6a146c8082",
+  "description": "Unmodified identity/tip/venue/status field projections of two actual event and contest records from immutable retained raw responses. Original whole-response hashes and retrieval receipts are retained below; this JSON projection is not the original whole-response byte stream.",
+  "identity_review_urls": [
+    "https://fairfieldstags.com/sports/mens-basketball/schedule",
+    "https://necsports.com/schedule.aspx?schedule=9914",
+    "https://catamountsports.com/news/2026/11/28/mens-basketball-catamounts-meet-the-49ers-in-charlotte-sunday.aspx"
+  ],
+  "parent_code_sha": "fd0634c324c720362e77b9be4042c34e0c730bdb",
+  "review_scope": "Two exact ESPN-ID-to-NCAA-short/SEO aliases only; no event-specific admission, venue/time override, model change, or new forecast.",
+  "reviewed_rows": [
+    {
+      "espn_event": {
+        "competitions": [
+          {
+            "competitors": [
+              {
+                "homeAway": "home",
+                "id": "2217",
+                "score": "0",
+                "team": {
+                  "abbreviation": "FAIR",
+                  "displayName": "Fairfield Stags",
+                  "id": "2217",
+                  "location": "Fairfield",
+                  "shortDisplayName": "Fairfield"
+                }
+              },
+              {
+                "homeAway": "away",
+                "id": "2115",
+                "score": "0",
+                "team": {
+                  "abbreviation": "CCSU",
+                  "displayName": "Central Connecticut Blue Devils",
+                  "id": "2115",
+                  "location": "Central Connecticut",
+                  "shortDisplayName": "C Connecticut"
+                }
+              }
+            ],
+            "date": "2026-11-29T19:00Z",
+            "id": "401924764",
+            "neutralSite": false,
+            "status": {
+              "clock": 0.0,
+              "displayClock": "0:00",
+              "period": 0,
+              "type": {
+                "completed": false,
+                "description": "Scheduled",
+                "detail": "Sun, November 29th at 2:00 PM EST",
+                "id": "1",
+                "name": "STATUS_SCHEDULED",
+                "shortDetail": "11/29 - 2:00 PM EST",
+                "state": "pre"
+              }
+            },
+            "venue": {
+              "address": {
+                "city": "Fairfield",
+                "state": "CT"
+              },
+              "fullName": "Leo D. Mahoney Arena",
+              "id": "7413",
+              "indoor": true
+            }
+          }
+        ],
+        "date": "2026-11-29T19:00Z",
+        "id": "401924764",
+        "season": {
+          "slug": "regular-season",
+          "type": 2,
+          "year": 2027
+        }
+      },
+      "espn_source": {
+        "file": "raw/482f1d2aa3739c63ecd2404e7b25a2be712d926b19d52ee1ef12e05083b76787.json",
+        "retrieved_at_utc": "2026-11-29T11:28:34.770832Z",
+        "sha256": "482f1d2aa3739c63ecd2404e7b25a2be712d926b19d52ee1ef12e05083b76787",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261129&limit=1000&groups=50"
+      },
+      "espn_team_id": "2115",
+      "event_id": "CBB:401924764",
+      "ncaa_contest": {
+        "contestId": 6656308,
+        "gameState": "P",
+        "hasStartTime": true,
+        "sportUrl": "basketball-men",
+        "startTimeEpoch": 1795978800,
+        "tba": false,
+        "teams": [
+          {
+            "isHome": true,
+            "name6Char": "FAIR",
+            "name8Char": "",
+            "nameShort": "Fairfield",
+            "score": null,
+            "seoname": "fairfield"
+          },
+          {
+            "isHome": false,
+            "name6Char": "C CONN",
+            "name8Char": "",
+            "nameShort": "Central Conn. St.",
+            "score": null,
+            "seoname": "central-conn-st"
+          }
+        ]
+      },
+      "ncaa_source": {
+        "file": "raw/51f8d7ef60d6a94224c2e22b3cd450cff69d1c1db8e75042597b93e8e4d9ae71.json",
+        "retrieved_at_utc": "2026-11-29T11:28:34.920297Z",
+        "sha256": "51f8d7ef60d6a94224c2e22b3cd450cff69d1c1db8e75042597b93e8e4d9ae71",
+        "url": "https://sdataprod.ncaa.com/?extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%224bcb5e6432fa9da365c0c19af01b1f9015cc7eb5c21e7af2dba308784a166df7%22%7D%7D&variables=%7B%22sportCode%22%3A%22MBB%22%2C%22division%22%3A1%2C%22seasonYear%22%3A2026%2C%22contestDate%22%3A%222026%2F11%2F29%22%7D"
+      },
+      "reviewed_ncaa_alias": [
+        "Central Conn. St.",
+        "central-conn-st"
+      ]
+    },
+    {
+      "espn_event": {
+        "competitions": [
+          {
+            "competitors": [
+              {
+                "homeAway": "home",
+                "id": "2429",
+                "score": "0",
+                "team": {
+                  "abbreviation": "CLT",
+                  "displayName": "Charlotte 49ers",
+                  "id": "2429",
+                  "location": "Charlotte",
+                  "shortDisplayName": "Charlotte"
+                }
+              },
+              {
+                "homeAway": "away",
+                "id": "2717",
+                "score": "0",
+                "team": {
+                  "abbreviation": "WCU",
+                  "displayName": "Western Carolina Catamounts",
+                  "id": "2717",
+                  "location": "Western Carolina",
+                  "shortDisplayName": "W Carolina"
+                }
+              }
+            ],
+            "date": "2026-11-29T20:00Z",
+            "id": "401925821",
+            "neutralSite": false,
+            "status": {
+              "clock": 0.0,
+              "displayClock": "0:00",
+              "period": 0,
+              "type": {
+                "completed": false,
+                "description": "Scheduled",
+                "detail": "Sun, November 29th at 3:00 PM EST",
+                "id": "1",
+                "name": "STATUS_SCHEDULED",
+                "shortDetail": "11/29 - 3:00 PM EST",
+                "state": "pre"
+              }
+            },
+            "venue": {
+              "address": {
+                "city": "Charlotte",
+                "state": "NC"
+              },
+              "fullName": "Halton Arena",
+              "id": "239",
+              "indoor": true
+            }
+          }
+        ],
+        "date": "2026-11-29T20:00Z",
+        "id": "401925821",
+        "season": {
+          "slug": "regular-season",
+          "type": 2,
+          "year": 2027
+        }
+      },
+      "espn_source": {
+        "file": "raw/482f1d2aa3739c63ecd2404e7b25a2be712d926b19d52ee1ef12e05083b76787.json",
+        "retrieved_at_utc": "2026-11-29T11:28:34.770832Z",
+        "sha256": "482f1d2aa3739c63ecd2404e7b25a2be712d926b19d52ee1ef12e05083b76787",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261129&limit=1000&groups=50"
+      },
+      "espn_team_id": "2717",
+      "event_id": "CBB:401925821",
+      "ncaa_contest": {
+        "contestId": 6649544,
+        "gameState": "P",
+        "hasStartTime": true,
+        "sportUrl": "basketball-men",
+        "startTimeEpoch": 1795982400,
+        "tba": false,
+        "teams": [
+          {
+            "isHome": true,
+            "name6Char": "CHAR",
+            "name8Char": "",
+            "nameShort": "Charlotte",
+            "score": null,
+            "seoname": "charlotte"
+          },
+          {
+            "isHome": false,
+            "name6Char": "W CAR",
+            "name8Char": "",
+            "nameShort": "Western Caro.",
+            "score": null,
+            "seoname": "western-caro"
+          }
+        ]
+      },
+      "ncaa_source": {
+        "file": "raw/51f8d7ef60d6a94224c2e22b3cd450cff69d1c1db8e75042597b93e8e4d9ae71.json",
+        "retrieved_at_utc": "2026-11-29T11:28:34.920297Z",
+        "sha256": "51f8d7ef60d6a94224c2e22b3cd450cff69d1c1db8e75042597b93e8e4d9ae71",
+        "url": "https://sdataprod.ncaa.com/?extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%224bcb5e6432fa9da365c0c19af01b1f9015cc7eb5c21e7af2dba308784a166df7%22%7D%7D&variables=%7B%22sportCode%22%3A%22MBB%22%2C%22division%22%3A1%2C%22seasonYear%22%3A2026%2C%22contestDate%22%3A%222026%2F11%2F29%22%7D"
+      },
+      "reviewed_ncaa_alias": [
+        "Western Caro.",
+        "western-caro"
+      ]
+    }
+  ],
+  "run_attempt": 1,
+  "run_id": 46257235969,
+  "schema": "sports.cbb.reviewed_alias_regression_fixture.v1"
+}

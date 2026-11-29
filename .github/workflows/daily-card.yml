@@ -1,6 +1,10 @@
 name: Daily Card Generation
 
 on:
+  # Fixed UTC: 04:17 PST / 05:17 PDT, ahead of 08:00 Pacific delivery.
+  # Scheduled execution activates only after review and default-branch merge.
+  schedule:
+    - cron: '17 12 * * *'
   workflow_dispatch:
     inputs:
       date:
@@ -22,6 +26,10 @@ on:
       - 'scripts/nhl_atomic_capture.py'
       - 'tests/test_daily_card_workflow.py'
       - 'tests/test_nhl_atomic_capture.py'
+
+concurrency:
+  group: daily-card-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -48,7 +56,7 @@ jobs:
           done
       - name: Lint workflow
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/daily-card.yml
-      - name: Build transient-lock artifact regression fixture
+      - name: Build preserved native-lock artifact regression fixture
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -71,13 +79,14 @@ jobs:
               d.capture_nhl_history(history)
           d.verify_manifest(history)
           d.write(root / "stage_manifest.json", d.manifest(root, "stage_manifest.json"))
+          d.verify_nhl_transport(root)
           PY
       - name: Upload regression fixture with normal hidden-file policy
         uses: actions/upload-artifact@v4
         with:
           name: contract-lockfile-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifact-contract-fixture
-          include-hidden-files: false
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
       - name: Download regression fixture
@@ -94,7 +103,8 @@ jobs:
           root = Path("artifact-contract-readback")
           d.verify_manifest(root, "stage_manifest.json")
           d.verify_manifest(root / "history")
-          assert not (root / "history/.collector.lock").exists()
+          d.verify_nhl_transport(root)
+          assert (root / "history/.collector.lock").read_bytes() == b""
           assert (root / "history/dependency.lock").read_bytes() == b"retained evidence"
           print("LOCKFILE_ARTIFACT_ROUNDTRIP_PASS")
           PY
@@ -102,7 +112,7 @@ jobs:
   validate:
     # A single live research acceptance on this owner-authorized, same-repo
     # review PR opening. Other PRs run offline checks only.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.action == 'opened' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/daily-card-workflow-20261128') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.action == 'opened' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/daily-card-workflow-20261128') }}
     needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -237,9 +247,14 @@ jobs:
           path: inputs
       - name: History, scoped package, native inference and verification
         run: python scripts/daily_card_workflow.py shared --league "$LEAGUE" --date "$DATE" --inputs "inputs/$DATE" --output artifact
+      - name: Verify NHL hidden-file transport allowlist
+        id: nhl_transport
+        if: ${{ always() && matrix.league == 'nhl' }}
+        run: python scripts/daily_card_workflow.py verify-nhl-transport --output artifact
       - if: always()
         uses: actions/upload-artifact@v4
         with:
+          include-hidden-files: ${{ matrix.league == 'nhl' && steps.nhl_transport.outcome == 'success' }}
           name: evidence-${{ matrix.league }}-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifact
           retention-days: 7

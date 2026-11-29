@@ -22,6 +22,15 @@ class WorkflowContracts(unittest.TestCase):
             with self.assertRaises(ValueError):
                 d.validate_date(value, clock)
 
+    def test_scheduled_request_uses_actual_pacific_date(self):
+        clock = dt.datetime(2026, 11, 29, 3, tzinfo=dt.timezone.utc)
+        self.assertEqual(d.resolve_request_date("", "schedule", clock).isoformat(), "2026-11-28")
+        self.assertEqual(d.resolve_request_date("", "pull_request", clock).isoformat(), "2026-11-28")
+        with self.assertRaises(ValueError):
+            d.resolve_request_date("", "workflow_dispatch", clock)
+        with self.assertRaises(ValueError):
+            d.resolve_request_date("2026-11-29", "schedule", clock)
+
     def test_manifest_detects_tamper_and_extra(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -84,7 +93,7 @@ class WorkflowContracts(unittest.TestCase):
             with self.assertRaises(ValueError):
                 d.captured_schedule(op, "nba", "2026-11-28", cutoff)
 
-    def test_nhl_lock_excluded_before_native_and_stage_manifests(self):
+    def test_nhl_lock_preserved_in_native_and_transport_manifests(self):
         from scripts import nhl_atomic_capture as atomic
         from shutil import copytree, ignore_patterns
         with tempfile.TemporaryDirectory() as folder:
@@ -99,32 +108,37 @@ class WorkflowContracts(unittest.TestCase):
                 history.mkdir()
                 (history / ".collector.lock").touch()
                 (history / "evidence.json").write_bytes(b"source bytes")
-                # A real nonhidden lock-named evidence file must not be discarded.
                 (history / "dependency.lock").write_bytes(b"retain")
                 atomic.manifest(history)
-                self.assertTrue((history / ".collector.lock").exists())
-                self.assertNotIn(".collector.lock", d.read(history / "manifest.json"))
+                self.assertIn(".collector.lock", d.read(history / "manifest.json"))
 
             with patch.object(d, "run", fake):
                 d.capture_nhl_history(history)
-            self.assertFalse((history / ".collector.lock").exists())
+            self.assertEqual((history / ".collector.lock").read_bytes(), b"")
+            native_manifest = (history / "manifest.json").read_bytes()
             d.verify_manifest(history)
             d.write(stage / "stage_manifest.json", d.manifest(stage, "stage_manifest.json"))
-            self.assertNotIn("history/.collector.lock", d.read(stage / "stage_manifest.json"))
+            d.verify_nhl_transport(stage)
+            self.assertIn("history/.collector.lock", d.read(stage / "stage_manifest.json"))
             self.assertIn("history/dependency.lock", d.read(stage / "stage_manifest.json"))
-            # Model the uploader's default omission of hidden files.
             restored = root / "restored"
-            copytree(stage, restored, ignore=ignore_patterns(".*"))
-            d.verify_manifest(restored, "stage_manifest.json")
+            copytree(stage, restored)
+            d.verify_nhl_transport(restored)
             d.verify_manifest(restored / "history")
+            self.assertEqual((restored / "history/manifest.json").read_bytes(), native_manifest)
+            incomplete = root / "incomplete"
+            copytree(stage, incomplete, ignore=ignore_patterns(".*"))
+            with self.assertRaises(ValueError):
+                d.verify_nhl_transport(incomplete)
             (restored / "history/evidence.json").unlink()
             with self.assertRaises(ValueError):
-                d.verify_manifest(restored, "stage_manifest.json")
+                d.verify_nhl_transport(restored)
 
-    def test_nhl_failed_capture_preserves_receipts_and_removes_lock(self):
+    def test_nhl_failed_capture_preserves_receipts_and_lock(self):
         from scripts import nhl_atomic_capture as atomic
         with tempfile.TemporaryDirectory() as folder:
-            history = Path(folder) / "history"
+            root = Path(folder)
+            history = root / "history"
 
             def fail(script, *args):
                 history.mkdir()
@@ -136,9 +150,26 @@ class WorkflowContracts(unittest.TestCase):
             with patch.object(d, "run", fail):
                 with self.assertRaisesRegex(RuntimeError, "EXIT_2"):
                     d.capture_nhl_history(history)
-            self.assertFalse((history / ".collector.lock").exists())
+            self.assertEqual((history / ".collector.lock").read_bytes(), b"")
             self.assertTrue((history / "report.json").exists())
             d.verify_manifest(history)
+            d.write(root / "stage_manifest.json", d.manifest(root, "stage_manifest.json"))
+            d.verify_nhl_transport(root)
+
+    def test_nhl_transport_refuses_nonempty_lock_and_symlink(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            history = root / "history"
+            history.mkdir()
+            lock = history / ".collector.lock"
+            lock.write_bytes(b"unexpected")
+            with self.assertRaisesRegex(ValueError, "UNEXPECTED_NHL_COLLECTOR_LOCK"):
+                d.verify_nhl_transport(root)
+            lock.unlink()
+            (root / "ordinary").write_bytes(b"source")
+            lock.symlink_to(root / "ordinary")
+            with self.assertRaisesRegex(ValueError, "NHL_TRANSPORT_SYMLINK_REFUSED"):
+                d.verify_nhl_transport(root)
 
     def test_unexpected_hidden_evidence_is_not_silently_excluded(self):
         from shutil import copytree, ignore_patterns
@@ -150,6 +181,8 @@ class WorkflowContracts(unittest.TestCase):
             (stage / "visible.json").write_bytes(b"source")
             d.write(stage / "stage_manifest.json", d.manifest(stage, "stage_manifest.json"))
             self.assertIn(".evidence.json", d.read(stage / "stage_manifest.json"))
+            with self.assertRaisesRegex(ValueError, "NHL_TRANSPORT_UNEXPECTED_HIDDEN_PATH"):
+                d.verify_nhl_transport(stage)
             restored = root / "restored"
             copytree(stage, restored, ignore=ignore_patterns(".*"))
             with self.assertRaises(ValueError):
@@ -179,6 +212,8 @@ class WorkflowContracts(unittest.TestCase):
     def test_workflow_shell_and_paths(self):
         wf = yaml.load((d.ROOT / ".github/workflows/daily-card.yml").read_text(), Loader=yaml.BaseLoader)
         self.assertIn("workflow_dispatch", wf["on"])
+        self.assertEqual(wf["on"]["schedule"][0]["cron"], "17 12 * * *")
+        self.assertIn("github.event_name == 'schedule'", wf["jobs"]["validate"]["if"])
         self.assertEqual(wf["permissions"], {"contents": "read"})
         for job in wf["jobs"].values():
             for step in job["steps"]:
@@ -187,6 +222,12 @@ class WorkflowContracts(unittest.TestCase):
                     subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)
         self.assertEqual(wf["jobs"]["cbb_card"]["needs"], "validate")
         self.assertEqual(wf["jobs"]["basketball_hockey"]["strategy"]["fail-fast"], "false")
+        nhl_steps = wf["jobs"]["basketball_hockey"]["steps"]
+        guard = next(s for s in nhl_steps if s.get("id") == "nhl_transport")
+        self.assertIn("matrix.league == 'nhl'", guard["if"])
+        upload = next(s for s in nhl_steps if s.get("uses") == "actions/upload-artifact@v4")
+        self.assertIn("steps.nhl_transport.outcome == 'success'", upload["with"]["include-hidden-files"])
+        self.assertIn("matrix.league == 'nhl'", upload["with"]["include-hidden-files"])
         downloads = [s for s in wf["jobs"]["finalize"]["steps"] if s.get("uses") == "actions/download-artifact@v4"]
         self.assertEqual(len(downloads), 1)
         self.assertNotIn("name", downloads[0]["with"])

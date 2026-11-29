@@ -56,6 +56,14 @@ def validate_date(value, clock=None):
     return day
 
 
+def resolve_request_date(value, event, clock=None):
+    """Resolve scheduled/authorized PR dates from the actual Pacific writer clock."""
+    clock = clock or now()
+    if not value and event in {"pull_request", "schedule"}:
+        value = clock.astimezone(PACIFIC).date().isoformat()
+    return validate_date(value, clock)
+
+
 def digest(path):
     h = hashlib.sha256()
     with Path(path).open("rb") as handle:
@@ -298,21 +306,34 @@ def native_status(result):
 
 
 def capture_nhl_history(history):
-    """Capture in a fresh, private stage root; discard only the known transient lock."""
+    """Run the unchanged native collector in a fresh, private stage root."""
     history = Path(history)
     if history.exists() or history.is_symlink():
         raise FileExistsError("FRESH_NHL_HISTORY_ROOT_REQUIRED")
-    try:
-        run("capture_team_histories", "--league", "nhl", "--season-scope", SCOPE, "--output", history)
-    finally:
-        # subprocess.run has returned or raised after the child has stopped.
-        # This is a non-resumable per-job root, never a shared collector store.
-        lock = history / ".collector.lock"
-        if lock.exists() or lock.is_symlink():
-            if history.is_symlink() or lock.is_symlink() or not lock.is_file() or lock.stat().st_size != 0:
+    run("capture_team_histories", "--league", "nhl", "--season-scope", SCOPE, "--output", history)
+
+
+def verify_nhl_transport(root):
+    """Allow the original empty collector lock through transport, not model features.
+
+    No source manifest is rewritten. Only the exact root history coordination
+    file may be hidden; unexpected hidden files or symlinks fail closed before
+    enabling hidden-file upload. A failed check leaves the upload on the
+    normal nonhidden policy, and the stage/aggregate reports the failure.
+    """
+    root = Path(root)
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("INVALID_NHL_STAGE_ROOT")
+    for path in root.rglob("*"):
+        relative = path.relative_to(root)
+        if path.is_symlink():
+            raise ValueError("NHL_TRANSPORT_SYMLINK_REFUSED:" + str(relative))
+        if any(part.startswith(".") for part in relative.parts):
+            if relative.as_posix() != "history/.collector.lock":
+                raise ValueError("NHL_TRANSPORT_UNEXPECTED_HIDDEN_PATH:" + str(relative))
+            if not path.is_file() or path.stat().st_size != 0:
                 raise ValueError("UNEXPECTED_NHL_COLLECTOR_LOCK")
-            lock.unlink()
-            print("Removed transient history/.collector.lock before stage manifest", flush=True)
+    verify_manifest(root, "stage_manifest.json")
 
 
 def shared(league, day, inputs, output):
@@ -638,6 +659,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     subs = p.add_subparsers(dest="command", required=True)
     subs.add_parser("validate")
+    transport = subs.add_parser("verify-nhl-transport")
+    transport.add_argument("--output", type=Path, required=True)
     for command in ("acquire", "shared", "cbb", "nfl", "finalize"):
         s = subs.add_parser(command)
         s.add_argument("--date", required=True)
@@ -651,11 +674,11 @@ def main():
         if command == "cbb":
             s.add_argument("--checkout", type=Path, required=True)
     a = p.parse_args()
+    if a.command == "verify-nhl-transport":
+        verify_nhl_transport(a.output)
+        return 0
     if a.command == "validate":
-        requested = os.getenv("REQUESTED_DATE", "")
-        if not requested and os.getenv("GITHUB_EVENT_NAME") == "pull_request":
-            requested = now().astimezone(PACIFIC).date().isoformat()
-        day = validate_date(requested).isoformat()
+        day = resolve_request_date(os.getenv("REQUESTED_DATE", ""), os.getenv("GITHUB_EVENT_NAME")).isoformat()
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write("date=" + day + "\nattempt=" + os.environ["GITHUB_RUN_ATTEMPT"] + "\n")
         return 0

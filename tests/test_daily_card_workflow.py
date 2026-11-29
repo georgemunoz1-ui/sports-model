@@ -31,6 +31,40 @@ class WorkflowContracts(unittest.TestCase):
         with self.assertRaises(ValueError):
             d.resolve_request_date("2026-11-29", "schedule", clock)
 
+    def test_review_request_is_single_date_and_request_only(self):
+        clock = dt.datetime(2026, 11, 29, 12, tzinfo=dt.timezone.utc)
+        parent, child = "a" * 40, "b" * 40
+        payload = {"schema": "sports.daily_review_request.v1", "date": "2026-11-29",
+                   "requested_parent_sha": parent, "mode": "diagnostic_shadow",
+                   "request_id": "owner-requested-2026-11-29-native-recovery"}
+        args = dict(before=parent, after=child, ref=d.REVIEW_REQUEST_REF,
+                    head=child, parents=[parent], changes=["A\t" + d.REVIEW_REQUEST_PATH],
+                    attempt="1", clock=clock)
+        self.assertEqual(d.validate_review_request(payload, **args), "2026-11-29")
+        for override in ({"changes": args["changes"] + ["M\tscripts/generate_card_force.py"]},
+                         {"changes": ["M\t" + d.REVIEW_REQUEST_PATH]},
+                         {"attempt": "2"}, {"ref": "refs/heads/main"},
+                         {"parents": ["c" * 40]}, {"head": "c" * 40},
+                         {"clock": clock + dt.timedelta(days=1)}):
+            with self.assertRaises(ValueError):
+                d.validate_review_request(payload, **{**args, **override})
+        for change in ({"mode": "official"}, {"requested_parent_sha": "c" * 40},
+                       {"date": "2026-11-30"}, {"extra": True}):
+            with self.assertRaises(ValueError):
+                d.validate_review_request({**payload, **change}, **args)
+
+    def test_review_request_requires_exact_green_parent_checks(self):
+        parent = "a" * 40
+        runs = [{"name": name, "event": event, "head_sha": parent, "id": i + 1,
+                 "status": "completed", "conclusion": "success"}
+                for i, (name, event) in enumerate(d.REVIEW_CHECKS.items())]
+        self.assertEqual(set(d.verify_review_parent_checks(runs, parent)), set(d.REVIEW_CHECKS))
+        for bad in (runs[:-1], [dict(r, head_sha="b" * 40) for r in runs],
+                    runs + [dict(runs[0], id=100, status="in_progress", conclusion=None)],
+                    runs + [dict(runs[0], id=100, conclusion="failure")]):
+            with self.assertRaises(ValueError):
+                d.verify_review_parent_checks(bad, parent)
+
     def test_manifest_detects_tamper_and_extra(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -231,6 +265,8 @@ class WorkflowContracts(unittest.TestCase):
         wf = yaml.load((d.ROOT / ".github/workflows/daily-card.yml").read_text(), Loader=yaml.BaseLoader)
         self.assertIn("workflow_dispatch", wf["on"])
         self.assertEqual(wf["on"]["schedule"][0]["cron"], "17 12 * * *")
+        self.assertEqual(wf["on"]["push"]["paths"], [d.REVIEW_REQUEST_PATH])
+        self.assertEqual(wf["on"]["push"]["branches"], [d.REVIEW_REQUEST_REF.removeprefix("refs/heads/")])
         self.assertIn("github.event_name == 'schedule'", wf["jobs"]["validate"]["if"])
         self.assertEqual(wf["permissions"], {"contents": "read"})
         for job in wf["jobs"].values():

@@ -64,6 +64,117 @@ def resolve_request_date(value, event, clock=None):
     return validate_date(value, clock)
 
 
+REVIEW_REQUEST_PATH = "card_requests/daily/2026-11-29.json"
+REVIEW_REQUEST_REF = "refs/heads/research/daily-card-workflow-20261128"
+REVIEW_REQUEST_DATE = "2026-11-29"
+REVIEW_CHECKS = {
+    "Daily Card Generation": "pull_request",
+    "Research integrity and selection": "pull_request",
+    "PR reconciliation acceptance": "pull_request",
+    "Consolidation verification": "pull_request",
+    "phase1-1-durability": "pull_request",
+    "timestamp-anchor": "push",
+}
+
+
+def validate_review_request(payload, *, before, after, ref, head, parents, changes,
+                            attempt, clock=None):
+    """Accept only a fresh, single-use Nov 29 request-only commit on the review ref."""
+    if ref != REVIEW_REQUEST_REF or attempt != "1":
+        raise ValueError("REVIEW_REQUEST_SCOPE_OR_ATTEMPT")
+    if not all(re.fullmatch(r"[0-9a-f]{40}", x or "") for x in (before, after, head)):
+        raise ValueError("REVIEW_REQUEST_COMMIT_FORMAT")
+    if after != head or parents != [before] or before == after:
+        raise ValueError("REVIEW_REQUEST_PARENT_MISMATCH")
+    if changes != ["A\t" + REVIEW_REQUEST_PATH]:
+        raise ValueError("REVIEW_REQUEST_MUST_ADD_ONLY_EXACT_FILE")
+    if not isinstance(payload, dict) or set(payload) != {
+        "schema", "date", "requested_parent_sha", "mode", "request_id"
+    }:
+        raise ValueError("REVIEW_REQUEST_SCHEMA")
+    if (payload["schema"] != "sports.daily_review_request.v1"
+            or payload["date"] != REVIEW_REQUEST_DATE
+            or payload["requested_parent_sha"] != before
+            or payload["mode"] != "diagnostic_shadow"
+            or payload["request_id"] != "owner-requested-2026-11-29-native-recovery"):
+        raise ValueError("REVIEW_REQUEST_BINDING")
+    return validate_date(payload["date"], clock).isoformat()
+
+
+def verify_review_parent_checks(runs, parent):
+    """Require actual completed, successful latest checks for the exact parent."""
+    if not isinstance(runs, list):
+        raise ValueError("REVIEW_PARENT_CI_RESPONSE")
+    selected = {}
+    for run in runs:
+        name = run.get("name")
+        if (name not in REVIEW_CHECKS or run.get("head_sha") != parent
+                or run.get("event") != REVIEW_CHECKS[name]):
+            continue
+        if not isinstance(run.get("id"), int):
+            raise ValueError("REVIEW_PARENT_CI_ID")
+        prior = selected.get(name)
+        key = (run["id"], run.get("run_attempt", 1))
+        if prior is None or key > (prior["id"], prior.get("run_attempt", 1)):
+            selected[name] = run
+    missing = sorted(set(REVIEW_CHECKS) - set(selected))
+    blocked = sorted(name for name, run in selected.items()
+                     if run.get("status") != "completed" or run.get("conclusion") != "success")
+    if missing or blocked:
+        raise ValueError("REVIEW_PARENT_CI_NOT_GREEN:" + json.dumps({
+            "missing": missing, "not_successful": blocked}, sort_keys=True))
+    return {name: {k: run.get(k) for k in ("id", "run_attempt", "head_sha", "event",
+                                            "status", "conclusion", "html_url")}
+            for name, run in sorted(selected.items())}
+
+
+def review_request_date():
+    """Live GitHub-hosted operator bridge; no request can mutate executable code."""
+    receipt = {"schema": "sports.daily_review_request_receipt.v1",
+               "run_id": os.getenv("GITHUB_RUN_ID"),
+               "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
+               "observed_at_utc": now().isoformat(), "action_authority": False,
+               "market_overlay": False, "official_units": 0,
+               "qualification": "NO_PICK", "release": "RED/HOLD"}
+    path = ROOT / REVIEW_REQUEST_PATH
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+    try:
+        if os.getenv("GITHUB_REPOSITORY") != "georgemunoz1-ui/sports-model":
+            raise ValueError("REVIEW_REQUEST_REPOSITORY")
+        before = os.environ["REQUEST_EVENT_BEFORE"]
+        after = os.environ["REQUEST_EVENT_AFTER"]
+        if not all(re.fullmatch(r"[0-9a-f]{40}", x) for x in (before, after)):
+            raise ValueError("REVIEW_REQUEST_COMMIT_FORMAT")
+        head = git("rev-parse", "HEAD")
+        parents = git("rev-list", "--parents", "-n", "1", "HEAD").split()[1:]
+        changes = git("diff", "--name-status", "--no-renames", before, after, "--").splitlines()
+        if path.is_symlink() or not path.is_file() or not git("ls-tree", "HEAD", "--",
+                REVIEW_REQUEST_PATH).startswith("100644 blob "):
+            raise ValueError("REVIEW_REQUEST_FILE_MODE")
+        if git("status", "--porcelain", "--untracked-files=no"):
+            raise ValueError("REVIEW_REQUEST_DIRTY_CHECKOUT")
+        day = validate_review_request(read(path), before=before, after=after,
+                ref=os.environ["GITHUB_REF"], head=head, parents=parents, changes=changes,
+                attempt=os.environ["GITHUB_RUN_ATTEMPT"])
+        receipt.update(date=day, parent_sha=before, request_commit=after,
+                       request_sha256=digest(path))
+        response = json.loads(subprocess.check_output(
+            ["gh", "api", "--method", "GET",
+             "repos/georgemunoz1-ui/sports-model/actions/runs",
+             "-f", "head_sha=" + before, "-f", "per_page=100"], cwd=ROOT, text=True))
+        if response.get("total_count", 101) > 100:
+            raise ValueError("REVIEW_PARENT_CI_CENSUS_TOO_LARGE")
+        receipt["parent_checks"] = verify_review_parent_checks(response["workflow_runs"], before)
+        receipt["status"] = "REQUEST_VERIFIED_FOR_DIAGNOSTIC_EXECUTION"
+    except Exception as exc:
+        receipt.update(status="REQUEST_REFUSED", reason=type(exc).__name__ + ":" + str(exc))
+        write(ROOT / "review-request-receipt.json", receipt)
+        raise
+    write(ROOT / "review-request-receipt.json", receipt)
+    return day
+
+
 def digest(path):
     h = hashlib.sha256()
     with Path(path).open("rb") as handle:
@@ -706,7 +817,10 @@ def main():
             write(a.receipt, receipt)
         return 0
     if a.command == "validate":
-        day = resolve_request_date(os.getenv("REQUESTED_DATE", ""), os.getenv("GITHUB_EVENT_NAME")).isoformat()
+        if os.getenv("GITHUB_EVENT_NAME") == "push":
+            day = review_request_date()
+        else:
+            day = resolve_request_date(os.getenv("REQUESTED_DATE", ""), os.getenv("GITHUB_EVENT_NAME")).isoformat()
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write("date=" + day + "\nattempt=" + os.environ["GITHUB_RUN_ATTEMPT"] + "\n")
         return 0

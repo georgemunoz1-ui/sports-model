@@ -19,6 +19,11 @@ on:
         description: 'Must match independently configured seed pin'
         type: string
         required: false
+  # Temporary, explicit owner-requested Nov 29 diagnostic acceptance only.
+  # A request-only commit must bind a CI-green parent; no standing branch deployment.
+  push:
+    branches: [research/daily-card-workflow-20261128]
+    paths: ['card_requests/daily/2026-11-29.json']
   pull_request:
     paths:
       - '.github/workflows/daily-card.yml'
@@ -112,16 +117,21 @@ jobs:
   validate:
     # A single live research acceptance on this owner-authorized, same-repo
     # review PR opening. Other PRs run offline checks only.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.action == 'opened' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/daily-card-workflow-20261128') }}
+    # The dated request push has its own strict parent/CI/scope gate.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'research/daily-card-workflow-20261128') || (github.event_name == 'pull_request' && github.event.action == 'opened' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/daily-card-workflow-20261128') }}
     needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
     outputs:
       date: ${{ steps.date.outputs.date }}
       attempt: ${{ steps.date.outputs.attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -129,7 +139,18 @@ jobs:
       - id: date
         env:
           REQUESTED_DATE: ${{ inputs.date }}
+          REQUEST_EVENT_BEFORE: ${{ github.event.before }}
+          REQUEST_EVENT_AFTER: ${{ github.event.after }}
+          GH_TOKEN: ${{ github.token }}
         run: python scripts/daily_card_workflow.py validate
+      - name: Retain one-time review request gate receipt
+        if: ${{ always() && github.event_name == 'push' && hashFiles('review-request-receipt.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-request-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: review-request-receipt.json
+          retention-days: 7
+          if-no-files-found: error
 
   operational:
     needs: validate

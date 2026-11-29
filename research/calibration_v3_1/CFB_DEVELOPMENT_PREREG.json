@@ -1,0 +1,77 @@
+{
+  "schema": "sports.cfb.margin_calibration_v3_1.preregistration.v1",
+  "experiment_id": "CFB_V3_1_MARGIN_DIAGNOSTIC_20261128",
+  "purpose": "Direction-neutral descriptive historical OOF margin calibration. Not a candidate acceptance or production release.",
+  "data_commit": "a3dbda78a07669302ce377aaa81df0cc4c3ce0c7",
+  "inputs": {
+    "oof": {
+      "path": "data/cfb/model/cfb_v1_oof.parquet",
+      "sha256": "de3a1911a7eab70db00ae6c7a684dd788727f775b8d7be1092a6abd1ffe7059e",
+      "git_blob": "678f091be4c5fb338ece9005791fd2d1fd2452d7"
+    },
+    "features": {
+      "path": "data/cfb/model/cfb_v1_features.parquet",
+      "sha256": "30dc3cc56cb959cd36c184877525a32ee5d75416dd11cab82d90f980c1a46b90"
+    },
+    "lineage": {
+      "path": "harness/cfb_v1_port.py",
+      "git_blob": "a844e3ca2a7e95ea5baa01acaafffeaab3068694"
+    }
+  },
+  "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+  "scope": "FBS_VS_FBS; one event per game_id; current analysis is retrospective OOF reconstruction with missing original label-availability clocks",
+  "development_seasons": [
+    2011,
+    2022
+  ],
+  "sealed_final_seasons": [
+    2023,
+    2025
+  ],
+  "holdout_policy": "No final-window outcome values, regression, calibration fitting, selection, metrics or output rows may be read for this increment. Only parquet schema metadata and whole-file byte hashes may be checked. Prior published season-level scores exist, so not a globally untouched historical sample; reserve these seasons from this new procedure. Later access requires a separate frozen candidate-selection/acceptance specification.",
+  "exclusions": "None within valid development FBS/FBS rows. Reject invalid/duplicate/unmatched IDs, nonfinite values, inconsistent signed margins or winner labels, feature division or team orientation mismatches; fail closed rather than silently exclude. Report actual counts; no 2026 outcomes.",
+  "join": "Exact game_id, season, week, home_team, away_team; require actual margin and winner equality between OOF and features. Feature home_division and away_division both fbs. Use historical neutral_site and kickoff metadata; no inferred missing clocks.",
+  "regression": "OLS actual home-minus-away final margin = alpha + beta * frozen predicted home-minus-away margin, with intercept. No OLS iid confidence intervals used for decisions. Report n, week blocks, alpha, beta, R2, MAE, RMSE, signed bias actual minus predicted, and observed winner Brier/log loss/accuracy descriptively; no model changes.",
+  "bootstrap": {
+    "replications": 10000,
+    "seed": 20261128,
+    "unit": "season-week",
+    "primary": "resample the observed week blocks with replacement within each season, drawing the original number of weeks per season; retain every included game in each drawn block; per-game weighting; refit only the diagnostic OLS regression on frozen predictions",
+    "confidence_level": 0.95,
+    "interval": "percentile 2.5% and 97.5%",
+    "sensitivity": "circular moving blocks of 2 and 4 consecutive observed season-week blocks within season, truncate to original number of blocks; report separately; not a selection criterion",
+    "minimum_blocks_for_interval": 10
+  },
+  "subgroups": [
+    "neutral_site=0",
+    "neutral_site=1",
+    "season=2020",
+    "season!=2020",
+    "week<=2",
+    "week=0",
+    "week=1",
+    "week=2",
+    "week>=3",
+    "thin training (<1000 FBS/FBS prior rows or <6 distinct prior seasons by original earliest-week-kickoff eligibility); report count separately from early-season designation",
+    "each development season"
+  ],
+  "equivalence": {
+    "band": [
+      0.9,
+      1.1
+    ],
+    "classification": "whole primary 95% CI inside band = practical equivalence; whole CI above 1.1 = material compression; whole CI below 0.9 and positive = material over-projection; CI excludes 1 but overlaps band = direction established, materiality uncertain; otherwise insufficient precision. Nonpositive slope triggers sign/identity/leakage and support audit. Proposed research tolerance, not an approved release gate."
+  },
+  "action_authority": false,
+  "official_units": 0,
+  "qualification": "NO_PICK",
+  "market_overlay": "OFF",
+  "release_health": "RED/HOLD",
+  "limitations": [
+    "Original final-result publication timestamps unavailable; kickoff order and retained historical final values do not authenticate actual pregame availability.",
+    "Original legacy builder uses completed historical rows in kickoff order; potential contemporaneous outcome leakage not excluded.",
+    "All prior published results remain historical context; no performance acceptance on this development analysis or Nov 28 2026.",
+    "Original lost V3 files and tests remain SOURCE_LOST_REPORTED_ONLY. This is a new clean research increment. No inherited validation claims."
+  ],
+  "phase": "development_only_no_candidate_fitting_no_holdout_access"
+}

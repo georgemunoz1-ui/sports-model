@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -231,6 +232,41 @@ class WorkflowContracts(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "BLOCKED_NFL_STATE"):
                     d.restore_state(root, "", "")
 
+    def test_nfl_recovery_boundary_refuses_conflicting_identity_or_status(self):
+        from scripts.daily_nfl_recovery import CHECKOUT_SHA, SEED_ID, WRAPPER_SHA256
+        base = {"schema": "sports.daily_nfl_recovery.v1", "required_checkout_sha": CHECKOUT_SHA,
+                "reviewed_seed_id": SEED_ID, "required_trace_wrapper_sha256": WRAPPER_SHA256,
+                "action_authority": False, "official_units": 0, "model_refitted": False,
+                "selected_default_changed": False, "status": "BLOCKED_OR_FAILED"}
+        for changes, code, expected in (({}, 2, None), ({"reviewed_seed_id": "0" * 64}, 2, "IDENTITY"),
+                ({"action_authority": True}, 2, "IDENTITY"), ({}, 0, "EXIT_STATUS"),
+                ({"status": "VERIFIED_NATIVE_OUTPUT"}, 2, "EXIT_STATUS"),
+                ({"card": "card/diagnostic_card.json"}, 2, "BLOCKED_CARD_LINK")):
+            with self.subTest(changes=changes, code=code), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                d.write(root / "recovery_result.json", {**base, **changes})
+                with patch.object(d, "run", return_value=code):
+                    if expected:
+                        with self.assertRaisesRegex(ValueError, expected):
+                            d.nfl_recovery("2026-11-29", root, root, root)
+                    else:
+                        result = d.nfl_recovery("2026-11-29", root, root, root)
+                        self.assertEqual(result["status"], "BLOCKED_OR_FAILED")
+                        self.assertEqual(result["recovery_schema"], base["schema"])
+                        self.assertNotIn("schema", result)
+                        self.assertNotIn("card", result)
+
+    def test_nfl_recovery_cli_routes_explicit_inputs_and_checkout(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            args = ["daily_card_workflow.py", "nfl-recovery", "--date", "2026-11-29",
+                    "--inputs", str(root / "inputs"), "--output", str(root / "output"),
+                    "--checkout", str(root / "checkout")]
+            with patch.object(sys, "argv", args), patch.object(d, "nfl_recovery", return_value=0) as native, \
+                 patch.object(d, "stage", side_effect=lambda out, day, label, fn: fn(out)):
+                self.assertEqual(d.main(), 0)
+            native.assert_called_once_with("2026-11-29", root / "inputs", root / "output", root / "checkout")
+
     def test_partial_native_exit_keeps_verified_rows_and_refuses_invalid_draws(self):
         import numpy as np
         day = "2026-11-29"
@@ -343,6 +379,12 @@ class WorkflowContracts(unittest.TestCase):
                     subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)
         self.assertEqual(wf["jobs"]["cbb_card"]["needs"], "validate")
         self.assertEqual(wf["jobs"]["basketball_hockey"]["strategy"]["fail-fast"], "false")
+        register = wf["jobs"]["register"]
+        self.assertEqual(register["permissions"], {"contents": "write", "actions": "read"})
+        self.assertEqual(register["concurrency"]["group"], "mlb-calibration-state-${{ github.ref }}")
+        self.assertIn("github.event.repository.default_branch", register["if"])
+        self.assertIn("github.event_name == 'schedule'", register["if"])
+        self.assertEqual(register["needs"], ["validate", "cfb_card", "basketball_hockey", "nfl_card"])
         nhl_steps = wf["jobs"]["basketball_hockey"]["steps"]
         guard = next(s for s in nhl_steps if s.get("id") == "nhl_transport")
         self.assertIn("matrix.league == 'nhl'", guard["if"])

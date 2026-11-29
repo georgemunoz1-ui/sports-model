@@ -683,6 +683,31 @@ def nfl(day, inputs, output):
     return result
 
 
+def nfl_recovery(day, inputs, output, checkout):
+    """Run the separately pinned reviewed NFL recovery procedure in its own process."""
+    from scripts.daily_nfl_recovery import CHECKOUT_SHA, SEED_ID, WRAPPER_SHA256
+    rc = run("daily_nfl_recovery", "--date", day, "--inputs", inputs, "--output", output,
+             "--checkout", checkout, allowed=(0, 2))
+    result = read(output / "recovery_result.json")
+    if (result.get("schema") != "sports.daily_nfl_recovery.v1"
+            or result.get("required_checkout_sha") != CHECKOUT_SHA
+            or result.get("reviewed_seed_id") != SEED_ID
+            or result.get("required_trace_wrapper_sha256") != WRAPPER_SHA256
+            or result.get("action_authority") is not False or result.get("official_units") != 0
+            or result.get("model_refitted") is not False or result.get("selected_default_changed") is not False):
+        raise ValueError("NFL_RECOVERY_RESULT_IDENTITY")
+    accepted = {"VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE"}
+    if (rc == 0) != (result.get("status") in accepted):
+        raise ValueError("NFL_RECOVERY_EXIT_STATUS_CONFLICT")
+    if result.get("card") and result.get("status") not in {"VERIFIED_NATIVE_OUTPUT", "PARTIAL_NATIVE_OUTPUT"}:
+        raise ValueError("NFL_RECOVERY_BLOCKED_CARD_LINK")
+    if result.get("card") and digest(inside(output, result["card"])) != result.get("card_sha256"):
+        raise ValueError("NFL_RECOVERY_CARD_HASH")
+    result["recovery_schema"] = result.pop("schema")
+    result["recovery_result_sha256"] = digest(output / "recovery_result.json")
+    return result
+
+
 def finalize(day, inputs, output):
     output.mkdir(parents=True, exist_ok=False)
     stages = {}
@@ -788,7 +813,7 @@ def main():
     transport = subs.add_parser("verify-nhl-transport")
     transport.add_argument("--output", type=Path, required=True)
     transport.add_argument("--receipt", type=Path)
-    for command in ("acquire", "shared", "cbb", "nfl", "finalize"):
+    for command in ("acquire", "shared", "cbb", "nfl", "nfl-recovery", "finalize"):
         s = subs.add_parser(command)
         s.add_argument("--date", required=True)
         s.add_argument("--output", type=Path, required=True)
@@ -796,9 +821,9 @@ def main():
             s.add_argument("--kind", choices=("operational", "recovery"), required=True)
         if command == "shared":
             s.add_argument("--league", choices=("cfb", "nba", "nhl"), required=True)
-        if command in {"shared", "nfl", "finalize"}:
+        if command in {"shared", "nfl", "nfl-recovery", "finalize"}:
             s.add_argument("--inputs", type=Path, required=True)
-        if command == "cbb":
+        if command in {"cbb", "nfl-recovery"}:
             s.add_argument("--checkout", type=Path, required=True)
     a = p.parse_args()
     if a.command == "verify-nhl-transport":
@@ -836,6 +861,8 @@ def main():
         return stage(a.output, a.date, a.league, lambda out: shared(a.league, a.date, a.inputs.resolve(), out))
     if a.command == "cbb":
         return stage(a.output, a.date, "cbb", lambda out: cbb(a.date, a.checkout.resolve(), out))
+    if a.command == "nfl-recovery":
+        return stage(a.output, a.date, "nfl", lambda out: nfl_recovery(a.date, a.inputs.resolve(), out, a.checkout.resolve()))
     return stage(a.output, a.date, "nfl", lambda out: nfl(a.date, a.inputs.resolve(), out))
 
 

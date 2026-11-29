@@ -20,6 +20,7 @@ from zipfile import ZipFile
 
 from harness import card_product_gate as gate
 
+MODULE_ID = "daily_product_source"
 REPOSITORY = "georgemunoz1-ui/sports-model"
 SCHEMA = "sports.card_product_record.v2.draft"
 

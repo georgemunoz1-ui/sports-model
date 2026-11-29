@@ -15,6 +15,7 @@ import re
 from collections import defaultdict
 from collections.abc import Mapping
 
+MODULE_ID = "card_product_gate"
 SCHEMA_VERSION = "sports.card_product_record.v2.draft"
 MANIFEST_SCHEMA = "sports.card_product_manifest.v2"
 SUPPORTED_SCHEMAS = {SCHEMA_VERSION, "sports.card_product_record.v2"}

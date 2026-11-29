@@ -5060,3 +5060,13 @@ The production settlement registry remains closed pending P0-B. No margin
 product invocation, model fit/default change, canonical write, original artifact
 rewrite, or authority transition is performed by this repair. ACTION_OFF,
 NO_PICK, zero official units. See docs/P0A_WRITER_MANIFEST_ENFORCEMENT.md.
+
+First hosted head d5842936491cbd28537bbdd4114ac95265492c1e passed Daily Card
+run 46317428851, including all 46 P0-A tests. Independently downloaded its
+regression artifact, verified all 34 normative observations, 31 published case
+manifests and 310 contained file hashes. The full repository checks found the
+two new harness modules missing from the module registry (one failing assertion;
+2,317 other tests passed in PR reconciliation). Added stable MODULE_ID declarations
+and the corresponding registry entries without changing exemptions, capabilities,
+or the audit. The successor requires its own hosted checks; prior-head evidence
+does not establish the successor result. No production execution is claimed.

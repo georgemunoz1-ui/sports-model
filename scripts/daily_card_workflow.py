@@ -318,8 +318,8 @@ def verify_nhl_transport(root):
 
     No source manifest is rewritten. Only the exact root history coordination
     file may be hidden; unexpected hidden files or symlinks fail closed before
-    enabling hidden-file upload. A failed check leaves the upload on the
-    normal nonhidden policy, and the stage/aggregate reports the failure.
+    enabling any NHL stage upload. A failed check publishes only an isolated
+    refusal receipt, never an unsafe stage tree.
     """
     root = Path(root)
     if root.is_symlink() or not root.is_dir():
@@ -579,6 +579,19 @@ def finalize(day, inputs, output):
         name = f"evidence-{label}-{day}-{run_id}-{attempt}"
         root = inputs / name
         try:
+            # An unsafe stage tree must never be downloaded as a full artifact.
+            # The isolated gate receipt can establish a refusal, never a forecast.
+            gate = root / "transport_gate.json"
+            if label == "nhl" and gate.is_file():
+                refusal = read(inside(root, "transport_gate.json"))
+                if (refusal.get("schema") != "sports.nhl_transport_gate.v1"
+                        or refusal.get("status") != "TRANSPORT_REFUSED"
+                        or refusal.get("date") != day or refusal.get("run_id") != run_id
+                        or refusal.get("run_attempt") != attempt
+                        or refusal.get("action_authority") is not False):
+                    raise ValueError("NHL_TRANSPORT_REFUSAL_IDENTITY")
+                stages[label] = {**refusal, "artifact": name, "receipt_sha256": digest(gate)}
+                continue
             verify_manifest(root, "stage_manifest.json")
             r = read(root / "stage_receipt.json")
             if (r["stage"] != label or r["date"] != day or r["run_id"] != run_id
@@ -661,6 +674,7 @@ def main():
     subs.add_parser("validate")
     transport = subs.add_parser("verify-nhl-transport")
     transport.add_argument("--output", type=Path, required=True)
+    transport.add_argument("--receipt", type=Path)
     for command in ("acquire", "shared", "cbb", "nfl", "finalize"):
         s = subs.add_parser(command)
         s.add_argument("--date", required=True)
@@ -675,7 +689,21 @@ def main():
             s.add_argument("--checkout", type=Path, required=True)
     a = p.parse_args()
     if a.command == "verify-nhl-transport":
-        verify_nhl_transport(a.output)
+        receipt = {"schema": "sports.nhl_transport_gate.v1",
+                   "date": os.getenv("DATE"), "run_id": os.getenv("GITHUB_RUN_ID"),
+                   "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
+                   "observed_at_utc": now().isoformat(), "action_authority": False}
+        try:
+            verify_nhl_transport(a.output)
+        except (OSError, ValueError) as exc:
+            receipt.update(status="TRANSPORT_REFUSED", reason=type(exc).__name__ + ":" + str(exc))
+            if a.receipt:
+                write(a.receipt, receipt)
+            print(json.dumps(receipt), file=sys.stderr)
+            return 2
+        receipt.update(status="TRANSPORT_VERIFIED")
+        if a.receipt:
+            write(a.receipt, receipt)
         return 0
     if a.command == "validate":
         day = resolve_request_date(os.getenv("REQUESTED_DATE", ""), os.getenv("GITHUB_EVENT_NAME")).isoformat()

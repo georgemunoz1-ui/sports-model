@@ -209,6 +209,24 @@ class WorkflowContracts(unittest.TestCase):
             self.assertFalse(report["action_authority"])
             d.verify_manifest(root / "final")
 
+    def test_finalize_nhl_transport_refusal_is_not_forecast(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            inputs = root / "inputs"
+            stage = inputs / "evidence-nhl-2026-11-29-1-1"
+            stage.mkdir(parents=True)
+            d.write(stage / "transport_gate.json", {
+                "schema": "sports.nhl_transport_gate.v1", "status": "TRANSPORT_REFUSED",
+                "date": "2026-11-29", "run_id": "1", "run_attempt": "1",
+                "action_authority": False, "reason": "NHL_TRANSPORT_UNEXPECTED_HIDDEN_PATH",
+            })
+            with patch.dict(os.environ, {"GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1",
+                                        "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}):
+                self.assertEqual(d.finalize("2026-11-29", inputs, root / "final"), 2)
+            report = d.read(root / "final/report.json")
+            self.assertEqual(report["stage_results"]["nhl"]["status"], "TRANSPORT_REFUSED")
+            self.assertEqual(report["board_rows"], 0)
+
     def test_workflow_shell_and_paths(self):
         wf = yaml.load((d.ROOT / ".github/workflows/daily-card.yml").read_text(), Loader=yaml.BaseLoader)
         self.assertIn("workflow_dispatch", wf["on"])
@@ -226,8 +244,11 @@ class WorkflowContracts(unittest.TestCase):
         guard = next(s for s in nhl_steps if s.get("id") == "nhl_transport")
         self.assertIn("matrix.league == 'nhl'", guard["if"])
         upload = next(s for s in nhl_steps if s.get("uses") == "actions/upload-artifact@v4")
-        self.assertIn("steps.nhl_transport.outcome == 'success'", upload["with"]["include-hidden-files"])
+        self.assertIn("steps.nhl_transport.outcome == 'success'", upload["if"])
         self.assertIn("matrix.league == 'nhl'", upload["with"]["include-hidden-files"])
+        refusal = next(s for s in nhl_steps if s.get("name") == "Retain NHL transport refusal only")
+        self.assertIn("steps.nhl_transport.outcome != 'success'", refusal["if"])
+        self.assertEqual(refusal["with"]["path"], "transport_gate.json")
         downloads = [s for s in wf["jobs"]["finalize"]["steps"] if s.get("uses") == "actions/download-artifact@v4"]
         self.assertEqual(len(downloads), 1)
         self.assertNotIn("name", downloads[0]["with"])

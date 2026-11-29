@@ -250,13 +250,22 @@ jobs:
       - name: Verify NHL hidden-file transport allowlist
         id: nhl_transport
         if: ${{ always() && matrix.league == 'nhl' }}
-        run: python scripts/daily_card_workflow.py verify-nhl-transport --output artifact
-      - if: always()
+        run: python scripts/daily_card_workflow.py verify-nhl-transport --output artifact --receipt transport_gate.json
+      - if: ${{ always() && (matrix.league != 'nhl' || steps.nhl_transport.outcome == 'success') }}
         uses: actions/upload-artifact@v4
         with:
-          include-hidden-files: ${{ matrix.league == 'nhl' && steps.nhl_transport.outcome == 'success' }}
+          include-hidden-files: ${{ matrix.league == 'nhl' }}
           name: evidence-${{ matrix.league }}-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifact
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Retain NHL transport refusal only
+        if: ${{ always() && matrix.league == 'nhl' && steps.nhl_transport.outcome != 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.league }}-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: transport_gate.json
           retention-days: 7
           if-no-files-found: error
 

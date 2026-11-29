@@ -51,6 +51,34 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements-consolidated.txt
+      - name: Record complete repository health independently
+        id: health
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import datetime, json, os, pathlib, subprocess, sys
+          root = pathlib.Path("health-evidence")
+          root.mkdir()
+          result = subprocess.run([sys.executable, "harness/healthcheck.py"], text=True,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          print(result.stdout, end="", flush=True)
+          (root / "healthcheck.txt").write_text(result.stdout)
+          receipt = {"checked_out_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                     "run_id": os.environ["GITHUB_RUN_ID"], "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+                     "observed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                     "exit_code": result.returncode, "release_clearance": False, "action_authority": False}
+          (root / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          print(json.dumps(receipt), flush=True)
+          raise SystemExit(result.returncode)
+          PY
+      - name: Retain complete health transcript and actual exit code
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: health-${{ github.run_id }}-${{ github.run_attempt }}
+          path: health-evidence
+          if-no-files-found: error
+          retention-days: 7
       - name: Offline contracts and native CLI smoke tests
         run: |
           python -m py_compile scripts/daily_card_workflow.py
@@ -86,7 +114,7 @@ jobs:
           d.write(root / "stage_manifest.json", d.manifest(root, "stage_manifest.json"))
           d.verify_nhl_transport(root)
           PY
-      - name: Upload regression fixture with normal hidden-file policy
+      - name: Upload verified regression fixture with preserved native lock
         uses: actions/upload-artifact@v4
         with:
           name: contract-lockfile-${{ github.run_id }}-${{ github.run_attempt }}

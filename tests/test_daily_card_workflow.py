@@ -231,6 +231,73 @@ class WorkflowContracts(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "BLOCKED_NFL_STATE"):
                     d.restore_state(root, "", "")
 
+    def test_partial_native_exit_keeps_verified_rows_and_refuses_invalid_draws(self):
+        import numpy as np
+        day = "2026-11-29"
+        clock = d.instant("2026-11-29T11:00:00Z")
+        for native_rc, invalid_probability in ((2, False), (2, True), (1, False)):
+            with self.subTest(native_rc=native_rc, invalid_probability=invalid_probability), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                inputs = root / "inputs"
+                recovery = root / "sources/recovery"
+                recovery.mkdir(parents=True)
+                d.write(recovery / "report.json", {"synthetic_fixture": True})
+                d.write(recovery / "manifest.json", d.manifest(recovery))
+                output = inputs / f"evidence-cfb-{day}-1-1"
+
+                def native(command, **kwargs):
+                    script = Path(command[1]).stem
+                    if script == "prepare_cfb_current":
+                        d.write(output / "packages/cfb/package.json", {"model_id": "synthetic.cfb.v1"})
+                        return subprocess.CompletedProcess(command, 0)
+                    self.assertEqual(script, "generate_card_force")
+                    card_dir = output / "card"
+                    draws = card_dir / "draws/test_cfb_event.semantic-v2"
+                    draws.mkdir(parents=True)
+                    winner = np.zeros(d.DRAWS, dtype=np.uint8)
+                    winner[:75000] = 1
+                    np.save(draws / "winner_draws.npy", winner)
+                    d.write(draws / "manifest.json", d.manifest(draws))
+                    d.write(card_dir / "diagnostic_card.json", {
+                        "card_date": day, "league": "cfb", "actionable": False,
+                        "authority": "SHADOW_ONLY", "simulation_count": d.DRAWS,
+                        "pit_provenance": {"pit_status": "TEST_ONLY", "source_attestation": {
+                            "status": "RAW_BYTES_AND_RECEIPTS_VERIFIED"}},
+                        "as_of_utc": clock.isoformat(), "generated_at_utc": clock.isoformat(),
+                        "forecast_count": 1, "scheduled_game_count": 2, "incidents": [],
+                        "coverage_breach_event_ids": [], "forecasts": [{
+                            "event_id": "test:cfb:event", "forecast_status": "FORECAST_GENERATED",
+                            "action_authority": False, "dose": 0, "model_id": "synthetic.cfb.v1",
+                            "input_snapshot_hash": "test-input", "model_state_config_hash": "test-state",
+                            "simulation": {"draw_directory": str(draws)}, "home_team": "TEST_HOME",
+                            "away_team": "TEST_AWAY", "model_winner": "TEST_HOME", "model_p": .75,
+                            "sim_p": .74 if invalid_probability else .75,
+                            "identity_semantics": "market_blind_numeric.v2",
+                            "start_time_utc": "2026-11-29T20:00:00Z"}]})
+                    return subprocess.CompletedProcess(command, native_rc)
+
+                with patch.object(d, "now", return_value=clock), \
+                     patch.object(d.subprocess, "run", side_effect=native), \
+                     patch.object(d.subprocess, "check_output", return_value="test-code\n"), \
+                     patch.dict(os.environ, {"GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1",
+                         "VALIDATED_ATTEMPT": "1", "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}):
+                    self.assertEqual(d.stage(output, day, "cfb", lambda dest: d.shared("cfb", day, root / "sources", dest)), 2)
+                    receipt = d.read(output / "stage_receipt.json")
+                    self.assertEqual(d.finalize(day, inputs, root / "aggregate"), 2)
+                    board = d.read(root / "aggregate/board.json")
+                if native_rc == 2 and not invalid_probability:
+                    self.assertEqual(receipt["status"], "PARTIAL_NATIVE_OUTPUT")
+                    self.assertEqual(receipt["native_exit_code"], 2)
+                    self.assertEqual(receipt["verified_event_ids"], ["test:cfb:event"])
+                    self.assertEqual(len(board), 1)
+                    self.assertTrue(board[0]["verified_pregame"])
+                    self.assertEqual(board[0]["simulated_winner_probability"], .75)
+                else:
+                    self.assertEqual(receipt["status"], "BLOCKED_OR_FAILED")
+                    self.assertNotIn("card", receipt)
+                    self.assertEqual(board, [])
+                    self.assertIn("DRAW_PROBABILITY_MISMATCH" if invalid_probability else "EXIT_1", receipt["reason"])
+
     def test_finalize_missing_artifacts_is_partial_and_keeps_receipt(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

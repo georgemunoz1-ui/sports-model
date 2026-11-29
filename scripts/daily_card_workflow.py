@@ -479,10 +479,12 @@ def shared(league, day, inputs, output):
     env = dict(os.environ, SPORTS_RESEARCH_PACKAGE_DIR=str(packages), SPORTS_SOURCE_BUNDLES=json.dumps([str(p.resolve()) for p in roots]))
     flags = ["--initial-research-baselines"] if league in {"nba", "nhl"} else []
     card_dir = output / "card"
-    run("generate_card_force", "--league", league, "--date", day, "--as-of-utc", now().isoformat(),
-        "--simulations", DRAWS, "--identity-semantics", "market_blind_numeric.v2", "--output-dir", card_dir, *flags, env=env)
+    native_rc = run("generate_card_force", "--league", league, "--date", day, "--as-of-utc", now().isoformat(),
+        "--simulations", DRAWS, "--identity-semantics", "market_blind_numeric.v2", "--output-dir", card_dir,
+        *flags, env=env, allowed=(0, 2))
     result = verify_draws(card_dir / "diagnostic_card.json", day, league, pkg["model_id"])
-    result.update(status=native_status(result), card="card/diagnostic_card.json",
+    result.update(status="PARTIAL_NATIVE_OUTPUT" if native_rc == 2 else native_status(result),
+                  native_exit_code=native_rc, card="card/diagnostic_card.json",
                   package_sha256=digest(packages / league / "package.json"), scope="NATIVE_PACKAGE_SCOPE_ONLY",
                   market_comparison="NOT_PERFORMED", independent_full_slate_census_verified=False)
     return result

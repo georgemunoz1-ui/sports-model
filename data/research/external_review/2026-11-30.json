@@ -1,0 +1,1982 @@
+{
+  "scope": "Corrected research grades only. NHL puck line has no point-center comparator. External and price probabilities conditional on decisive outcome for named side.",
+  "source_sha256": {
+    "2026-11-30-Regenerated-Card.csv": "d2e3d3d6e1f5159656bea3fa4a39f232709807803cd9ea272e542e31c9593d67",
+    "market-grades.csv": "4ac934c55b67ec0cca2be47c0f58789b7dcd8330a2da33be4f3b4c6800cdf8a3",
+    "fixture-results.csv": "47035a4f44e895dd612f85aeb59deab73616a3ab203ac73a79df4e94adc58a0d"
+  },
+  "rows": [
+    {
+      "slate": "2026-11-30",
+      "event": "401892825",
+      "league": "NHL",
+      "market": "moneyline",
+      "model": "nhl.initial_causal_score.research.v1",
+      "side": "away",
+      "line": null,
+      "start": "2026-11-30T18:00:00+00:00",
+      "frozen": "2026-11-30T16:29:18.985111Z",
+      "forecast_sha256": "ef3781ece67ded0b938fc81d8db81371f09b65691db21afb9d3ee548db23bf58",
+      "grade": "W",
+      "p": 0.5085650168722677,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "PuckPreview, 20,000 simulations",
+        "p": 0.537,
+        "observed": "2026-11-30T19:42:21.020448+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5634920634920635,
+        "observed": "2026-11-30T16:27:27.492938+00:00",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892825",
+      "league": "NHL",
+      "market": "spread",
+      "model": "nhl.margin.empirical.research.ce191ef893a5dd16",
+      "side": "home",
+      "line": 1.5,
+      "start": "2026-11-30T18:00:00+00:00",
+      "frozen": "2026-11-30T16:29:43.349050+00:00",
+      "forecast_sha256": "ef3781ece67ded0b938fc81d8db81371f09b65691db21afb9d3ee548db23bf58",
+      "grade": "W",
+      "p": 0.6436559586335203,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.6636481241914618,
+        "observed": "2026-11-30T16:27:27.492938+00:00",
+        "line": 1.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892825",
+      "league": "NHL",
+      "market": "total",
+      "model": "nhl.total.empirical.research.b83ea2a994a5037c",
+      "side": "over",
+      "line": 5.5,
+      "start": "2026-11-30T18:00:00+00:00",
+      "frozen": "2026-11-30T16:29:43.349050+00:00",
+      "forecast_sha256": "ef3781ece67ded0b938fc81d8db81371f09b65691db21afb9d3ee548db23bf58",
+      "grade": "L",
+      "p": 0.6101391188532107,
+      "point": 6.288961676855878,
+      "actual": 5.0,
+      "line_center": 5.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5427435387673957,
+        "observed": "2026-11-30T16:27:27.492938+00:00",
+        "line": 5.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401920687",
+      "league": "CBB",
+      "market": "moneyline",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": null,
+      "start": "2026-11-30T23:30:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.9939056242382031,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.998,
+        "observed": "2026-11-30T16:27:24.208595+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": null,
+        "observed": "",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401920687",
+      "league": "CBB",
+      "market": "total",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "under",
+      "line": 138.5,
+      "start": "2026-11-30T23:30:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "L",
+      "p": 0.5114051889256486,
+      "point": 138.49715371895235,
+      "actual": 152.0,
+      "line_center": 138.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4935039625828245,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 138.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401911280",
+      "league": "CBB",
+      "market": "moneyline",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.5643884892086333,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.645,
+        "observed": "2026-11-30T16:27:24.172976+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5829926410466066,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401911280",
+      "league": "CBB",
+      "market": "spread",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "away",
+      "line": 3.5,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "L",
+      "p": 0.5447841726618705,
+      "point": 2.2430429376138363,
+      "actual": 6.0,
+      "line_center": 3.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5096815834767643,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 3.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401911280",
+      "league": "CBB",
+      "market": "total",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "over",
+      "line": 136.5,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.5496402877697844,
+      "point": 139.10627550862995,
+      "actual": 146.0,
+      "line_center": 136.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5021645958699511,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 136.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401926789",
+      "league": "CBB",
+      "market": "moneyline",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.9542586750788643,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.9740000000000001,
+        "observed": "2026-11-30T16:27:24.276313+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.9578344612181156,
+        "observed": "2026-11-30T19:40:03.055624Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401926789",
+      "league": "CBB",
+      "market": "spread",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "away",
+      "line": 26.5,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.7381703470031545,
+      "point": 19.251054241083864,
+      "actual": 16.0,
+      "line_center": 26.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5139977603583427,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 26.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401926789",
+      "league": "CBB",
+      "market": "total",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "under",
+      "line": 156.5,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.6796354714335787,
+      "point": 149.54903213126974,
+      "actual": 124.0,
+      "line_center": 156.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 156.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910061",
+      "league": "NBA",
+      "market": "moneyline",
+      "model": "nba.initial_causal_score.research.v1",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:40:50.497812Z",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.6081381315298413,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.531,
+        "observed": "2026-11-30T16:27:27.451561+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5927983025461807,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910061",
+      "league": "NBA",
+      "market": "spread",
+      "model": "nba.margin.empirical.research.b8cc5fd2b7055661",
+      "side": "away",
+      "line": 3.5,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "L",
+      "p": 0.511221551808087,
+      "point": 3.8515437587413883,
+      "actual": 12.0,
+      "line_center": 3.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4956702459300312,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 3.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910061",
+      "league": "NBA",
+      "market": "total",
+      "model": "nba.total.empirical.research.ec9c0599f7ae758b",
+      "side": "over",
+      "line": 213.5,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.6410607423055893,
+      "point": 221.5168584207254,
+      "actual": 218.0,
+      "line_center": 213.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4935039625828245,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 213.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910062",
+      "league": "NBA",
+      "market": "moneyline",
+      "model": "nba.initial_causal_score.research.v1",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:40:50.497812Z",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.6556612378639229,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.5770000000000001,
+        "observed": "2026-11-30T16:27:27.500835+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5407232105252603,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910062",
+      "league": "NBA",
+      "market": "spread",
+      "model": "nba.margin.empirical.research.b8cc5fd2b7055661",
+      "side": "home",
+      "line": -2.5,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.6093106525508829,
+      "point": 5.137558175768634,
+      "actual": 13.0,
+      "line_center": 2.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4903184165232359,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": -2.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910062",
+      "league": "NBA",
+      "market": "total",
+      "model": "nba.total.empirical.research.ec9c0599f7ae758b",
+      "side": "over",
+      "line": 218.5,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "L",
+      "p": 0.6592472989443159,
+      "point": 227.15365374569518,
+      "actual": 211.0,
+      "line_center": 218.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 218.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892826",
+      "league": "NHL",
+      "market": "moneyline",
+      "model": "nhl.initial_causal_score.research.v1",
+      "side": "away",
+      "line": null,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:40:50.441509Z",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "W",
+      "p": 0.6407523408117239,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "PuckPreview, 20,000 simulations",
+        "p": 0.544,
+        "observed": "2026-11-30T19:42:21.020448+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.644729178800233,
+        "observed": "2026-11-30T19:41:18.644956+00:00",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892826",
+      "league": "NHL",
+      "market": "spread",
+      "model": "nhl.margin.empirical.research.ce191ef893a5dd16",
+      "side": "home",
+      "line": 1.5,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:41:58.351477+00:00",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "L",
+      "p": 0.5049357626129751,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5720596355604638,
+        "observed": "2026-11-30T19:41:18.644956+00:00",
+        "line": 1.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892826",
+      "league": "NHL",
+      "market": "total",
+      "model": "nhl.total.empirical.research.b83ea2a994a5037c",
+      "side": "under",
+      "line": 6.5,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:41:58.351477+00:00",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "W",
+      "p": 0.5600258118289506,
+      "point": 6.051420621748494,
+      "actual": 5.0,
+      "line_center": 6.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5427435387673957,
+        "observed": "2026-11-30T19:41:18.644956+00:00",
+        "line": 6.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892827",
+      "league": "NHL",
+      "market": "moneyline",
+      "model": "nhl.initial_causal_score.research.v1",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:40:50.441509Z",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "L",
+      "p": 0.5416372169425779,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "PuckPreview, 20,000 simulations",
+        "p": 0.542,
+        "observed": "2026-11-30T19:42:21.020448+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5108342361863488,
+        "observed": "2026-11-30T19:41:18.691833+00:00",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892827",
+      "league": "NHL",
+      "market": "spread",
+      "model": "nhl.margin.empirical.research.ce191ef893a5dd16",
+      "side": "away",
+      "line": 1.5,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:41:58.351477+00:00",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "W",
+      "p": 0.6328525175182723,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.690792883054068,
+        "observed": "2026-11-30T19:41:18.691833+00:00",
+        "line": 1.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892827",
+      "league": "NHL",
+      "market": "total",
+      "model": "nhl.total.empirical.research.b83ea2a994a5037c",
+      "side": "under",
+      "line": 6.5,
+      "start": "2026-12-01T00:00:00+00:00",
+      "frozen": "2026-11-30T19:41:58.351477+00:00",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "L",
+      "p": 0.5925458024688551,
+      "point": 6.0880114058177375,
+      "actual": 8.0,
+      "line_center": 6.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5324675324675325,
+        "observed": "2026-11-30T19:41:18.691833+00:00",
+        "line": 6.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401919034",
+      "league": "CBB",
+      "market": "moneyline",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.9358523725834795,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.961,
+        "observed": "2026-11-30T16:27:24.270919+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.9431345353675451,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401919034",
+      "league": "CBB",
+      "market": "spread",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "away",
+      "line": 19.5,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "L",
+      "p": 0.5906854130052724,
+      "point": 17.116565362997534,
+      "actual": 27.0,
+      "line_center": 19.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4956702459300312,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 19.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401919034",
+      "league": "CBB",
+      "market": "total",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "under",
+      "line": 150.5,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "L",
+      "p": 0.5592267135325132,
+      "point": 148.5898928721965,
+      "actual": 167.0,
+      "line_center": 150.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5032696834946377,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 150.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910063",
+      "league": "NBA",
+      "market": "moneyline",
+      "model": "nba.initial_causal_score.research.v1",
+      "side": "away",
+      "line": null,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:40:50.497812Z",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.6826396569130875,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.805,
+        "observed": "2026-11-30T16:27:27.441356+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.7403525488327775,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910063",
+      "league": "NBA",
+      "market": "spread",
+      "model": "nba.margin.empirical.research.b8cc5fd2b7055661",
+      "side": "home",
+      "line": 8.5,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.5519699769428639,
+      "point": -6.046367416251309,
+      "actual": -8.0,
+      "line_center": -8.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.48699271592091564,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 8.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910063",
+      "league": "NBA",
+      "market": "total",
+      "model": "nba.total.empirical.research.ec9c0599f7ae758b",
+      "side": "over",
+      "line": 225.5,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "L",
+      "p": 0.5444807823816324,
+      "point": 229.2368013017889,
+      "actual": 210.0,
+      "line_center": 225.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4956702459300312,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 225.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910064",
+      "league": "NBA",
+      "market": "moneyline",
+      "model": "nba.initial_causal_score.research.v1",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:40:50.497812Z",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.6128490430115973,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.633,
+        "observed": "2026-11-30T16:27:27.514018+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.6810207336523125,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910064",
+      "league": "NBA",
+      "market": "spread",
+      "model": "nba.margin.empirical.research.b8cc5fd2b7055661",
+      "side": "away",
+      "line": 7.5,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.586810875605688,
+      "point": 3.396320020075451,
+      "actual": 5.0,
+      "line_center": 7.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5108342361863488,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 7.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910064",
+      "league": "NBA",
+      "market": "total",
+      "model": "nba.total.empirical.research.ec9c0599f7ae758b",
+      "side": "over",
+      "line": 221.5,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "L",
+      "p": 0.5792624113939212,
+      "point": 226.77316225506098,
+      "actual": 215.0,
+      "line_center": 221.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5043297540699688,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 221.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892828",
+      "league": "NHL",
+      "market": "moneyline",
+      "model": "nhl.initial_causal_score.research.v1",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:40:50.441509Z",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "W",
+      "p": 0.5033115258078323,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "PuckPreview, 20,000 simulations",
+        "p": 0.5489999999999999,
+        "observed": "2026-11-30T19:42:21.020448+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.551441114716549,
+        "observed": "2026-11-30T19:41:18.646354+00:00",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892828",
+      "league": "NHL",
+      "market": "spread",
+      "model": "nhl.margin.empirical.research.ce191ef893a5dd16",
+      "side": "away",
+      "line": 1.5,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:41:58.351477+00:00",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "W",
+      "p": 0.6519156950272162,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.6636481241914618,
+        "observed": "2026-11-30T19:41:18.646354+00:00",
+        "line": 1.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892828",
+      "league": "NHL",
+      "market": "total",
+      "model": "nhl.total.empirical.research.b83ea2a994a5037c",
+      "side": "under",
+      "line": 6.5,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:41:58.351477+00:00",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "W",
+      "p": 0.5006712546099973,
+      "point": 6.4560104422180835,
+      "actual": 5.0,
+      "line_center": 6.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5427435387673957,
+        "observed": "2026-11-30T19:41:18.646354+00:00",
+        "line": 6.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892829",
+      "league": "NHL",
+      "market": "moneyline",
+      "model": "nhl.initial_causal_score.research.v1",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:40:50.441509Z",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "L",
+      "p": 0.6016806711284678,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "PuckPreview, 20,000 simulations",
+        "p": 0.612,
+        "observed": "2026-11-30T19:42:21.020448+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.7095435684647302,
+        "observed": "2026-11-30T19:41:18.607850+00:00",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892829",
+      "league": "NHL",
+      "market": "spread",
+      "model": "nhl.margin.empirical.research.ce191ef893a5dd16",
+      "side": "away",
+      "line": 1.5,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:41:58.351477+00:00",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "W",
+      "p": 0.5333881875312709,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4826358742837298,
+        "observed": "2026-11-30T19:41:18.607850+00:00",
+        "line": 1.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892829",
+      "league": "NHL",
+      "market": "total",
+      "model": "nhl.total.empirical.research.b83ea2a994a5037c",
+      "side": "under",
+      "line": 6.5,
+      "start": "2026-12-01T00:30:00+00:00",
+      "frozen": "2026-11-30T19:41:58.351477+00:00",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "W",
+      "p": 0.5409973992691677,
+      "point": 6.297611389200947,
+      "actual": 5.0,
+      "line_center": 6.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5427435387673957,
+        "observed": "2026-11-30T19:41:18.607850+00:00",
+        "line": 6.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401919737",
+      "league": "CBB",
+      "market": "moneyline",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.7877442273534634,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.767,
+        "observed": "2026-11-30T16:27:24.286311+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.7477827050997783,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401919737",
+      "league": "CBB",
+      "market": "spread",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": -8.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "L",
+      "p": 0.508880994671403,
+      "point": 8.886648589035673,
+      "actual": 4.0,
+      "line_center": 8.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4978354041300489,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": -8.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401919737",
+      "league": "CBB",
+      "market": "total",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "over",
+      "line": 132.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.6914742451154527,
+      "point": 140.7905158392179,
+      "actual": 166.0,
+      "line_center": 132.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4978354041300489,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 132.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401924954",
+      "league": "CBB",
+      "market": "moneyline",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.8780229479258606,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.845,
+        "observed": "2026-11-30T16:27:24.178086+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.8800000000000001,
+        "observed": "2026-11-30T19:40:06.371522Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401924954",
+      "league": "CBB",
+      "market": "spread",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "away",
+      "line": 13.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "L",
+      "p": 0.5267431597528685,
+      "point": 13.010646029415305,
+      "actual": 15.0,
+      "line_center": 13.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4935039625828245,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 13.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401924954",
+      "league": "CBB",
+      "market": "total",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "over",
+      "line": 135.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.5673433362753751,
+      "point": 138.89072440221273,
+      "actual": 145.0,
+      "line_center": 135.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5043297540699688,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 135.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401925881",
+      "league": "CBB",
+      "market": "moneyline",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "away",
+      "line": null,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.550305425799497,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.7979999999999999,
+        "observed": "2026-11-30T16:27:24.287899+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.644729178800233,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401925881",
+      "league": "CBB",
+      "market": "spread",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": 4.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "L",
+      "p": 0.5955803090190442,
+      "point": -0.9467380696970906,
+      "actual": -12.0,
+      "line_center": -4.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.48600223964165734,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 4.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401925881",
+      "league": "CBB",
+      "market": "total",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "over",
+      "line": 146.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.5467121810995328,
+      "point": 148.95937060098905,
+      "actual": 156.0,
+      "line_center": 146.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5130072840790842,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 146.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401927383",
+      "league": "CBB",
+      "market": "moneyline",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.8338946995213614,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.8220000000000001,
+        "observed": "2026-11-30T16:27:24.287728+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.8223350253807106,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401927383",
+      "league": "CBB",
+      "market": "spread",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": -10.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "L",
+      "p": 0.5034568338946995,
+      "point": 10.795174486288772,
+      "actual": 4.0,
+      "line_center": 10.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5043297540699688,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": -10.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401927383",
+      "league": "CBB",
+      "market": "total",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "under",
+      "line": 157.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.6076936713348698,
+      "point": 153.60432387134347,
+      "actual": 148.0,
+      "line_center": 157.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5064960374171755,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 157.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401928625",
+      "league": "CBB",
+      "market": "moneyline",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "L",
+      "p": 0.8096848851700196,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.613,
+        "observed": "2026-11-30T16:27:24.249746+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.7477827050997783,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401928625",
+      "league": "CBB",
+      "market": "spread",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": -7.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "L",
+      "p": 0.5746839950151327,
+      "point": 9.747723251202785,
+      "actual": -23.0,
+      "line_center": 7.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4956702459300312,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": -7.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401928625",
+      "league": "CBB",
+      "market": "total",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "over",
+      "line": 140.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.5551005875022257,
+      "point": 143.2254263881496,
+      "actual": 145.0,
+      "line_center": 140.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 140.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910065",
+      "league": "NBA",
+      "market": "moneyline",
+      "model": "nba.initial_causal_score.research.v1",
+      "side": "away",
+      "line": null,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:50.497812Z",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.5808317786921814,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.623,
+        "observed": "2026-11-30T16:27:27.476031+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5634920634920635,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910065",
+      "league": "NBA",
+      "market": "spread",
+      "model": "nba.margin.empirical.research.b8cc5fd2b7055661",
+      "side": "away",
+      "line": -2.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.5104946446572481,
+      "point": -3.297627020112065,
+      "actual": -24.0,
+      "line_center": -2.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5064960374171755,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": -2.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910065",
+      "league": "NBA",
+      "market": "total",
+      "model": "nba.total.empirical.research.ec9c0599f7ae758b",
+      "side": "under",
+      "line": 217.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "L",
+      "p": 0.5630479015018741,
+      "point": 216.76618784450298,
+      "actual": 226.0,
+      "line_center": 217.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4935039625828245,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 217.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910066",
+      "league": "NBA",
+      "market": "moneyline",
+      "model": "nba.initial_causal_score.research.v1",
+      "side": "away",
+      "line": null,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:40:50.497812Z",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "L",
+      "p": 0.8331093343359988,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.898,
+        "observed": "2026-11-30T16:27:27.476102+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.8411122144985105,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910066",
+      "league": "NBA",
+      "market": "spread",
+      "model": "nba.margin.empirical.research.b8cc5fd2b7055661",
+      "side": "home",
+      "line": 13.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.5320280897337247,
+      "point": -12.932097168224377,
+      "actual": 7.0,
+      "line_center": -13.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5043297540699688,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 13.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910066",
+      "league": "NBA",
+      "market": "total",
+      "model": "nba.total.empirical.research.ec9c0599f7ae758b",
+      "side": "under",
+      "line": 224.5,
+      "start": "2026-12-01T01:00:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "L",
+      "p": 0.5502973275419634,
+      "point": 224.1715007565207,
+      "actual": 257.0,
+      "line_center": 224.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4935039625828245,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 224.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401873094",
+      "league": "NFL",
+      "market": "moneyline",
+      "model": "nfl.integrated_context.qb.v1.research",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T01:15:00+00:00",
+      "frozen": "2026-11-30T19:45:37.981471+00:00",
+      "forecast_sha256": "dc2a0b1a69941485e41e8a323bd152adf3708cf6a16d17f1c3cd33465ddb5d62",
+      "grade": "L",
+      "p": 0.6152618413086173,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.679037111334002,
+        "observed": "2026-11-30T16:27:24.283553+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.6278746362442379,
+        "observed": "2026-11-30T19:40:53.508362+00:00",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401873094",
+      "league": "NFL",
+      "market": "spread",
+      "model": "nfl.qb_margin.integer_blend.v1.research",
+      "side": "away",
+      "line": 3.5,
+      "start": "2026-12-01T01:15:00+00:00",
+      "frozen": "2026-11-30T19:45:42.940643+00:00",
+      "forecast_sha256": "dc2a0b1a69941485e41e8a323bd152adf3708cf6a16d17f1c3cd33465ddb5d62",
+      "grade": "W",
+      "p": 0.5046806538373945,
+      "point": 4.361841122244402,
+      "actual": -18.0,
+      "line_center": 3.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5098167539267016,
+        "observed": "2026-11-30T19:40:53.508362+00:00",
+        "line": 3.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401921735",
+      "league": "CBB",
+      "market": "moneyline",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T02:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "W",
+      "p": 0.8898725212464589,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.912,
+        "observed": "2026-11-30T16:27:24.269288+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.9538784067085954,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401921735",
+      "league": "CBB",
+      "market": "total",
+      "model": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "side": "over",
+      "line": 142.5,
+      "start": "2026-12-01T02:00:00+00:00",
+      "frozen": "2026-11-30T19:40:29.239348+00:00",
+      "forecast_sha256": "95a867e7c950a09f1d3e2dd62d19ed5290d901a2aca759d7137ec7324b442257",
+      "grade": "L",
+      "p": 0.6048158640226629,
+      "point": 147.21236020438923,
+      "actual": 129.0,
+      "line_center": 142.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4956702459300312,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 142.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892830",
+      "league": "NHL",
+      "market": "moneyline",
+      "model": "nhl.initial_causal_score.research.v1",
+      "side": "home",
+      "line": null,
+      "start": "2026-12-01T02:30:00+00:00",
+      "frozen": "2026-11-30T19:40:50.441509Z",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "W",
+      "p": 0.5875447777958898,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "PuckPreview, 20,000 simulations",
+        "p": 0.56,
+        "observed": "2026-11-30T19:42:21.020448+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4782608695652174,
+        "observed": "2026-11-30T19:41:18.695330+00:00",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401892830",
+      "league": "NHL",
+      "market": "total",
+      "model": "nhl.total.empirical.research.b83ea2a994a5037c",
+      "side": "under",
+      "line": 6.5,
+      "start": "2026-12-01T02:30:00+00:00",
+      "frozen": "2026-11-30T19:41:58.351477+00:00",
+      "forecast_sha256": "16bb5667b3b1a71b5d740369a5db1af1c683c8954c873dbb89ba924dd502578a",
+      "grade": "W",
+      "p": 0.5521980932830842,
+      "point": 6.270569268415227,
+      "actual": 1.0,
+      "line_center": 6.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.4956702459300312,
+        "observed": "2026-11-30T19:41:18.695330+00:00",
+        "line": 6.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910067",
+      "league": "NBA",
+      "market": "moneyline",
+      "model": "nba.initial_causal_score.research.v1",
+      "side": "away",
+      "line": null,
+      "start": "2026-12-01T03:00:00+00:00",
+      "frozen": "2026-11-30T19:40:50.497812Z",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.5844723531458793,
+      "point": null,
+      "actual": null,
+      "line_center": null,
+      "external": {
+        "provider": "ESPN Matchup Predictor",
+        "p": 0.521,
+        "observed": "2026-11-30T16:27:27.513978+00:00",
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5634920634920635,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": null
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910067",
+      "league": "NBA",
+      "market": "spread",
+      "model": "nba.margin.empirical.research.b8cc5fd2b7055661",
+      "side": "away",
+      "line": -2.5,
+      "start": "2026-12-01T03:00:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "W",
+      "p": 0.5300286896959125,
+      "point": -1.8771974915289922,
+      "actual": -8.0,
+      "line_center": -2.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5096815834767643,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": -2.5
+      }
+    },
+    {
+      "slate": "2026-11-30",
+      "event": "401910067",
+      "league": "NBA",
+      "market": "total",
+      "model": "nba.total.empirical.research.ec9c0599f7ae758b",
+      "side": "over",
+      "line": 227.5,
+      "start": "2026-12-01T03:00:00+00:00",
+      "frozen": "2026-11-30T19:41:05.450182+00:00",
+      "forecast_sha256": "e1b08c70adcbc7e5639790ff5b1a39801bb3d1291a90ae6b9fee8a29c3ec8802",
+      "grade": "L",
+      "p": 0.5231763113355125,
+      "point": 230.41972868967616,
+      "actual": 218.0,
+      "line_center": 227.5,
+      "external": {
+        "provider": "unavailable",
+        "p": null,
+        "observed": null,
+        "line": null
+      },
+      "price": {
+        "provider": "displayed price pair",
+        "p": 0.5086640097036909,
+        "observed": "2026-11-30T19:39:52Z",
+        "line": 227.5
+      }
+    }
+  ]
+}

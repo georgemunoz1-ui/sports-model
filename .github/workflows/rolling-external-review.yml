@@ -1,0 +1,21 @@
+name: Rolling external forecast review
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['scripts/*external_review.py', 'data/research/external_review/*.json', 'tests/test_rolling_external_review.py', '.github/workflows/rolling-external-review.yml']
+  push:
+    branches: [main]
+    paths: ['scripts/*external_review.py', 'data/research/external_review/*.json', 'tests/test_rolling_external_review.py', '.github/workflows/rolling-external-review.yml']
+permissions:
+  contents: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s tests -p test_rolling_external_review.py
+      - run: python scripts/rolling_external_review.py data/research/external_review/*.json > rolling-external-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rolling-external-review
+          path: rolling-external-review.json

@@ -244,7 +244,7 @@ def scoreboard_context(league, captured, events):
                         if product == "moneyline":
                             line = None
                         else:
-                            line = D.finite(str(close["line"]).lstrip("ouOU"))
+                            line = D.finite(float(str(close["line"]).lstrip("ouOU")))
                         price = int(close["odds"])
                         if abs(price) < 100:
                             continue

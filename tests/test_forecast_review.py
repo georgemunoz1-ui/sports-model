@@ -278,3 +278,28 @@ class ReviewTest(unittest.TestCase):
         final["ended_at"] = "2026-10-01T19:00:00Z"
         self.assertEqual(len(settled()["point_errors"]), 2)
         self.assertEqual(settled()["winner_grades"][0]["brier"], 0)
+
+    def test_scoreboard_numeric_text_including_signed_lines_and_totals(self):
+        from pipelines.cards.forecast_review import scoreboard_context
+
+        def side(line, odds):
+            return {"close": dict(line=line, odds=odds)}
+
+        odds = dict(
+            provider={"name": "test"},
+            pointSpread=dict(home=side("-3.5", "-110"), away=side("+3.5", "-110")),
+            total=dict(over=side("o147.5", "-111"), under=side("u147.5", "-109")),
+        )
+        teams = [dict(id="1", homeAway="home"), dict(id="2", homeAway="away")]
+        raw = dict(
+            date=self.start,
+            status={"type": {"state": "pre"}},
+            competitions=[dict(competitors=teams, odds=[odds])],
+        )
+        record = dict(event=raw, source_sha256="a" * 64, retrieved_at_utc=self.cutoff)
+        event = dict(self.row, home_id="1", away_id="2")
+        quotes = scoreboard_context("cbb", {"1": record}, [event])["events"]["CBB:1"]
+        self.assertEqual(
+            [(q["side"], q["line"]) for q in quotes],
+            [("HOME", -3.5), ("AWAY", 3.5), ("OVER", 147.5), ("UNDER", 147.5)],
+        )

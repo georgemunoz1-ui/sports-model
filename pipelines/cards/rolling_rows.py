@@ -18,6 +18,18 @@ def digest_quote(q):
 
 def paired_price(q, quotes):
     opposite = {"HOME": "AWAY", "AWAY": "HOME", "OVER": "UNDER", "UNDER": "OVER"}
+    if q["product"] == "moneyline" and q["settlement"] == "REGULATION_90_STOPPAGE":
+        implied = {}
+        for side in ("HOME", "AWAY", "DRAW"):
+            a = (quotes.get((*digest_quote(q)[:-1], side)) or {}).get("american_odds")
+            if type(a) == int and abs(a) >= 100:
+                implied[side] = 100 / (100 + a) if a > 0 else a / (a - 100)
+        return dict(
+            provider=q["provider"],
+            line=None,
+            observed=q.get("observed"),
+            p=implied[q["side"]] / sum(implied.values()) if len(implied) == 3 else None,
+        )
     partner_line = -q["line"] if q["product"] == "margin" else q["line"]
     partner_key = (*digest_quote(q)[:-2], partner_line, opposite[q["side"]])
 

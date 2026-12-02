@@ -358,7 +358,7 @@ class WorkflowContracts(unittest.TestCase):
                 self.assertEqual(d.finalize("2026-11-28", root / "missing", root / "final"), 2)
             report = d.read(root / "final/report.json")
             self.assertEqual(report["status"], "PARTIAL_OR_BLOCKED")
-            self.assertEqual(len(report["failed_stages"]), 7)
+            self.assertEqual(len(report["failed_stages"]), 10)
             self.assertFalse(report["action_authority"])
             d.verify_manifest(root / "final")
 

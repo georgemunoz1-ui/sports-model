@@ -27,12 +27,13 @@ EASTERN = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
 CBB_COMMIT = "7efcddbba8d7b5fcc410cb6c4120be1fce44c522"
 SCOPE = ROOT / "research/nhl-season-scope-2026-27-v2.json"
-LEAGUES = ("cfb", "cbb", "nba", "nhl", "nfl")
+LEAGUES = ("cfb", "cbb", "nba", "nhl", "nfl", "mlb", "wnba", "mls")
+EMPTY_PROVIDER = "NO_SCHEDULED_EVENTS_IN_CAPTURED_PROVIDER_SCOPE"
 DRAWS = 100000
 EMPTY_FBS_STATUS = "NO_SCHEDULED_EVENTS_IN_FBS_SOURCE_SCOPE"
 SHA = re.compile(r"[0-9a-f]{64}")
 SCHEDULE_BASE = "https://site.api.espn.com/apis/site/v2/sports/"
-ROUTES = {"nba": "basketball/nba", "nhl": "hockey/nhl", "nfl": "football/nfl"}
+ROUTES = {"nba": "basketball/nba", "nhl": "hockey/nhl", "nfl": "football/nfl", "mlb":"baseball/mlb", "mls":"soccer/usa.1", "wnba":"basketball/wnba"}
 NFL_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
 
 
@@ -248,7 +249,7 @@ def stage(output, day, label, fn):
             raise ValueError("RERUN_ALL_JOBS_OR_NEW_DISPATCH_REQUIRED")
         result = fn(output)
         receipt.update(result)
-        if result["status"] not in {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS}:
+        if result["status"] not in {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS, EMPTY_PROVIDER}:
             rc = 2
     except Exception as exc:
         receipt.update(status="BLOCKED_OR_FAILED", reason=type(exc).__name__ + ":" + str(exc))
@@ -349,6 +350,29 @@ def make_nhl_current(operational, day, dest, cutoff=None):
     verify_manifest(dest)
 
 
+def retained_winner_probability(league, arrays, row, draws):
+    import numpy as np
+    winner = row["model_winner"]
+    if league == "mls":
+        home, away = arrays["home_goals"], arrays["away_goals"]
+        if any(a.shape != (draws,) or a.dtype.kind not in "iu" or np.any(a < 0) for a in (home, away)):
+            raise ValueError("MLS_SCORE_DRAW_DOMAIN")
+        outcomes = {row["home_team"]: home > away, row["away_team"]: away > home, "Draw": home == away}
+        if winner not in outcomes:
+            raise ValueError("WINNER_IDENTITY")
+        return float(outcomes[winner].mean())
+    key = "hw" if league == "mlb" else "winner_draws"
+    if key not in arrays:
+        raise ValueError("WINNER_DRAWS_REQUIRED")
+    flags = arrays[key]
+    if flags.shape != (draws,) or not np.isin(flags, [0, 1]).all():
+        raise ValueError("WINNER_DRAW_DOMAIN")
+    if winner not in {row["home_team"], row["away_team"]}:
+        raise ValueError("WINNER_IDENTITY")
+    p = float(flags.mean())
+    return p if winner == row["home_team"] else 1-p
+
+
 def verify_draws(card_path, day, league, expected_model=None):
     """Check retained native draw arrays, exact hashes, clocks and authority; no new forecasts."""
     import numpy as np
@@ -380,19 +404,11 @@ def verify_draws(card_path, day, league, expected_model=None):
         if folder_name not in {event_name, event_name + ".semantic-v2"}:
             raise ValueError("DRAW_DIRECTORY_IDENTITY")
         folder = card_path.parent / "draws" / folder_name
-        files = verify_manifest(folder)
-        if "winner_draws.npy" not in files:
-            raise ValueError("WINNER_DRAWS_REQUIRED")
+        verify_manifest(folder)
         arrays = {p.stem: np.load(p, allow_pickle=False) for p in folder.glob("*.npy")}
         if not arrays or any(len(a) != DRAWS for a in arrays.values()):
             raise ValueError("DRAW_COUNT_MISMATCH")
-        winner = arrays["winner_draws"]
-        if winner.shape != (DRAWS,) or not np.isin(winner, [0, 1]).all():
-            raise ValueError("WINNER_DRAW_DOMAIN")
-        home = float(winner.mean())
-        if r["model_winner"] not in {r["home_team"], r["away_team"]}:
-            raise ValueError("WINNER_IDENTITY")
-        probability = home if r["model_winner"] == r["home_team"] else 1 - home
+        probability = retained_winner_probability(league, arrays, r, DRAWS)
         if abs(probability - float(r["sim_p"])) > 1e-12:
             raise ValueError("DRAW_PROBABILITY_MISMATCH")
         if league != "nfl" and r.get("identity_semantics") != "market_blind_numeric.v2":
@@ -451,7 +467,29 @@ def verify_nhl_transport(root):
 def shared(league, day, inputs, output, operational_inputs=None):
     operational, recovery = (operational_inputs or inputs) / "operational", inputs / "recovery"
     packages = output / "packages"
-    if league == "cfb":
+    if league in {"mlb","wnba","mls"}:
+        verify_manifest(operational)
+        receipts,captured = captured_schedule(operational,league,day)
+        target=[rec for rec in captured.values() if instant(rec["event"]["date"]).astimezone(PACIFIC).date().isoformat()==day]
+        if not target:
+            write(output / "schedule_census.json", {"league":league, "date":day, "request_sha256":[r["raw_sha256"] for r in receipts],
+                  "events":[], "scope":"CAPTURED_PROVIDER_ONLY"})
+            return dict(status=EMPTY_PROVIDER, native_scheduled=None, observed_provider_events=0,
+                        source_scope_census_sha256=digest(output / "schedule_census.json"),
+                        independent_full_slate_census_verified=False)
+        if league == "mls":
+            history=output / "history"
+            run("capture_team_histories","--league","mls","--output",history)
+            verify_manifest(history)
+            run("prepare_initial_baselines","--league","mls","--history",history,"--current",operational,"--output",packages)
+            roots=[history,operational]
+        else:
+            verify_manifest(recovery)
+            args=["--current",operational] if league=="wnba" else []
+            builder="prepare_wnba_current" if league=="wnba" else "prepare_mlb_official_current"
+            run(builder,"--source",recovery,"--output",packages,*args)
+            roots=[recovery,operational]
+    elif league == "cfb":
         verify_manifest(recovery)
         run("prepare_cfb_current", "--source", recovery, "--output", packages)
         roots = [recovery]
@@ -478,7 +516,7 @@ def shared(league, day, inputs, output, operational_inputs=None):
         roots = [current, history]
     pkg = read(packages / league / "package.json")
     env = dict(os.environ, SPORTS_RESEARCH_PACKAGE_DIR=str(packages), SPORTS_SOURCE_BUNDLES=json.dumps([str(p.resolve()) for p in roots]))
-    flags = ["--initial-research-baselines"] if league in {"nba", "nhl"} else []
+    flags = ["--initial-research-baselines"] if league in {"nba", "nhl","mls"} else []
     context_args = []
     if league in {"nba","nhl"}:
         from pipelines.cards.forecast_review import scoreboard_context
@@ -495,6 +533,12 @@ def shared(league, day, inputs, output, operational_inputs=None):
                   native_exit_code=native_rc, card="card/diagnostic_card.json",
                   package_sha256=digest(packages / league / "package.json"), scope="NATIVE_PACKAGE_SCOPE_ONLY",
                   market_comparison="NOT_PERFORMED", independent_full_slate_census_verified=False)
+    if league in {"mlb", "wnba", "mls"}:
+        result["observed_provider_events"] = len(target)
+        result["provider_ids"] = sorted(str(rec["event"]["id"]) for rec in target)
+        result["schedule_receipt_hashes"] = [rec["raw_sha256"] for rec in receipts]
+        if result["native_scheduled"] != len(target):
+            result["status"] = "PARTIAL_NATIVE_PROVIDER_CENSUS_DISAGREEMENT"
     if league == "cfb" and result["status"] == "NO_NATIVE_FORECAST_CENSUS_NOT_ESTABLISHED":
         from scripts.daily_cfb_scope import verify_empty_cfb_scope
         census = verify_empty_cfb_scope(recovery, operational, day, native_result=result)
@@ -825,10 +869,8 @@ def finalize(day, inputs, output):
                                   "market_status": "NO_AUTHENTIC_EXACT_LINE_COMPARISON", "qualification": "NO_PICK"})
         except Exception as e:
             stages[label] = {"status": "MISSING_OR_INVALID_ARTIFACT", "artifact": name, "reason": str(e)}
-    for league in ("mlb", "wnba", "mls"):
-        stages[league] = {"status": "OUT_OF_SCOPE_THIS_FIVE_LEAGUE_WORKFLOW"}
     jobs = json.loads(os.getenv("JOB_RESULTS", "{}"))
-    accepted = {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS}
+    accepted = {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS, EMPTY_PROVIDER}
     failed = [k for k in ("raw-operational", "raw-recovery", *LEAGUES) if stages[k]["status"] not in accepted]
     failed_jobs = [k for k, v in jobs.items() if v.get("result") != "success"]
     status = "NATIVE_EVIDENCE_AVAILABLE_FULL_SLATE_NOT_CERTIFIED"
@@ -874,7 +916,7 @@ def main():
         if command == "acquire":
             s.add_argument("--kind", choices=("operational", "recovery"), required=True)
         if command == "shared":
-            s.add_argument("--league", choices=("cfb", "nba", "nhl"), required=True)
+            s.add_argument("--league", choices=("cfb", "nba", "nhl", "mlb", "wnba", "mls"), required=True)
             s.add_argument("--operational-inputs", type=Path,
                            help="Separate date root for independently retained CFB operational census")
         if command in {"shared", "nfl", "nfl-recovery", "finalize"}:

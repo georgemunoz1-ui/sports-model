@@ -275,6 +275,51 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  seasonal_models:
+    name: Native ${{ matrix.league }}
+    strategy:
+      fail-fast: false
+      matrix:
+        league: [mlb, wnba, mls]
+    needs: [validate, recovery, operational]
+    if: ${{ always() && !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.attempt == format('{0}', github.run_attempt) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LEAGUE: ${{ matrix.league }}
+      DATE: ${{ needs.validate.outputs.date }}
+      VALIDATED_ATTEMPT: ${{ needs.validate.outputs.attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Download recovery inputs
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: evidence-raw-recovery-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: inputs-recovery
+      - name: Download separate operational census inputs
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: evidence-raw-operational-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: inputs-operational
+      - name: Verify slate scope and run selected native producer
+        run: python scripts/daily_card_workflow.py shared --league "$LEAGUE" --date "$DATE" --inputs "inputs-recovery/$DATE" --operational-inputs "inputs-operational/$DATE" --output artifact
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.league }}-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifact
+          retention-days: 7
+          if-no-files-found: error
+
   basketball_hockey:
     name: Native ${{ matrix.league }}
     needs: [validate, operational]
@@ -513,7 +558,7 @@ jobs:
         run: exit 1
 
   finalize:
-    needs: [validate, operational, recovery, cfb_card, basketball_hockey, cbb_card, nfl_card]
+    needs: [validate, operational, recovery, cfb_card, basketball_hockey, cbb_card, nfl_card, seasonal_models]
     if: ${{ always() && !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.attempt == format('{0}', github.run_attempt) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20

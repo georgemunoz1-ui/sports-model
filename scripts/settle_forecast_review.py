@@ -81,6 +81,27 @@ def grade(report, finals):
                 )
             )
 
+        if row.get("winner_1x2") and not live:
+            f = observed.get((eid, "REGULATION_90_STOPPAGE"))
+            if eligible(f):
+                outcome = (
+                    "HOME"
+                    if f["home_score"] > f["away_score"]
+                    else "AWAY" if f["away_score"] > f["home_score"] else "DRAW"
+                )
+                law = row["winner_1x2"]
+                winners.append(
+                    dict(
+                        event_id=eid,
+                        model=row["model_id"],
+                        outcome=outcome,
+                        multiclass_brier=sum(
+                            (p - int(k == outcome)) ** 2 for k, p in law.items()
+                        ),
+                        log_loss=scores(law[outcome], 1)[1],
+                        result_sha256=f["source_sha256"],
+                    )
+                )
         winner_final = observed.get((eid, BINARY_SETTLEMENT.get(report["league"])))
         if (
             (not live or "scenarios" not in row and row.get("live_variant"))
@@ -159,7 +180,10 @@ def grade(report, finals):
             margin = f["home_score"] - f["away_score"]
             total = f["home_score"] + f["away_score"]
             side = q["side"]
-            if product == "moneyline":
+            if product == "moneyline" and report["league"] == "mls":
+                realized = "HOME" if margin > 0 else "AWAY" if margin < 0 else "DRAW"
+                outcome = "win" if side == realized else "loss"
+            elif product == "moneyline":
                 signed = margin if side == "HOME" else -margin
                 if not signed:
                     raise ValueError("TIED_FINAL_FOR_BINARY_MONEYLINE")

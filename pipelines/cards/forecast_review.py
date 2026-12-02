@@ -314,6 +314,16 @@ def build(card, *, context=None, phase="pregame"):
                 native_winner=row["home_team"] if hp >= 0.5 else row["away_team"],
                 native_probability=max(hp, 1 - hp),
             )
+        if league == "mls":
+            details = row.get("diagnostics", {})
+            values = details.get("analytic_probabilities", [])
+            if (
+                details.get("outcome_order") == ["away", "draw", "home"]
+                and len(values) == 3
+                and all(type(v) in (int, float) and 0 <= v <= 1 for v in values)
+                and math.isclose(sum(values), 1)
+            ):
+                item["winner_1x2"] = dict(zip(("AWAY", "DRAW", "HOME"), values))
         try:
             if phase != "pregame":
                 raise ValueError("LIVE_REQUIRES_SEPARATE_CONDITIONAL_LAW")
@@ -398,6 +408,19 @@ def build(card, *, context=None, phase="pregame"):
                     if phase == "live":
                         continue
                     if record["product"] == "moneyline":
+                        if (
+                            league == "mls"
+                            and record["settlement"] == "REGULATION_90_STOPPAGE"
+                            and record["line"] is None
+                        ):
+                            p = item["winner_1x2"][record["side"]]
+                            item["contracts"].append(
+                                dict(
+                                    snapshot=record,
+                                    probabilities=dict(win=p, push=0.0, loss=1 - p),
+                                )
+                            )
+                            continue
                         if (
                             league not in BINARY_SETTLEMENT
                             or record["settlement"] != BINARY_SETTLEMENT[league]

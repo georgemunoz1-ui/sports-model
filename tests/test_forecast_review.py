@@ -343,3 +343,79 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(
             (folds[0]["training_contracts"], folds[0]["weight_model_b"]), (1, 0)
         )
+
+    def test_verified_native_three_way_and_mlb_draws(self):
+        from scripts.daily_card_workflow import retained_winner_probability
+        import numpy as np
+
+        row = dict(self.row, model_winner="Draw")
+        mls = dict(home_goals=np.array([1, 0, 2]), away_goals=np.array([1, 1, 0]))
+        self.assertAlmostEqual(retained_winner_probability("mls", mls, row, 3), 1 / 3)
+        self.assertAlmostEqual(
+            retained_winner_probability(
+                "mlb", dict(hw=np.array([1, 0, 0])), dict(row, model_winner="A"), 3
+            ),
+            2 / 3,
+        )
+
+    def test_seasonal_daily_empty_scope_requires_source(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from scripts import daily_card_workflow as d
+
+        with (
+            TemporaryDirectory() as tmp,
+            patch.object(d, "verify_manifest"),
+            patch.object(
+                d, "captured_schedule", return_value=([{"raw_sha256": "a" * 64}], {})
+            ),
+        ):
+            for lg in ("mlb", "wnba", "mls"):
+                p = Path(tmp) / lg
+                result = d.shared(lg, "2026-12-01", p, p)
+                self.assertEqual(result["status"], d.EMPTY_PROVIDER)
+                self.assertFalse(result["independent_full_slate_census_verified"])
+
+    def test_mls_draw_settles_and_requires_all_three_prices(self):
+        from pipelines.cards.rolling_rows import export
+
+        row = dict(
+            self.row,
+            diagnostics=dict(
+                outcome_order=["away", "draw", "home"],
+                analytic_probabilities=[0.25, 0.35, 0.40],
+            ),
+        )
+        qs = [
+            dict(
+                self.quote,
+                product="moneyline",
+                settlement="REGULATION_90_STOPPAGE",
+                line=None,
+                side=s,
+                american_odds=200,
+            )
+            for s in ("AWAY", "DRAW", "HOME")
+        ]
+        b = build(
+            dict(self.card, league="mls", forecasts=[row]),
+            context=dict(self.ctx, league="mls", events={"CBB:1": qs}),
+        )
+        f = dict(
+            event_id="CBB:1",
+            settlement=qs[0]["settlement"],
+            status="FINAL",
+            home="H",
+            away="A",
+            start=self.start,
+            observed="2099-12-01T19:00:00Z",
+            home_score=1,
+            away_score=1,
+            source_sha256="a" * 64,
+        )
+        finals = dict(league="mls", results=[f])
+        g = grade(b, finals)
+        self.assertEqual([c["grade"] for c in g["contracts"]], ["loss", "win", "loss"])
+        self.assertIn("multiclass_brier", g["winner_grades"][0])
+        self.assertAlmostEqual(export(b, g, finals)[1]["price"]["p"], 1 / 3)

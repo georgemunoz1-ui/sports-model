@@ -242,7 +242,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
     frozen = args.report.read_bytes()
     results = args.finals.read_bytes()
-    out = grade(json.loads(frozen), json.loads(results))
+    from pipelines.cards.rolling_rows import export
+
+    report, finals = json.loads(frozen), json.loads(results)
+    out = grade(report, finals)
+    out["rows"] = export(report, out, finals)
     out.update(
         report_sha256=hashlib.sha256(frozen).hexdigest(),
         finals_sha256=hashlib.sha256(results).hexdigest(),

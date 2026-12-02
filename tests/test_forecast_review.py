@@ -303,3 +303,43 @@ class ReviewTest(unittest.TestCase):
             [(q["side"], q["line"]) for q in quotes],
             [("HOME", -3.5), ("AWAY", 3.5), ("OVER", 147.5), ("UNDER", 147.5)],
         )
+
+    def test_frozen_contracts_to_rolling_comparator(self):
+        from pipelines.cards.rolling_rows import export
+        from scripts.rolling_external_review import review
+
+        self.quote.update(american_odds=-110, line=3.5)
+        other = dict(self.quote, side="HOME", line=-3.5)
+        self.ctx["events"]["CBB:1"].append(other)
+        board = build(self.card, context=self.ctx)
+        f = dict(
+            event_id="CBB:1",
+            settlement=self.law,
+            status="FINAL",
+            home="H",
+            away="A",
+            start=self.start,
+            observed="2099-12-01T19:00:00Z",
+            home_score=77,
+            away_score=73,
+            source_sha256="a" * 64,
+        )
+        finals = dict(league="cbb", results=[f])
+        rows = export(board, grade(board, finals), finals)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["price"]["p"], 0.5)
+        self.assertEqual(sum(x["matched_contracts"] for x in review(rows)["cells"]), 2)
+
+    def test_ensemble_uses_only_known_earlier_outcomes(self):
+        from scripts.rolling_external_review import ensemble_holdout
+
+        rows = [
+            ("A", 2, 9, 0.2, 0.8, 1),
+            ("B", 4, 5, 0.8, 0.2, 1),
+            ("C", 7, 8, 0.5, 0.5, 0),
+        ]
+        folds = ensemble_holdout(rows)
+        self.assertEqual(len(folds), 1)
+        self.assertEqual(
+            (folds[0]["training_contracts"], folds[0]["weight_model_b"]), (1, 0)
+        )

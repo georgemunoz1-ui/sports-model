@@ -40,6 +40,25 @@ def paired(samples):
                 mde=(z.inv_cdf(.975)+z.inv_cdf(.8))*se if se is not None else None)
 
 
+def ensemble_holdout(samples):
+    """Fit a convex probability blend on available earlier-slate results only."""
+    days=defaultdict(list)
+    for row in samples:
+        days[row[0]].append(row)
+    folds=[]
+    for day,current in sorted(days.items()):
+        cutoff=min(r[1] for r in current)
+        past=[r for r in samples if r[0]<day and r[2]<=cutoff]
+        if not past:
+            continue
+        weights=min(GRID, key=lambda w: (sum(((1-w)*a+w*b-y)**2 for _,_,_,a,b,y in past),w))
+        results=[scores((1-weights)*a+weights*b,y) for _,_,_,a,b,y in current]
+        folds.append(dict(slate=day, training_contracts=len(past), heldout_contracts=len(current),
+                          weight_model_b=weights,brier=mean(x for x,_ in results),
+                          log_loss=mean(y for _,y in results)))
+    return folds
+
+
 def model_comparisons(rows):
     """Compare models only on explicitly common as-of, outcome and settlement identities."""
     from itertools import combinations
@@ -71,15 +90,21 @@ def model_comparisons(rows):
             continue
         contracts[key][r["model"]]=(p,y,r)
     groups=defaultdict(list)
+    ensemble_samples=defaultdict(list)
     for key, forecasts in contracts.items():
         for a,b in combinations(sorted(forecasts),2):
             pa,ya,ra=forecasts[a]; pb,yb,rb=forecasts[b]
             if ya!=yb or ra["slate"]!=rb["slate"]:
                 raise ValueError("Conflicting grades on identical contract")
             sa,sb=scores(pa,ya),scores(pb,yb)
+            if ra.get("result_observed") and rb.get("result_observed"):
+                available=max(instant(ra["result_observed"]),instant(rb["result_observed"]))
+                if available>=key[5]:
+                    ensemble_samples[key[:4]+(a,b)].append((ra["slate"],key[6],available,pa,pb,ya))
             groups[key[:4]+(a,b)].append((ra["slate"],ra["event"],sa[0]-sb[0],sa[1]-sb[1]))
     return [dict(zip(("league","market","settlement","scope","model_a","model_b"),key),
                  games=len({(day,event) for day,event,_,_ in v}),contracts=len(v),slates=len({r[0] for r in v}),
+                 ensemble_holdout=ensemble_holdout(ensemble_samples[key]),
                  brier_a_minus_b=paired([(d,x) for d,_,x,_ in v]),
                  log_loss_a_minus_b=paired([(d,x) for d,_,_,x in v])) for key,v in sorted(groups.items())]
 

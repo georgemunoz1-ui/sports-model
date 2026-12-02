@@ -1,0 +1,116 @@
+"""Translate a settled supplemental report to the same schema as the rolling scorer."""
+
+from models.common import discrete_research as D
+
+
+def digest_quote(q):
+    return (
+        q["provider"],
+        q["product"],
+        q["settlement"],
+        q["source_sha256"],
+        q["retrieved"],
+        q.get("observed"),
+        q["line"],
+        q["side"],
+    )
+
+
+def paired_price(q, quotes):
+    opposite = {"HOME": "AWAY", "AWAY": "HOME", "OVER": "UNDER", "UNDER": "OVER"}
+    partner_line = -q["line"] if q["product"] == "margin" else q["line"]
+    partner_key = (*digest_quote(q)[:-2], partner_line, opposite[q["side"]])
+
+    def implied(record):
+        a = record.get("american_odds") if record else None
+        if type(a) is not int or abs(a) < 100:
+            return None
+        return 100 / (100 + a) if a > 0 else a / (a - 100)
+
+    a, b = implied(q), implied(quotes.get(partner_key))
+    return dict(
+        provider=q["provider"],
+        line=q["line"],
+        observed=q.get("observed"),
+        p=a / (a + b) if a and b else None,
+    )
+
+
+def export(report, graded, finals):
+    games = {r["event_id"]: r for r in report["rows"]}
+    final_map = {(r["event_id"], r["settlement"]): r for r in finals["results"]}
+    out = []
+
+    def collect(block):
+        points = {
+            (r["event_id"], r["model"], r["product"]): r for r in block["point_errors"]
+        }
+        for c in block["contracts"]:
+            q = c["snapshot"]
+            row = games[c["event_id"]]
+            all_quotes = [x["snapshot"] for x in row["contracts"]]
+            quotes = {digest_quote(x): x for x in all_quotes}
+            probs = c["probabilities"]
+            decisive = probs["win"] + probs["loss"]
+            if not decisive or probs.get("half_win") or probs.get("half_loss"):
+                continue
+            product, side = q["product"], q["side"]
+            ext = dict(provider="unavailable", p=None, observed=None, line=None)
+            for comp in row.get("comparisons", []):
+                if (
+                    comp["kind"] == "external_forecast"
+                    and all(
+                        comp.get(k) == q[k]
+                        for k in ("line", "product", "settlement", "side")
+                    )
+                    and comp.get("p_decisive") is not None
+                ):
+                    if ext["p"] is not None:
+                        raise ValueError("AMBIGUOUS_EXTERNAL_BENCHMARK")
+                    p = D.finite(comp["p_decisive"])
+                    if not 0 <= p <= 1:
+                        raise ValueError("INVALID_EXTERNAL_PROBABILITY")
+                    ext = dict(
+                        provider=comp["provider"],
+                        p=p,
+                        observed=comp["observed"],
+                        line=q["line"],
+                    )
+            point = points.get((c["event_id"], c["model"], product), {})
+            center = -q["line"] if product == "margin" and side == "HOME" else q["line"]
+            final = final_map[c["event_id"], q["settlement"]]
+            out.append(
+                dict(
+                    league=report["league"].upper(),
+                    event=c["event_id"],
+                    market="spread" if product == "margin" else product,
+                    slate=report.get("slate") or row["start"][:10],
+                    side=side.lower(),
+                    line=q["line"],
+                    phase=report["phase"],
+                    scope="unregistered research",
+                    settlement=q["settlement"],
+                    vintage=D.digest(
+                        [q["provider"], q["source_sha256"], q["retrieved"]]
+                    ),
+                    decision_cutoff=report["created_at_utc"],
+                    frozen=report["created_at_utc"],
+                    start=row["start"],
+                    model=c["model"],
+                    p=probs["win"] / decisive,
+                    grade={"win": "W", "loss": "L", "push": "P"}[c["grade"]],
+                    point=point.get("forecast_mean"),
+                    actual=point.get("actual"),
+                    line_center=center,
+                    forecast_sha256=report["parent_card_sha256"],
+                    result_sha256=c["result_sha256"],
+                    result_observed=final["observed"],
+                    external=ext,
+                    price=paired_price(q, quotes),
+                )
+            )
+        for scenario in block["scenarios"]:
+            collect(scenario["grades"])
+
+    collect(graded)
+    return out

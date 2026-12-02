@@ -540,6 +540,7 @@ def build(card, *, context=None, phase="pregame"):
         league=league,
         phase=phase,
         created_at_utc=finished,
+        slate=card.get("card_date"),
         parent_card_sha256=D.digest(card),
         rows=rows,
         unmatched_event_ids=sorted(
@@ -553,7 +554,39 @@ def build(card, *, context=None, phase="pregame"):
 
 def write_review(card, path, *, context_path=None, phase="pregame"):
     context = json.loads(Path(context_path).read_bytes()) if context_path else None
+    packets = []
+    if context_path:
+        packets.append(file_hash(Path(context_path)))
+    # The scheduled board can consume separately frozen scouting and challenger inputs.
+    day = card.get("card_date", card.get("slate_date"))
+    league = card["league"].lower()
+    if (
+        day
+        and phase == "pregame"
+        and league in ("nba", "cbb", "mlb", "nfl", "nhl", "wnba", "mls", "cfb")
+    ):
+        from datetime import date
+
+        day = date.fromisoformat(day).isoformat()
+        supplemental_path = FITS.parent / "forecast_inputs" / day / (league + ".json")
+        if supplemental_path.is_file() and file_hash(supplemental_path) not in packets:
+            packet = json.loads(supplemental_path.read_bytes())
+            for source in (packet, context or packet):
+                if (
+                    source["league"].lower() != league
+                    or source["phase"] != phase
+                    or source.get("card_sha256", D.digest(card)) != D.digest(card)
+                ):
+                    raise ValueError("CONTEXT_CARD_BINDING")
+            if context is None:
+                context = packet
+            else:
+                events = context.setdefault("events", {})
+                for eid, extra in packet["events"].items():
+                    events.setdefault(eid, []).extend(extra)
+            packets.append(file_hash(supplemental_path))
     report = build(card, context=context, phase=phase)
+    report["context_packet_sha256"] = packets
     with Path(path).open("x") as out:
         json.dump(report, out, allow_nan=False, separators=(",", ":"))
     return report

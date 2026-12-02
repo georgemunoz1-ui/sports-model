@@ -77,3 +77,5 @@ python harness/healthcheck.py
 ```
 
 These are usage commands, not executions performed by this page. Keep software tests and health results separate. Acquire fresh source-bound packages before inference; a missing package is not a verified empty slate. Read [AGENTS.md](AGENTS.md), [operating workflow](docs/OPERATING_WORKFLOW.md), [state.json](state.json) and the append-only [progress journal](docs/progress.md). Frozen forecasts, policies, authorizations, historical records and workflow schedules are not changed by this documentation refresh.
+
+Cross-league diagnostic forecast execution, optional input packets and grading are documented in [the forecast review guide](docs/FORECAST_REVIEW.md).

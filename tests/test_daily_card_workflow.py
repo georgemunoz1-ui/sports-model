@@ -298,6 +298,10 @@ class WorkflowContracts(unittest.TestCase):
                     if script == "prepare_cfb_current":
                         d.write(output / "packages/cfb/package.json", {"model_id": "synthetic.cfb.v1"})
                         return subprocess.CompletedProcess(command, 0)
+                    if script == "review_frozen_card":
+                        from scripts.review_frozen_card import write_review
+                        write_review(d.read(Path(command[2])), Path(command[3]))
+                        return subprocess.CompletedProcess(command, 0)
                     self.assertEqual(script, "generate_card_force")
                     card_dir = output / "card"
                     draws = card_dir / "draws/test_cfb_event.semantic-v2"
@@ -354,7 +358,7 @@ class WorkflowContracts(unittest.TestCase):
                 self.assertEqual(d.finalize("2026-11-28", root / "missing", root / "final"), 2)
             report = d.read(root / "final/report.json")
             self.assertEqual(report["status"], "PARTIAL_OR_BLOCKED")
-            self.assertEqual(len(report["failed_stages"]), 7)
+            self.assertEqual(len(report["failed_stages"]), 10)
             self.assertFalse(report["action_authority"])
             d.verify_manifest(root / "final")
 

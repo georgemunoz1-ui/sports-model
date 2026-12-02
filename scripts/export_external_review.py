@@ -25,6 +25,10 @@ for r in read(gp):
   center=-line if m=='spread' and r['side']=='home' else line
  if (r['league']!=b['league'] or r['selection']!=b[m+'_selection'] or line!=num(b[m+'_line']) or r['model_id']!=b[m+'_model_id'] or g['forecast_sha256']!=b['forecast_sha256'] or g['result_status']!='FINAL' or g[m+'_result']!=r['grade']):
   raise ValueError(f"Card/grade identity mismatch for {e} {m}")
- rows.append(dict(slate=args.slate,event=e,league=lg,market=m,model=r['model_id'],side=r['side'],line=line,start=b['start_utc'],frozen=b[m+'_model_freeze_utc'],forecast_sha256=b['forecast_sha256'],grade=r['grade'],p=float(r['p_decisive']),point=point,actual=actual,line_center=center,external=dict(provider=b['external_source'] if m=='moneyline' else 'unavailable',p=external,observed=b['external_observed_utc'] if m=='moneyline' else None,line=None),price=dict(provider='displayed price pair',p=num(r['market_decisive_p']),observed=b[m+'_quote_observed_utc'],line=line)))
+ identity={k:r[k] for k in ("decision_cutoff","settlement","phase","scope","vintage") if r.get(k)}
+ for k,v in identity.items():
+  if b.get(m+'_'+k,b.get(k))!=v:
+   raise ValueError(f"Card/grade {k} mismatch for {e} {m}")
+ rows.append(dict(**identity,slate=args.slate,event=e,league=lg,market=m,model=r['model_id'],side=r['side'],line=line,start=b['start_utc'],frozen=b[m+'_model_freeze_utc'],forecast_sha256=b['forecast_sha256'],grade=r['grade'],p=float(r['p_decisive']),point=point,actual=actual,line_center=center,external=dict(provider=b['external_source'] if m=='moneyline' else 'unavailable',p=external,observed=b['external_observed_utc'] if m=='moneyline' else None,line=None),price=dict(provider='displayed price pair',p=num(r['market_decisive_p']),observed=b[m+'_quote_observed_utc'],line=line)))
 out=args.output
 out.write_text(json.dumps(dict(scope='Corrected research grades only. NHL puck line has no point-center comparator. External and price probabilities conditional on decisive outcome for named side.',source_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (cp,gp,fp)},rows=rows),indent=2)+'\n')

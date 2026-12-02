@@ -14,6 +14,9 @@ from models.current.linear import predict
 
 BINARY_SETTLEMENT = {
     "nba": "FULL_GAME_OT",
+    "wnba": "FULL_GAME_OT",
+    "cfb": "FULL_GAME_OT",
+    "mlb": "COMPLETED_GAME_EXTRA_INNINGS",
     "nhl": "FULL_GAME_OT_SO_PLUS_ONE",
     "cbb": "FULL_GAME_INCLUDING_OVERTIME",
 }
@@ -352,6 +355,7 @@ def build(card, *, context=None, phase="pregame"):
         item["unavailable_products"] = [
             k for k in ("margin", "total") if k not in item["products"]
         ]
+        scenario_quotes = []
         # All external inputs are joined after the numerical model finishes.
         for record in context.get("events", {}).get(eid, []):
             try:
@@ -362,6 +366,14 @@ def build(card, *, context=None, phase="pregame"):
                 ):
                     raise ValueError("MATCHUP_IDENTITY")
                 cutoff = D.stamp(card["as_of_utc"])
+                if phase == "live":
+                    cutoff = D.stamp(context["as_of_utc"])
+                    if (
+                        not D.stamp(row["start_time_utc"])
+                        <= cutoff
+                        <= datetime.now(timezone.utc)
+                    ):
+                        raise ValueError("LIVE_STATE_CUTOFF")
                 retrieved = D.stamp(record["retrieved"])
                 observed = record["observed"]
                 if (
@@ -377,6 +389,14 @@ def build(card, *, context=None, phase="pregame"):
                 if not record["provider"]:
                     raise ValueError("SOURCE_REQUIRED")
                 if record["kind"] == "contract":
+                    if phase == "live" and (
+                        observed is None
+                        or D.stamp(observed) < D.stamp(row["start_time_utc"])
+                    ):
+                        raise ValueError("LIVE_QUOTE_CLOCK")
+                    scenario_quotes.append(record)
+                    if phase == "live":
+                        continue
                     if record["product"] == "moneyline":
                         if (
                             league not in BINARY_SETTLEMENT
@@ -405,6 +425,41 @@ def build(card, *, context=None, phase="pregame"):
                     )
                     item["contracts"].append(
                         dict(snapshot=record, probabilities=probabilities)
+                    )
+                elif record["kind"] == "live_state_scenario":
+                    if (
+                        phase != "live"
+                        or observed is None
+                        or D.stamp(observed) < D.stamp(row["start_time_utc"])
+                    ):
+                        raise ValueError("IN_GAME_OBSERVATION_REQUIRED")
+                    from pipelines.cards.live_forecast import forecast
+
+                    scenario = forecast(league, eid, record, cutoff)
+                    item.setdefault("scenarios", []).append(
+                        dict(
+                            provider=record["provider"],
+                            source_sha256=record["source_sha256"],
+                            result=scenario,
+                        )
+                    )
+                elif record["kind"] == "cbb_pace_scoring_scenario":
+                    start = D.stamp(row["start_time_utc"])
+                    if (
+                        league != "cbb"
+                        or phase != "pregame"
+                        or D.stamp(card["generated_at_utc"]) >= start
+                    ):
+                        raise ValueError("PREGAME_CBB_REQUIRED")
+                    from pipelines.cards.cbb_pace_scoring import forecast
+
+                    scenario = forecast(record, eid, cutoff, start)
+                    item.setdefault("scenarios", []).append(
+                        dict(
+                            provider=record["provider"],
+                            source_sha256=record["source_sha256"],
+                            result=scenario,
+                        )
                     )
                 elif record["kind"] == "nba_possession_scenario":
                     if (
@@ -452,6 +507,23 @@ def build(card, *, context=None, phase="pregame"):
                 item.setdefault("exclusions", []).append(
                     dict(record=record, reason=str(exc))
                 )
+        for scenario in item.get("scenarios", []):
+            for key, law in scenario["result"].get("products", {}).items():
+                for q in scenario_quotes:
+                    if (
+                        q.get("product") == key
+                        and q.get("settlement") == law["settlement"]
+                    ):
+                        try:
+                            probabilities = score_contract(law, q)
+                        except (ValueError, KeyError, TypeError) as exc:
+                            scenario.setdefault("exclusions", []).append(
+                                dict(record=q, reason=str(exc))
+                            )
+                            continue
+                        scenario.setdefault("contracts", []).append(
+                            dict(snapshot=q, probabilities=probabilities)
+                        )
     finished = datetime.now(timezone.utc).isoformat()
     for item in rows:
         item["timing"] = (

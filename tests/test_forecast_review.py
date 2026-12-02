@@ -162,3 +162,119 @@ class ReviewTest(unittest.TestCase):
         result = board["rows"][0]["scenarios"][0]["result"]
         self.assertEqual(result["simulation"]["count"], 150000)
         self.assertGreater(result["home_score_mean"], result["away_score_mean"])
+
+    def test_possession_and_scoring_residuals_match_actual_contract(self):
+        from models.common.discrete_research import digest
+
+        base = dict(
+            projected_possessions=70,
+            division_average=100,
+            home_offense=100,
+            away_offense=100,
+            home_defense=100,
+            away_defense=100,
+        )
+        old = dict(
+            base,
+            league="cbb",
+            event_id="older",
+            settlement=self.law,
+            forecast_frozen="2026-10-02T00:00:00Z",
+            start="2026-10-02T01:00:00Z",
+            final_observed="2026-10-02T04:00:00Z",
+            forecast_sha256="a" * 64,
+            final_sha256="b" * 64,
+            final_possessions_per_team=75,
+            final_total=150,
+        )
+        r = dict(
+            self.quote,
+            **base,
+            history=[old],
+            history_sha256=digest([old]),
+            kind="cbb_pace_scoring_scenario",
+        )
+        q = dict(self.quote, product="total", line=149.5, side="OVER")
+        self.ctx["events"]["CBB:1"] = [r, q]
+        item = build(self.card, context=self.ctx)["rows"][0]
+        self.assertEqual(
+            item["scenarios"][0]["contracts"][0]["probabilities"]["win"], 1
+        )
+        old["final_observed"] = self.start
+        r["history_sha256"] = digest([old])
+        self.assertIn(
+            "CBB_HISTORY_CLOCK",
+            str(build(self.card, context=self.ctx)["rows"][0]["exclusions"]),
+        )
+
+    def test_live_separate_grade_requires_final_horn_after_freeze(self):
+        from models.common.discrete_research import digest
+        from datetime import datetime, timezone
+
+        start = "2026-10-01T17:00:00Z"
+        obs = "2026-10-01T18:00:00Z"
+        card = dict(
+            self.card, forecasts=[dict(self.row, start_time_utc=start)], as_of_utc=start
+        )
+        state = dict(
+            period=2,
+            seconds_left_in_period=600,
+            possession="HOME",
+            home_team_fouls=1,
+            away_team_fouls=2,
+            home_rotation_state="starters",
+            away_rotation_state="mixed",
+            home_score=60,
+            away_score=59,
+        )
+        old = dict(
+            event_id="old",
+            league="cbb",
+            state=state,
+            start="2026-09-30T15:00:00Z",
+            observed="2026-09-30T16:00:00Z",
+            final_observed="2026-09-30T17:00:00Z",
+            state_sha256="a" * 64,
+            final_sha256="b" * 64,
+            settlement=self.law,
+            final_home_score=76,
+            final_away_score=73,
+        )
+        q = dict(self.quote, event_start=start, observed=obs, retrieved=obs)
+        rec = dict(
+            q,
+            kind="live_state_scenario",
+            state=state,
+            history=[old],
+            history_sha256=digest([old]),
+        )
+        ctx = dict(self.ctx, phase="live", as_of_utc=obs, events={"CBB:1": [q, rec]})
+        board = build(card, context=ctx, phase="live")
+        self.assertFalse(board["rows"][0]["contracts"])
+        scenario = board["rows"][0]["scenarios"][0]
+        self.assertEqual(scenario["result"]["matched_games"], 1)
+        self.assertEqual(scenario["contracts"][0]["probabilities"]["push"], 1)
+        final = dict(
+            event_id="CBB:1",
+            status="FINAL",
+            settlement=self.law,
+            home="H",
+            away="A",
+            start=start,
+            observed=self.start,
+            home_score=76,
+            away_score=73,
+            ended_at=obs,
+            source_sha256="a" * 64,
+        )
+
+        def settled():
+            return grade(board, dict(league="cbb", results=[final]))["scenarios"][0][
+                "grades"
+            ]
+
+        self.assertFalse(settled()["point_errors"])
+        board["created_at_utc"] = obs
+        final["ended_at"] = "2026-10-01T19:00:00Z"
+        self.assertEqual(len(settled()["point_errors"]), 2)
+        self.assertEqual(settled()["winner_grades"][0]["brier"], 0)

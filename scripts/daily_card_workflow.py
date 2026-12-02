@@ -479,16 +479,18 @@ def shared(league, day, inputs, output, operational_inputs=None):
     pkg = read(packages / league / "package.json")
     env = dict(os.environ, SPORTS_RESEARCH_PACKAGE_DIR=str(packages), SPORTS_SOURCE_BUNDLES=json.dumps([str(p.resolve()) for p in roots]))
     flags = ["--initial-research-baselines"] if league in {"nba", "nhl"} else []
+    context_args = []
     if league in {"nba","nhl"}:
         from pipelines.cards.forecast_review import scoreboard_context
         context_path=output / "forecast_review_inputs.json"
         write(context_path,scoreboard_context(league,captured,pkg["events"]))
-        flags.extend(["--forecast-review-input",context_path])
+        context_args = ["--context", context_path]
     card_dir = output / "card"
     native_rc = run("generate_card_force", "--league", league, "--date", day, "--as-of-utc", now().isoformat(),
         "--simulations", DRAWS, "--identity-semantics", "market_blind_numeric.v2", "--output-dir", card_dir,
         *flags, env=env, allowed=(0, 2))
     result = verify_draws(card_dir / "diagnostic_card.json", day, league, pkg["model_id"])
+    run("review_frozen_card", card_dir / "diagnostic_card.json", card_dir / "forecast_review.json", *context_args, env=env)
     result.update(status="PARTIAL_NATIVE_OUTPUT" if native_rc == 2 else native_status(result),
                   native_exit_code=native_rc, card="card/diagnostic_card.json",
                   package_sha256=digest(packages / league / "package.json"), scope="NATIVE_PACKAGE_SCOPE_ONLY",

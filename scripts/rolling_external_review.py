@@ -65,7 +65,10 @@ def model_comparisons(rows):
         # Keep named moneyline selections distinct (MLS includes a draw).
         key=(r["league"],market,r["settlement"],r["scope"],r["event"],instant(r["start"]),cutoff,side,line)
         if r["model"] in contracts[key]:
-            raise ValueError("Duplicate equivalent contract for model")
+            previous, outcome, original = contracts[key][r["model"]]
+            if abs(p - previous) > 1e-12 or y != outcome or r["slate"] != original["slate"]:
+                raise ValueError("Conflicting equivalent contracts for model")
+            continue
         contracts[key][r["model"]]=(p,y,r)
     groups=defaultdict(list)
     for key, forecasts in contracts.items():

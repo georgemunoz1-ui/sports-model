@@ -557,7 +557,7 @@ def admit_record(candidate, resolver, context=None):
         if product == "FORECASTING" and row.get("contract_id") is not None:
             _fail("REJECT_PRODUCT_SHAPE", "D3", "forecasting record cannot claim a betting contract")
         if product == "FORECASTING" and kind == "NUMERICAL":
-            shape_market = "SPREAD" if row["market"] in SPREAD_MARKETS else row["market"]
+            shape_market = "SPREAD" if row["market"] in SPREAD_MARKETS else "MONEYLINE" if row["market"] == "THREE_WAY" else row["market"]
             foreign = {"MONEYLINE": ("projected_winner_margin", "projected_total"), "SPREAD": ("winner_probability", "simulated_winner_probability", "projected_total"), "TOTAL": ("winner_probability", "simulated_winner_probability", "projected_winner_margin")}.get(shape_market, ())
             if any(row.get(k) is not None for k in foreign):
                 _fail("REJECT_PRODUCT_SHAPE", "D3", "separate model/market outputs require separate records")
@@ -633,11 +633,11 @@ def derive_metrics(decisions, expected_slots=None):
     forecasting_status = board_status(forecast_expected, forecast_available)
     betting_status = board_status(betting_expected, betting_available)
     distribution_available = {_slot_key(r) for r in forecast
-        if (r["market"] == "MONEYLINE" and r.get("winner_probability") is not None)
+        if (r["market"] in {"MONEYLINE", "THREE_WAY"} and r.get("winner_probability") is not None)
         or (r["market"] in SPREAD_MARKETS and r.get("margin_product_status") == "AVAILABLE" and r.get("margin_pmf_ref"))
         or (r["market"] == "TOTAL" and r.get("total_product_status") == "AVAILABLE" and r.get("total_pmf_ref"))}
     metrics = {
-        "numeric_winner_count": sum(r["market"] == "MONEYLINE" and r.get("winner_probability") is not None for r in forecast),
+        "numeric_winner_count": sum(r["market"] in {"MONEYLINE", "THREE_WAY"} and r.get("winner_probability") is not None for r in forecast),
         "native_spread_count": len(spread),
         "spread_point_count": sum(r["market"] in SPREAD_MARKETS and r.get("projected_winner_margin") is not None for r in forecast),
         "native_betting_count": len(betting), "pregame_comparison_count": len(betting),

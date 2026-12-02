@@ -158,8 +158,9 @@ def native_records(label, card, receipt, stage_ref, put, daily):
             margin = source.get("home_margin")
             margin = margin if home or margin is None else -margin
             total = source.get("total")
-        market_margin = "PUCK_LINE" if label == "nhl" else "SPREAD"
-        available = {"MONEYLINE": p, market_margin: margin, "TOTAL": total}
+        market_winner = "THREE_WAY" if label == "mls" else "MONEYLINE"
+        market_margin = {"nhl": "PUCK_LINE", "mlb": "RUN_LINE", "mls": "HANDICAP"}.get(label, "SPREAD")
+        available = {market_winner: p, market_margin: margin, "TOTAL": total}
         raw_ref = put({"kind": "NATIVE_ROW", "event_id": eid, "model_id": model,
                        "stage_ref": stage_ref, "row": source})
         input_ref = put({"kind": "INPUTS", "event_id": eid, "model_id": model,
@@ -172,9 +173,9 @@ def native_records(label, card, receipt, stage_ref, put, daily):
             slots.append(slot)
             slot_ref = put({"kind": "EXPECTED_SLOT", **slot, "stage_ref": stage_ref,
                             "population_scope": "NATIVE_SCHEDULE_CENSUS_NOT_FULL_SLATE_CERTIFIED"})
-            status = "AVAILABLE" if market == "MONEYLINE" else "POINT_FORECAST_ONLY"
+            status = "AVAILABLE" if market == market_winner else "POINT_FORECAST_ONLY"
             has_value = verified and value is not None and bool(model)
-            head = {"MONEYLINE": "winner", market_margin: "margin", "TOTAL": "total"}[market]
+            head = {market_winner: "winner", market_margin: "margin", "TOTAL": "total"}[market]
             row = {"schema_version": SCHEMA, "record_id": "native:" + label + ":" + eid + ":" + market,
                    **slot, "league": label.upper(), "event_start_utc": source.get("start_time_utc"),
                    "event_finality": "SCHEDULED", "contract_id": None, "qualification": "NO_PICK",
@@ -199,7 +200,7 @@ def native_records(label, card, receipt, stage_ref, put, daily):
                 row.update(forecast_frozen_at_utc=generated, input_hashes=[input_ref])
                 forecast = {"kind": "FORECAST", "event_id": eid, "model_id": model, "market": market,
                             "raw_row_ref": raw_ref, "stage_ref": stage_ref}
-                if market == "MONEYLINE":
+                if market == market_winner:
                     row.update(winner=winner, winner_probability=p, simulated_winner_probability=simulated)
                     forecast.update(winner=winner, home=source.get("home_team"), away=source.get("away_team"),
                                     winner_probability=p, simulated_winner_probability=simulated)
@@ -302,12 +303,30 @@ def load_sources(day, inputs, daily):
             slots.extend(expected)
             cohorts.append(cohort)
             natives.append((label, path, r["card_sha256"]))
+            # Preserve the newer main-branch review companion without granting
+            # typed forecast/settlement admission to its separate distributions.
+            review_path = path.with_name("forecast_review.json")
+            if label in {"nfl", "cbb"} and (root / "forecast_review.json").is_file():
+                review_path = root / "forecast_review.json"
+            stages[label]["review_sidecar_status"] = "NOT_AVAILABLE"
+            if review_path.is_file():
+                try:
+                    review = daily.read(review_path)
+                    if (review.get("schema") != "sports.cross_league_forecast_review.v1"
+                            or review.get("league") != label or review.get("phase") != "pregame"
+                            or review.get("action_authority") is not False
+                            or review.get("parent_card_sha256") != gate.content_digest(card)):
+                        raise ValueError("FORECAST_REVIEW_PARENT_OR_SCOPE_MISMATCH")
+                    natives.append((label, review_path, daily.digest(review_path)))
+                    stages[label]["review_sidecar_status"] = "RETAINED_RESEARCH_ONLY_NOT_ADMITTED"
+                    stages[label]["review_sidecar_path"] = "native/" + label + "/forecast_review.json"
+                except (OSError, ValueError, TypeError, KeyError) as exc:
+                    stages[label]["review_sidecar_status"] = "REFUSED"
+                    stages[label]["review_sidecar_reason"] = str(exc)
         except Exception as exc:
             if label in daily.LEAGUES:
                 census_complete = False
             stages[label] = {"status": "MISSING_OR_INVALID_ARTIFACT", "artifact": name, "reason": str(exc)}
-    for league in ("mlb", "wnba", "mls"):
-        stages[league] = {"status": "OUT_OF_SCOPE_THIS_FIVE_LEAGUE_WORKFLOW"}
     provenance = {"execution_run_id": run_id, "execution_attempt": int(attempt) if str(attempt).isdigit() else None,
         "source_commit": metadata["source_commit"], "invoking_run_id": run_id, "consumed_artifact_digests": consumed}
     if consumed and not metadata_error:

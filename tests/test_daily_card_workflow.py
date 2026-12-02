@@ -313,6 +313,10 @@ class WorkflowContracts(unittest.TestCase):
                     if script == "prepare_cfb_current":
                         d.write(output / "packages/cfb/package.json", {"model_id": "synthetic.cfb.v1"})
                         return subprocess.CompletedProcess(command, 0)
+                    if script == "review_frozen_card":
+                        from scripts.review_frozen_card import write_review
+                        write_review(d.read(Path(command[2])), Path(command[3]))
+                        return subprocess.CompletedProcess(command, 0)
                     self.assertEqual(script, "generate_card_force")
                     card_dir = output / "card"
                     draws = card_dir / "draws/test_cfb_event.semantic-v2"
@@ -388,7 +392,7 @@ class WorkflowContracts(unittest.TestCase):
             self.assertFalse((root / "final").exists())
             self.assertTrue((root / "final.failed").is_dir())
             self.assertEqual(sum(r["status"] == "MISSING_OR_INVALID_ARTIFACT"
-                                 for r in failure["stage_results"].values()), 7)
+                                 for r in failure["stage_results"].values()), 10)
 
     def test_finalize_nhl_transport_refusal_is_not_forecast(self):
         with tempfile.TemporaryDirectory() as folder:

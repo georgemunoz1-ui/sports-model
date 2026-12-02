@@ -267,6 +267,10 @@ jobs:
           echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
           exit 0
 
+      - name: Build supplemental research forecasts
+        if: ${{ always() && hashFiles('output/card/diagnostic_card.json') != '' }}
+        run: python scripts/review_frozen_card.py output/card/diagnostic_card.json output/card/forecast_review.json
+
       - name: Check PIT cutoff integrity
         if: ${{ always() && hashFiles('output/card/diagnostic_card.json') != '' }}
         shell: bash
@@ -305,6 +309,7 @@ jobs:
               out / "diagnostic_card.csv",
               out / "diagnostic_card.md",
               out / "pit_integrity.json",
+              out / "forecast_review.json",
           ]
           if league == "mlb":
               required.extend(

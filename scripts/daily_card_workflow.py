@@ -459,7 +459,7 @@ def shared(league, day, inputs, output, operational_inputs=None):
         verify_manifest(operational)
         # Verify adjacent-day census before fitting. Native NBA uses the full
         # operational window for source-bound provider-season inference.
-        captured_schedule(operational, league, day)
+        _, captured = captured_schedule(operational, league, day)
         history = output / "history"
         if league == "nba":
             current = operational
@@ -479,6 +479,11 @@ def shared(league, day, inputs, output, operational_inputs=None):
     pkg = read(packages / league / "package.json")
     env = dict(os.environ, SPORTS_RESEARCH_PACKAGE_DIR=str(packages), SPORTS_SOURCE_BUNDLES=json.dumps([str(p.resolve()) for p in roots]))
     flags = ["--initial-research-baselines"] if league in {"nba", "nhl"} else []
+    if league in {"nba","nhl"}:
+        from pipelines.cards.forecast_review import scoreboard_context
+        context_path=output / "forecast_review_inputs.json"
+        write(context_path,scoreboard_context(league,captured,pkg["events"]))
+        flags.extend(["--forecast-review-input",context_path])
     card_dir = output / "card"
     native_rc = run("generate_card_force", "--league", league, "--date", day, "--as-of-utc", now().isoformat(),
         "--simulations", DRAWS, "--identity-semantics", "market_blind_numeric.v2", "--output-dir", card_dir,
@@ -526,6 +531,22 @@ def cbb(day, checkout, output):
         raise ValueError("CBB_VERIFICATION_CONTRACT")
     if any(instant(card["generated_at_utc"]) >= instant(r["start_time_utc"]) for r in rows):
         raise ValueError("CBB_WRITER_AFTER_START")
+    from pipelines.cards.forecast_review import write_review
+    from pipelines.cards.forecast_review import scoreboard_context
+    capture={}
+    for source in read(inputs / "manifest.json")["entries"]:
+        if source["kind"]!="scoreboard":
+            continue
+        raw=inside(inputs,source["file"])
+        if digest(raw)!=source["sha256"]:
+            raise ValueError("CBB_SCOREBOARD_HASH")
+        for event in read(raw)["events"]:
+            capture[str(event["id"])]=dict(event=event,source_sha256=source["sha256"],
+                                         retrieved_at_utc=source["retrieved_at_utc"])
+    events=[dict(row,home_id=row["model_input_snapshot"]["h"],away_id=row["model_input_snapshot"]["a"]) for row in rows]
+    review_input=output / "forecast_review_inputs.json"
+    write(review_input,scoreboard_context("cbb",capture,events))
+    write_review(card, output / "forecast_review.json",context_path=review_input)
     status = "VERIFIED_NATIVE_OUTPUT" if rc == 0 and rows else "PARTIAL_NATIVE_OUTPUT"
     return {"status": status, "card": "native/card.json", "card_sha256": digest(path),
             "native_scheduled": card["scheduled"], "native_forecast_count": len(rows),
@@ -714,6 +735,10 @@ def nfl_recovery(day, inputs, output, checkout):
         raise ValueError("NFL_RECOVERY_BLOCKED_CARD_LINK")
     if result.get("card") and digest(inside(output, result["card"])) != result.get("card_sha256"):
         raise ValueError("NFL_RECOVERY_CARD_HASH")
+    if result.get("card"):
+        from pipelines.cards.forecast_review import write_review
+        path = inside(output, result["card"])
+        write_review(read(path), output / "forecast_review.json")
     result["recovery_schema"] = result.pop("schema")
     result["recovery_result_sha256"] = digest(output / "recovery_result.json")
     return result
@@ -756,6 +781,17 @@ def finalize(day, inputs, output):
                 native.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(path, native)
                 card = read(path)
+                review_path = path.with_name("forecast_review.json")
+                if label in {"nfl","cbb"} and (root / "forecast_review.json").is_file():
+                    review_path=root / "forecast_review.json"
+                review_by_event={}
+                if review_path.is_file():
+                    supplement = read(review_path)
+                    encoded = json.dumps(card, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+                    if supplement["parent_card_sha256"] != hashlib.sha256(encoded).hexdigest():
+                        raise ValueError("FORECAST_REVIEW_PARENT_MISMATCH")
+                    shutil.copyfile(review_path, native.with_name("forecast_review.json"))
+                    review_by_event={item["event_id"]:item for item in supplement["rows"]}
                 eligible = set(r.get("verified_event_ids", []))
                 for row in card["forecasts"]:
                     p = row.get("model_p")
@@ -772,7 +808,11 @@ def finalize(day, inputs, output):
                         margin = margin if home else -margin
                         total = row.get("total")
                     verified = row["event_id"] in eligible
-                    board.append({"league": label, "event_id": row["event_id"], "away": row.get("away_team"),
+                    item=review_by_event.get(row["event_id"],{}) if verified else {}
+                    board.append({"forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
+                                  "exact_contracts": json.dumps(item.get("contracts",[]),separators=(",",":")),
+                                  "available_distributions": ", ".join(sorted(item.get("products",{}))),
+                                  "league": label, "event_id": row["event_id"], "away": row.get("away_team"),
                                   "home": row.get("home_team"), "start_utc": row.get("start_time_utc"),
                                   "native_status": row.get("forecast_status"), "verified_pregame": verified,
                                   "model_id": row.get("model_id"), "winner": winner if verified else None,
@@ -798,10 +838,11 @@ def finalize(day, inputs, output):
               "full_slate_certified": False, "durable_archive_verified": False,
               "official_release": "RED/HOLD", "action_authority": False, "official_units": 0, "qualification": "NO_PICK"}
     write(output / "report.json", report)
+    board.sort(key=lambda row: (instant(row["start_utc"]), row["league"], row["event_id"]))
     write(output / "board.json", board)
     fields = ["league", "event_id", "away", "home", "start_utc", "native_status", "verified_pregame",
               "model_id", "winner", "winner_probability", "simulated_winner_probability",
-              "projected_winner_margin", "projected_total", "market_status", "qualification"]
+              "projected_winner_margin", "projected_total", "available_distributions", "exact_contracts", "forecast_review", "market_status", "qualification"]
     with (output / "board.csv").open("x", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()

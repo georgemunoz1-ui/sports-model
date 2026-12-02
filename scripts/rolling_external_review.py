@@ -40,23 +40,71 @@ def paired(samples):
                 mde=(z.inv_cdf(.975)+z.inv_cdf(.8))*se if se is not None else None)
 
 
+def model_comparisons(rows):
+    """Compare models only on explicitly common as-of, outcome and settlement identities."""
+    from itertools import combinations
+    contracts = defaultdict(dict)
+    for r in rows:
+        # Legacy snapshots cannot supply missing settlement or common information cutoffs.
+        if not all(r.get(k) for k in ("decision_cutoff", "settlement", "scope")) or r.get("phase") != "pregame":
+            continue
+        cutoff = instant(r["decision_cutoff"])
+        if not instant(r["frozen"]) <= cutoff < instant(r["start"]) or r["grade"] not in ("W","L"):
+            continue
+        market,side,line = r["market"],r["side"],r["line"]
+        y,p = int(r["grade"]=="W"),r["p"]
+        scores(p,y)
+        if market=="spread" and side in ("home","away"):
+            if side=="away":
+                line,p,y = -line,1-p,1-y
+            side="home"
+        elif market=="total" and side in ("over","under"):
+            if side=="under":
+                p,y=1-p,1-y
+            side="over"
+        # Keep named moneyline selections distinct (MLS includes a draw).
+        key=(r["league"],market,r["settlement"],r["scope"],r["event"],instant(r["start"]),cutoff,side,line)
+        if r["model"] in contracts[key]:
+            raise ValueError("Duplicate equivalent contract for model")
+        contracts[key][r["model"]]=(p,y,r)
+    groups=defaultdict(list)
+    for key, forecasts in contracts.items():
+        for a,b in combinations(sorted(forecasts),2):
+            pa,ya,ra=forecasts[a]; pb,yb,rb=forecasts[b]
+            if ya!=yb or ra["slate"]!=rb["slate"]:
+                raise ValueError("Conflicting grades on identical contract")
+            sa,sb=scores(pa,ya),scores(pb,yb)
+            groups[key[:4]+(a,b)].append((ra["slate"],ra["event"],sa[0]-sb[0],sa[1]-sb[1]))
+    return [dict(zip(("league","market","settlement","scope","model_a","model_b"),key),
+                 games=len({(day,event) for day,event,_,_ in v}),contracts=len(v),slates=len({r[0] for r in v}),
+                 brier_a_minus_b=paired([(d,x) for d,_,x,_ in v]),
+                 log_loss_a_minus_b=paired([(d,x) for d,_,_,x in v])) for key,v in sorted(groups.items())]
+
+
 def review(rows):
+    rows = list(rows)
     cells = defaultdict(list)
     exclusions = Counter()
     grid = defaultdict(list)
+    errors = defaultdict(list)
+    line_types = defaultdict(lambda: defaultdict(list))
     seen = set()
     for r in rows:
-        key = (r["league"], r["event"], r["market"], r["model"])
+        key = (r["league"], r["event"], r["market"], r["model"], r["side"], r["line"],
+               r.get("phase", "pregame"), r.get("settlement"), r.get("vintage"), r.get("scope"))
         if key in seen:
             raise ValueError(f"Duplicate event/product/model: {key}")
         seen.add(key)
         start = instant(r["start"])
         for source in ("price", "external"):
             ref = r[source]
-            cell = (r["league"], r["market"], r["model"], source, ref["provider"])
+            cell = (r["league"], r["market"], r["model"], source, ref["provider"],
+                    r.get("phase","pregame"), r.get("settlement") or "unspecified", r.get("scope") or "research")
             group = cells[cell]
             reason = None
-            if instant(r["frozen"]) >= start:
+            if r.get("phase","pregame") != "pregame":
+                reason = "live vintage excluded from pregame review"
+            elif instant(r["frozen"]) >= start:
                 reason = "late native forecast"
             elif ref["p"] is None:
                 reason = "missing comparison"
@@ -72,25 +120,37 @@ def review(rows):
             y = int(r["grade"] == "W")
             native = scores(r["p"], y)
             other = scores(ref["p"], y)
-            group.append((r["slate"], y, r["p"], native[0]-other[0], native[1]-other[1]))
+            group.append((r["slate"], y, r["p"], native[0]-other[0], native[1]-other[1], r["event"], native, other))
+            if r["market"]=="spread" and r["line"] is not None:
+                line_type="underdog" if r["line"]>0 else "favorite" if r["line"]<0 else "pick_em"
+                line_types[cell][line_type].append(y)
             if source == "price" and r["point"] is not None:
+                errors[cell].append(r["point"]-r["actual"])
                 for weight in GRID:
                     center = (1-weight)*r["point"] + weight*r["line_center"]
                     grid[cell, weight].append(abs(r["actual"]-center))
     output = []
     for cell, group in sorted(cells.items()):
-        output.append(dict(zip(("league","market","model","comparator","provider"), cell),
-            matched_games=len(group), slates=len({a[0] for a in group}),
+        output.append(dict(zip(("league","market","model","comparator","provider","phase","settlement","scope"), cell),
+            matched_contracts=len(group), matched_games=len({(a[0],a[5]) for a in group}),
+            native_brier=mean(a[6][0] for a in group) if group else None,
+            comparator_brier=mean(a[7][0] for a in group) if group else None,
+            native_log_loss=mean(a[6][1] for a in group) if group else None,
+            comparator_log_loss=mean(a[7][1] for a in group) if group else None, slates=len({a[0] for a in group}),
             observed_wins=sum(a[1] for a in group), expected_decisive_wins=sum(a[2] for a in group),
             brier=paired([(a[0],a[3]) for a in group]),
             log_loss=paired([(a[0],a[4]) for a in group]),
             exclusions={why:n for (k,why),n in exclusions.items() if k==cell},
             shrink_mae={str(w):mean(grid[cell,w]) for w in GRID if grid[cell,w]},
+            point_bias=mean(errors[cell]) if errors[cell] else None,
+            point_mae=mean(map(abs,errors[cell])) if errors[cell] else None,
+            cover_by_line_type={t:dict(wins=sum(y),decisions=len(y)) for t,y in line_types[cell].items()},
+            scoring_rules_disagree=(mean(v[3] for v in group)*mean(v[4] for v in group)<0) if group else None,
             shrink_games=len(grid.get((cell,0),[]))))
     return dict(scope="research diagnostics", delta="native minus comparator; lower favors native",
-                inference="Event-weighted mean, CR1 slate-cluster SE; descriptive t. Approximate normal MDE, two-sided alpha .05, power .80. Single slate uncertainty null.",
+                inference="Contract-weighted mean, CR1 slate-cluster SE; descriptive t. Approximate normal MDE, two-sided alpha .05, power .80. Single slate uncertainty null.",
                 shrink="Market-line weights 0/.25/.5/.75/1, endpoints native/line. Diagnostic grid only; choose weights on earlier slates before holdout.",
-                cells=output)
+                cells=output, model_comparisons=model_comparisons(rows))
 
 
 if __name__ == "__main__":

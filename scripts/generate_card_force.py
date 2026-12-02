@@ -550,6 +550,7 @@ def main():
     parser.add_argument("--require-roster-aware", action="store_true", help="Fail closed unless full roster impacts are fitted and consumed; current parents do not meet this gate")
     parser.add_argument("--distribution-research-config", help="Opt-in hash-bound cross-sport distribution challengers; emits a separate report")
     parser.add_argument("--efficiency-research-config", type=Path, help="Opt-in fitted CFB/NBA efficiency experiments; separate source-bound local SHADOW receipts, no default change")
+    parser.add_argument("--forecast-review-input", type=Path, help="Timestamped external comparisons, scenario inputs and exact displayed lines")
     parser.add_argument("--disclosures", type=Path, help="Source-bound availability scenarios, assumptions and dependence disclosures; presentation only")
     parser.add_argument("--identity-semantics", choices=["legacy.v1", "market_blind_numeric.v2"], default="market_blind_numeric.v2", help="Explicit independently identified execution child; legacy behavior remains available")
     parser.add_argument("--selection-config", type=Path, help="Frozen research selector configuration; absent config emits unqualified diagnostic NO_PICK")
@@ -565,6 +566,8 @@ def main():
         os.environ["MLB_DRAW_OUTPUT"] = str((output / "draws").resolve())
     card = generate(args.date, args.league, as_of, args.simulations, args.manual_overrides, args.roster_bundle, args.require_roster_aware, identity_semantics=args.identity_semantics)
     (output / "diagnostic_card.json").write_text(json.dumps(card, indent=2, sort_keys=True) + "\n")
+    from pipelines.cards.forecast_review import write_review
+    write_review(card, output / "forecast_review.json", context_path=args.forecast_review_input)
     from pipelines.cards.selection_integration import write_card_selection
     selection_config = json.loads(args.selection_config.read_text()) if args.selection_config else None
     selection = write_card_selection(output / "diagnostic_card.json", output / "research_selection", config=selection_config)

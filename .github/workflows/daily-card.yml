@@ -15,6 +15,9 @@ on:
     paths:
       - '.github/workflows/daily-card.yml'
       - 'scripts/daily_card_workflow.py'
+      - 'pipelines/cards/forecast_review.py'
+      - 'scripts/settle_forecast_review.py'
+      - 'tests/test_forecast_review.py'
       - 'scripts/daily_cfb_scope.py'
       - 'tests/test_daily_cfb_scope.py'
       - 'tests/fixtures/daily_cfb_scope/**'
@@ -79,6 +82,7 @@ jobs:
       - name: Offline contracts and native CLI smoke tests
         run: |
           python -m py_compile scripts/daily_card_workflow.py
+          python -m unittest discover -s tests -p test_forecast_review.py -v
           python -m unittest discover -s tests -p 'test_daily_card_workflow.py' -v
           python -m unittest discover -s tests -p 'test_daily_cfb_scope.py' -v
           python -m unittest discover -s tests -p 'test_daily_nfl_recovery.py' -v

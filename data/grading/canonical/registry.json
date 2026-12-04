@@ -1,5 +1,60 @@
 {
   "forecasts": {
+    "04ec63229f2803d0cc759c49fa53a96bccf081606b84a9d7c0fad8c01b01410f": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "18db0391792bd1d94d72847b07bcd167abfca3f2",
+        "created_at": "2026-12-04T20:55:50Z",
+        "digest": "sha256:8019b099509f6a89a604366d7ba8c29e766fcb92d39b4c270a4780a83ab44097",
+        "id": 15889086835,
+        "name": "evidence-nba-2026-12-04-47422956336-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47422956336
+      },
+      "away_team": "San Antonio Spurs",
+      "card_date": "2026-12-04",
+      "card_sha256": "f2ebfaaf783aa0b564087513b00c84f7e9704a56e0a2afeecf2b75fea068b828",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "1ea6a796a85cd8e3fead274f0b73d30272e97aa9b3ba55a88791caeeab2c43c9",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NBA:401909451",
+      "home_team": "Dallas Mavericks",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "4146c905700db0b2f21f4aa17533d1ce1ecc0330b27b7805561f8537936e35bf",
+      "league": "NBA",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "model_state_config_hash": "97c79752684bba747c386a037677e11b6a1ebea9842fc929a52b96f1ffb741e7",
+      "output_hash": "b4b4817d22e729a6843828efdc4358d9e8932f0dfc9ea2f9de8976c18a4d8858",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.3240211846737385,
+        "simulation": 0.32389
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "04ec63229f2803d0cc759c49fa53a96bccf081606b84a9d7c0fad8c01b01410f",
+      "registered_at_utc": "2026-12-04T20:58:46.879297Z",
+      "run_id": 47422956336,
+      "selection_decision_id": "b07d1f482c0c9ea05878724bd00501e865ac8c20ddb638ac496c273178470c97",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "6d50411f173debf60e5af1fc95c67a6b3c59d5a29f909f3e0470452460b1299c",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.32389,
+        "mc_standard_error_pp": 0.14799711367332996,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 17677934032217113237,
+        "sha256": "b9fe6f22bc798a738f627c4fd7ebb221665bb5988eb37c7b2490beea7e9aa1e7"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-05T02:30:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "07d2da9fdb868526620487fc603f2664925771e9a2770bfa01e578cb9a2b5594": {
       "action_authority": false,
       "artifact": {
@@ -49,6 +104,61 @@
       },
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-12-03T01:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "189b70c36b91f5af09e5c28d77b4420bbc24a8cca8e86569f817163ee7bc2bfd": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "18db0391792bd1d94d72847b07bcd167abfca3f2",
+        "created_at": "2026-12-04T20:55:20Z",
+        "digest": "sha256:d63ac038c44ba36efbbc5f7c663ef03bb95926c423e7334ce8d60343d518e373",
+        "id": 15888417786,
+        "name": "evidence-cfb-2026-12-04-47422956336-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47422956336
+      },
+      "away_team": "Louisiana Tech",
+      "card_date": "2026-12-04",
+      "card_sha256": "e4116bf870bc4fcfa6d202dc4d284deefe9423fc9fbd9667ade111c30a7dd07d",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "028c5eaf7b530afcc1adef72ae3d64b596b199376d3932b1ed9f42a73b7fce9a",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CFB:401869546",
+      "home_team": "Georgia Southern",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "a6f96210c8ae584518467511bebb733cae90bdf7e50ea7e3a2604f6732c7b460",
+      "league": "CFB",
+      "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+      "model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063",
+      "output_hash": "9b6e9bc5bc61486c3410ddd85be0f9622f7231478c1d73fdd918d17a11b4a8ac",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.8160053877881711,
+        "simulation": 0.81614
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "189b70c36b91f5af09e5c28d77b4420bbc24a8cca8e86569f817163ee7bc2bfd",
+      "registered_at_utc": "2026-12-04T20:58:41.694617Z",
+      "run_id": 47422956336,
+      "selection_decision_id": "677edf68ab6ad7c4ebb4647f42d2f741a32730824e9a5301badd56a810c7d316",
+      "selection_hash": "dfef8b94709ad5a1d47d4f652c67ab18813f51c232fc6ea50f2e864dd139b8e9",
+      "selection_sidecar_sha256": "a8037c834e352313669fb3494ca5ab6a3aeaf4426df8cca562e6d61c478058a1",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.81614,
+        "mc_standard_error_pp": 0.12253187131879102,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 8339245276457882143,
+        "sha256": "159dd30f0b7a96792755ee2a1dc684f282cc2b750454bcecce76d31946639002"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
       "unsupported_products": [
         "cover",
@@ -379,6 +489,61 @@
         "total"
       ]
     },
+    "47cfe8eb8f150caa603a67b66be066f095ed03027e9829af779946b9461421eb": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "18db0391792bd1d94d72847b07bcd167abfca3f2",
+        "created_at": "2026-12-04T20:55:20Z",
+        "digest": "sha256:d63ac038c44ba36efbbc5f7c663ef03bb95926c423e7334ce8d60343d518e373",
+        "id": 15888417786,
+        "name": "evidence-cfb-2026-12-04-47422956336-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47422956336
+      },
+      "away_team": "North Dakota State",
+      "card_date": "2026-12-04",
+      "card_sha256": "e4116bf870bc4fcfa6d202dc4d284deefe9423fc9fbd9667ade111c30a7dd07d",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "20ec7b869bf27b052240eec035977f55c01330f9fe100cf4c0e036dd4b82cd3b",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CFB:401874049",
+      "home_team": "New Mexico",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "4356fb21305119b9cc0bb561a65febc19d6702646bde411ffdde1d6a8cf4d465",
+      "league": "CFB",
+      "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+      "model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063",
+      "output_hash": "7c1bd08204c1bafcc48bcee48210e1f3e44c0d5d5a9725abdfccb59d8b08ca35",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.5637528768218868,
+        "simulation": 0.56107
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "47cfe8eb8f150caa603a67b66be066f095ed03027e9829af779946b9461421eb",
+      "registered_at_utc": "2026-12-04T20:58:41.694617Z",
+      "run_id": 47422956336,
+      "selection_decision_id": "beaadedf0c6abea7f1d908a8726341b695f2ad8b3ca80492f9691f0374734d1a",
+      "selection_hash": "dfef8b94709ad5a1d47d4f652c67ab18813f51c232fc6ea50f2e864dd139b8e9",
+      "selection_sidecar_sha256": "a8037c834e352313669fb3494ca5ab6a3aeaf4426df8cca562e6d61c478058a1",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.56107,
+        "mc_standard_error_pp": 0.15682333075691682,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 11364699904903226314,
+        "sha256": "4818f683c639b57df3946a8451d6557898d8f82db98265a7eecf419fa645a709"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-05T02:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "497972dd22083a85f56231d9f2c27ee0fee34606f6ce6aab34e13a7dcc05625e": {
       "action_authority": false,
       "artifact": {
@@ -428,6 +593,61 @@
       },
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-11-29T23:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "4b43c5171d407e6f2aad0983e49d0a4ce60a182f02420fffce2e71e6eaf2688b": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "18db0391792bd1d94d72847b07bcd167abfca3f2",
+        "created_at": "2026-12-04T20:55:20Z",
+        "digest": "sha256:d63ac038c44ba36efbbc5f7c663ef03bb95926c423e7334ce8d60343d518e373",
+        "id": 15888417786,
+        "name": "evidence-cfb-2026-12-04-47422956336-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47422956336
+      },
+      "away_team": "Jacksonville State",
+      "card_date": "2026-12-04",
+      "card_sha256": "e4116bf870bc4fcfa6d202dc4d284deefe9423fc9fbd9667ade111c30a7dd07d",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "6a69fb40bd4b3600f873635d8e6a43ab745f52bcd80652f1b537f446c056b4f3",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CFB:401869535",
+      "home_team": "Liberty",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "d4326187d7b5be3b42f3c3e656ead0c09a60fd67a1a0c9cf5140062d5484b65a",
+      "league": "CFB",
+      "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+      "model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063",
+      "output_hash": "d60bd892762fe748d143810ff143a88cd091e1ff0f768a8fd81c643f7c18a044",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.7748586616275941,
+        "simulation": 0.77561
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "4b43c5171d407e6f2aad0983e49d0a4ce60a182f02420fffce2e71e6eaf2688b",
+      "registered_at_utc": "2026-12-04T20:58:41.694617Z",
+      "run_id": 47422956336,
+      "selection_decision_id": "c2e056351525172142f31777ebeaa064afbb41c9e6106efaad80c1f6fa3691eb",
+      "selection_hash": "dfef8b94709ad5a1d47d4f652c67ab18813f51c232fc6ea50f2e864dd139b8e9",
+      "selection_sidecar_sha256": "a8037c834e352313669fb3494ca5ab6a3aeaf4426df8cca562e6d61c478058a1",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.77561,
+        "mc_standard_error_pp": 0.132080549714289,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 10510531265657867271,
+        "sha256": "8f4f40b301fbf7ecd2aa6dec021eb98673638e855f0004dc702fa6b6614cb189"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-04T23:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
       "unsupported_products": [
         "cover",
@@ -538,6 +758,61 @@
       },
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-12-03T01:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "5a868230ce4f53450695d906b6129b4726479ef0c54eaead8fd57009076b5504": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "18db0391792bd1d94d72847b07bcd167abfca3f2",
+        "created_at": "2026-12-04T20:58:03Z",
+        "digest": "sha256:8b8cb2dcb17c8e07a7c8406fdf5e109906a82fc31c723c91b57aad34005c7f05",
+        "id": 15888073451,
+        "name": "evidence-nhl-2026-12-04-47422956336-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47422956336
+      },
+      "away_team": "Buffalo Sabres",
+      "card_date": "2026-12-04",
+      "card_sha256": "b5debf997fd7b9bb4837e01ab95a64138876f04413dfdd725d4152e7b0d95a02",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "91e353ae5371995991c031d0fbe9380f6768543023155c93f0de0a2c48e912b6",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NHL:401892857",
+      "home_team": "Vancouver Canucks",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "bc4dd7077d3005d15a042b7565f21e73125ddce726a0cd5386c9047bc8c1f111",
+      "league": "NHL",
+      "model_id": "nhl.initial_causal_score.research.v1",
+      "model_state_config_hash": "6f055707bd17e1b251f3f58e52c878d719b818a286ae0cccbdfe91b24bc28435",
+      "output_hash": "3fab75359b3c0db3dce863ee223bfb6f8a516a9ca146f62efdc061edee21d6ee",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.3903225518904364,
+        "simulation": 0.38822
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "5a868230ce4f53450695d906b6129b4726479ef0c54eaead8fd57009076b5504",
+      "registered_at_utc": "2026-12-04T20:58:54.838910Z",
+      "run_id": 47422956336,
+      "selection_decision_id": "26b06c4a4bcaa09aa68d0828b2d33b3aa93675f565fafe9c1c6e05688e30cb13",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "7af15384fba9e858e3dfed8a7d8f134dc906896cc1e859e51e58419f7abe7f6e",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.38822,
+        "mc_standard_error_pp": 0.15426304073762256,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 15762376653085908615,
+        "sha256": "5a2684dfdaec7ffbe16989d7fe75c8be8abc38a31f27e6c371460d92418c5366"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-05T02:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
       "unsupported_products": [
         "cover",
@@ -819,6 +1094,61 @@
         "total"
       ]
     },
+    "888e94e3566cfe725f97915e764f2761a9f3645fed1b7063b3e4a2f3965e85f6": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "18db0391792bd1d94d72847b07bcd167abfca3f2",
+        "created_at": "2026-12-04T20:58:03Z",
+        "digest": "sha256:8b8cb2dcb17c8e07a7c8406fdf5e109906a82fc31c723c91b57aad34005c7f05",
+        "id": 15888073451,
+        "name": "evidence-nhl-2026-12-04-47422956336-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47422956336
+      },
+      "away_team": "Chicago Blackhawks",
+      "card_date": "2026-12-04",
+      "card_sha256": "b5debf997fd7b9bb4837e01ab95a64138876f04413dfdd725d4152e7b0d95a02",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "e49b12dc99d6704fa56cbb0bf2c316fa9ae4779106c2cbf338f17c985b0ba355",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NHL:401892856",
+      "home_team": "St. Louis Blues",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "90c4d4c2810f9cb4974fd2101222bbe20d08de244f85a20b4a21a78fb8e1203e",
+      "league": "NHL",
+      "model_id": "nhl.initial_causal_score.research.v1",
+      "model_state_config_hash": "6f055707bd17e1b251f3f58e52c878d719b818a286ae0cccbdfe91b24bc28435",
+      "output_hash": "056ac0c870338c404a22122e09e7dc77cee0a18af84200ccd4672140a35a632b",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.5537108893355825,
+        "simulation": 0.55253
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "888e94e3566cfe725f97915e764f2761a9f3645fed1b7063b3e4a2f3965e85f6",
+      "registered_at_utc": "2026-12-04T20:58:54.838910Z",
+      "run_id": 47422956336,
+      "selection_decision_id": "ad5424baee0d696fccdefe68d846462f4bd67796d7cad857461e9ed12fa1f8d6",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "7af15384fba9e858e3dfed8a7d8f134dc906896cc1e859e51e58419f7abe7f6e",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.55253,
+        "mc_standard_error_pp": 0.15719896321756732,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 8319301289908523856,
+        "sha256": "14165ae31eb543037729afea9338e74645ea19a1aa589e1219f8e4c665ab503a"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-05T01:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "8b560df46d3e416f2c03b7692feaf534baa2eb47c7a86af832c3e3341a9b0ec2": {
       "action_authority": false,
       "artifact": {
@@ -868,6 +1198,61 @@
       },
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-12-03T01:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "931b55069efe63601ef2d62d9c05f5e8c0e7b9b5d91cef1d5851d382a93a4739": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "18db0391792bd1d94d72847b07bcd167abfca3f2",
+        "created_at": "2026-12-04T20:58:03Z",
+        "digest": "sha256:8b8cb2dcb17c8e07a7c8406fdf5e109906a82fc31c723c91b57aad34005c7f05",
+        "id": 15888073451,
+        "name": "evidence-nhl-2026-12-04-47422956336-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47422956336
+      },
+      "away_team": "Seattle Kraken",
+      "card_date": "2026-12-04",
+      "card_sha256": "b5debf997fd7b9bb4837e01ab95a64138876f04413dfdd725d4152e7b0d95a02",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "920efade2575521f1e1da4d69df760c4a22f8c77db6e794007d11717cb6b7530",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NHL:401892858",
+      "home_team": "Anaheim Ducks",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "990111d4281b5d4e78d4067fe35813731b607c327fbeb85357df29c2c2180c04",
+      "league": "NHL",
+      "model_id": "nhl.initial_causal_score.research.v1",
+      "model_state_config_hash": "6f055707bd17e1b251f3f58e52c878d719b818a286ae0cccbdfe91b24bc28435",
+      "output_hash": "e6a18ff27c4b3fecd95e80bc9ce2db9a66fdc821647242957e4f1d620bd6e8aa",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.5631822587634335,
+        "simulation": 0.56455
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "931b55069efe63601ef2d62d9c05f5e8c0e7b9b5d91cef1d5851d382a93a4739",
+      "registered_at_utc": "2026-12-04T20:58:54.838910Z",
+      "run_id": 47422956336,
+      "selection_decision_id": "f18a7c9a2356183dda7bb5acbf35286de3909b7bf288afa32f056d177866c508",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "7af15384fba9e858e3dfed8a7d8f134dc906896cc1e859e51e58419f7abe7f6e",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.56455,
+        "mc_standard_error_pp": 0.1568464223938661,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 889956989497276069,
+        "sha256": "5757e0b084f509a70ab0fa54d426da2365e57a619ebc88d1e564182045c9eee0"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-05T03:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
       "unsupported_products": [
         "cover",
@@ -1421,6 +1806,116 @@
         "total"
       ]
     },
+    "bd149a6e6f0fc113e4e3fb32d4c5ef7a83af1a24acadc9976f812583f8fd5688": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "18db0391792bd1d94d72847b07bcd167abfca3f2",
+        "created_at": "2026-12-04T20:55:50Z",
+        "digest": "sha256:8019b099509f6a89a604366d7ba8c29e766fcb92d39b4c270a4780a83ab44097",
+        "id": 15889086835,
+        "name": "evidence-nba-2026-12-04-47422956336-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47422956336
+      },
+      "away_team": "Philadelphia 76ers",
+      "card_date": "2026-12-04",
+      "card_sha256": "f2ebfaaf783aa0b564087513b00c84f7e9704a56e0a2afeecf2b75fea068b828",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "6a96a07ddb1e5de304b428783edd30be67c5bcf5811d3ad7c695596370f3dcd6",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NBA:401909450",
+      "home_team": "Atlanta Hawks",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "077e031b1452e79a5951cc0094aaef306d583edd3032c23949a0e8833472e460",
+      "league": "NBA",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "model_state_config_hash": "97c79752684bba747c386a037677e11b6a1ebea9842fc929a52b96f1ffb741e7",
+      "output_hash": "6265eeab8bb1ea1746847d5e966c7974bb733b16e2ad7fe2b36be01b505c9265",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.6704954717148658,
+        "simulation": 0.67208
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "bd149a6e6f0fc113e4e3fb32d4c5ef7a83af1a24acadc9976f812583f8fd5688",
+      "registered_at_utc": "2026-12-04T20:58:46.879297Z",
+      "run_id": 47422956336,
+      "selection_decision_id": "2e591a03abbf6e04b3b4a3caffc2651f6c72ba485ad87b03084fa659470f4a02",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "6d50411f173debf60e5af1fc95c67a6b3c59d5a29f909f3e0470452460b1299c",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.67208,
+        "mc_standard_error_pp": 0.14863757739035086,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 9755410234682735872,
+        "sha256": "66c4de28acadf4d78955a9949e2e140728860c8cae9b90068c147bd53bb776d6"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "c226ce688b8c226ea5e0aecb5edd24d171dc1ed4bb977817356b6d7eb2fec424": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "18db0391792bd1d94d72847b07bcd167abfca3f2",
+        "created_at": "2026-12-04T20:55:20Z",
+        "digest": "sha256:d63ac038c44ba36efbbc5f7c663ef03bb95926c423e7334ce8d60343d518e373",
+        "id": 15888417786,
+        "name": "evidence-cfb-2026-12-04-47422956336-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47422956336
+      },
+      "away_team": "San Diego State",
+      "card_date": "2026-12-04",
+      "card_sha256": "e4116bf870bc4fcfa6d202dc4d284deefe9423fc9fbd9667ade111c30a7dd07d",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "e2c4015908c0fc72feb6651ff9959e6c31267751efec0c4f5f03a11250b93c84",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CFB:401869542",
+      "home_team": "Boise State",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "13c9e47a74fa1674a6de70ecbd1148269b753683fdf65631950da468ceb70d52",
+      "league": "CFB",
+      "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+      "model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063",
+      "output_hash": "04d8b26bc36abfbbcba1d268f88f4dab02adcc9bfe2e2a1b6953f332c95754ba",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.9133108574343013,
+        "simulation": 0.91303
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "c226ce688b8c226ea5e0aecb5edd24d171dc1ed4bb977817356b6d7eb2fec424",
+      "registered_at_utc": "2026-12-04T20:58:41.694617Z",
+      "run_id": 47422956336,
+      "selection_decision_id": "e89973f23ba5d8a85c24f58943469b84807c5e1c9116dabb9a66b14ba0b3dc25",
+      "selection_hash": "dfef8b94709ad5a1d47d4f652c67ab18813f51c232fc6ea50f2e864dd139b8e9",
+      "selection_sidecar_sha256": "a8037c834e352313669fb3494ca5ab6a3aeaf4426df8cca562e6d61c478058a1",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.91303,
+        "mc_standard_error_pp": 0.08897984891362913,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 1644799192698836362,
+        "sha256": "635a13b9355e4c27117a078fb7b1b69afba46fbe53fd1b6955460b5ab9e4c20b"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-05T01:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "c229651cc4136212e7ef99a16fc00cf526d84de2ce0c28a9e1c715b5145b7ec5": {
       "action_authority": false,
       "artifact": {
@@ -1531,6 +2026,61 @@
         "total"
       ]
     },
+    "d6e287baf988dc301ed1a3ccf09d968964fa856c8fbed5640ba443da50156d42": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "18db0391792bd1d94d72847b07bcd167abfca3f2",
+        "created_at": "2026-12-04T20:55:20Z",
+        "digest": "sha256:d63ac038c44ba36efbbc5f7c663ef03bb95926c423e7334ce8d60343d518e373",
+        "id": 15888417786,
+        "name": "evidence-cfb-2026-12-04-47422956336-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47422956336
+      },
+      "away_team": "Texas Tech",
+      "card_date": "2026-12-04",
+      "card_sha256": "e4116bf870bc4fcfa6d202dc4d284deefe9423fc9fbd9667ade111c30a7dd07d",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "416dee8b18a721f8d2d3547398714d3bcec3dae532b09e22eb4b140580b2e735",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CFB:401869533",
+      "home_team": "Utah",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "8fdaf80f580e486eee1b4a06b09d53526df9989b8ed3b1c95627152fef603691",
+      "league": "CFB",
+      "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+      "model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063",
+      "output_hash": "72d67d6715d9d155d8948b70fc42ae79930bfa7842d05f7b9effe205b5918692",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.6576191366046188,
+        "simulation": 0.65852
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "d6e287baf988dc301ed1a3ccf09d968964fa856c8fbed5640ba443da50156d42",
+      "registered_at_utc": "2026-12-04T20:58:41.694617Z",
+      "run_id": 47422956336,
+      "selection_decision_id": "f9f688a3495befba42396fcd08ba9612096fc763914cd7be21327f2a342edd91",
+      "selection_hash": "dfef8b94709ad5a1d47d4f652c67ab18813f51c232fc6ea50f2e864dd139b8e9",
+      "selection_sidecar_sha256": "a8037c834e352313669fb3494ca5ab6a3aeaf4426df8cca562e6d61c478058a1",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.65852,
+        "mc_standard_error_pp": 0.15005206022444828,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 2267949019319779892,
+        "sha256": "de0ac0ce21e3b86639004aeeebf1610188ca0e5232f5aa5084b3f32b93debe9e"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-05T01:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "d7d06911b3999229d675180a54a999b73731ff18cf7300ec7a6eedada55e4dd4": {
       "action_authority": false,
       "artifact": {
@@ -1577,6 +2127,61 @@
       },
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-11-30T01:20:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "dc20ce67b1ae47f9d4e4231d85921a400d232a9f131f5d3dbdbfa20281b6110c": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "18db0391792bd1d94d72847b07bcd167abfca3f2",
+        "created_at": "2026-12-04T20:58:03Z",
+        "digest": "sha256:8b8cb2dcb17c8e07a7c8406fdf5e109906a82fc31c723c91b57aad34005c7f05",
+        "id": 15888073451,
+        "name": "evidence-nhl-2026-12-04-47422956336-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47422956336
+      },
+      "away_team": "San Jose Sharks",
+      "card_date": "2026-12-04",
+      "card_sha256": "b5debf997fd7b9bb4837e01ab95a64138876f04413dfdd725d4152e7b0d95a02",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "69a7690f48112d926c3dffccbab4b2bc95bfd9f2c138891c154430a86d2ee2d7",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NHL:401892855",
+      "home_team": "New York Islanders",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "d8568d6d3b7d54f00df9eddf5ce905efaf4e7b065966f1097446465bd41f7e6d",
+      "league": "NHL",
+      "model_id": "nhl.initial_causal_score.research.v1",
+      "model_state_config_hash": "6f055707bd17e1b251f3f58e52c878d719b818a286ae0cccbdfe91b24bc28435",
+      "output_hash": "f216adf873a66ef05c0cab50b431dc5d4be55092bcb4d256096b1507ff30a302",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.6358558154381307,
+        "simulation": 0.63691
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "dc20ce67b1ae47f9d4e4231d85921a400d232a9f131f5d3dbdbfa20281b6110c",
+      "registered_at_utc": "2026-12-04T20:58:54.838910Z",
+      "run_id": 47422956336,
+      "selection_decision_id": "dd0e54987eafd4fa4c02b49cf98a4ea5adfcf04a8a7de6c760100873606ddd99",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "7af15384fba9e858e3dfed8a7d8f134dc906896cc1e859e51e58419f7abe7f6e",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.63691,
+        "mc_standard_error_pp": 0.1521654354351344,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 3771799010477088415,
+        "sha256": "c8112e4e251e1ca4edfa7ed4b3e75128c7b1b66f280dff0a44e6220dcd4bff27"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
       "unsupported_products": [
         "cover",

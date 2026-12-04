@@ -13,6 +13,21 @@ from unittest.mock import patch
 import yaml
 
 from scripts import daily_card_workflow as d
+from scripts import daily_product_source as product_source
+
+TEST_SOURCE_SHA = "a" * 40
+
+
+def source_metadata(*artifact_names):
+    """Synthetic stand-in only for authenticated Actions metadata I/O."""
+    return {"run_id": "1", "attempt": "1", "source_commit": TEST_SOURCE_SHA,
+            "run": {"id": 1, "run_attempt": 1, "head_sha": TEST_SOURCE_SHA,
+                    "repository": {"full_name": "georgemunoz1-ui/sports-model"},
+                    "path": ".github/workflows/daily-card.yml"},
+            "artifacts": [{"id": i + 1, "name": name, "digest": "sha256:" + "b" * 64,
+                           "expired": False,
+                           "workflow_run": {"id": 1, "head_sha": TEST_SOURCE_SHA}}
+                          for i, name in enumerate(artifact_names)]}
 
 
 class WorkflowContracts(unittest.TestCase):
@@ -330,7 +345,9 @@ class WorkflowContracts(unittest.TestCase):
 
                 with patch.object(d, "now", return_value=clock), \
                      patch.object(d.subprocess, "run", side_effect=native), \
-                     patch.object(d.subprocess, "check_output", return_value="test-code\n"), \
+                     patch.object(d.subprocess, "check_output", return_value=TEST_SOURCE_SHA + "\n"), \
+                     patch.object(product_source, "resolve_producer_metadata", return_value=source_metadata(output.name)), \
+                     patch.object(product_source, "verify_artifact_archive", side_effect=lambda artifact, folder, daily: artifact["digest"]), \
                      patch.dict(os.environ, {"GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1",
                          "VALIDATED_ATTEMPT": "1", "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}):
                     self.assertEqual(d.stage(output, day, "cfb", lambda dest: d.shared("cfb", day, root / "sources", dest)), 2)
@@ -344,23 +361,38 @@ class WorkflowContracts(unittest.TestCase):
                     self.assertEqual(len(board), 1)
                     self.assertTrue(board[0]["verified_pregame"])
                     self.assertEqual(board[0]["simulated_winner_probability"], .75)
+                    products = d.read(root / "aggregate/products.json")
+                    typed_manifest = d.read(root / "aggregate/product_manifest.json")
+                    self.assertEqual(products["metrics"]["numeric_winner_count"], 1)
+                    self.assertEqual(products["metrics"]["native_spread_count"], 0)
+                    self.assertNotEqual(products["metrics"]["card_status"], "COMPLETE")
+                    self.assertEqual(len(products["coverage"]), 2)
+                    self.assertTrue(all(row["forecast_status"] == "NOT_EXECUTED" for row in products["coverage"]))
+                    self.assertEqual(typed_manifest["execution_run_id"], "1")
+                    self.assertEqual(typed_manifest["source_commit"], TEST_SOURCE_SHA)
+                    self.assertEqual(typed_manifest["admitted_count"], 3)
+                    d.verify_manifest(root / "aggregate")
                 else:
                     self.assertEqual(receipt["status"], "BLOCKED_OR_FAILED")
                     self.assertNotIn("card", receipt)
                     self.assertEqual(board, [])
                     self.assertIn("DRAW_PROBABILITY_MISMATCH" if invalid_probability else "EXIT_1", receipt["reason"])
 
-    def test_finalize_missing_artifacts_is_partial_and_keeps_receipt(self):
+    def test_finalize_missing_artifacts_refuses_publishable_edition(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             with patch.dict(os.environ, {"GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1",
-                                        "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "failure"}):
+                                        "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "failure"}), \
+                 patch.object(product_source, "resolve_producer_metadata", return_value=source_metadata()):
                 self.assertEqual(d.finalize("2026-11-28", root / "missing", root / "final"), 2)
-            report = d.read(root / "final/report.json")
-            self.assertEqual(report["status"], "PARTIAL_OR_BLOCKED")
-            self.assertEqual(len(report["failed_stages"]), 10)
-            self.assertFalse(report["action_authority"])
-            d.verify_manifest(root / "final")
+            failure = d.read(root / "final.failure.json")
+            self.assertEqual(failure["disposition"], "NO_ELIGIBLE_RUN")
+            self.assertFalse(failure["manifest_published"])
+            self.assertEqual(failure["action_authority"], "OFF")
+            self.assertFalse((root / "final").exists())
+            self.assertTrue((root / "final.failed").is_dir())
+            self.assertEqual(sum(r["status"] == "MISSING_OR_INVALID_ARTIFACT"
+                                 for r in failure["stage_results"].values()), 10)
 
     def test_finalize_nhl_transport_refusal_is_not_forecast(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -374,11 +406,18 @@ class WorkflowContracts(unittest.TestCase):
                 "action_authority": False, "reason": "NHL_TRANSPORT_UNEXPECTED_HIDDEN_PATH",
             })
             with patch.dict(os.environ, {"GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1",
-                                        "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}):
+                                        "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}), \
+                 patch.object(product_source, "resolve_producer_metadata", return_value=source_metadata(stage.name)), \
+                 patch.object(product_source, "verify_artifact_archive", side_effect=lambda artifact, folder, daily: artifact["digest"]):
                 self.assertEqual(d.finalize("2026-11-29", inputs, root / "final"), 2)
             report = d.read(root / "final/report.json")
             self.assertEqual(report["stage_results"]["nhl"]["status"], "TRANSPORT_REFUSED")
             self.assertEqual(report["board_rows"], 0)
+            self.assertEqual(report["status"], "PARTIAL_OR_BLOCKED")
+            manifest = d.read(root / "final/product_manifest.json")
+            self.assertEqual(manifest["admitted_count"], 0)
+            self.assertNotEqual(manifest["metrics"]["card_status"], "COMPLETE")
+            d.verify_manifest(root / "final")
 
     def test_workflow_shell_and_paths(self):
         wf = yaml.load((d.ROOT / ".github/workflows/daily-card.yml").read_text(), Loader=yaml.BaseLoader)

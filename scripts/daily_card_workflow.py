@@ -790,116 +790,251 @@ def nfl_recovery(day, inputs, output, checkout):
     return result
 
 
-def finalize(day, inputs, output):
-    output.mkdir(parents=True, exist_ok=False)
-    stages = {}
-    board = []
-    run_id, attempt = os.getenv("GITHUB_RUN_ID"), os.getenv("GITHUB_RUN_ATTEMPT")
-    for label in ("raw-operational", "raw-recovery", *LEAGUES):
-        name = f"evidence-{label}-{day}-{run_id}-{attempt}"
-        root = inputs / name
-        try:
-            # An unsafe stage tree must never be downloaded as a full artifact.
-            # The isolated gate receipt can establish a refusal, never a forecast.
-            gate = root / "transport_gate.json"
-            if label == "nhl" and gate.is_file():
-                refusal = read(inside(root, "transport_gate.json"))
-                if (refusal.get("schema") != "sports.nhl_transport_gate.v1"
-                        or refusal.get("status") != "TRANSPORT_REFUSED"
-                        or refusal.get("date") != day or refusal.get("run_id") != run_id
-                        or refusal.get("run_attempt") != attempt
-                        or refusal.get("action_authority") is not False):
-                    raise ValueError("NHL_TRANSPORT_REFUSAL_IDENTITY")
-                stages[label] = {**refusal, "artifact": name, "receipt_sha256": digest(gate)}
-                continue
-            verify_manifest(root, "stage_manifest.json")
-            r = read(root / "stage_receipt.json")
-            if (r["stage"] != label or r["date"] != day or r["run_id"] != run_id
-                    or r["run_attempt"] != attempt or r["action_authority"] is not False):
-                raise ValueError("STAGE_RECEIPT_IDENTITY")
-            stages[label] = {**r, "artifact": name, "stage_manifest_sha256": digest(root / "stage_manifest.json")}
-            if r.get("card"):
-                path = inside(root, r["card"])
-                if digest(path) != r["card_sha256"]:
-                    raise ValueError("CARD_READBACK_HASH")
-                # Copy only exact native card bytes, not a second copy of huge raw/draw artifacts.
-                native = output / "native" / label / path.name
-                native.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(path, native)
-                card = read(path)
-                review_path = path.with_name("forecast_review.json")
-                if label in {"nfl","cbb"} and (root / "forecast_review.json").is_file():
-                    review_path=root / "forecast_review.json"
-                review_by_event={}
-                if review_path.is_file():
-                    supplement = read(review_path)
-                    encoded = json.dumps(card, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
-                    if supplement["parent_card_sha256"] != hashlib.sha256(encoded).hexdigest():
-                        raise ValueError("FORECAST_REVIEW_PARENT_MISMATCH")
-                    shutil.copyfile(review_path, native.with_name("forecast_review.json"))
-                    review_by_event={item["event_id"]:item for item in supplement["rows"]}
-                eligible = set(r.get("verified_event_ids", []))
-                for row in card["forecasts"]:
-                    p = row.get("model_p")
-                    sim = row.get("sim_p")
-                    winner = row.get("model_winner")
-                    margin = row.get("projected_margin")
-                    total = row.get("projected_total")
-                    if label == "cbb" and row.get("p_home_win") is not None:
-                        home = row["p_home_win"] >= .5
-                        p = row["p_home_win"] if home else 1 - row["p_home_win"]
-                        sim = row["p_home_win_sim"] if home else 1 - row["p_home_win_sim"]
-                        winner = row["home_team"] if home else row["away_team"]
-                        margin = row.get("home_margin")
-                        margin = margin if home else -margin
-                        total = row.get("total")
-                    verified = row["event_id"] in eligible
-                    item=review_by_event.get(row["event_id"],{}) if verified else {}
-                    board.append({"forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
-                                  "exact_contracts": json.dumps(item.get("contracts",[]),separators=(",",":")),
-                                  "available_distributions": ", ".join(sorted(item.get("products",{}))),
-                                  "league": label, "event_id": row["event_id"], "away": row.get("away_team"),
-                                  "home": row.get("home_team"), "start_utc": row.get("start_time_utc"),
-                                  "native_status": row.get("forecast_status"), "verified_pregame": verified,
-                                  "model_id": row.get("model_id"), "winner": winner if verified else None,
-                                  "winner_probability": p if verified else None,
-                                  "simulated_winner_probability": sim if verified else None,
-                                  "projected_winner_margin": margin if verified else None,
-                                  "projected_total": total if verified else None,
-                                  "market_status": "NO_AUTHENTIC_EXACT_LINE_COMPARISON", "qualification": "NO_PICK"})
-        except Exception as e:
-            stages[label] = {"status": "MISSING_OR_INVALID_ARTIFACT", "artifact": name, "reason": str(e)}
-    jobs = json.loads(os.getenv("JOB_RESULTS", "{}"))
-    accepted = {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS, EMPTY_PROVIDER}
-    failed = [k for k in ("raw-operational", "raw-recovery", *LEAGUES) if stages[k]["status"] not in accepted]
-    failed_jobs = [k for k, v in jobs.items() if v.get("result") != "success"]
-    status = "NATIVE_EVIDENCE_AVAILABLE_FULL_SLATE_NOT_CERTIFIED"
-    if failed or failed_jobs or os.getenv("DOWNLOAD_OUTCOME") != "success":
-        status = "PARTIAL_OR_BLOCKED"
-    report = {"schema": "sports.daily_card_aggregate.v1", "date": day, "status": status,
-              "job_results": {k: v.get("result") for k, v in jobs.items()}, "stage_results": stages,
-              "failed_stages": failed, "failed_jobs": failed_jobs, "board_rows": len(board),
-              "full_slate_certified": False, "durable_archive_verified": False,
-              "official_release": "RED/HOLD", "action_authority": False, "official_units": 0, "qualification": "NO_PICK"}
-    write(output / "report.json", report)
-    board.sort(key=lambda row: (instant(row["start_utc"]), row["league"], row["event_id"]))
-    write(output / "board.json", board)
-    fields = ["league", "event_id", "away", "home", "start_utc", "native_status", "verified_pregame",
-              "model_id", "winner", "winner_probability", "simulated_winner_probability",
-              "projected_winner_margin", "projected_total", "available_distributions", "exact_contracts", "forecast_review", "market_status", "qualification"]
-    with (output / "board.csv").open("x", newline="") as f:
+def _load_product_sources(day, inputs):
+    # Tests substitute only this trusted external-I/O boundary. There is no
+    # command-line/environment flag accepting a fixture catalog or a PASS row.
+    from scripts.daily_product_source import load_sources
+    return load_sources(day, inputs, sys.modules[__name__])
+
+
+PRODUCT_FIELDS = [
+    "record_id", "league", "event_id", "product_identity", "market", "model_id",
+    "record_kind", "admission_status", "disposition", "coverage_reason",
+    "winner_product_status", "margin_product_status", "total_product_status",
+    "winner", "winner_probability", "simulated_winner_probability",
+    "projected_winner_margin", "projected_total", "probabilities", "reported_ev",
+    "settlement", "clv_status", "clv_points", "current_context_coverage",
+    "forecast_frozen_at_utc", "event_start_utc", "cohort_id", "evaluation_window_id",
+    "denominator_key", "action_authority", "qualification", "admission_receipt_digest",
+]
+BOARD_FIELDS = [
+    "league", "event_id", "away", "home", "start_utc", "native_status", "verified_pregame",
+    "model_id", "winner", "winner_probability", "simulated_winner_probability",
+    "projected_winner_margin", "projected_total", "market_status", "qualification",
+    "winner_product_status", "margin_product_status", "total_product_status",
+    "current_context_coverage", "card_status",
+]
+
+
+def _cell(value):
+    if value is None:
+        return ""
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return str(value)
+
+
+def _write_table(root, stem, fields, rows, heading):
+    with (root / (stem + ".csv")).open("x", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(board)
-    cells = lambda xs: "".join("<td>" + html.escape(str(x if x is not None else "")) + "</td>" for x in xs)
-    rows = "".join("<tr>" + cells([r[k] for k in fields]) + "</tr>" for r in board)
-    (output / "board.html").write_text("<!doctype html><meta charset=utf-8><title>Research daily card</title>"
-        "<h1>" + html.escape(day + " — " + status) + "</h1><p>RED/HOLD; NO_PICK; ACTION OFF; 0 units. "
-        "Native forecast scope only; no verified full slate or market comparison.</p><table><thead><tr>" +
-        cells(fields) + "</tr></thead><tbody>" + rows + "</tbody></table>", encoding="utf-8")
-    write(output / "manifest.json", manifest(output))
-    print(json.dumps({"status": status, "failed_stages": failed, "failed_jobs": failed_jobs, "board_rows": len(board)}))
-    return 2 if status == "PARTIAL_OR_BLOCKED" else 0
+        writer.writerows({key: _cell(row.get(key)) for key in fields} for row in rows)
+        f.flush()
+        os.fsync(f.fileno())
+    cells = lambda values, tag: "".join("<" + tag + ">" + html.escape(_cell(value)) + "</" + tag + ">" for value in values)
+    body = "".join("<tr>" + cells([r.get(k) for k in fields], "td") + "</tr>" for r in rows)
+    with (root / (stem + ".html")).open("x", encoding="utf-8") as f:
+        f.write("<!doctype html><meta charset=utf-8><title>Research daily card</title><h1>" +
+                html.escape(heading) + "</h1><p>RED/HOLD; NO_PICK; ACTION OFF; 0 official units. "
+                "Forecasting, betting evaluation and external diagnostics have separate populations. "
+                "Native evidence is research only; canonical registration and full-slate scope are separate.</p>"
+                "<table><thead><tr>" + cells(fields, "th") + "</tr></thead><tbody>" + body + "</tbody></table>")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def _product_views(decisions, metrics):
+    products = {"records": [], "coverage": [], "external_diagnostics": [], "rejected": [], "metrics": metrics}
+    rendered = []
+    for decision in decisions:
+        if decision["route"] == "rejected":
+            # Audit keeps the raw input; the board gets only identity and refusal.
+            products["rejected"].append({k: v for k, v in decision.items() if k != "input_record"})
+            raw = decision.get("input_record")
+            raw = raw if isinstance(raw, dict) else {}
+            safe = {k: raw.get(k) for k in ("league", "event_id", "product_identity", "market", "model_id")}
+            safe.update(record_id=decision["record_id"], disposition=decision["disposition"],
+                        admission_status=decision["disposition"], coverage_reason=decision["detail"],
+                        action_authority="OFF", qualification="NO_PICK")
+            rendered.append(safe)
+            continue
+        row = decision["record"]
+        route = "external_diagnostics" if row["product_identity"] == "EXTERNAL_DIAGNOSTIC" else decision["route"]
+        products[route].append(row)
+        rendered.append({**row, "disposition": decision["disposition"]})
+    return products, rendered
+
+
+def _forecast_view(products):
+    """Compatibility board, derived exclusively from admitted forecast records."""
+    groups = {}
+    for row in products["records"] + products["coverage"]:
+        if row["product_identity"] != "FORECASTING":
+            continue
+        key = (row["event_id"], row["model_id"], row["cohort_id"], row["evaluation_window_id"])
+        if key not in groups:
+            groups[key] = {"league": row["league"].lower(), "event_id": row["event_id"], "away": row.get("away"),
+                "home": row.get("home"), "start_utc": row.get("event_start_utc"),
+                "native_status": row.get("native_status", row.get("forecast_status")), "verified_pregame": False,
+                "model_id": row["model_id"], "winner": None, "winner_probability": None,
+                "simulated_winner_probability": None, "projected_winner_margin": None, "projected_total": None,
+                "market_status": "NO_AUTHENTIC_EXACT_LINE_COMPARISON", "qualification": "NO_PICK",
+                "winner_product_status": "NOT_EXECUTED", "margin_product_status": "NOT_EXECUTED",
+                "total_product_status": "NOT_EXECUTED", "current_context_coverage": row.get("current_context_coverage", "UNKNOWN"),
+                "card_status": products["metrics"]["card_status"]}
+        target = groups[key]
+        head = "winner" if row["market"] in {"MONEYLINE", "THREE_WAY"} else "total" if row["market"] == "TOTAL" else "margin"
+        target[head + "_product_status"] = row[head + "_product_status"]
+        if row["record_kind"] == "NUMERICAL":
+            target["verified_pregame"] = True
+            for field in ("winner", "winner_probability", "simulated_winner_probability", "projected_winner_margin", "projected_total"):
+                if row.get(field) is not None:
+                    target[field] = row[field]
+    return list(groups.values())
+
+
+def _verify_table(root, stem, fields, rows):
+    """Parse independently persisted CSV/HTML; a missing renderer is fatal."""
+    from html.parser import HTMLParser
+    class Table(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.rows, self.row, self.cell = [], None, None
+        def handle_starttag(self, tag, attrs):
+            if tag == "tr": self.row = []
+            if tag in {"td", "th"}: self.cell = []
+        def handle_data(self, data):
+            if self.cell is not None: self.cell.append(data)
+        def handle_endtag(self, tag):
+            if tag in {"td", "th"} and self.cell is not None:
+                self.row.append("".join(self.cell)); self.cell = None
+            if tag == "tr" and self.row is not None:
+                self.rows.append(self.row); self.row = None
+    expected = [{k: _cell(r.get(k)) for k in fields} for r in rows]
+    with (root / (stem + ".csv")).open(newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames != fields or list(reader) != expected:
+            raise ValueError("CSV_SEMANTIC_READBACK:" + stem)
+    parser = Table()
+    parser.feed((root / (stem + ".html")).read_text(encoding="utf-8"))
+    if parser.rows != [fields, *[[row[k] for k in fields] for row in expected]]:
+        raise ValueError("HTML_SEMANTIC_READBACK:" + stem)
+
+
+def finalize(day, inputs, output):
+    """Single production admission path, staged rendering, independent readback."""
+    from scripts import card_product_gate as gate
+    import tempfile
+    output = Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if output.exists() or output.is_symlink() or output.with_name(output.name + ".failure.json").exists():
+        raise FileExistsError("IMMUTABLE_EDITION_ALREADY_EXISTS")
+    work = Path(tempfile.mkdtemp(prefix="." + output.name + ".staging-", dir=output.parent))
+    sources, decisions = {}, []
+    published = False
+    try:
+        sources = _load_product_sources(day, Path(inputs))
+        resolver = sources["resolver"]
+        expected = sources.get("expected_slots")
+        context = sources.get("context", {})
+        decisions = [gate.admit_record(row, resolver, context) for row in sources["records"]]
+        metrics = gate.derive_metrics(decisions, expected)
+        for index, claim in enumerate(sources.get("aggregate_claims", [])):
+            # Derived metrics are the sole published aggregates. Caller claims
+            # receive a separately auditable refusal when populations differ.
+            try:
+                gate.validate_aggregate_claim(claim, metrics)
+            except gate.GateError as exc:
+                decisions.append({"record_id": "aggregate:" + str(index), "route": "rejected",
+                    "disposition": exc.disposition, "failing_step": exc.failing_step, "detail": exc.detail,
+                    "input_record": claim, "raw_record_digest": gate.content_digest(claim),
+                    "aggregate_published": False, "action_authority": "OFF"})
+        metrics = gate.derive_metrics(decisions, expected)
+        products, rendered = _product_views(decisions, metrics)
+        board = _forecast_view(products)
+        stages, jobs = sources.get("stages", {}), sources.get("jobs", {})
+        accepted = {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS, EMPTY_PROVIDER}
+        failed = [key for key, stage in stages.items() if stage.get("status") not in accepted]
+        failed_jobs = [key for key, job in jobs.items() if job.get("result") != "success"]
+        partial = metrics["card_status"] != "COMPLETE" or failed or failed_jobs
+        status = "PARTIAL_OR_BLOCKED" if partial else "NATIVE_EVIDENCE_AVAILABLE_FULL_SLATE_NOT_CERTIFIED"
+        report = {"schema": "sports.daily_card_aggregate.v1", "date": day, "status": status,
+            "job_results": {k: v.get("result") for k, v in jobs.items()}, "stage_results": stages,
+            "failed_stages": failed, "failed_jobs": failed_jobs, "board_rows": len(board),
+            "product_metrics": metrics, "full_slate_certified": False, "durable_archive_verified": False,
+            "official_release": "RED/HOLD", "action_authority": False, "official_units": 0, "qualification": "NO_PICK"}
+        write(work / "decisions.json", decisions)
+        write(work / "products.json", products)
+        write(work / "board.json", board)
+        write(work / "report.json", report)
+        if sources.get("source_objects"):
+            write(work / "source_evidence.json", sources["source_objects"])
+        write(work / "expected_census.json", expected)
+        for label, path, source_sha256 in sources.get("native_files", []):
+            target = work / "native" / label / Path(path).name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)
+            if digest(target) != source_sha256:
+                raise gate.GateError("MANIFEST_RECEIPT_INVALID", "M3", "native copy readback mismatch")
+        _write_table(work, "products", PRODUCT_FIELDS, rendered, day + " — " + metrics["card_status"]
+                     + "; forecasting " + metrics["forecasting_status"] + "; betting " + metrics["betting_status"])
+        _write_table(work, "board", BOARD_FIELDS, board, day + " — " + status)
+        typed = gate.build_manifest(decisions, sources["provenance"], resolver, expected,
+                                    generated_at_utc=now().isoformat(), context=context)
+        typed["artifact_files"] = manifest(work, "product_manifest.json")
+        typed["aggregate_digest"] = gate.content_digest({k: v for k, v in typed.items() if k != "aggregate_digest"})
+        write(work / "product_manifest.json", typed)
+        # Read from disk, never validate only the object that was sent to write.
+        stored_decisions = read(work / "decisions.json")
+        stored_manifest = read(work / "product_manifest.json")
+        gate.verify_product_manifest(stored_manifest, stored_decisions, resolver, expected, context=context)
+        if (stored_decisions != decisions or read(work / "products.json") != products
+                or read(work / "board.json") != board or read(work / "report.json") != report
+                or read(work / "expected_census.json") != expected
+                or (sources.get("source_objects") and read(work / "source_evidence.json") != sources["source_objects"])):
+            raise gate.GateError("MANIFEST_INCONSISTENT", "M3", "persisted record projection changed")
+        if stored_manifest.get("artifact_files") != manifest(work, "product_manifest.json"):
+            raise gate.GateError("MANIFEST_RECEIPT_INVALID", "M3", "staged artifact bytes changed")
+        _verify_table(work, "products", PRODUCT_FIELDS, rendered)
+        _verify_table(work, "board", BOARD_FIELDS, board)
+        write(work / "manifest.json", manifest(work))
+        verify_manifest(work)
+        for file in work.rglob("*"):
+            if file.is_file():
+                with file.open("rb") as f: os.fsync(f.fileno())
+        if output.exists() or output.is_symlink():
+            raise FileExistsError("IMMUTABLE_EDITION_ALREADY_EXISTS")
+        os.rename(work, output)
+        published = True
+        directory = os.open(output.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+        print(json.dumps({"disposition": "MANIFEST_PUBLISHED", "status": status, "card_status": metrics["card_status"],
+            "record_count": typed["record_count"], "admitted_count": typed["admitted_count"], "rejected_count": typed["rejected_count"],
+            "execution_run_id": typed["execution_run_id"], "action_authority": "OFF"}))
+        return 2 if partial else 0
+    except Exception as exc:
+        disposition = getattr(exc, "disposition", "MANIFEST_INCONSISTENT")
+        failing_step = getattr(exc, "failing_step", "M3")
+        if "NO_ELIGIBLE_RUN" in str(exc):
+            disposition, failing_step = "NO_ELIGIBLE_RUN", "M1"
+        failure = {"schema": "sports.daily_card_publication_failure.v2", "date": day,
+            "disposition": disposition, "failing_step": failing_step, "detail": str(exc),
+            "generated_at_utc": now().isoformat(), "manifest_published": False,
+            "stage_results": sources.get("stages", {}), "action_authority": "OFF", "official_units": 0,
+            "qualification": "NO_PICK", "non_publishable": True}
+        # Never overwrite another attempt. Failed bytes remain audit-only, with
+        # no final card path and no success-shaped artifact upload.
+        failed_path = output.with_name(output.name + ".failed")
+        if published and output.exists():
+            os.rename(output, failed_path)
+        elif work.exists():
+            os.rename(work, failed_path)
+        write(output.with_name(output.name + ".failure.json"), failure)
+        print(json.dumps(failure))
+        return 2
 
 
 def main():

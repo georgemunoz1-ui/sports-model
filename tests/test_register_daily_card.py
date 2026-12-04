@@ -25,6 +25,14 @@ class DailyRegistrationContracts(unittest.TestCase):
         self.env = {"GITHUB_REPOSITORY": r.REPOSITORY, "GITHUB_REF": "refs/heads/main",
                     "GITHUB_SHA": "a" * 40, "GITHUB_RUN_ID": "123", "GITHUB_RUN_ATTEMPT": "2",
                     "VALIDATED_ATTEMPT": "2", "GITHUB_EVENT_NAME": "schedule"}
+        self.manifest_bytes = b"test fixture\r\n"
+        self.manifest_sha = hashlib.sha256(self.manifest_bytes).hexdigest()
+        fixture = self.base / "data/run_start_manifests/2026-11-29.manifest"
+        fixture.parent.mkdir(parents=True)
+        fixture.write_bytes(self.manifest_bytes)
+        self.env.update(RUN_MANIFEST_MODE="required", RUN_MANIFEST_SHA256=self.manifest_sha)
+        self.context["run_start_manifest"] = r.daily.run_start_manifest.binding(
+            self.context["date"], repo=self.base, env=self.env)
         self.event = {"repository": {"full_name": r.REPOSITORY, "default_branch": "main"}}
 
     def metadata(self, league):
@@ -67,12 +75,14 @@ class DailyRegistrationContracts(unittest.TestCase):
             r.daily.write(stage / "card/diagnostic_card.json", card)
             receipt.update(r.daily.verify_draws(stage / "card/diagnostic_card.json", "2026-11-29", league),
                            card="card/diagnostic_card.json")
+        (stage / "run_start.manifest").write_bytes(self.manifest_bytes)
+        receipt["run_start_manifest"] = self.context["run_start_manifest"]
         r.daily.write(stage / "stage_receipt.json", receipt)
         r.daily.write(stage / "stage_manifest.json", r.daily.manifest(stage, "stage_manifest.json"))
         return stage
 
     def test_main_runtime_and_exact_run_source_guard(self):
-        with patch.object(r.daily, "now", return_value=r.daily.instant("2026-11-29T11:00:00Z")):
+        with patch.object(r, "ROOT", self.base), patch.object(r.daily, "now", return_value=r.daily.instant("2026-11-29T11:00:00Z")):
             args = dict(env=self.env, event=self.event, checkout_sha="a" * 40)
             self.assertEqual(r.runtime_context("2026-11-29", None, **args), self.context)
             for env_change in ({"GITHUB_REF": "refs/heads/research/test"}, {"GITHUB_EVENT_NAME": "pull_request"},

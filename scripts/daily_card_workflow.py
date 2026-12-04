@@ -22,6 +22,8 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts import run_start_manifest
+
 PACIFIC = ZoneInfo("America/Los_Angeles")
 EASTERN = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
@@ -247,6 +249,8 @@ def stage(output, day, label, fn):
         validate_date(day)
         if os.getenv("VALIDATED_ATTEMPT") and os.getenv("VALIDATED_ATTEMPT") != os.getenv("GITHUB_RUN_ATTEMPT"):
             raise ValueError("RERUN_ALL_JOBS_OR_NEW_DISPATCH_REQUIRED")
+        manifest_binding = run_start_manifest.binding(day, repo=ROOT, output=output)
+        receipt["run_start_manifest"] = manifest_binding
         result = fn(output)
         receipt.update(result)
         if result["status"] not in {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS, EMPTY_PROVIDER}:
@@ -792,6 +796,7 @@ def nfl_recovery(day, inputs, output, checkout):
 
 def finalize(day, inputs, output):
     output.mkdir(parents=True, exist_ok=False)
+    manifest_binding = run_start_manifest.binding(day, repo=ROOT, output=output)
     stages = {}
     board = []
     run_id, attempt = os.getenv("GITHUB_RUN_ID"), os.getenv("GITHUB_RUN_ATTEMPT")
@@ -810,6 +815,8 @@ def finalize(day, inputs, output):
                         or refusal.get("run_attempt") != attempt
                         or refusal.get("action_authority") is not False):
                     raise ValueError("NHL_TRANSPORT_REFUSAL_IDENTITY")
+                if os.getenv("RUN_MANIFEST_MODE") and refusal.get("run_start_manifest") != manifest_binding:
+                    raise ValueError("STAGE_RUN_START_MANIFEST_BINDING")
                 stages[label] = {**refusal, "artifact": name, "receipt_sha256": digest(gate)}
                 continue
             verify_manifest(root, "stage_manifest.json")
@@ -817,6 +824,8 @@ def finalize(day, inputs, output):
             if (r["stage"] != label or r["date"] != day or r["run_id"] != run_id
                     or r["run_attempt"] != attempt or r["action_authority"] is not False):
                 raise ValueError("STAGE_RECEIPT_IDENTITY")
+            if manifest_binding["sha256"] or os.getenv("RUN_MANIFEST_MODE"):
+                run_start_manifest.verify_stage(root, r, manifest_binding)
             stages[label] = {**r, "artifact": name, "stage_manifest_sha256": digest(root / "stage_manifest.json")}
             if r.get("card"):
                 path = inside(root, r["card"])
@@ -877,6 +886,7 @@ def finalize(day, inputs, output):
     if failed or failed_jobs or os.getenv("DOWNLOAD_OUTCOME") != "success":
         status = "PARTIAL_OR_BLOCKED"
     report = {"schema": "sports.daily_card_aggregate.v1", "date": day, "status": status,
+              "run_start_manifest": manifest_binding,
               "job_results": {k: v.get("result") for k, v in jobs.items()}, "stage_results": stages,
               "failed_stages": failed, "failed_jobs": failed_jobs, "board_rows": len(board),
               "full_slate_certified": False, "durable_archive_verified": False,
@@ -905,7 +915,8 @@ def finalize(day, inputs, output):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     subs = p.add_subparsers(dest="command", required=True)
-    subs.add_parser("validate")
+    valid = subs.add_parser("validate")
+    valid.add_argument("--output", type=Path, help="Retain the run-start receipt and exact supplied bytes")
     transport = subs.add_parser("verify-nhl-transport")
     transport.add_argument("--output", type=Path, required=True)
     transport.add_argument("--receipt", type=Path)
@@ -930,6 +941,7 @@ def main():
                    "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
                    "observed_at_utc": now().isoformat(), "action_authority": False}
         try:
+            receipt["run_start_manifest"] = run_start_manifest.binding(os.getenv("DATE"), repo=ROOT)
             verify_nhl_transport(a.output)
         except (OSError, ValueError) as exc:
             receipt.update(status="TRANSPORT_REFUSED", reason=type(exc).__name__ + ":" + str(exc))
@@ -946,7 +958,22 @@ def main():
             day = review_request_date()
         else:
             day = resolve_request_date(os.getenv("REQUESTED_DATE", ""), os.getenv("GITHUB_EVENT_NAME")).isoformat()
+        # Each job re-reads the exact dated bytes from the same checkout.
+        if a.output:
+            a.output.mkdir(parents=True, exist_ok=False)
+        start = {"date": day, "run_id": os.getenv("GITHUB_RUN_ID"), "attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
+                 "code_sha": os.getenv("GITHUB_SHA"), "observed_at_utc": now().isoformat()}
+        try:
+            start["run_start_manifest"] = run_start_manifest.binding(day, repo=ROOT, output=a.output)
+        except (OSError, ValueError) as exc:
+            start["error"] = str(exc)
+            raise
+        finally:
+            if a.output:
+                write(a.output / "receipt.json", start)
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write("manifest_mode=" + os.getenv("RUN_MANIFEST_MODE", "local_diagnostic") + "\n")
+            f.write("manifest_sha256=" + os.getenv("RUN_MANIFEST_SHA256", "") + "\n")
             f.write("date=" + day + "\nattempt=" + os.environ["GITHUB_RUN_ATTEMPT"] + "\n")
         return 0
     if a.command == "finalize":

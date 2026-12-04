@@ -332,7 +332,7 @@ class WorkflowContracts(unittest.TestCase):
                      patch.object(d.subprocess, "run", side_effect=native), \
                      patch.object(d.subprocess, "check_output", return_value="test-code\n"), \
                      patch.dict(os.environ, {"GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1",
-                         "VALIDATED_ATTEMPT": "1", "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}):
+                         "VALIDATED_ATTEMPT": "1", "RUN_MANIFEST_MODE": "diagnostic", "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}):
                     self.assertEqual(d.stage(output, day, "cfb", lambda dest: d.shared("cfb", day, root / "sources", dest)), 2)
                     receipt = d.read(output / "stage_receipt.json")
                     self.assertEqual(d.finalize(day, inputs, root / "aggregate"), 2)

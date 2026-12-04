@@ -194,11 +194,63 @@ class ExecutionAudit(unittest.TestCase):
     def test_success_flag_does_not_clear_missing_leagues(self):
         self.fixture(distributions="margin, total")
         r = self.run_audit()
-        self.assertEqual(r["numeric_products"], {"winner": 1, "margin": 1, "total": 1})
+        self.assertEqual(r["numeric_products"], {"winner": 1, "margin": 0, "total": 0})
+        self.assertIn("nba:RETAINED_REVIEW_UNAVAILABLE", r["blockers"])
         self.assertEqual(len(r["leagues"]), 8)
         self.assertIn("INDEPENDENT_FULL_SLATE_CENSUS_UNAVAILABLE", r["blockers"])
         self.assertIn("DURABLE_ARCHIVE_UNVERIFIED", r["blockers"])
         self.assertIn("PRODUCER_NOT_SUCCESS", self.run_audit("failure")["blockers"])
+
+    def test_frozen_sidecar_is_checked_independently_of_both_board_formats(self):
+        self.fixture()
+        start, cutoff = DAY + "T23:00:00Z", DAY + "T12:00:00Z"
+        parent = {"event_id": "nba:1", "start_time_utc": start, "forecast_status": "FORECAST_GENERATED",
+                  "home_team": "H", "away_team": "A", "model_id": "test-only"}
+        card = {"forecasts": [parent], "as_of_utc": cutoff, "generated_at_utc": cutoff}
+        simple = audit.discrete.make_distribution([-1, 1], [.4, .6], league="nba", product="margin",
+            settlement="FULL_GAME_OT", model_id="test-margin", provenance={"event_id": "nba:1", "cutoff": cutoff})
+        review_row = {"event_id": "nba:1", "start": start, "home": "H", "away": "A", "model_id": "test-only",
+                      "status": "FORECAST_GENERATED", "timing": "PRE_START",
+                      "parent_row_sha256": audit.discrete.digest(parent), "products": {"margin": simple}}
+        review = {"schema": "sports.cross_league_forecast_review.v1", "league": "nba", "phase": "pregame",
+                  "research_only": True, "prospective_grade_eligible": False, "action_authority": False,
+                  "created_at_utc": cutoff, "parent_card_sha256": audit.discrete.digest(card), "rows": [review_row]}
+        stage_card = self.stage / "card/diagnostic_card.json"
+        copy_card = self.agg / "native/nba/diagnostic_card.json"
+        for path in (stage_card, copy_card):
+            write(path, card)
+        receipt = audit.read(self.stage / "stage_receipt.json")
+        write(self.stage / "stage_receipt.json", dict(receipt, card_sha256=audit.sha(stage_card)))
+
+        def inspect(stage_review, aggregate_review, typed):
+            write(stage_card.with_name("forecast_review.json"), stage_review)
+            write(copy_card.with_name("forecast_review.json"), aggregate_review)
+            manifest(self.stage, "stage_manifest.json")
+            report = audit.read(self.agg / "report.json")
+            report["stage_results"]["nba"]["stage_manifest_sha256"] = audit.sha(self.stage / "stage_manifest.json")
+            write(self.agg / "report.json", report)
+            board = audit.read(self.agg / "board.json")
+            board[0].pop("available_distributions", None)
+            if typed:
+                board[0]["margin_product_status"] = board[0]["total_product_status"] = "POINT_FORECAST_ONLY"
+            else:
+                board[0]["available_distributions"] = "margin, total"
+            write(self.agg / "board.json", board)
+            manifest(self.agg)
+            return self.run_audit()["leagues"]["nba"]
+
+        for typed in (False, True):
+            result = inspect(review, review, typed)
+            self.assertEqual(result["numeric_products"], {"winner": 1, "margin": 1, "total": 0})
+            self.assertEqual(result["retained_research_laws"], {"nba:1": {"margin": simple["distribution_sha256"]}})
+            self.assertEqual(result["typed_product_admission"], "NOT_ASSESSED_BY_THIS_AUDIT")
+        for changed in (dict(review, created_at_utc=start), dict(review, parent_card_sha256="0"*64),
+                        dict(review, rows=[dict(review_row, parent_row_sha256="0"*64)]),
+                        dict(review, rows=[dict(review_row, products={"margin": dict(simple, masses=[.1, .9])})]),
+                        dict(review, rows=[review_row, review_row])):
+            self.assertEqual(inspect(changed, changed, True)["numeric_products"]["margin"], 0)
+        self.assertIn("RETAINED_REVIEW_INVALID:REVIEW_ARCHIVE_MISMATCH",
+                      inspect(review, dict(review, rows=[]), True)["blockers"])
 
     def test_wrong_attempt_not_reused(self):
         self.fixture()

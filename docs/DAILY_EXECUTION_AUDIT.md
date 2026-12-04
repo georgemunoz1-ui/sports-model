@@ -11,3 +11,7 @@ Important limits: product presence is a coverage observation, not semantic PMF v
 Next integration: reconcile #134 with the current eight-league finalizer, verify typed distribution/admission records, add independent source-bound schedule census and exact identity readback, then implement the positive completion path with negative controls. Preserve all original forecast bytes. Track SAVED, MERGED, DEPLOYED, EXECUTED and VERIFIED independently; no promotion or authority changes.
 
 Offline test command: `python -m unittest discover -s tests -p test_verify_daily_execution.py -v`. These synthetic controls are not a live producer run.
+
+## Retained margin and total coverage
+
+The audit checks the pregame research distributions copied into `native/<league>/forecast_review.json` against the original stage copy. It verifies the card and parent row hashes, event identity, review creation time and each supported probability mass function. The core distribution verifier checks common league laws. CBB uses its native parent paired-score mass functions. Each credited law has its distribution hash in `retained_research_laws`. Missing or mismatched evidence leaves the affected count short. The numeric counts describe retained research products only. Typed product admission, prospective registration and wagering require their own receipts.

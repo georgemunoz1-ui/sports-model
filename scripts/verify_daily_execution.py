@@ -14,6 +14,8 @@ from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.daily_card_workflow import PACIFIC, ROUTES, SCHEDULE_BASE, instant
 from scripts.nhl_history_applicability import receipt as source_receipt
+from models.common import discrete_research as discrete
+from pipelines.cards.forecast_review import cbb_products
 
 PROVIDER_LEAGUES = {"nba": "46", "nhl": "90"}
 
@@ -58,6 +60,72 @@ def identifiers(values):
 
 def probability(value):
     return type(value) in (int, float) and 0 <= value <= 1
+
+
+def retained_review_laws(stage, aggregate, league, card_path, card, verified):
+    """Read actual native research PMFs. This audit never confers typed product admission."""
+    local = (stage if league in {"nfl", "cbb"} else card_path.parent) / "forecast_review.json"
+    published = aggregate / "native" / league / "forecast_review.json"
+    found, errors = {}, []
+    if not local.is_file() or not published.is_file():
+        return found, ["RETAINED_REVIEW_UNAVAILABLE"]
+    try:
+        if sha(local) != sha(published):
+            raise ValueError("REVIEW_ARCHIVE_MISMATCH")
+        review = read(local)
+        if (review.get("schema") != "sports.cross_league_forecast_review.v1"
+                or review.get("league") != league or review.get("phase") != "pregame"
+                or review.get("research_only") is not True or review.get("action_authority") is not False
+                or review.get("prospective_grade_eligible") is not False
+                or review.get("parent_card_sha256") != discrete.digest(card)):
+            raise ValueError("REVIEW_PARENT_OR_SCOPE_MISMATCH")
+        finished = instant(review["created_at_utc"])
+        if finished < instant(card["generated_at_utc"]):
+            raise ValueError("REVIEW_BEFORE_PARENT")
+        parents = {r["event_id"]: r for r in card["forecasts"]}
+        if identifiers([r["event_id"] for r in review["rows"]]) != set(parents):
+            raise ValueError("REVIEW_EVENT_CENSUS_MISMATCH")
+    except (KeyError, ValueError, TypeError, OSError) as exc:
+        return found, ["RETAINED_REVIEW_INVALID:" + str(exc)]
+
+    for row in review["rows"]:
+        event = row["event_id"]
+        if event not in verified:
+            continue
+        parent = parents[event]
+        if (not parent.get("model_id") or not parent.get("start_time_utc")
+                or row.get("parent_row_sha256") != discrete.digest(parent)
+                or any(row.get(k) != parent.get(v) for k, v in (
+                    ("home", "home_team"), ("away", "away_team"), ("model_id", "model_id"),
+                    ("start", "start_time_utc"), ("status", "forecast_status")))
+                or row.get("status") != "FORECAST_GENERATED" or row.get("timing") != "PRE_START"
+                or finished >= instant(parent["start_time_utc"])):
+            errors.append("RETAINED_REVIEW_ROW_BINDING:" + event)
+            continue
+        laws = row.get("products")
+        if not isinstance(laws, dict):
+            errors.append("RETAINED_REVIEW_PRODUCTS_INVALID:" + event)
+            continue
+        for product in ("margin", "total"):
+            if product not in laws:
+                continue
+            try:
+                law = laws[product]
+                if (law["product"] != product or law["league"] != league
+                        or league == "mlb" or (league == "nfl" and product != "margin")):
+                    raise ValueError("LAW_SCOPE")
+                if league == "cbb":
+                    if cbb_products(parent)[product] != law:
+                        raise ValueError("CBB_PARENT_LAW_MISMATCH")
+                else:
+                    discrete.validate(law)
+                    if (law["provenance"]["event_id"] != event
+                            or instant(law["provenance"]["cutoff"]) != instant(card["as_of_utc"])):
+                        raise ValueError("LAW_EVENT_OR_CUTOFF")
+                found.setdefault(event, {})[product] = law["distribution_sha256"]
+            except (KeyError, ValueError, TypeError, OverflowError) as exc:
+                errors.append("RETAINED_LAW_INVALID:" + event + ":" + product + ":" + str(exc))
+    return found, errors
 
 
 def operational_bundle(root, report, day, run_id, attempt, source_sha):
@@ -289,16 +357,17 @@ def audit(root, run_id, attempt, source_sha, conclusion):
             entry["producer_attested_draws"] = receipt.get(count_field)
             # Producer-attested draws are not an independently rerun simulation.
             entry["independent_replay"] = "NOT_PERFORMED_BY_THIS_AUDIT"
+            laws, law_errors = retained_review_laws(stage, aggregate, league, card_path, card, verified)
+            errors.extend(law_errors)
+            entry["retained_research_laws"] = laws
+            entry["typed_product_admission"] = "NOT_ASSESSED_BY_THIS_AUDIT"
             for row in rows:
                 if row["event_id"] not in verified or row.get("verified_pregame") is not True:
                     continue
                 if probability(row.get("winner_probability")) and row.get("winner"):
                     entry["numeric_products"]["winner"] += 1
-                # Require explicit laws, not a point margin or total. The review
-                # is optional on older artifacts and missing is not a success.
-                laws = set(str(row.get("available_distributions", "")).replace(",", " ").split())
                 for product in ("margin", "total"):
-                    if product in laws:
+                    if product in laws.get(row["event_id"], {}):
                         entry["numeric_products"][product] += 1
             for product, count in entry["numeric_products"].items():
                 if count != n:

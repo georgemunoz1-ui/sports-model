@@ -11,6 +11,7 @@ from models.current.common import digest
 from models.current.freshness import state_freshness_receipt
 from scripts import nba_result_freshness as nf
 from scripts.prepare_initial_baselines import causal_rows, parse
+from scripts.recovery_capture import write_once
 
 
 class ResultFreshness(unittest.TestCase):
@@ -38,7 +39,8 @@ class ResultFreshness(unittest.TestCase):
     def source(self, folder, url, payload, stamp, kind):
         raw = json.dumps(payload).encode()
         sha = hashlib.sha256(raw).hexdigest()
-        (folder / sha).write_bytes(raw)
+        # Concurrent team responses can share a digest, just as in the live collector.
+        write_once(folder / sha, raw)
         return {"url": url, "raw_sha256": sha, "raw_path": sha, "status": "CAPTURED", "http_status": 200,
                 "requested_at_utc": stamp.isoformat(), "retrieved_at_utc": stamp.isoformat(),
                 "league": "nba", "kind": kind}

@@ -553,13 +553,19 @@ def shared(league, day, inputs, output, operational_inputs=None):
 
 
 def cbb(day, checkout, output):
+    from scripts.daily_cbb_reconciliation import capture_with_retries
+
     code = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip()
     if code != CBB_COMMIT:
         raise ValueError("CBB_COMMIT_PIN_MISMATCH")
-    recon, inputs, native = output / "reconciliation", output / "inputs", output / "native"
+    inputs, native = output / "inputs", output / "native"
     for script in ("capture_cbb_daily", "cbb_shadow", "verify_cbb_shadow"):
         run(script, "--help", cwd=checkout)
-    rc = run("capture_cbb_daily", "--date", day, "--output", recon, cwd=checkout, allowed=(0, 2))
+    recovery = capture_with_retries(checkout, day, output / "reconciliation_attempts")
+    if recovery["selected_directory"] is None:
+        raise ValueError("CBB_RECONCILIATION_CAPTURE_UNAVAILABLE:" + recovery["stop_reason"])
+    recon = Path(recovery["selected_directory"])
+    rc = recovery["selected_exit_code"]
     coverage = read(recon / "coverage.json")
     if coverage.get("status") == "BLOCKED" or not (recon / "manifest.json").is_file():
         raise ValueError("CBB_RECONCILIATION_BLOCKED:" + str(coverage.get("reason")))
@@ -598,6 +604,8 @@ def cbb(day, checkout, output):
             "native_scheduled": card["scheduled"], "native_forecast_count": len(rows),
             "verified_event_ids": [r["event_id"] for r in rows], "retained_paired_draws_verified": len(rows) * DRAWS,
             "cbb_code_sha": code, "reconciliation_status": coverage["status"],
+            "reconciliation_retry_receipt": "reconciliation_attempts/receipt.json",
+            "reconciliation_retry_receipt_sha256": digest(output / "reconciliation_attempts/receipt.json"),
             "held_or_excluded_rows": card["scheduled"] - len(rows),
             "scope": "CBB_MENS_D1_NATIVE_RECONCILIATION", "market_comparison": "NOT_PERFORMED"}
 
@@ -791,9 +799,12 @@ def nfl_recovery(day, inputs, output, checkout):
 
 
 def finalize(day, inputs, output):
+    from scripts.daily_card_completeness import assess_card
+
     output.mkdir(parents=True, exist_ok=False)
     stages = {}
     board = []
+    completeness = {}
     run_id, attempt = os.getenv("GITHUB_RUN_ID"), os.getenv("GITHUB_RUN_ATTEMPT")
     for label in ("raw-operational", "raw-recovery", *LEAGUES):
         name = f"evidence-{label}-{day}-{run_id}-{attempt}"
@@ -831,6 +842,7 @@ def finalize(day, inputs, output):
                 if label in {"nfl","cbb"} and (root / "forecast_review.json").is_file():
                     review_path=root / "forecast_review.json"
                 review_by_event={}
+                supplement = None
                 if review_path.is_file():
                     supplement = read(review_path)
                     encoded = json.dumps(card, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
@@ -839,6 +851,16 @@ def finalize(day, inputs, output):
                     shutil.copyfile(review_path, native.with_name("forecast_review.json"))
                     review_by_event={item["event_id"]:item for item in supplement["rows"]}
                 eligible = set(r.get("verified_event_ids", []))
+                assessed = assess_card(label, card, r.get("verified_event_ids", []), supplement)
+                invalid_verified = [item["event_id"] for item in assessed["rows"]
+                                    if item["event_id"] in eligible and
+                                    item["products"]["winner"]["status"] != "AVAILABLE"]
+                if assessed["summary"]["errors"] or invalid_verified:
+                    raise ValueError("CARD_COMPLETENESS_IDENTITY:" + json.dumps({
+                        "errors": assessed["summary"]["errors"], "invalid_verified": invalid_verified}))
+                completeness[label] = assessed
+                coverage_by_event = {item["event_id"]: item for item in assessed["rows"]}
+                stage_board = []
                 for row in card["forecasts"]:
                     p = row.get("model_p")
                     sim = row.get("sim_p")
@@ -855,7 +877,10 @@ def finalize(day, inputs, output):
                         total = row.get("total")
                     verified = row["event_id"] in eligible
                     item=review_by_event.get(row["event_id"],{}) if verified else {}
-                    board.append({"forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
+                    product_row = coverage_by_event[row["event_id"]]
+                    product_status = ("OUTSIDE_MODEL_SCOPE" if not product_row["required"] else
+                                      "OBSERVED_PRODUCTS_COMPLETE" if product_row["all_three"] else "INCOMPLETE")
+                    stage_board.append({"forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
                                   "exact_contracts": json.dumps(item.get("contracts",[]),separators=(",",":")),
                                   "available_distributions": ", ".join(sorted(item.get("products",{}))),
                                   "league": label, "event_id": row["event_id"], "away": row.get("away_team"),
@@ -866,19 +891,42 @@ def finalize(day, inputs, output):
                                   "simulated_winner_probability": sim if verified else None,
                                   "projected_winner_margin": margin if verified else None,
                                   "projected_total": total if verified else None,
-                                  "market_status": "NO_AUTHENTIC_EXACT_LINE_COMPARISON", "qualification": "NO_PICK"})
+                                  "forecast_products_status": product_status,
+                                  "missing_products": ", ".join(product_row["missing_required_products"]),
+                                  "native_reason": row.get("reason"),
+                                  "moneyline_evaluation": bool(product_row["diagnostic_contract_pairs"]["moneyline"]),
+                                  "ats_evaluation": bool(product_row["diagnostic_contract_pairs"]["margin"]),
+                                  "total_evaluation": bool(product_row["diagnostic_contract_pairs"]["total"]),
+                                  "market_status": "RETAINED_EXACT_LINE_DIAGNOSTICS" if item.get("contracts") else "NO_RETAINED_EXACT_LINE_EVALUATION",
+                                  "qualification": "NO_PICK"})
+                # No partially accepted stage rows survive a later readback error.
+                board.extend(stage_board)
         except Exception as e:
+            completeness.pop(label, None)
             stages[label] = {"status": "MISSING_OR_INVALID_ARTIFACT", "artifact": name, "reason": str(e)}
     jobs = json.loads(os.getenv("JOB_RESULTS", "{}"))
     accepted = {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS, EMPTY_PROVIDER}
     failed = [k for k in ("raw-operational", "raw-recovery", *LEAGUES) if stages[k]["status"] not in accepted]
     failed_jobs = [k for k, v in jobs.items() if v.get("result") != "success"]
     status = "NATIVE_EVIDENCE_AVAILABLE_FULL_SLATE_NOT_CERTIFIED"
-    if failed or failed_jobs or os.getenv("DOWNLOAD_OUTCOME") != "success":
+    product_gaps = [label for label, result in completeness.items()
+                    if not result["summary"]["full_forecast_products"]]
+    if failed or failed_jobs or product_gaps or os.getenv("DOWNLOAD_OUTCOME") != "success":
         status = "PARTIAL_OR_BLOCKED"
+    # Provider census certification and model qualification remain separate from
+    # this observed event/product grid. Never convert unknown scope into zero.
+    coverage = {"schema": "sports.daily_card_completeness.v1", "date": day,
+                "run_id": run_id, "run_attempt": attempt, "leagues": completeness,
+                "incomplete_product_leagues": product_gaps,
+                "unverified_stage_leagues": [label for label in LEAGUES if label in failed],
+                "delivery_status": "DELIVERY_INCOMPLETE" if status == "PARTIAL_OR_BLOCKED" else "OBSERVED_PRODUCTS_COMPLETE_SCOPE_UNCERTIFIED",
+                "full_delivery_certified": False, "action_authority": False}
+    write(output / "completeness.json", coverage)
     report = {"schema": "sports.daily_card_aggregate.v1", "date": day, "status": status,
               "job_results": {k: v.get("result") for k, v in jobs.items()}, "stage_results": stages,
               "failed_stages": failed, "failed_jobs": failed_jobs, "board_rows": len(board),
+              "completeness": "completeness.json", "completeness_sha256": digest(output / "completeness.json"),
+              "incomplete_product_leagues": product_gaps, "delivery_status": coverage["delivery_status"],
               "full_slate_certified": False, "durable_archive_verified": False,
               "official_release": "RED/HOLD", "action_authority": False, "official_units": 0, "qualification": "NO_PICK"}
     write(output / "report.json", report)
@@ -886,7 +934,9 @@ def finalize(day, inputs, output):
     write(output / "board.json", board)
     fields = ["league", "event_id", "away", "home", "start_utc", "native_status", "verified_pregame",
               "model_id", "winner", "winner_probability", "simulated_winner_probability",
-              "projected_winner_margin", "projected_total", "available_distributions", "exact_contracts", "forecast_review", "market_status", "qualification"]
+              "projected_winner_margin", "projected_total", "available_distributions", "exact_contracts", "forecast_review",
+              "forecast_products_status", "missing_products", "native_reason", "moneyline_evaluation", "ats_evaluation", "total_evaluation",
+              "market_status", "qualification"]
     with (output / "board.csv").open("x", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()

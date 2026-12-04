@@ -5036,3 +5036,35 @@ The original live aggregate remains PARTIAL_OR_BLOCKED for CBB and the unresolve
 A separate empty-CFB helper validates the original current-run raw artifact manifests, exact source bytes, fresh clocks and actual empty native card. The retained full-season source has 897 unique rows (770 FBS pairs, 127 mixed), zero current-Pacific-date rows and no ambiguous key/TBD fields. It returns only NO_SCHEDULED_EVENTS_IN_FBS_SOURCE_SCOPE; ESPN corroboration remains scope-limited (53 versus 25 prior-day observations), and independent full-slate certification stays false. Exact original Parquet bytes are retained as a TEST_ONLY hosted-parser fixture. This no-op receives zero canonical forecast credit.
 
 Prepared reviewed main deployment: daily 12:17 UTC cron, fresh source acquisition and per-league execution, pinned NFL recovery, explicit CBB routing, independently retained health transcript with full Git history, and unchanged canonical writer invoked only on scheduled/manual default-branch runs. Canonical persistence uses ordinary Git push and independent remote byte readback; branch acceptance never registers. The one-time request trigger and PR-opening live path are removed. Final deployment-head CI and the fresh default-branch registration receipt remain required before claiming those paths exercised. Seven-day Actions retention is not verified external archive durability. Repository-wide release/qualification debt remains separate. Action OFF, NO_PICK, zero units.
+
+## 2026-12-04 — required-product completeness and bounded CBB acquisition
+
+Owner requested correction of partial daily cards. The immutable production aggregate
+from run 47422956336 attempt 1 (artifact 15889972040, SHA256
+b0d0678892206c3c0deba2bf4248669427123569f4e1254541e648312ec9c264) contains
+32 listed fixtures, three native outside-D1 exclusions, 28 verified winners out of
+29 required matchups, and only 23 matchups with winner, margin and total products.
+The remaining CBB game has a one-hour provider tip conflict; five CFB total laws
+are absent because the retained parent lacks that fitted head. No new forecast
+or original source record was fabricated or overwritten.
+
+Implemented an explicit per-event/product finalization check with manifested
+completeness evidence. Missing required products make finalization incomplete even
+when the native winner stage succeeds. Invalid native identity, clocks or
+probabilities cannot retain verified board credit. Quote coverage is independent;
+retained diagnostic exact-line evaluations are identified without granting betting
+qualification. Product-specific model identities remain visible.
+
+Added at most three source-capture attempts within the existing CBB producer,
+exclusive per-attempt directories and durable receipts, conservative cutoff
+budgets, and preservation of a usable earlier capture after a failed retry. Native
+forecasting and replay execute once with unchanged admissibility; persistent
+conflicts stay held. The retry is tested with synthetic subprocess/timeout cases,
+not claimed as exercised production recovery. See docs/DAILY_CARD_COMPLETENESS.md.
+
+The two existing chat task prompts were separately updated and read back to enforce
+the same completeness reporting distinction, with schedules and authority preserved.
+This branch does not dispatch production, merge itself, enable recovery authority,
+replace models or establish predictive improvement. Baseline complete-environment
+health remains RED (6 failures, 7 warnings); held forecasts and missing CFB heads
+remain open dependencies. Action OFF, NO_PICK, zero official units.

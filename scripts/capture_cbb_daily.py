@@ -95,6 +95,8 @@ REVIEWED_NCAA_ALIASES = {
     "2599": ("St. John's (NY)", "st-johns-ny"),
     "2115": ("Central Conn. St.", "central-conn-st"),
     "2717": ("Western Caro.", "western-caro"),
+    "2710": ("Western Ill.", "western-ill"),
+    "292": ("UTRGV", "utrgv"),
 }
 TIP_TOLERANCE_SECONDS = 60
 

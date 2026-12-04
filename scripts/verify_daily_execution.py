@@ -4,18 +4,23 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import io
 import json
 import re
 import sys
 from collections import Counter
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.daily_card_workflow import PACIFIC, ROUTES, SCHEDULE_BASE, instant
 from scripts.nhl_history_applicability import receipt as source_receipt
 from models.common import discrete_research as discrete
 from pipelines.cards.forecast_review import cbb_products
+from pipelines.cards import semantic_identity as stochastic
+from models.current import baseline
+from models.current.linear import predict
 
 PROVIDER_LEAGUES = {"nba": "46", "nhl": "90"}
 
@@ -126,6 +131,66 @@ def retained_review_laws(stage, aggregate, league, card_path, card, verified):
             except (KeyError, ValueError, TypeError, OverflowError) as exc:
                 errors.append("RETAINED_LAW_INVALID:" + event + ":" + product + ":" + str(exc))
     return found, errors
+
+
+def replay_binary_winner(card_dir, card, league, row, package, package_sha):
+    """Replay a semantic-v2 selected winner from its frozen fitted head and event features."""
+    event = row["event_id"]
+    if league not in PROVIDER_LEAGUES or row.get("model_id") != baseline.IDS[league]:
+        raise ValueError("WINNER_PROCEDURE_UNSUPPORTED")
+    if not re.fullmatch(league.upper() + r":[0-9]+", event):
+        raise ValueError("WINNER_EVENT_ID")
+    if not instant(card["as_of_utc"]) <= instant(card["generated_at_utc"]) < instant(row["start_time_utc"]):
+        raise ValueError("WINNER_CUTOFF")
+    sim = row["simulation"]
+    folder = card_dir / "draws" / (event.replace(":", "_") + ".semantic-v2")
+    if folder.name != Path(sim["draw_directory"]).name or not folder.resolve().is_relative_to(card_dir.resolve()):
+        raise ValueError("WINNER_DRAW_DIRECTORY")
+    manifest_sha = verify_manifest(folder)
+    inputs = read(folder / "numeric_inputs.json")
+    identity = stochastic.validate_numeric_parent(row, league=league, cutoff=card["as_of_utc"])
+    events = [e for e in package["events"] if e["event_id"] == event]
+    if (package["league"] != league or package["model_id"] != row["model_id"] or len(events) != 1
+            or any(events[0].get(k) != row.get(k) for k in ("home_team", "away_team", "start_time_utc"))
+            or package["action_authority"] is not False or row["diagnostics"]["package_sha256"] != package_sha):
+        raise ValueError("WINNER_PACKAGE_EVENT_BINDING")
+    snapshot = baseline.feature(package["team_state"], events[0], package["prior"])
+    features, fitted, engine = stochastic._current_material(league, events[0], {"package": package},
+        {"model_id": row["model_id"], "model_input_snapshot": snapshot})
+    if (inputs != {"numerical_identity": identity, "features": features, "fitted_state": fitted}
+            or fitted["winner"]["kind"] != "logistic" or features != row["model_input_snapshot"]):
+        raise ValueError("WINNER_FITTED_INPUTS_MISMATCH")
+    provenance = read(folder / "identity_provenance.json")
+    if (provenance != row["diagnostics"]["identity_provenance"]
+            or provenance["legacy_package_sha256"] != stochastic.digest(package)):
+        raise ValueError("WINNER_PROVENANCE")
+    archived = provenance["identity_components"]
+    procedures = stochastic._components(league, row["model_id"], features, feature_configuration={"prior": package["prior"]})
+    n = identity["draw_count"]
+    regenerated = stochastic._identity(league, row, card["as_of_utc"], row["model_id"], features,
+                                       fitted, n, engine, procedures)
+    if procedures != archived or regenerated != identity:
+        raise ValueError("WINNER_NUMERICAL_IDENTITY_OR_RUNTIME")
+
+    home_p = predict(fitted["winner"], list(features.values()))
+    home = home_p >= .5
+    if (home_p != row["diagnostics"]["home_win"] or row["model_winner"] != row["home_team" if home else "away_team"]
+            or row["model_p"] != (home_p if home else 1 - home_p)):
+        raise ValueError("WINNER_FITTED_PROBABILITY_OR_SIDE")
+    draws, summary = stochastic.bernoulli_simulation(home_p, identity["identity_sha256"], n)
+    rate = summary["home_win_probability"]
+    if (summary != sim["binary"] or sim["draw_sha256"].get("winner_draws") != summary["sha256"]
+            or row["sim_p"] != (rate if home else 1 - rate)):
+        raise ValueError("WINNER_SAMPLER_RECEIPT")
+    expected = io.BytesIO()
+    np.save(expected, draws, allow_pickle=False)
+    path = folder / "winner_draws.npy"
+    if path.stat().st_size != expected.tell() or path.read_bytes() != expected.getvalue():
+        raise ValueError("WINNER_ARRAY_BYTES")
+    return {"model_id": row["model_id"], "package_sha256": package_sha, "count": n, "home_wins": int(draws.sum()),
+            "home_probability": home_p, "seed": summary["seed"], "numpy_version": np.__version__,
+            "identity_sha256": identity["identity_sha256"], "draw_sha256": summary["sha256"],
+            "npy_bytes": expected.tell(), "npy_sha256": sha(path), "draw_manifest_sha256": manifest_sha}
 
 
 def operational_bundle(root, report, day, run_id, attempt, source_sha):
@@ -357,6 +422,34 @@ def audit(root, run_id, attempt, source_sha, conclusion):
             entry["producer_attested_draws"] = receipt.get(count_field)
             # Producer-attested draws are not an independently rerun simulation.
             entry["independent_replay"] = "NOT_PERFORMED_BY_THIS_AUDIT"
+            if league in PROVIDER_LEAGUES and verified:
+                replayed = {}
+                entry["winner_draw_replay"] = replayed
+                entry["unreplayed_products"] = ["margin", "total"]
+                eligible_rows = {r["event_id"]: r for r in rows if r.get("verified_pregame") is True}
+                package_path = stage / "packages" / league / "package.json"
+                package = None
+                try:
+                    package_sha = sha(package_path)
+                    if package_sha != receipt.get("package_sha256"):
+                        raise ValueError("WINNER_PACKAGE_HASH")
+                    package = read(package_path)
+                except (ValueError, OSError) as exc:
+                    errors.append("WINNER_REPLAY_PACKAGE_UNVERIFIED:" + str(exc))
+                for parent in native:
+                    eid = parent["event_id"]
+                    if package is None or eid not in verified or eid not in eligible_rows:
+                        continue
+                    try:
+                        projected = eligible_rows[eid]
+                        for key, native_key in (("winner", "model_winner"), ("winner_probability", "model_p"),
+                                                ("simulated_winner_probability", "sim_p")):
+                            if projected.get(key) != parent.get(native_key):
+                                raise ValueError("WINNER_BOARD_BINDING")
+                        replayed[eid] = replay_binary_winner(card_path.parent, card, league, parent, package, package_sha)
+                    except (KeyError, TypeError, ValueError, OSError, AttributeError, OverflowError) as exc:
+                        errors.append(f"WINNER_REPLAY_UNVERIFIED:{eid}:{exc}")
+                entry["independent_replay"] = "REPLAYED_RECORDED_WINNER_EVENTS_ONLY" if replayed else "NO_MATCHED_WINNER_REPLAYS"
             laws, law_errors = retained_review_laws(stage, aggregate, league, card_path, card, verified)
             errors.extend(law_errors)
             entry["retained_research_laws"] = laws

@@ -1,8 +1,10 @@
 """Synthetic offline controls; not a live producer run."""
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts import verify_daily_execution as audit
 
@@ -59,6 +61,87 @@ class ExecutionAudit(unittest.TestCase):
         self.assertFalse(result["action_authority"])
         self.assertEqual(result["official_units"], 0)
         return result
+
+    def frozen_nba_draws(self):
+        from pipelines.cards.adapters import nba
+        from semantic_identity_fixtures import package
+
+        self.fixture()
+        package_data = package("nba")
+        event = package_data["events"][0]
+        event.update(event_id="NBA:1", slate_date=DAY, start_time_utc="2026-12-02T03:00:00Z")
+        clock = DAY + "T16:04:00Z"
+        package_data.update(captured_at_utc=clock, covered_dates=[DAY])
+        package_data["source_fetches"][0]["fetched_at_utc"] = clock
+        package_dir, card_dir = self.stage / "packages", self.stage / "card"
+        package_path = package_dir / "nba/package.json"
+        write(package_path, package_data)
+        with patch.dict(os.environ, {"SPORTS_RESEARCH_PACKAGE_DIR": str(package_dir),
+                                     "SPORTS_RESEARCH_DRAW_OUTPUT": str(card_dir / "draws"),
+                                     "SPORTS_INITIAL_BASELINES": "1"}):
+            context = nba.build_context([event], clock)
+            row = audit.stochastic.forecast_with_identity(nba, event, context, audit.DRAWS,
+                                                        semantics=audit.stochastic.SEMANTIC)
+        row.update(event, forecast_status="FORECAST_GENERATED")
+        card = {"as_of_utc": clock, "generated_at_utc": DAY + "T16:05:00Z", "forecasts": [row]}
+        path = card_dir / "diagnostic_card.json"
+        write(path, card)
+        write(self.agg / "native/nba/diagnostic_card.json", card)
+        receipt = audit.read(self.stage / "stage_receipt.json")
+        write(self.stage / "stage_receipt.json", dict(receipt, verified_event_ids=[event["event_id"]],
+              package_sha256=audit.sha(package_path), card_sha256=audit.sha(path)))
+        board = audit.read(self.agg / "board.json")
+        board[0].update(event_id=event["event_id"], winner=row["model_winner"], winner_probability=row["model_p"],
+                        simulated_winner_probability=row["sim_p"])
+        write(self.agg / "board.json", board)
+        self.rehash_stage()
+        return Path(row["simulation"]["draw_directory"])
+
+    def rehash_stage(self):
+        manifest(self.stage, "stage_manifest.json")
+        report = audit.read(self.agg / "report.json")
+        report["stage_results"]["nba"]["stage_manifest_sha256"] = audit.sha(self.stage / "stage_manifest.json")
+        write(self.agg / "report.json", report)
+        manifest(self.agg)
+
+    def test_independent_winner_replay_uses_real_adapter_and_checks_serialized_bytes(self):
+        folder = self.frozen_nba_draws()
+        entry = self.run_audit()["leagues"]["nba"]
+        result = entry["winner_draw_replay"]["NBA:1"]
+        self.assertEqual(result["count"], audit.DRAWS)
+        self.assertEqual(result["npy_sha256"], audit.sha(folder / "winner_draws.npy"))
+        self.assertEqual(entry["unreplayed_products"], ["margin", "total"])
+        # Change just the file encoding; numeric values and producer checksums of
+        # the raw draws remain intact. Re-seal all containers so replay decides.
+        path = folder / "winner_draws.npy"
+        path.write_bytes(path.read_bytes() + b"trailing")
+        manifest(folder)
+        self.rehash_stage()
+        entry = self.run_audit()["leagues"]["nba"]
+        self.assertEqual(entry["winner_draw_replay"], {})
+        self.assertIn("WINNER_REPLAY_UNVERIFIED:NBA:1:WINNER_ARRAY_BYTES", entry["blockers"])
+
+    def test_replay_refuses_changed_probability_seed_and_feature_values(self):
+        folder = self.frozen_nba_draws()
+        directory = self.stage / "card"
+        card = audit.read(directory / "diagnostic_card.json")
+        package_path = self.stage / "packages/nba/package.json"
+        package = audit.read(package_path)
+        row = card["forecasts"][0]
+        for field, key, expected in (("diagnostics", "home_win", "WINNER_FITTED_PROBABILITY"),
+                                     ("binary", "seed", "WINNER_SAMPLER_RECEIPT")):
+            with self.subTest(field=field):
+                target = row[field] if field == "diagnostics" else row["simulation"][field]
+                with patch.dict(target, {key: 0}):
+                    with self.assertRaisesRegex(ValueError, expected):
+                        audit.replay_binary_winner(directory, card, "nba", row, package, audit.sha(package_path))
+        numeric = folder / "numeric_inputs.json"
+        payload = audit.read(numeric)
+        payload["features"]["home_for"] += 1
+        write(numeric, payload)
+        manifest(folder)
+        with self.assertRaisesRegex(ValueError, "WINNER_FITTED_INPUTS_MISMATCH"):
+            audit.replay_binary_winner(directory, card, "nba", row, package, audit.sha(package_path))
 
     def schedule_fixture(self, *, stale_nba=False, omit_nba=False, mismatch=False, swap=False,
                          bad_binding=False, wrong_attempt=False, wrong_payload=False,

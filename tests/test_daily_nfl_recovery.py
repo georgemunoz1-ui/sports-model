@@ -83,6 +83,90 @@ class ReviewedSeedTests(unittest.TestCase):
             recovery.verified_seed(self.seed_dir)
 
 
+class PriorWeekIdentityTests(unittest.TestCase):
+    def setUp(self):
+        import pandas as pd
+        from test_nfl_weekly_state import fixture, source, STAMP
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.output = Path(self.tmp.name)
+        self.source = source
+        self.cutoff = STAMP
+        self.games, self.plays = fixture()
+        self.seed = {"season": 2026, "completed_week": 0, "starter_adjudications": []}
+        # Include the December 3 capture's week-12 NE/LAC mismatch. These are
+        # reduced test rows: the player IDs, game ID and qualifying NE count
+        # come from schedule 7fd447cf… and play-by-play 943e1086….
+        self.event = "2026_12_NE_LAC"
+        game = {"season": 2026, "week": 12, "game_id": self.event, "home_team": "LAC",
+                "away_team": "NE", "away_qb_id": "00-0039851", "home_qb_id": "00-0040464"}
+        self.match = pd.DataFrame([game])
+        self.dropbacks = pd.DataFrame([
+            {**game, "posteam": "NE" if i < 24 else "LAC", "season_type": "REG",
+             "qb_dropback": 1, "qb_spike": 0, "qb_kneel": 0, "epa": 0.1,
+             "passer_player_id": "00-0038476" if i < 24 else game["home_qb_id"]}
+            for i in range(24 + 35)])
+
+    def preflight(self, target):
+        pbp = self.source(self.plays)
+        path = self.output / "play_by_play_2026.csv"
+        path.write_text(pbp["text"])
+        return recovery.preflight_weekly_identities(self.output, self.source(self.games, True),
+                                                    path, pbp["receipt"], self.seed, target, self.cutoff)
+
+    def test_dec3_week12_conflict_preserves_nominal_and_observed_passers(self):
+        rows = recovery.check_starter_identities(self.match, self.dropbacks, self.seed, self.cutoff)
+        self.assertEqual([r["team"] for r in rows if not r["matched"]], ["NE"])
+        self.assertEqual(rows[0]["schedule_starter"], "00-0039851")
+        self.assertEqual(rows[0]["active_starter"], "00-0039851")
+        self.assertEqual(rows[0]["qualifying_dropbacks_by_passer"], {"00-0038476": 24})
+
+    def test_future_conflict_in_requested_chain_refuses_before_advancing_first_week(self):
+        self.plays.loc[(self.plays.week == 2) & (self.plays.posteam == "DEN"), "passer_player_id"] = "other"
+        with self.assertRaisesRegex(ValueError, "STARTER_DROPBACK_BINDING:2026_02_DEN_KC/DEN"):
+            self.preflight(3)
+        receipt = json.loads((self.output / "prior_week_identities.json").read_text())
+        self.assertEqual(receipt["status"], "BLOCKED")
+        self.assertEqual(len(receipt["team_sides"]), 64)
+
+    def test_consistent_identity_admits_then_native_advance_and_replay_match(self):
+        import os
+        from models.nfl.contextual import base_features, weekly_state
+        from models.nfl.contextual.assimilation import serialize_states
+        from models.nfl.contextual.model import load_artifact
+        from models.nfl.contextual.recovered_inference import digest
+        from test_nfl_weekly_state import TEAMS
+
+        identity = self.preflight(2)
+        receipt = self.output / "prior_week_identities.json"
+        self.assertEqual(identity, hashlib.sha256(receipt.read_bytes()).hexdigest())
+        self.assertEqual(json.loads(receipt.read_bytes())["status"], "MATCHED")
+        states = serialize_states({t: base_features.TeamState() for t in TEAMS})
+        historical = {"schema": "nfl.reconstructed_week_start_state.v1", "season": 2026,
+                      "week": 1, "states": states, "state_sha256": digest(states),
+                      "base_feature_code_sha256": weekly_state.code_identity()["base_features.py"],
+                      "source_receipts": [{"source": "SYNTHETIC_TEST_ONLY"}]}
+        store = self.output / "state"
+        schedule, pbp = self.source(self.games, True), self.source(self.plays)
+        model = load_artifact(ROOT / "data/nfl/contextual_v1/model_packed.json")
+        seed_id = weekly_state.initialize(store, historical, schedule, model, self.cutoff)
+        with patch.dict(os.environ, {"NFL_WEEKLY_STATE_SEED_SHA256": seed_id}):
+            key = weekly_state.advance(store, seed_id, seed_id, model, schedule, pbp, 1, self.cutoff)
+            state = weekly_state.load_verified(store, key, model, self.cutoff, seed_id)
+            self.assertEqual(state["completed_week"], 1)
+            self.assertEqual(len(state["consumed_game_ids"]), 16)
+
+    def test_conflicting_event_week_team_and_unsupported_passer_are_refused(self):
+        for column, value in (("game_id", "other"), ("week", 5), ("season", 2025),
+                              ("home_team", "NE"), ("season_type", "POST"), ("posteam", "BUF")):
+            with self.subTest(column=column):
+                plays = self.dropbacks.copy()
+                plays.loc[0, column] = value
+                with self.assertRaisesRegex(ValueError, "NFL_PBP_IDENTITY"):
+                    recovery.check_starter_identities(self.match, plays, self.seed, self.cutoff)
+
+
 class RuntimeBindingTests(unittest.TestCase):
     def test_copied_trace_verifier_preserves_reviewed_bytes(self):
         raw = recovery.verified_wrapper(ROOT / "scripts/daily_nfl_verified_inference.py")

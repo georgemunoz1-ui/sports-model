@@ -43,6 +43,9 @@ def main():
     report={'sources':[r for r,_ in results],'created_at_utc':dt.datetime.now(dt.timezone.utc).isoformat(),'action_authority':False}
     if a.nba_current_bundle is not None:
         if nba_scope is None:raise ValueError('NBA_TEAM_DIRECTORY_UNACQUIRED')
+        from scripts.nba_result_freshness import recover_history
+        results = recover_history(a.output, a.nba_current_bundle, results, nba_scope)
+        report['sources'] = [r for r,_ in results]
         pending=sum(r['status']!='CAPTURED' for r,_ in results)
         report.update(nba_acquisition_scope_sha256=nba_scope['scope_sha256'],pending_requests=pending,status='INCOMPLETE' if pending else 'COMPLETE')
     save_json(a.output/'report.json',report)

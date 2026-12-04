@@ -1,9 +1,11 @@
 """Offline synthetic provider fixtures; no sports result or validity claims."""
 import copy
 import hashlib
+import io
 import json
 from pathlib import Path
 import sys
+from urllib.error import HTTPError
 import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import canonical_results as R
@@ -113,6 +115,34 @@ def test_independent_provider_failure(tmp_path):
     rows = R.acquire_results([a, b], tmp_path / 'capture', fetch)
     assert [r['status'] for r in rows] == ['FINAL', 'BLOCKED']
     assert json.loads((tmp_path / 'capture/report.json').read_text())['status'] == 'PARTIAL'
+
+
+@pytest.mark.parametrize('length', [17, 90_000])
+def test_malformed_result_request_once_with_bounded_safe_evidence(tmp_path, length):
+    bad = forecast('NHL')
+    same_board = {**bad, 'event_id': 'NHL:124'}
+    good = forecast()
+    body = b'x' * length + b'https://provider.invalid/?token=secret'
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        if url == R.source_url(bad):
+            raise HTTPError('https://provider.invalid/?token=secret', 400, 'secret', {}, io.BytesIO(body))
+        return json.dumps(espn(good)).encode()
+
+    output = tmp_path / 'capture'
+    rows = R.acquire_results([bad, same_board, good], output, fetch)
+    assert calls == [R.source_url(bad), R.source_url(good)]
+    assert [r['status'] for r in rows] == ['BLOCKED', 'BLOCKED', 'FINAL']
+    assert rows[0]['reason'] == rows[1]['reason'] == 'RESULT_REQUEST_REJECTED_HTTP_400'
+    failure, success = json.loads((output / 'capture_receipts.json').read_text())
+    assert failure['method'] == 'GET' and failure['source_url'] == R.source_url(bad)
+    assert failure['http_status'] == 400 and failure['body_bytes_hashed'] == min(len(body), 65536)
+    assert failure['body_evidence'] == ('PREFIX_HASH' if length > 65536 else 'FULL_BODY_HASH')
+    assert failure['body_sha256'] == hashlib.sha256(body[:65536]).hexdigest()
+    assert success['source_url'] == R.source_url(good)
+    assert all(b'secret' not in p.read_bytes() for p in output.rglob('*') if p.is_file())
 
 
 def test_date_range_crosses_utc_calendar():

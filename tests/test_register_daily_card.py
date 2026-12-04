@@ -117,6 +117,17 @@ class DailyRegistrationContracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "STAGE_IDENTITY"):
             r.validate_stage(stage, "nhl", self.context)
 
+    def test_cbb_requires_dedicated_writer_even_for_well_formed_shared_or_empty_stage(self):
+        from scripts import canonical_forecasts
+        self.assertNotIn("cbb", r.LEAGUES)
+        self.assertNotIn("CBB", canonical_forecasts.LEAGUES)
+        for status in ("VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE"):
+            with self.subTest(status=status):
+                stage = self.stage("cbb", status)
+                with self.assertRaisesRegex(ValueError, "^NO_REGISTERED_CBB_CANONICAL_WRITER$"):
+                    r.validate_stage(stage, "cbb", self.context)
+                shutil.rmtree(stage)
+
     def test_native_nfl_path_and_ambiguous_nested_card(self):
         stage = self.stage("nfl")
         card, _ = r.validate_stage(stage, "nfl", self.context)

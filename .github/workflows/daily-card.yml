@@ -15,6 +15,8 @@ on:
     paths:
       - '.github/workflows/daily-card.yml'
       - 'scripts/daily_card_workflow.py'
+      - 'scripts/readback_lock_artifact.py'
+      - 'tests/test_readback_lock_artifact.py'
       - 'pipelines/cards/forecast_review.py'
       - 'pipelines/cards/live_forecast.py'
       - 'pipelines/cards/cbb_pace_scoring.py'
@@ -31,6 +33,9 @@ on:
       - 'tests/test_daily_nfl_recovery.py'
       - 'scripts/register_daily_card.py'
       - 'tests/test_register_daily_card.py'
+      - 'scripts/capture_team_histories.py'
+      - 'scripts/nba_result_freshness.py'
+      - 'tests/test_nba_result_freshness.py'
       - 'scripts/nhl_atomic_capture.py'
       - 'tests/test_daily_card_workflow.py'
       - 'tests/test_nhl_atomic_capture.py'
@@ -44,6 +49,9 @@ permissions:
 
 jobs:
   checks:
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -88,10 +96,12 @@ jobs:
           python -m py_compile scripts/daily_card_workflow.py
           python -m unittest discover -s tests -p test_forecast_review.py -v
           python -m unittest discover -s tests -p 'test_daily_card_workflow.py' -v
+          python -m unittest discover -s tests -p 'test_readback_lock_artifact.py' -v
           python -m unittest discover -s tests -p 'test_daily_cfb_scope.py' -v
           python -m unittest discover -s tests -p 'test_daily_nfl_recovery.py' -v
           python -m unittest discover -s tests -p 'test_register_daily_card.py' -v
           python -m unittest discover -s tests -p 'test_nhl_atomic_capture.py' -v
+          python -m unittest discover -s tests -p 'test_nba_result_freshness.py' -v
           python scripts/daily_card_workflow.py nfl-recovery --help >/dev/null
           python scripts/daily_nfl_recovery.py --help >/dev/null
           python scripts/register_daily_card.py --help >/dev/null
@@ -103,12 +113,12 @@ jobs:
       - name: Checkout reviewed CBB identity successor
         uses: actions/checkout@v4
         with:
-          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          ref: ae5b06d841c4718fa2e537e08c5b6fe4c89ce911
           path: cbb-checks
           persist-credentials: false
       - name: Verify native CBB capture and immutable replay contracts
         working-directory: cbb-checks
-        run: python -m pytest -q tests/test_cbb_daily_capture.py tests/test_cbb_nov29_reviewed_aliases.py
+        run: python -m pytest -q tests/test_cbb_daily_capture.py tests/test_cbb_nov29_reviewed_aliases.py tests/test_cbb_dec03_reviewed_aliases.py
       - name: Build preserved native-lock artifact regression fixture
         run: |
           python - <<'PY'
@@ -135,6 +145,7 @@ jobs:
           d.verify_nhl_transport(root)
           PY
       - name: Upload verified regression fixture with preserved native lock
+        id: upload_lock_fixture
         uses: actions/upload-artifact@v4
         with:
           name: contract-lockfile-${{ github.run_id }}-${{ github.run_attempt }}
@@ -142,25 +153,12 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
-      - name: Download regression fixture
-        uses: actions/download-artifact@v4
-        with:
-          name: contract-lockfile-${{ github.run_id }}-${{ github.run_attempt }}
-          path: artifact-contract-readback
-      - name: Verify downloaded fixture and nested native manifest
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          from scripts import daily_card_workflow as d
-
-          root = Path("artifact-contract-readback")
-          d.verify_manifest(root, "stage_manifest.json")
-          d.verify_manifest(root / "history")
-          d.verify_nhl_transport(root)
-          assert (root / "history/.collector.lock").read_bytes() == b""
-          assert (root / "history/dependency.lock").read_bytes() == b"retained evidence"
-          print("LOCKFILE_ARTIFACT_ROUNDTRIP_PASS")
-          PY
+      - name: Read back exact regression fixture and verify archive and native locks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOCK_ARTIFACT_ID: ${{ steps.upload_lock_fixture.outputs.artifact-id }}
+          LOCK_ARCHIVE_SHA256: ${{ steps.upload_lock_fixture.outputs.artifact-digest }}
+        run: python -m scripts.readback_lock_artifact
 
   validate:
     # Pull requests run offline checks only; dated review acceptance is retained
@@ -391,7 +389,7 @@ jobs:
       - run: python -m pip install -r requirements-consolidated.txt
       - uses: actions/checkout@v4
         with:
-          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          ref: ae5b06d841c4718fa2e537e08c5b6fe4c89ce911
           path: cbb-research
           persist-credentials: false
       - name: Install pinned CBB environment

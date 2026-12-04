@@ -1,9 +1,9 @@
 {
   "schema": "acceptance-execution-v1",
-  "command": "python -m pytest tests research/tests research/cfb_binary_isotonic_proposal/test_binary_isotonic_repair.py -q --junitxml=docs/releases/2026-12-04-native-transport/acceptance/tests.xml",
-  "executed_at_utc": "2026-12-04T08:32:43Z",
-  "source_commit": "c01489ecdfe36c8050024e33887de90523697cec",
-  "source_tree": "a6ebb175afb35a987697c895e2b5507570e85f6d",
+  "command": "python -m pytest tests research/tests research/cfb_binary_isotonic_proposal/test_binary_isotonic_repair.py -q --junitxml=/tmp/dec03-reviewed-final141.xml",
+  "executed_at_utc": "2026-12-04T08:41:14.724874+00:00",
+  "source_commit": "5f77f247c16502628a8f12afe3ea188f097851e6",
+  "source_tree": "ade2bd832496c442d7a580685564d01aa3f4c759",
   "source_base_sha": "18db0391792bd1d94d72847b07bcd167abfca3f2",
   "changed_parent_sources": [
     {
@@ -2563,7 +2563,7 @@
     },
     {
       "path": "tests/test_nba_result_freshness.py",
-      "sha256": "e87cb4eb5710c05549d5178d426275369be5810c8d284cd9c44465284a32e307"
+      "sha256": "5abdb41a9a5795a8264730019eadced3984b1212864f8a8ca117eb74abf954e4"
     },
     {
       "path": "tests/test_nfl_assimilation.py",
@@ -2773,14 +2773,14 @@
   "predictive_validation_granted": false,
   "model_promotion_granted": false,
   "exit_code": 0,
-  "completed_at_utc": "2026-12-04T08:34:34Z",
+  "completed_at_utc": "2026-12-04T08:43:11.306968+00:00",
   "log": {
     "path": "docs/releases/2026-12-04-native-transport/acceptance/tests.log",
-    "sha256": "86d15e60e403169eae52e3eacd33ab400d5ba6911bd5e95cc91a0fded0155f8b"
+    "sha256": "2513e210da31f6d75191458c2e9b4fae1547f3d78bcbdd6dcccecb032e8d7166"
   },
   "junit": {
     "path": "docs/releases/2026-12-04-native-transport/acceptance/tests.xml",
-    "sha256": "1a895438123a45c740d8591b7cdda89958c3fdff8bbaf82006b5f0b218d55ad1"
+    "sha256": "37c0903f129758e7f5278d85fa0344026e24c2a80d27c847bf39b26b67087370"
   },
   "testsuite": {
     "tests": 2330,

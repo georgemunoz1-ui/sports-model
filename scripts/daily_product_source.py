@@ -222,10 +222,11 @@ def native_records(label, card, receipt, stage_ref, put, daily):
     return records, slots, (cohort, window)
 
 
-def load_sources(day, inputs, daily):
+def load_sources(day, inputs, daily, manifest_binding):
     """Only this boundary can add trusted objects for production admission."""
     objects, records, slots, stages, natives, consumed, cohorts = {}, [], [], {}, [], [], []
     census_complete = True
+    check_binding = manifest_binding["sha256"] is not None or bool(os.getenv("RUN_MANIFEST_MODE"))
     def put(value):
         ref = object_ref(value)
         objects[ref] = value
@@ -260,6 +261,9 @@ def load_sources(day, inputs, daily):
                         or refusal.get("date") != day or refusal.get("run_id") != run_id
                         or refusal.get("run_attempt") != attempt or refusal.get("action_authority") is not False):
                     raise ValueError("NHL_TRANSPORT_REFUSAL_IDENTITY")
+                # A refusal-only archive carries the declaration and can never admit native rows.
+                if check_binding and refusal.get("run_start_manifest") != manifest_binding:
+                    raise ValueError("STAGE_RUN_START_MANIFEST_BINDING")
                 stages[label] = {**refusal, "artifact": name, "archive_digest": archive_sha}
                 consumed.append(put({"kind": "VERIFIED_ARTIFACT", "artifact_id": artifact["id"],
                     "archive_digest": archive_sha, "name": name, "stage_receipt": refusal}))
@@ -271,6 +275,8 @@ def load_sources(day, inputs, daily):
                     or r.get("code_sha") != metadata["source_commit"] or r.get("action_authority") is not False
                     or r.get("official_units") != 0 or r.get("qualification") != "NO_PICK"):
                 raise ValueError("STAGE_RECEIPT_IDENTITY")
+            if check_binding:
+                daily.run_start_manifest.verify_stage(root, r, manifest_binding)
             stage_ref = put({"kind": "VERIFIED_ARTIFACT", "artifact_id": artifact["id"], "name": name,
                 "archive_digest": archive_sha, "stage_manifest_sha256": daily.digest(root / "stage_manifest.json"),
                 "stage_receipt_sha256": daily.digest(root / "stage_receipt.json"), "stage_receipt": r})

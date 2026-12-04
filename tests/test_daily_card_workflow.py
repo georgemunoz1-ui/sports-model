@@ -349,7 +349,7 @@ class WorkflowContracts(unittest.TestCase):
                      patch.object(product_source, "resolve_producer_metadata", return_value=source_metadata(output.name)), \
                      patch.object(product_source, "verify_artifact_archive", side_effect=lambda artifact, folder, daily: artifact["digest"]), \
                      patch.dict(os.environ, {"GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1",
-                         "VALIDATED_ATTEMPT": "1", "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}):
+                         "VALIDATED_ATTEMPT": "1", "RUN_MANIFEST_MODE": "diagnostic", "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}):
                     self.assertEqual(d.stage(output, day, "cfb", lambda dest: d.shared("cfb", day, root / "sources", dest)), 2)
                     receipt = d.read(output / "stage_receipt.json")
                     self.assertEqual(d.finalize(day, inputs, root / "aggregate"), 2)

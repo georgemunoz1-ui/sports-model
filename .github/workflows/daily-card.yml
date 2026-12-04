@@ -11,6 +11,14 @@ on:
         description: 'Current Pacific slate date (YYYY-MM-DD)'
         type: string
         required: true
+      status_manifest_sha256:
+        description: 'SHA-256 of the exact dated run-start manifest in this checkout'
+        required: false
+        type: string
+      diagnostic_only:
+        description: 'Run unbound research diagnostics without canonical registration'
+        type: boolean
+        default: false
   pull_request:
     paths:
       - '.github/workflows/daily-card.yml'
@@ -33,6 +41,8 @@ on:
       - 'tests/test_register_daily_card.py'
       - 'scripts/nhl_atomic_capture.py'
       - 'tests/test_daily_card_workflow.py'
+      - 'scripts/run_start_manifest.py'
+      - 'tests/test_run_start_manifest.py'
       - 'scripts/card_product_gate.py'
       - 'scripts/daily_product_source.py'
       - 'tests/test_card_product_enforcement.py'
@@ -91,6 +101,7 @@ jobs:
       - name: Offline contracts and native CLI smoke tests
         run: |
           python -m py_compile scripts/daily_card_workflow.py
+          python -m unittest discover -s tests -p test_run_start_manifest.py -v
           python -m unittest discover -s tests -p test_forecast_review.py -v
           python -m unittest discover -s tests -p 'test_daily_card_workflow.py' -v
           python -m unittest discover -s tests -p 'test_daily_cfb_scope.py' -v
@@ -191,6 +202,9 @@ jobs:
     outputs:
       date: ${{ steps.date.outputs.date }}
       attempt: ${{ steps.date.outputs.attempt }}
+      manifest_mode: ${{ steps.date.outputs.manifest_mode }}
+      manifest_schema_validated: ${{ steps.date.outputs.manifest_schema_validated }}
+      manifest_sha256: ${{ steps.date.outputs.manifest_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -201,7 +215,17 @@ jobs:
       - id: date
         env:
           REQUESTED_DATE: ${{ inputs.date }}
-        run: python scripts/daily_card_workflow.py validate
+          RUN_MANIFEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.diagnostic_only && 'diagnostic' || 'required' }}
+          RUN_MANIFEST_SHA256: ${{ github.event_name == 'schedule' && vars.DAILY_STATUS_MANIFEST_SHA256 || inputs.status_manifest_sha256 }}
+        run: python scripts/daily_card_workflow.py validate --output run-start
+      - name: Retain run-start binding evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-start-${{ github.run_id }}-${{ github.run_attempt }}
+          path: run-start/
+          if-no-files-found: error
+          retention-days: 7
 
   operational:
     needs: validate
@@ -211,6 +235,8 @@ jobs:
     env:
       DATE: ${{ needs.validate.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.validate.outputs.attempt }}
+      RUN_MANIFEST_MODE: ${{ needs.validate.outputs.manifest_mode }}
+      RUN_MANIFEST_SHA256: ${{ needs.validate.outputs.manifest_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -237,6 +263,8 @@ jobs:
     env:
       DATE: ${{ needs.validate.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.validate.outputs.attempt }}
+      RUN_MANIFEST_MODE: ${{ needs.validate.outputs.manifest_mode }}
+      RUN_MANIFEST_SHA256: ${{ needs.validate.outputs.manifest_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -263,6 +291,8 @@ jobs:
     env:
       DATE: ${{ needs.validate.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.validate.outputs.attempt }}
+      RUN_MANIFEST_MODE: ${{ needs.validate.outputs.manifest_mode }}
+      RUN_MANIFEST_SHA256: ${{ needs.validate.outputs.manifest_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -308,6 +338,8 @@ jobs:
       LEAGUE: ${{ matrix.league }}
       DATE: ${{ needs.validate.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.validate.outputs.attempt }}
+      RUN_MANIFEST_MODE: ${{ needs.validate.outputs.manifest_mode }}
+      RUN_MANIFEST_SHA256: ${{ needs.validate.outputs.manifest_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -352,6 +384,8 @@ jobs:
     env:
       DATE: ${{ needs.validate.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.validate.outputs.attempt }}
+      RUN_MANIFEST_MODE: ${{ needs.validate.outputs.manifest_mode }}
+      RUN_MANIFEST_SHA256: ${{ needs.validate.outputs.manifest_sha256 }}
       LEAGUE: ${{ matrix.league }}
     steps:
       - uses: actions/checkout@v4
@@ -400,6 +434,8 @@ jobs:
     env:
       DATE: ${{ needs.validate.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.validate.outputs.attempt }}
+      RUN_MANIFEST_MODE: ${{ needs.validate.outputs.manifest_mode }}
+      RUN_MANIFEST_SHA256: ${{ needs.validate.outputs.manifest_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -436,6 +472,8 @@ jobs:
     env:
       DATE: ${{ needs.validate.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.validate.outputs.attempt }}
+      RUN_MANIFEST_MODE: ${{ needs.validate.outputs.manifest_mode }}
+      RUN_MANIFEST_SHA256: ${{ needs.validate.outputs.manifest_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -471,7 +509,7 @@ jobs:
 
   register:
     needs: [validate, cfb_card, basketball_hockey, nfl_card]
-    if: ${{ always() && !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.attempt == format('{0}', github.run_attempt) && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ always() && !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.attempt == format('{0}', github.run_attempt) && needs.validate.outputs.manifest_mode == 'required' && needs.validate.outputs.manifest_schema_validated == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -483,6 +521,8 @@ jobs:
     env:
       DATE: ${{ needs.validate.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.validate.outputs.attempt }}
+      RUN_MANIFEST_MODE: ${{ needs.validate.outputs.manifest_mode }}
+      RUN_MANIFEST_SHA256: ${{ needs.validate.outputs.manifest_sha256 }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Keep executable code pinned to this forecast run
@@ -587,6 +627,8 @@ jobs:
     env:
       DATE: ${{ needs.validate.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.validate.outputs.attempt }}
+      RUN_MANIFEST_MODE: ${{ needs.validate.outputs.manifest_mode }}
+      RUN_MANIFEST_SHA256: ${{ needs.validate.outputs.manifest_sha256 }}
       JOB_RESULTS: ${{ toJSON(needs) }}
       GH_TOKEN: ${{ github.token }}
     steps:

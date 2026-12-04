@@ -25,6 +25,14 @@ class DailyRegistrationContracts(unittest.TestCase):
         self.env = {"GITHUB_REPOSITORY": r.REPOSITORY, "GITHUB_REF": "refs/heads/main",
                     "GITHUB_SHA": "a" * 40, "GITHUB_RUN_ID": "123", "GITHUB_RUN_ATTEMPT": "2",
                     "VALIDATED_ATTEMPT": "2", "GITHUB_EVENT_NAME": "schedule"}
+        self.manifest_bytes = b"test fixture\r\n"
+        self.manifest_sha = hashlib.sha256(self.manifest_bytes).hexdigest()
+        fixture = self.base / "data/run_start_manifests/2026-11-29.manifest"
+        fixture.parent.mkdir(parents=True)
+        fixture.write_bytes(self.manifest_bytes)
+        self.env.update(RUN_MANIFEST_MODE="required", RUN_MANIFEST_SHA256=self.manifest_sha)
+        self.context["run_start_manifest"] = r.daily.run_start_manifest.binding(
+            self.context["date"], repo=self.base, env=self.env)
         self.event = {"repository": {"full_name": r.REPOSITORY, "default_branch": "main"}}
 
     def metadata(self, league):
@@ -67,14 +75,27 @@ class DailyRegistrationContracts(unittest.TestCase):
             r.daily.write(stage / "card/diagnostic_card.json", card)
             receipt.update(r.daily.verify_draws(stage / "card/diagnostic_card.json", "2026-11-29", league),
                            card="card/diagnostic_card.json")
+        (stage / "run_start.manifest").write_bytes(self.manifest_bytes)
+        receipt["run_start_manifest"] = self.context["run_start_manifest"]
         r.daily.write(stage / "stage_receipt.json", receipt)
         r.daily.write(stage / "stage_manifest.json", r.daily.manifest(stage, "stage_manifest.json"))
         return stage
 
+    def test_opaque_binding_never_reaches_writer_or_creates_ledger(self):
+        inputs, registry = self.base / "downloads", self.base / "registry"
+        with patch.object(r, "discover_artifact") as discover, patch.object(r, "invoke_writer") as writer:
+            with self.assertRaisesRegex(ValueError, "REGISTRATION_REQUIRES_VALIDATED_MANIFEST_SCHEMA"):
+                r.register_all(self.context, inputs, self.base / "reports", registry)
+        discover.assert_not_called()
+        writer.assert_not_called()
+        self.assertFalse(inputs.exists())
+        self.assertFalse(registry.exists())
+
     def test_main_runtime_and_exact_run_source_guard(self):
-        with patch.object(r.daily, "now", return_value=r.daily.instant("2026-11-29T11:00:00Z")):
+        with patch.object(r, "ROOT", self.base), patch.object(r.daily, "now", return_value=r.daily.instant("2026-11-29T11:00:00Z")):
             args = dict(env=self.env, event=self.event, checkout_sha="a" * 40)
-            self.assertEqual(r.runtime_context("2026-11-29", None, **args), self.context)
+            with self.assertRaisesRegex(ValueError, "REGISTRATION_REQUIRES_VALIDATED_MANIFEST_SCHEMA"):
+                r.runtime_context("2026-11-29", None, **args)
             for env_change in ({"GITHUB_REF": "refs/heads/research/test"}, {"GITHUB_EVENT_NAME": "pull_request"},
                                {"GITHUB_REPOSITORY": "other/repo"}, {"VALIDATED_ATTEMPT": "1"},
                                {"GITHUB_SHA": "b" * 40}):
@@ -168,6 +189,8 @@ class DailyRegistrationContracts(unittest.TestCase):
             r.validate_stage(stage, "cfb", self.context)
 
     def test_independent_failures_native_refusal_and_exact_bytes_retained(self):
+        # Synthetic post-admission context exercises the pre-existing lower-level writer.
+        self.context["run_start_manifest"]["schema_validated"] = True
         fixtures = {league: self.stage(league) for league in r.LEAGUES}
         original = {league: (stage / "card/diagnostic_card.json").read_bytes() for league, stage in fixtures.items()}
         (fixtures["cfb"] / "card/diagnostic_card.json").write_bytes(b"tamper")
@@ -215,6 +238,7 @@ class DailyRegistrationContracts(unittest.TestCase):
         r.daily.verify_manifest(reports)
 
     def test_verified_empty_scope_skips_writer_and_existing_attempt_is_immutable(self):
+        self.context["run_start_manifest"]["schema_validated"] = True  # Synthetic post-admission context.
         fixtures = {league: self.stage(league, "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE") for league in r.LEAGUES}
         registry, reports = self.base / "registry", self.base / "reports"
         reports.mkdir()

@@ -22,6 +22,8 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts import run_start_manifest
+
 PACIFIC = ZoneInfo("America/Los_Angeles")
 EASTERN = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
@@ -247,6 +249,8 @@ def stage(output, day, label, fn):
         validate_date(day)
         if os.getenv("VALIDATED_ATTEMPT") and os.getenv("VALIDATED_ATTEMPT") != os.getenv("GITHUB_RUN_ATTEMPT"):
             raise ValueError("RERUN_ALL_JOBS_OR_NEW_DISPATCH_REQUIRED")
+        manifest_binding = run_start_manifest.binding(day, repo=ROOT, output=output)
+        receipt["run_start_manifest"] = manifest_binding
         result = fn(output)
         receipt.update(result)
         if result["status"] not in {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS, EMPTY_PROVIDER}:
@@ -790,11 +794,11 @@ def nfl_recovery(day, inputs, output, checkout):
     return result
 
 
-def _load_product_sources(day, inputs):
+def _load_product_sources(day, inputs, manifest_binding):
     # Tests substitute only this trusted external-I/O boundary. There is no
     # command-line/environment flag accepting a fixture catalog or a PASS row.
     from scripts.daily_product_source import load_sources
-    return load_sources(day, inputs, sys.modules[__name__])
+    return load_sources(day, inputs, sys.modules[__name__], manifest_binding)
 
 
 PRODUCT_FIELDS = [
@@ -931,9 +935,11 @@ def finalize(day, inputs, output):
         raise FileExistsError("IMMUTABLE_EDITION_ALREADY_EXISTS")
     work = Path(tempfile.mkdtemp(prefix="." + output.name + ".staging-", dir=output.parent))
     sources, decisions = {}, []
+    manifest_binding = None
     published = False
     try:
-        sources = _load_product_sources(day, Path(inputs))
+        manifest_binding = run_start_manifest.binding(day, repo=ROOT, output=work)
+        sources = _load_product_sources(day, Path(inputs), manifest_binding)
         resolver = sources["resolver"]
         expected = sources.get("expected_slots")
         context = sources.get("context", {})
@@ -959,6 +965,7 @@ def finalize(day, inputs, output):
         partial = metrics["card_status"] != "COMPLETE" or failed or failed_jobs
         status = "PARTIAL_OR_BLOCKED" if partial else "NATIVE_EVIDENCE_AVAILABLE_FULL_SLATE_NOT_CERTIFIED"
         report = {"schema": "sports.daily_card_aggregate.v1", "date": day, "status": status,
+            "run_start_manifest": manifest_binding,
             "job_results": {k: v.get("result") for k, v in jobs.items()}, "stage_results": stages,
             "failed_stages": failed, "failed_jobs": failed_jobs, "board_rows": len(board),
             "product_metrics": metrics, "full_slate_certified": False, "durable_archive_verified": False,
@@ -985,6 +992,7 @@ def finalize(day, inputs, output):
         typed["aggregate_digest"] = gate.content_digest({k: v for k, v in typed.items() if k != "aggregate_digest"})
         write(work / "product_manifest.json", typed)
         # Read from disk, never validate only the object that was sent to write.
+        run_start_manifest.verify_stage(work, read(work / "report.json"), manifest_binding)
         stored_decisions = read(work / "decisions.json")
         stored_manifest = read(work / "product_manifest.json")
         gate.verify_product_manifest(stored_manifest, stored_decisions, resolver, expected, context=context)
@@ -1021,6 +1029,7 @@ def finalize(day, inputs, output):
         if "NO_ELIGIBLE_RUN" in str(exc):
             disposition, failing_step = "NO_ELIGIBLE_RUN", "M1"
         failure = {"schema": "sports.daily_card_publication_failure.v2", "date": day,
+            "run_start_manifest": manifest_binding,
             "disposition": disposition, "failing_step": failing_step, "detail": str(exc),
             "generated_at_utc": now().isoformat(), "manifest_published": False,
             "stage_results": sources.get("stages", {}), "action_authority": "OFF", "official_units": 0,
@@ -1040,7 +1049,8 @@ def finalize(day, inputs, output):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     subs = p.add_subparsers(dest="command", required=True)
-    subs.add_parser("validate")
+    valid = subs.add_parser("validate")
+    valid.add_argument("--output", type=Path, help="Retain the run-start receipt and exact supplied bytes")
     transport = subs.add_parser("verify-nhl-transport")
     transport.add_argument("--output", type=Path, required=True)
     transport.add_argument("--receipt", type=Path)
@@ -1065,6 +1075,7 @@ def main():
                    "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
                    "observed_at_utc": now().isoformat(), "action_authority": False}
         try:
+            receipt["run_start_manifest"] = run_start_manifest.binding(os.getenv("DATE"), repo=ROOT)
             verify_nhl_transport(a.output)
         except (OSError, ValueError) as exc:
             receipt.update(status="TRANSPORT_REFUSED", reason=type(exc).__name__ + ":" + str(exc))
@@ -1081,7 +1092,24 @@ def main():
             day = review_request_date()
         else:
             day = resolve_request_date(os.getenv("REQUESTED_DATE", ""), os.getenv("GITHUB_EVENT_NAME")).isoformat()
+        # Each job re-reads the exact dated bytes from the same checkout.
+        if a.output:
+            a.output.mkdir(parents=True, exist_ok=False)
+        start = {"date": day, "run_id": os.getenv("GITHUB_RUN_ID"), "attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
+                 "code_sha": os.getenv("GITHUB_SHA"), "observed_at_utc": now().isoformat()}
+        try:
+            start["run_start_manifest"] = run_start_manifest.binding(day, repo=ROOT, output=a.output)
+        except (OSError, ValueError) as exc:
+            start["error"] = str(exc)
+            raise
+        finally:
+            if a.output:
+                write(a.output / "receipt.json", start)
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            schema_validated = start["run_start_manifest"]["schema_validated"] is True
+            f.write("manifest_schema_validated=" + str(schema_validated).lower() + "\n")
+            f.write("manifest_mode=" + os.getenv("RUN_MANIFEST_MODE", "local_diagnostic") + "\n")
+            f.write("manifest_sha256=" + os.getenv("RUN_MANIFEST_SHA256", "") + "\n")
             f.write("date=" + day + "\nattempt=" + os.environ["GITHUB_RUN_ATTEMPT"] + "\n")
         return 0
     if a.command == "finalize":

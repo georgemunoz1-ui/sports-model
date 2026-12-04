@@ -385,8 +385,9 @@ class WorkflowContracts(unittest.TestCase):
         self.assertIn("workflow_dispatch", wf["on"])
         self.assertEqual(wf["on"]["schedule"][0]["cron"], "17 12 * * *")
         self.assertNotIn("push", wf["on"])
-        self.assertEqual(wf["jobs"]["validate"]["if"],
-                         "${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}")
+        self.assertIn("github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'",
+                      wf["jobs"]["validate"]["if"])
+        self.assertIn("needs.claim.outputs.is_owner == 'true'", wf["jobs"]["validate"]["if"])
         self.assertEqual(wf["jobs"]["checks"]["steps"][0]["with"]["fetch-depth"], "0")
         self.assertEqual(wf["permissions"], {"contents": "read"})
         for job in wf["jobs"].values():

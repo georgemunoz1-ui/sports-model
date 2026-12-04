@@ -2,11 +2,20 @@
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import hashlib
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.daily_card_workflow import PACIFIC, ROUTES, SCHEDULE_BASE, instant
+from scripts.nhl_history_applicability import receipt as source_receipt
+
+PROVIDER_LEAGUES = {"nba": "46", "nhl": "90"}
 
 LEAGUES = ("cfb", "cbb", "nba", "nhl", "nfl", "mlb", "wnba", "mls")
 PRODUCTS = ("winner", "margin", "total")
@@ -49,6 +58,90 @@ def identifiers(values):
 
 def probability(value):
     return type(value) in (int, float) and 0 <= value <= 1
+
+
+def operational_bundle(root, report, day, run_id, attempt, source_sha):
+    label = "raw-operational"
+    stage = root / f"evidence-{label}-{day}-{run_id}-{attempt}"
+    stage_sha = verify_manifest(stage, "stage_manifest.json")
+    if report.get("stage_results", {}).get(label, {}).get("stage_manifest_sha256") != stage_sha:
+        raise ValueError("OPERATIONAL_AGGREGATE_STAGE_BINDING")
+    rec = read(stage / "stage_receipt.json")
+    expected = {"schema": "sports.daily_card_stage.v1", "stage": label, "date": day,
+                "run_id": run_id, "run_attempt": attempt, "code_sha": source_sha,
+                "status": "ACQUIRED", "bundle": f"{day}/operational", "qualification": "NO_PICK"}
+    if (any(rec.get(k) != v for k, v in expected.items())
+            or rec.get("action_authority") is not False or rec.get("official_units") != 0):
+        raise ValueError("OPERATIONAL_STAGE_IDENTITY")
+    bundle = stage / day / "operational"
+    manifest_sha = verify_manifest(bundle)
+    if manifest_sha != rec.get("bundle_manifest_sha256"):
+        raise ValueError("OPERATIONAL_BUNDLE_HASH")
+    started, finished = instant(rec["started_at_utc"]), instant(rec["finished_at_utc"])
+    if started > finished or started.astimezone(PACIFIC).date().isoformat() != day:
+        raise ValueError("OPERATIONAL_STAGE_CLOCK")
+    return bundle, {"stage_manifest_sha256": stage_sha, "bundle_manifest_sha256": manifest_sha,
+                    "started_at_utc": started.isoformat(), "finished_at_utc": finished.isoformat()}
+
+
+def provider_census(bundle, league, day, cutoff, rows):
+    """Independent board comparison within one captured provider's unfiltered slate."""
+    observed = read(bundle / "report.json")
+    if (observed.get("date") != day or observed.get("timezone") != PACIFIC.key
+            or observed.get("action_authority") is not False or not isinstance(observed.get("sources"), list)):
+        raise ValueError("OPERATIONAL_REPORT_SCOPE")
+    date = dt.date.fromisoformat(day)
+    if cutoff.astimezone(PACIFIC).date() != date:
+        raise ValueError("LEAGUE_STAGE_DATE_MISMATCH")
+    dates = {(date + dt.timedelta(days=d)).strftime("%Y%m%d") for d in (-1, 0, 1)}
+    endpoint = SCHEDULE_BASE + ROUTES[league] + "/scoreboard"
+    requests, fixtures = {}, {}
+    for row in observed["sources"]:
+        if row.get("league") != league or row.get("kind") != "schedule":
+            continue
+        url = urlparse(row["url"])
+        params = parse_qs(url.query, keep_blank_values=True)
+        stamps = params.get("dates", [])
+        if dates.isdisjoint(stamps):
+            continue
+        if (len(stamps) != 1 or stamps[0] in requests or params != {"dates": stamps, "limit": ["1000"]}
+                or url._replace(query="").geturl() != endpoint):
+            raise ValueError("SCHEDULE_REQUEST_IDENTITY")
+        data = source_receipt(bundle, row, cutoff)
+        if (not isinstance(data, dict) or not isinstance(data.get("events"), list)
+                or len(data["events"]) >= 1000
+                or [(x.get("slug"), x.get("id")) for x in data.get("leagues", [])] != [(league, PROVIDER_LEAGUES[league])]):
+            raise ValueError("SCHEDULE_PAYLOAD_SCOPE")
+        requests[stamps[0]] = {"sha256": row["raw_sha256"], "requested_at_utc": row["requested_at_utc"],
+                               "retrieved_at_utc": row["retrieved_at_utc"]}
+        page_ids = set()
+        for event in data["events"]:
+            raw_id = event["id"]
+            if not isinstance(raw_id, str) or not raw_id.isdecimal() or raw_id in page_ids:
+                raise ValueError("INVALID_OR_DUPLICATE_PROVIDER_EVENT")
+            page_ids.add(raw_id)
+            sides = event["competitions"][0]["competitors"]
+            teams = {side["homeAway"]: side["team"]["displayName"] for side in sides}
+            if (len(sides) != 2 or set(teams) != {"home", "away"}
+                    or any(not isinstance(v, str) or not v.strip() for v in teams.values())
+                    or teams["home"] == teams["away"]):
+                raise ValueError("PROVIDER_TEAM_IDENTITY")
+            eid = f"{league.upper()}:{raw_id}"
+            key = (instant(event["date"]), teams["home"], teams["away"])
+            if eid in fixtures and fixtures[eid] != key:
+                raise ValueError("CONFLICTING_PROVIDER_FIXTURE:" + eid)
+            fixtures[eid] = key
+    if requests.keys() != dates:
+        raise ValueError("ADJACENT_SCHEDULE_CAPTURE_INCOMPLETE")
+    target = {eid: data for eid, data in fixtures.items() if data[0].astimezone(PACIFIC).date() == date}
+    board = {row["event_id"]: row for row in rows}
+    conflicts = [eid for eid in target.keys() & board.keys() if target[eid] !=
+                 (instant(board[eid]["start_utc"]), board[eid]["home"], board[eid]["away"])]
+    missing, extra = sorted(target.keys() - board.keys()), sorted(board.keys() - target.keys())
+    return {"scope": "CAPTURED_ESPN_PROVIDER_ONLY", "cutoff_utc": cutoff.isoformat(),
+            "status": "MISMATCH" if missing or extra or conflicts else "MATCHED",
+            "requests": requests, "provider_event_ids": sorted(target),
+            "missing_from_board": missing, "absent_from_provider": extra, "identity_conflicts": sorted(conflicts)}
 
 
 def audit(root, run_id, attempt, source_sha, conclusion):
@@ -101,14 +194,21 @@ def audit(root, run_id, attempt, source_sha, conclusion):
         issues.append("PRODUCER_REPORTED_FAILURES")
     if report.get("status") == "PARTIAL_OR_BLOCKED":
         issues.append("PRODUCER_PARTIAL")
-    if report.get("full_slate_certified") is not True:
-        issues.append("INDEPENDENT_FULL_SLATE_CENSUS_UNAVAILABLE")
+    # A producer flag or a re-read of its own provider cannot certify all leagues.
+    issues.append("INDEPENDENT_FULL_SLATE_CENSUS_UNAVAILABLE")
     if report.get("durable_archive_verified") is not True:
         issues.append("DURABLE_ARCHIVE_UNVERIFIED")
+    try:
+        bundle, result["operational_source"] = operational_bundle(root, report, day, run_id, attempt, source_sha)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        bundle = None
+        result["operational_source"] = {"status": "UNVERIFIED", "reason": str(exc)}
     for league in LEAGUES:
         entry = {"expected_native_scope": None, "verified_events": 0,
                  "numeric_products": dict.fromkeys(PRODUCTS, 0), "blockers": []}
         result["leagues"][league] = entry
+        if league in PROVIDER_LEAGUES:
+            entry["provider_schedule_census"] = {"status": "UNVERIFIED", "reason": "STAGE_NOT_VERIFIED"}
         errors = entry["blockers"]
         rows = [r for r in board if r["league"] == league]
         stage = root / ("evidence-" + league + "-" + day + suffix)
@@ -125,6 +225,26 @@ def audit(root, run_id, attempt, source_sha, conclusion):
             if published.get("stage_manifest_sha256") != entry["stage_manifest_sha256"]:
                 raise ValueError("AGGREGATE_STAGE_BINDING")
             entry["producer_status"] = receipt.get("status")
+            if league in PROVIDER_LEAGUES:
+                try:
+                    if bundle is None:
+                        raise ValueError(result["operational_source"]["reason"])
+                    cutoff = instant(receipt["started_at_utc"])
+                    if instant(result["operational_source"]["finished_at_utc"]) > cutoff:
+                        raise ValueError("OPERATIONAL_ACQUISITION_AFTER_LEAGUE_START")
+                    census = provider_census(bundle, league, day, cutoff, rows)
+                    # The schedule was observed by this raw stage, before the league started.
+                    source_started = instant(result["operational_source"]["started_at_utc"])
+                    source_finished = instant(result["operational_source"]["finished_at_utc"])
+                    if any(not source_started <= instant(r["requested_at_utc"]) <= instant(r["retrieved_at_utc"]) <= source_finished
+                           for r in census["requests"].values()):
+                        raise ValueError("SCHEDULE_CAPTURE_OUTSIDE_OPERATIONAL_STAGE")
+                    entry["provider_schedule_census"] = census
+                    if census["status"] == "MISMATCH":
+                        errors.append("PROVIDER_SCHEDULE_MISMATCH")
+                except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
+                    entry["provider_schedule_census"] = {"status": "UNVERIFIED", "reason": str(exc)}
+                    errors.append("PROVIDER_SCHEDULE_UNVERIFIED")
             n = receipt.get("native_scheduled")
             entry["expected_native_scope"] = n
             if receipt.get("status") in EMPTY:

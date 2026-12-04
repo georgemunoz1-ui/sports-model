@@ -60,6 +60,111 @@ class ExecutionAudit(unittest.TestCase):
         self.assertEqual(result["official_units"], 0)
         return result
 
+    def schedule_fixture(self, *, stale_nba=False, omit_nba=False, mismatch=False, swap=False,
+                         bad_binding=False, wrong_attempt=False, wrong_payload=False,
+                         filtered_query=False, source_tamper=False):
+        self.fixture()
+        op = self.root / ("evidence-raw-operational" + SUFFIX)
+        raw = op / DAY / "operational"
+        report = audit.read(self.agg / "report.json")
+        stage_receipt = audit.read(self.stage / "stage_receipt.json")
+        clock = DAY + "T17:00:00Z"
+        final, sources = [], []
+        for league in ("nba", "nhl"):
+            eid, start = f"{league.upper()}:1", "2026-12-02T03:00:00Z"
+            stage = self.root / (f"evidence-{league}" + SUFFIX)
+            row = {"league": league, "event_id": eid, "away": "Visitor", "home": "Host",
+                   "start_utc": start, "qualification": "NO_PICK", "verified_pregame": True,
+                   "winner_probability": .6, "winner": "Host", "available_distributions": "margin, total"}
+            if league == "nba" and swap:
+                row["away"], row["home"] = row["home"], row["away"]
+            final.append(row)
+            card = {"forecasts": [{"event_id": eid, "forecast_status": "FORECAST_GENERATED"}]}
+            write(stage / "card/diagnostic_card.json", card)
+            write(self.agg / "native" / league / "diagnostic_card.json", card)
+            write(stage / "stage_receipt.json",
+                  dict(stage_receipt, stage=league, verified_event_ids=[eid], started_at_utc=clock,
+                       card_sha256=audit.sha(stage / "card/diagnostic_card.json")))
+            manifest(stage, "stage_manifest.json")
+            report["stage_results"][league] = {"stage_manifest_sha256": audit.sha(stage / "stage_manifest.json")}
+            for stamp in ("20261130", "20261201", "20261202"):
+                if league == "nba" and omit_nba and stamp == "20261130":
+                    continue
+                teams = [{"homeAway": side, "team": {"displayName": team}}
+                         for side, team in (("away", "Visitor"), ("home", "Host"))]
+                event = {"date": start, "id": "2" if mismatch and league == "nba" else "1",
+                         "competitions": [{"competitors": teams}]}
+                league_meta = {"slug": league, "id": audit.PROVIDER_LEAGUES[league]}
+                if wrong_payload and league == "nba":
+                    league_meta["slug"] = "wnba"
+                payload = {"leagues": [league_meta], "events": [event] if stamp == "20261202" else []}
+                dest = raw / f"{league}/{stamp}.json"
+                write(dest, payload)
+                stamp_utc = DAY + ("T09:01:00Z" if stale_nba and league == "nba" else "T16:01:00Z")
+                sources.append({"league": league, "kind": "schedule", "status": "CAPTURED", "http_status": 200,
+                                "url": f"{audit.SCHEDULE_BASE}{audit.ROUTES[league]}/scoreboard?dates={stamp}&limit=1000",
+                                "requested_at_utc": stamp_utc, "retrieved_at_utc": stamp_utc,
+                                "raw_path": str(dest.relative_to(raw)), "raw_sha256": audit.sha(dest)})
+        if filtered_query:
+            sources[0]["url"] += "&groups=1"
+        if source_tamper:
+            write(raw / sources[0]["raw_path"], {"leagues": [], "events": []})
+        write(raw / "report.json", {"date": DAY, "timezone": "America/Los_Angeles", "action_authority": False,
+                                    "sources": sources})
+        manifest(raw)
+        write(op / "stage_receipt.json", dict(stage_receipt, stage="raw-operational", status="ACQUIRED",
+              run_attempt="99" if wrong_attempt else ATTEMPT, started_at_utc=DAY + "T09:00:00Z",
+              finished_at_utc=DAY + "T16:05:00Z", bundle=f"{DAY}/operational",
+              bundle_manifest_sha256=audit.sha(raw / "manifest.json")))
+        manifest(op, "stage_manifest.json")
+        report["stage_results"]["raw-operational"] = {"stage_manifest_sha256":
+            "0" * 64 if bad_binding else audit.sha(op / "stage_manifest.json")}
+        write(self.agg / "board.json", final)
+        write(self.agg / "report.json", dict(report, board_rows=len(final), full_slate_certified=True))
+        manifest(self.agg)
+
+    def test_raw_provider_census_matches_ids_teams_and_pacific_day(self):
+        self.schedule_fixture()
+        result = self.run_audit()
+        self.assertIn("INDEPENDENT_FULL_SLATE_CENSUS_UNAVAILABLE", result["blockers"])
+        for league in ("nba", "nhl"):
+            census = result["leagues"][league]["provider_schedule_census"]
+            self.assertEqual(census["status"], "MATCHED")
+            self.assertEqual(census["provider_event_ids"], [league.upper() + ":1"])
+            self.assertEqual(len(census["requests"]), 3)
+
+    def test_stale_missing_or_wrong_provider_evidence_isolated(self):
+        for option, reason in (("stale_nba", "SOURCE_NOT_AVAILABLE_AND_CURRENT_AT_CUTOFF"),
+                               ("omit_nba", "ADJACENT_SCHEDULE_CAPTURE_INCOMPLETE"),
+                               ("wrong_payload", "SCHEDULE_PAYLOAD_SCOPE"),
+                               ("filtered_query", "SCHEDULE_REQUEST_IDENTITY"),
+                               ("source_tamper", "SOURCE_RAW_DIGEST_MISMATCH")):
+            with self.subTest(option=option):
+                self.schedule_fixture(**{option: True})
+                result = self.run_audit()
+                nba = result["leagues"]["nba"]
+                self.assertEqual(nba["provider_schedule_census"], {"status": "UNVERIFIED", "reason": reason})
+                self.assertIn("PROVIDER_SCHEDULE_UNVERIFIED", nba["blockers"])
+                self.assertEqual(result["leagues"]["nhl"]["provider_schedule_census"]["status"], "MATCHED")
+
+    def test_equal_counts_do_not_hide_missing_or_swapped_identity(self):
+        self.schedule_fixture(mismatch=True)
+        census = self.run_audit()["leagues"]["nba"]["provider_schedule_census"]
+        self.assertEqual(census["status"], "MISMATCH")
+        self.assertEqual(census["missing_from_board"], ["NBA:2"])
+        self.assertEqual(census["absent_from_provider"], ["NBA:1"])
+        self.schedule_fixture(swap=True)
+        census = self.run_audit()["leagues"]["nba"]["provider_schedule_census"]
+        self.assertEqual(census["status"], "MISMATCH")
+        self.assertEqual(census["identity_conflicts"], ["NBA:1"])
+
+    def test_wrong_attempt_or_aggregate_hash_is_unverified(self):
+        for option, reason in (("wrong_attempt", "OPERATIONAL_STAGE_IDENTITY"),
+                               ("bad_binding", "OPERATIONAL_AGGREGATE_STAGE_BINDING")):
+            with self.subTest(option=option):
+                self.schedule_fixture(**{option: True})
+                self.assertEqual(self.run_audit()["operational_source"], {"status": "UNVERIFIED", "reason": reason})
+
     def test_missing_aggregate_is_not_success(self):
         self.assertIn("MISSING_OR_AMBIGUOUS_AGGREGATE", self.run_audit()["blockers"])
 

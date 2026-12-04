@@ -33,6 +33,9 @@ on:
       - 'tests/test_daily_nfl_recovery.py'
       - 'scripts/register_daily_card.py'
       - 'tests/test_register_daily_card.py'
+      - 'scripts/capture_team_histories.py'
+      - 'scripts/nba_result_freshness.py'
+      - 'tests/test_nba_result_freshness.py'
       - 'scripts/nhl_atomic_capture.py'
       - 'tests/test_daily_card_workflow.py'
       - 'tests/test_nhl_atomic_capture.py'
@@ -98,6 +101,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_daily_nfl_recovery.py' -v
           python -m unittest discover -s tests -p 'test_register_daily_card.py' -v
           python -m unittest discover -s tests -p 'test_nhl_atomic_capture.py' -v
+          python -m unittest discover -s tests -p 'test_nba_result_freshness.py' -v
           python scripts/daily_card_workflow.py nfl-recovery --help >/dev/null
           python scripts/daily_nfl_recovery.py --help >/dev/null
           python scripts/register_daily_card.py --help >/dev/null

@@ -533,6 +533,20 @@ def shared(league, day, inputs, output, operational_inputs=None):
                   native_exit_code=native_rc, card="card/diagnostic_card.json",
                   package_sha256=digest(packages / league / "package.json"), scope="NATIVE_PACKAGE_SCOPE_ONLY",
                   market_comparison="NOT_PERFORMED", independent_full_slate_census_verified=False)
+    if league == "nba":
+        from scripts.nba_result_freshness import inspect_native_history
+        try:
+            freshness = inspect_native_history(history, pkg, read(card_dir / "diagnostic_card.json"))
+        except (KeyError, OSError, TypeError, ValueError) as exc:
+            freshness = {"schema": "sports.nba_result_watermarks.v1", "status": "UNVERIFIED",
+                         "reason": str(exc), "current_event_ids": [], "action_authority": False}
+        path = output / "nba_result_watermarks.json"
+        write(path, freshness)
+        current = set(freshness["current_event_ids"]).intersection(result["verified_event_ids"])
+        result.update(result_watermarks_sha256=digest(path), result_watermarks_path=path.name,
+                      result_freshness_current_event_ids=sorted(current))
+        if set(result["verified_event_ids"]) - current:
+            result["status"] = "PARTIAL_NATIVE_OUTPUT"
     if league in {"mlb", "wnba", "mls"}:
         result["observed_provider_events"] = len(target)
         result["provider_ids"] = sorted(str(rec["event"]["id"]) for rec in target)

@@ -152,7 +152,8 @@ def replay_binary_winner(card_dir, card, league, row, package, package_sha):
     events = [e for e in package["events"] if e["event_id"] == event]
     if (package["league"] != league or package["model_id"] != row["model_id"] or len(events) != 1
             or any(events[0].get(k) != row.get(k) for k in ("home_team", "away_team", "start_time_utc"))
-            or package["action_authority"] is not False or row["diagnostics"]["package_sha256"] != package_sha):
+            or package["action_authority"] is not False or row["diagnostics"]["package_sha256"] != package_sha
+            or package["model_sha256"] != row["model_state_config_hash"]):
         raise ValueError("WINNER_PACKAGE_EVENT_BINDING")
     snapshot = baseline.feature(package["team_state"], events[0], package["prior"])
     features, fitted, engine = stochastic._current_material(league, events[0], {"package": package},
@@ -442,12 +443,14 @@ def audit(root, run_id, attempt, source_sha, conclusion):
                         continue
                     try:
                         projected = eligible_rows[eid]
-                        for key, native_key in (("winner", "model_winner"), ("winner_probability", "model_p"),
+                        for key, native_key in (("model_id", "model_id"), ("home", "home_team"),
+                                                ("away", "away_team"), ("start_utc", "start_time_utc"),
+                                                ("winner", "model_winner"), ("winner_probability", "model_p"),
                                                 ("simulated_winner_probability", "sim_p")):
                             if projected.get(key) != parent.get(native_key):
                                 raise ValueError("WINNER_BOARD_BINDING")
                         replayed[eid] = replay_binary_winner(card_path.parent, card, league, parent, package, package_sha)
-                    except (KeyError, TypeError, ValueError, OSError, AttributeError, OverflowError) as exc:
+                    except (KeyError, IndexError, TypeError, ValueError, OSError, AttributeError, ArithmeticError) as exc:
                         errors.append(f"WINNER_REPLAY_UNVERIFIED:{eid}:{exc}")
                 entry["independent_replay"] = "REPLAYED_RECORDED_WINNER_EVENTS_ONLY" if replayed else "NO_MATCHED_WINNER_REPLAYS"
             laws, law_errors = retained_review_laws(stage, aggregate, league, card_path, card, verified)

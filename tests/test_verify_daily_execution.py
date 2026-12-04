@@ -91,7 +91,9 @@ class ExecutionAudit(unittest.TestCase):
         write(self.stage / "stage_receipt.json", dict(receipt, verified_event_ids=[event["event_id"]],
               package_sha256=audit.sha(package_path), card_sha256=audit.sha(path)))
         board = audit.read(self.agg / "board.json")
-        board[0].update(event_id=event["event_id"], winner=row["model_winner"], winner_probability=row["model_p"],
+        board[0].update(event_id=event["event_id"], home=event["home_team"], away=event["away_team"],
+                        start_utc=event["start_time_utc"], model_id=row["model_id"],
+                        winner=row["model_winner"], winner_probability=row["model_p"],
                         simulated_winner_probability=row["sim_p"])
         write(self.agg / "board.json", board)
         self.rehash_stage()
@@ -120,6 +122,23 @@ class ExecutionAudit(unittest.TestCase):
         entry = self.run_audit()["leagues"]["nba"]
         self.assertEqual(entry["winner_draw_replay"], {})
         self.assertIn("WINNER_REPLAY_UNVERIFIED:NBA:1:WINNER_ARRAY_BYTES", entry["blockers"])
+
+    def test_replay_refuses_unbound_package_or_board_identity(self):
+        self.frozen_nba_draws()
+        board_path = self.agg / "board.json"
+        board = audit.read(board_path)
+        board[0]["home"], board[0]["away"] = board[0]["away"], board[0]["home"]
+        write(board_path, board)
+        manifest(self.agg)
+        entry = self.run_audit()["leagues"]["nba"]
+        self.assertEqual(entry["winner_draw_replay"], {})
+        self.assertIn("WINNER_REPLAY_UNVERIFIED:NBA:1:WINNER_BOARD_BINDING", entry["blockers"])
+        receipt_path = self.stage / "stage_receipt.json"
+        receipt = audit.read(receipt_path)
+        write(receipt_path, dict(receipt, package_sha256="0" * 64))
+        self.rehash_stage()
+        self.assertIn("WINNER_REPLAY_PACKAGE_UNVERIFIED:WINNER_PACKAGE_HASH",
+                      self.run_audit()["leagues"]["nba"]["blockers"])
 
     def test_replay_refuses_changed_probability_seed_and_feature_values(self):
         folder = self.frozen_nba_draws()

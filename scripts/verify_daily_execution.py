@@ -4,16 +4,23 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import io
 import json
 import re
 import sys
 from collections import Counter
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.daily_card_workflow import PACIFIC, ROUTES, SCHEDULE_BASE, instant
 from scripts.nhl_history_applicability import receipt as source_receipt
+from models.common import discrete_research as discrete
+from pipelines.cards.forecast_review import cbb_products
+from pipelines.cards import semantic_identity as stochastic
+from models.current import baseline
+from models.current.linear import predict
 
 PROVIDER_LEAGUES = {"nba": "46", "nhl": "90"}
 
@@ -58,6 +65,133 @@ def identifiers(values):
 
 def probability(value):
     return type(value) in (int, float) and 0 <= value <= 1
+
+
+def retained_review_laws(stage, aggregate, league, card_path, card, verified):
+    """Read actual native research PMFs. This audit never confers typed product admission."""
+    local = (stage if league in {"nfl", "cbb"} else card_path.parent) / "forecast_review.json"
+    published = aggregate / "native" / league / "forecast_review.json"
+    found, errors = {}, []
+    if not local.is_file() or not published.is_file():
+        return found, ["RETAINED_REVIEW_UNAVAILABLE"]
+    try:
+        if sha(local) != sha(published):
+            raise ValueError("REVIEW_ARCHIVE_MISMATCH")
+        review = read(local)
+        if (review.get("schema") != "sports.cross_league_forecast_review.v1"
+                or review.get("league") != league or review.get("phase") != "pregame"
+                or review.get("research_only") is not True or review.get("action_authority") is not False
+                or review.get("prospective_grade_eligible") is not False
+                or review.get("parent_card_sha256") != discrete.digest(card)):
+            raise ValueError("REVIEW_PARENT_OR_SCOPE_MISMATCH")
+        finished = instant(review["created_at_utc"])
+        if finished < instant(card["generated_at_utc"]):
+            raise ValueError("REVIEW_BEFORE_PARENT")
+        parents = {r["event_id"]: r for r in card["forecasts"]}
+        if identifiers([r["event_id"] for r in review["rows"]]) != set(parents):
+            raise ValueError("REVIEW_EVENT_CENSUS_MISMATCH")
+    except (KeyError, ValueError, TypeError, OSError) as exc:
+        return found, ["RETAINED_REVIEW_INVALID:" + str(exc)]
+
+    for row in review["rows"]:
+        event = row["event_id"]
+        if event not in verified:
+            continue
+        parent = parents[event]
+        if (not parent.get("model_id") or not parent.get("start_time_utc")
+                or row.get("parent_row_sha256") != discrete.digest(parent)
+                or any(row.get(k) != parent.get(v) for k, v in (
+                    ("home", "home_team"), ("away", "away_team"), ("model_id", "model_id"),
+                    ("start", "start_time_utc"), ("status", "forecast_status")))
+                or row.get("status") != "FORECAST_GENERATED" or row.get("timing") != "PRE_START"
+                or finished >= instant(parent["start_time_utc"])):
+            errors.append("RETAINED_REVIEW_ROW_BINDING:" + event)
+            continue
+        laws = row.get("products")
+        if not isinstance(laws, dict):
+            errors.append("RETAINED_REVIEW_PRODUCTS_INVALID:" + event)
+            continue
+        for product in ("margin", "total"):
+            if product not in laws:
+                continue
+            try:
+                law = laws[product]
+                if (law["product"] != product or law["league"] != league
+                        or league == "mlb" or (league == "nfl" and product != "margin")):
+                    raise ValueError("LAW_SCOPE")
+                if league == "cbb":
+                    if cbb_products(parent)[product] != law:
+                        raise ValueError("CBB_PARENT_LAW_MISMATCH")
+                else:
+                    discrete.validate(law)
+                    if (law["provenance"]["event_id"] != event
+                            or instant(law["provenance"]["cutoff"]) != instant(card["as_of_utc"])):
+                        raise ValueError("LAW_EVENT_OR_CUTOFF")
+                found.setdefault(event, {})[product] = law["distribution_sha256"]
+            except (KeyError, ValueError, TypeError, OverflowError) as exc:
+                errors.append("RETAINED_LAW_INVALID:" + event + ":" + product + ":" + str(exc))
+    return found, errors
+
+
+def replay_binary_winner(card_dir, card, league, row, package, package_sha):
+    """Replay a semantic-v2 selected winner from its frozen fitted head and event features."""
+    event = row["event_id"]
+    if league not in PROVIDER_LEAGUES or row.get("model_id") != baseline.IDS[league]:
+        raise ValueError("WINNER_PROCEDURE_UNSUPPORTED")
+    if not re.fullmatch(league.upper() + r":[0-9]+", event):
+        raise ValueError("WINNER_EVENT_ID")
+    if not instant(card["as_of_utc"]) <= instant(card["generated_at_utc"]) < instant(row["start_time_utc"]):
+        raise ValueError("WINNER_CUTOFF")
+    sim = row["simulation"]
+    folder = card_dir / "draws" / (event.replace(":", "_") + ".semantic-v2")
+    if folder.name != Path(sim["draw_directory"]).name or not folder.resolve().is_relative_to(card_dir.resolve()):
+        raise ValueError("WINNER_DRAW_DIRECTORY")
+    manifest_sha = verify_manifest(folder)
+    inputs = read(folder / "numeric_inputs.json")
+    identity = stochastic.validate_numeric_parent(row, league=league, cutoff=card["as_of_utc"])
+    events = [e for e in package["events"] if e["event_id"] == event]
+    if (package["league"] != league or package["model_id"] != row["model_id"] or len(events) != 1
+            or any(events[0].get(k) != row.get(k) for k in ("home_team", "away_team", "start_time_utc"))
+            or package["action_authority"] is not False or row["diagnostics"]["package_sha256"] != package_sha
+            or package["model_sha256"] != row["model_state_config_hash"]):
+        raise ValueError("WINNER_PACKAGE_EVENT_BINDING")
+    snapshot = baseline.feature(package["team_state"], events[0], package["prior"])
+    features, fitted, engine = stochastic._current_material(league, events[0], {"package": package},
+        {"model_id": row["model_id"], "model_input_snapshot": snapshot})
+    if (inputs != {"numerical_identity": identity, "features": features, "fitted_state": fitted}
+            or fitted["winner"]["kind"] != "logistic" or features != row["model_input_snapshot"]):
+        raise ValueError("WINNER_FITTED_INPUTS_MISMATCH")
+    provenance = read(folder / "identity_provenance.json")
+    if (provenance != row["diagnostics"]["identity_provenance"]
+            or provenance["legacy_package_sha256"] != stochastic.digest(package)):
+        raise ValueError("WINNER_PROVENANCE")
+    archived = provenance["identity_components"]
+    procedures = stochastic._components(league, row["model_id"], features, feature_configuration={"prior": package["prior"]})
+    n = identity["draw_count"]
+    regenerated = stochastic._identity(league, row, card["as_of_utc"], row["model_id"], features,
+                                       fitted, n, engine, procedures)
+    if procedures != archived or regenerated != identity:
+        raise ValueError("WINNER_NUMERICAL_IDENTITY_OR_RUNTIME")
+
+    home_p = predict(fitted["winner"], list(features.values()))
+    home = home_p >= .5
+    if (home_p != row["diagnostics"]["home_win"] or row["model_winner"] != row["home_team" if home else "away_team"]
+            or row["model_p"] != (home_p if home else 1 - home_p)):
+        raise ValueError("WINNER_FITTED_PROBABILITY_OR_SIDE")
+    draws, summary = stochastic.bernoulli_simulation(home_p, identity["identity_sha256"], n)
+    rate = summary["home_win_probability"]
+    if (summary != sim["binary"] or sim["draw_sha256"].get("winner_draws") != summary["sha256"]
+            or row["sim_p"] != (rate if home else 1 - rate)):
+        raise ValueError("WINNER_SAMPLER_RECEIPT")
+    expected = io.BytesIO()
+    np.save(expected, draws, allow_pickle=False)
+    path = folder / "winner_draws.npy"
+    if path.stat().st_size != expected.tell() or path.read_bytes() != expected.getvalue():
+        raise ValueError("WINNER_ARRAY_BYTES")
+    return {"model_id": row["model_id"], "package_sha256": package_sha, "count": n, "home_wins": int(draws.sum()),
+            "home_probability": home_p, "seed": summary["seed"], "numpy_version": np.__version__,
+            "identity_sha256": identity["identity_sha256"], "draw_sha256": summary["sha256"],
+            "npy_bytes": expected.tell(), "npy_sha256": sha(path), "draw_manifest_sha256": manifest_sha}
 
 
 def operational_bundle(root, report, day, run_id, attempt, source_sha):
@@ -289,16 +423,47 @@ def audit(root, run_id, attempt, source_sha, conclusion):
             entry["producer_attested_draws"] = receipt.get(count_field)
             # Producer-attested draws are not an independently rerun simulation.
             entry["independent_replay"] = "NOT_PERFORMED_BY_THIS_AUDIT"
+            if league in PROVIDER_LEAGUES and verified:
+                replayed = {}
+                entry["winner_draw_replay"] = replayed
+                entry["unreplayed_products"] = ["margin", "total"]
+                eligible_rows = {r["event_id"]: r for r in rows if r.get("verified_pregame") is True}
+                package_path = stage / "packages" / league / "package.json"
+                package = None
+                try:
+                    package_sha = sha(package_path)
+                    if package_sha != receipt.get("package_sha256"):
+                        raise ValueError("WINNER_PACKAGE_HASH")
+                    package = read(package_path)
+                except (ValueError, OSError) as exc:
+                    errors.append("WINNER_REPLAY_PACKAGE_UNVERIFIED:" + str(exc))
+                for parent in native:
+                    eid = parent["event_id"]
+                    if package is None or eid not in verified or eid not in eligible_rows:
+                        continue
+                    try:
+                        projected = eligible_rows[eid]
+                        for key, native_key in (("model_id", "model_id"), ("home", "home_team"),
+                                                ("away", "away_team"), ("start_utc", "start_time_utc"),
+                                                ("winner", "model_winner"), ("winner_probability", "model_p"),
+                                                ("simulated_winner_probability", "sim_p")):
+                            if projected.get(key) != parent.get(native_key):
+                                raise ValueError("WINNER_BOARD_BINDING")
+                        replayed[eid] = replay_binary_winner(card_path.parent, card, league, parent, package, package_sha)
+                    except (KeyError, IndexError, TypeError, ValueError, OSError, AttributeError, ArithmeticError) as exc:
+                        errors.append(f"WINNER_REPLAY_UNVERIFIED:{eid}:{exc}")
+                entry["independent_replay"] = "REPLAYED_RECORDED_WINNER_EVENTS_ONLY" if replayed else "NO_MATCHED_WINNER_REPLAYS"
+            laws, law_errors = retained_review_laws(stage, aggregate, league, card_path, card, verified)
+            errors.extend(law_errors)
+            entry["retained_research_laws"] = laws
+            entry["typed_product_admission"] = "NOT_ASSESSED_BY_THIS_AUDIT"
             for row in rows:
                 if row["event_id"] not in verified or row.get("verified_pregame") is not True:
                     continue
                 if probability(row.get("winner_probability")) and row.get("winner"):
                     entry["numeric_products"]["winner"] += 1
-                # Require explicit laws, not a point margin or total. The review
-                # is optional on older artifacts and missing is not a success.
-                laws = set(str(row.get("available_distributions", "")).replace(",", " ").split())
                 for product in ("margin", "total"):
-                    if product in laws:
+                    if product in laws.get(row["event_id"], {}):
                         entry["numeric_products"][product] += 1
             for product, count in entry["numeric_products"].items():
                 if count != n:

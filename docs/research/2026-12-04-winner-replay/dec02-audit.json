@@ -1,0 +1,356 @@
+{
+  "schema": "sports.daily_execution_audit.v1",
+  "run_id": "46866060803",
+  "run_attempt": "1",
+  "source_sha": "0c196edf700cc0eeadd806d37d9f4808d7f007a0",
+  "producer_conclusion": "success",
+  "action_authority": false,
+  "official_units": 0,
+  "qualification": "NO_PICK",
+  "leagues": {
+    "cfb": {
+      "expected_native_scope": null,
+      "verified_events": 0,
+      "numeric_products": {
+        "winner": 0,
+        "margin": 0,
+        "total": 0
+      },
+      "blockers": [
+        "STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK"
+      ]
+    },
+    "cbb": {
+      "expected_native_scope": null,
+      "verified_events": 0,
+      "numeric_products": {
+        "winner": 0,
+        "margin": 0,
+        "total": 0
+      },
+      "blockers": [
+        "STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK"
+      ]
+    },
+    "nba": {
+      "expected_native_scope": 11,
+      "verified_events": 11,
+      "numeric_products": {
+        "winner": 11,
+        "margin": 11,
+        "total": 11
+      },
+      "blockers": [
+        "PROVIDER_SCHEDULE_UNVERIFIED"
+      ],
+      "provider_schedule_census": {
+        "status": "UNVERIFIED",
+        "reason": "MISSING_DIRECTORY_OR_SYMLINK"
+      },
+      "stage_manifest_sha256": "9627d65d30d42a7d624efc642e1446a4bb4e5fdd016cd3c4498696dde2f6832a",
+      "producer_status": "VERIFIED_NATIVE_OUTPUT",
+      "producer_attested_draws": 1100000,
+      "independent_replay": "REPLAYED_RECORDED_WINNER_EVENTS_ONLY",
+      "winner_draw_replay": {
+        "NBA:401910076": {
+          "model_id": "nba.initial_causal_score.research.v1",
+          "package_sha256": "265050b2236322cd4ee30d5669cee0737b2064898a7ade758ad28c47a412b27e",
+          "count": 100000,
+          "home_wins": 59364,
+          "home_probability": 0.5968324399345645,
+          "seed": 7260719300425833843,
+          "numpy_version": "2.3.5",
+          "identity_sha256": "7a6147f2581669dd9dafbebc46932a8b309698ee0ffd0e58cca17c4b39f8e200",
+          "draw_sha256": "1af4e45ddf073a20913c3f4012d1ea34cb95a52cb57d07ca20bcd72d5b7b1120",
+          "npy_bytes": 100128,
+          "npy_sha256": "a692205a8ea2d9f2385492c2cce8dda65f3858ed9fc4169da3ff9066e9a4e144",
+          "draw_manifest_sha256": "a71557e71291da534b692e5a8aa9f36903ebd26ed4e6c512a89deb28cadbafc7"
+        },
+        "NBA:401910077": {
+          "model_id": "nba.initial_causal_score.research.v1",
+          "package_sha256": "265050b2236322cd4ee30d5669cee0737b2064898a7ade758ad28c47a412b27e",
+          "count": 100000,
+          "home_wins": 50840,
+          "home_probability": 0.5071656299203149,
+          "seed": 15004319603392550298,
+          "numpy_version": "2.3.5",
+          "identity_sha256": "2dc477f39b1f5c7a20a21dfebdcfa21401b3d0ed175cfd161a4f5d2a480cf667",
+          "draw_sha256": "0b9372b7ca2641d715fd7919e091e162809a5792cd68746719400c24f7a40b4b",
+          "npy_bytes": 100128,
+          "npy_sha256": "072de4110bcbfb8ca86cdb2e60cbdcf8faf76614eec74720cdc1318d54708af5",
+          "draw_manifest_sha256": "6fd991e9308aa8e5f35be44bb89b7028039250d54145579564f059ab9f84334c"
+        },
+        "NBA:401910078": {
+          "model_id": "nba.initial_causal_score.research.v1",
+          "package_sha256": "265050b2236322cd4ee30d5669cee0737b2064898a7ade758ad28c47a412b27e",
+          "count": 100000,
+          "home_wins": 77108,
+          "home_probability": 0.7709262531281299,
+          "seed": 15967223882160144037,
+          "numpy_version": "2.3.5",
+          "identity_sha256": "a9bf8cdd01534ae4b15602f57df9ebfd2d4f250104bcfba131cab2ca9a1bc7b6",
+          "draw_sha256": "47dcea3ce9cd93c346689c63ee4055c0c4675b5447e4c660f315411485b57c37",
+          "npy_bytes": 100128,
+          "npy_sha256": "d2b3e90e975c2be9d1696e35f0cd86fc75660c2ff1ee0fcc49f39d11a7cb4413",
+          "draw_manifest_sha256": "b5e346abcda8706467b700c10357dd96ee126873abe20e7859f75996df2dc3fe"
+        },
+        "NBA:401910079": {
+          "model_id": "nba.initial_causal_score.research.v1",
+          "package_sha256": "265050b2236322cd4ee30d5669cee0737b2064898a7ade758ad28c47a412b27e",
+          "count": 100000,
+          "home_wins": 55857,
+          "home_probability": 0.5577358281885387,
+          "seed": 16374608297521854865,
+          "numpy_version": "2.3.5",
+          "identity_sha256": "120b5ea73229011853b9e9de90e00a24bb48b4ce4160289284d1f61e51d6eac0",
+          "draw_sha256": "db5850b655ab6de0a6939603f01ec93e6ddec5ea2680a3d9a65482171a16e8ca",
+          "npy_bytes": 100128,
+          "npy_sha256": "a51372575a2e70c3a55caa3fae35bf91840af6750441ccd04f2a28dbd4ae26fc",
+          "draw_manifest_sha256": "b622398266811290c8b3dc69ac498355db28fb470423509696d03d62b641df3d"
+        },
+        "NBA:401910080": {
+          "model_id": "nba.initial_causal_score.research.v1",
+          "package_sha256": "265050b2236322cd4ee30d5669cee0737b2064898a7ade758ad28c47a412b27e",
+          "count": 100000,
+          "home_wins": 29528,
+          "home_probability": 0.2935018252607185,
+          "seed": 3857472955171858048,
+          "numpy_version": "2.3.5",
+          "identity_sha256": "dab2d9cb29d9a6d778f114d44393c44cd697a6a6b69cab610cd88db1847e8a34",
+          "draw_sha256": "f4c1eacc4319d2b4ec1b0c2cfb8e0fc5b3d4a83bf57e1d457f728a6e99171663",
+          "npy_bytes": 100128,
+          "npy_sha256": "0c6926f2565231114c1094a0bb8ac7d291a1db6284060c8e7e588b75d6f90e08",
+          "draw_manifest_sha256": "c4870456b46875b4dfefb204d216a7801e3880298e24e1a1447a23c6d4d585c9"
+        },
+        "NBA:401910081": {
+          "model_id": "nba.initial_causal_score.research.v1",
+          "package_sha256": "265050b2236322cd4ee30d5669cee0737b2064898a7ade758ad28c47a412b27e",
+          "count": 100000,
+          "home_wins": 27889,
+          "home_probability": 0.27676430003313873,
+          "seed": 75770212847450912,
+          "numpy_version": "2.3.5",
+          "identity_sha256": "21150751e2e4deff53782f2924d1fc1c03aa083391867a6ef94b26f139545ebc",
+          "draw_sha256": "0a4137ef478b03a29b3eee2060b823a1c123b1d43b3583c687765e6e791effc5",
+          "npy_bytes": 100128,
+          "npy_sha256": "69915c553a8771777cab417e4e00c464dfd622c6ea2fd55bc6c416e58cfff48f",
+          "draw_manifest_sha256": "3b441bbe4c05cd9718a1e12e69e3812582bc0bdd81fbaa9a4a5b1e51d880fd2d"
+        },
+        "NBA:401910082": {
+          "model_id": "nba.initial_causal_score.research.v1",
+          "package_sha256": "265050b2236322cd4ee30d5669cee0737b2064898a7ade758ad28c47a412b27e",
+          "count": 100000,
+          "home_wins": 75281,
+          "home_probability": 0.7554880316852396,
+          "seed": 1495774105288117293,
+          "numpy_version": "2.3.5",
+          "identity_sha256": "28d9fca1bb5363052585f96a9d47cd1e83fb58bfbd783a7b0b22c315d0b7f83a",
+          "draw_sha256": "efab01b67f6e28d2dda9bba279d889a34b0fd0b0c9b3c87dfba0346e581de952",
+          "npy_bytes": 100128,
+          "npy_sha256": "030be8e3cf1fdcd9efad7fe9d01c0216c1a0687b9073d4183dc66cba970bc3b9",
+          "draw_manifest_sha256": "40ebf00fd7aa4884855f85c70a1eb70455a073707db4028a546176c0911d5ce5"
+        },
+        "NBA:401910083": {
+          "model_id": "nba.initial_causal_score.research.v1",
+          "package_sha256": "265050b2236322cd4ee30d5669cee0737b2064898a7ade758ad28c47a412b27e",
+          "count": 100000,
+          "home_wins": 77995,
+          "home_probability": 0.780340228567446,
+          "seed": 6436891965822554604,
+          "numpy_version": "2.3.5",
+          "identity_sha256": "a7aa09591ff1f3cfe2d3a03e9535b764d6828747fb22b01e85704d237b4c7229",
+          "draw_sha256": "f7d6d2abfe3c552fbdd1b6069b76a55afe33e4c4ed08197c920e167d7acf552d",
+          "npy_bytes": 100128,
+          "npy_sha256": "9cf65041893570bc9ff04194eda3cf3df646516ed8f8792ea468a6941db7bb84",
+          "draw_manifest_sha256": "301ff2fc2dc7e4c1c3bb8984c069e420c11bc0667be3d9f35b25d0c030adbb62"
+        },
+        "NBA:401910084": {
+          "model_id": "nba.initial_causal_score.research.v1",
+          "package_sha256": "265050b2236322cd4ee30d5669cee0737b2064898a7ade758ad28c47a412b27e",
+          "count": 100000,
+          "home_wins": 25916,
+          "home_probability": 0.25608807832934355,
+          "seed": 3572449268096556630,
+          "numpy_version": "2.3.5",
+          "identity_sha256": "7221b810e7fa644af2b7202f9e4464488c23dcde9d6c0f1c514fa66386d707e7",
+          "draw_sha256": "b284373aebf7b8313a1d0e12be2ff0cbfe7753d02989680e46109335ae367266",
+          "npy_bytes": 100128,
+          "npy_sha256": "85ece565f98cf7c5e43b14391e279b0113126c80f65ea315f36070e2d8878683",
+          "draw_manifest_sha256": "a2596b098468c475845ba68c86d3f8d5e958a45ffc71de4567a7cd6e70a98d01"
+        },
+        "NBA:401910085": {
+          "model_id": "nba.initial_causal_score.research.v1",
+          "package_sha256": "265050b2236322cd4ee30d5669cee0737b2064898a7ade758ad28c47a412b27e",
+          "count": 100000,
+          "home_wins": 78610,
+          "home_probability": 0.7860576326742169,
+          "seed": 6474563591867527061,
+          "numpy_version": "2.3.5",
+          "identity_sha256": "14592a06530ba6fc33a1d336229bd34d9a1d8e6c4502b047fd9733fc19923d7b",
+          "draw_sha256": "d00ec9286ded3e2a2a2942578fa0036b67d5eeba0d4c1a9310542332df5151ae",
+          "npy_bytes": 100128,
+          "npy_sha256": "cf5b5494516c0d158825a317b47b2b736a957b1dea584391fc751a8898fc8dae",
+          "draw_manifest_sha256": "a6199c2e79b229fe1ce3f79286f336442d329bdafa6ad1e40c854e781e1757a2"
+        },
+        "NBA:401910088": {
+          "model_id": "nba.initial_causal_score.research.v1",
+          "package_sha256": "265050b2236322cd4ee30d5669cee0737b2064898a7ade758ad28c47a412b27e",
+          "count": 100000,
+          "home_wins": 75884,
+          "home_probability": 0.7588656515063025,
+          "seed": 18285361770121710916,
+          "numpy_version": "2.3.5",
+          "identity_sha256": "7cd1864eca815328a6e8af5604dfb131fdfbb071d011514a31a36de05271b537",
+          "draw_sha256": "4b346d33dcfbd9d15c0340896fea8577f7d48a86abf0b2ca347b3f3b9707ee9f",
+          "npy_bytes": 100128,
+          "npy_sha256": "491da720345282443afdf1c22edeada9f5adc1405f396f77f951bcb7ddca3227",
+          "draw_manifest_sha256": "29fe8a715fb2091b7bb374a7beb406a190f3542aceb771d322cc09975cb1674d"
+        }
+      },
+      "unreplayed_products": [
+        "margin",
+        "total"
+      ],
+      "retained_research_laws": {
+        "NBA:401910076": {
+          "margin": "b276a937c076b1a3cda3fd92f4c221135812eb5e30913fe2f1334d11129d25cd",
+          "total": "2692f1e9543ec2ae581a4011a2c82ddeca3abb2553024237744157e53e051e3d"
+        },
+        "NBA:401910077": {
+          "margin": "156117480b904ea6f8d7bdb73736c2b209250802f8e88090aaf5f5ce4c2608ef",
+          "total": "266c4f35fa433cb91bc17e24b87ce0c8c5604b8de9c0f7f7bc127ee559a457d9"
+        },
+        "NBA:401910078": {
+          "margin": "ae1d62cdc2a00fb1592871871e45a5b0234677e4c00f5b4428761a37a1ffa187",
+          "total": "d92f9d312c9d4d532799200891f2901cb10c39104ba31287dbd378cbdcece84a"
+        },
+        "NBA:401910079": {
+          "margin": "0e374500159c5b6eccecbcc415f577b4784d721bf1d1715e4be69dce072bcf1c",
+          "total": "fb8f85508f0dc6c15c664ac15606be28e757cd68673c7131b67394c0172cdc06"
+        },
+        "NBA:401910080": {
+          "margin": "37a73a5fa4e9f1ebde4ac262eeb39e00b27d3d48b3988f873745d79d70069eb4",
+          "total": "93f0647fe950413b870ad48d7f701b20c680d23d060381f64ef88d2ea44c7031"
+        },
+        "NBA:401910081": {
+          "margin": "f91d8b5889bcc4c4e06e487fac64493597372a9b2be3cfe3120dc2c77d34dba5",
+          "total": "9810c43f99f052be5ec6d1906c56c3b9bff02a86ccd148c5ca8a08b80aa3878e"
+        },
+        "NBA:401910082": {
+          "margin": "718f955e45e319a949a3676421d6f45df58cbbf0a1146377d20081dce421e5ec",
+          "total": "5878497849e34fa9b017235c934e874fa251883a920395e3a2879e11a0f6ad79"
+        },
+        "NBA:401910085": {
+          "margin": "29ab52e2842730545d10f7b92b2a329040692dec7da0dcf19393420407c08500",
+          "total": "f0fa9a91aa062e2264f9b941dc619ea55507a32e176ae5bdeb54352e88eb6baa"
+        },
+        "NBA:401910088": {
+          "margin": "f4a6f25bcb08132ed3fc0e60db9cbe710a002cc8de28c1a168f497b7b50d4a37",
+          "total": "087b4e33ad757081e93aa7883e6868fc53d486709010679e22db316d815df5f9"
+        },
+        "NBA:401910083": {
+          "margin": "f81c9edc3ad117445870c43452b4c44cf65ce751677c541a143cd3cb165d5d84",
+          "total": "2fe7eb899239162030526e3b29f23ed442888998d171099f5c83bae226accba2"
+        },
+        "NBA:401910084": {
+          "margin": "56777098c6e34730911da6679ed630cf19e3fe4b64a36a030d2b005d4c9fcf0f",
+          "total": "471d1d9e56a7a1e3fd6da52f051e907c6f231e2d1d1e169affc0ee6db7f11b29"
+        }
+      },
+      "typed_product_admission": "NOT_ASSESSED_BY_THIS_AUDIT"
+    },
+    "nhl": {
+      "expected_native_scope": null,
+      "verified_events": 0,
+      "numeric_products": {
+        "winner": 0,
+        "margin": 0,
+        "total": 0
+      },
+      "blockers": [
+        "STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK"
+      ],
+      "provider_schedule_census": {
+        "status": "UNVERIFIED",
+        "reason": "STAGE_NOT_VERIFIED"
+      }
+    },
+    "nfl": {
+      "expected_native_scope": null,
+      "verified_events": 0,
+      "numeric_products": {
+        "winner": 0,
+        "margin": 0,
+        "total": 0
+      },
+      "blockers": [
+        "STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK"
+      ]
+    },
+    "mlb": {
+      "expected_native_scope": null,
+      "verified_events": 0,
+      "numeric_products": {
+        "winner": 0,
+        "margin": 0,
+        "total": 0
+      },
+      "blockers": [
+        "STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK"
+      ]
+    },
+    "wnba": {
+      "expected_native_scope": null,
+      "verified_events": 0,
+      "numeric_products": {
+        "winner": 0,
+        "margin": 0,
+        "total": 0
+      },
+      "blockers": [
+        "STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK"
+      ]
+    },
+    "mls": {
+      "expected_native_scope": null,
+      "verified_events": 0,
+      "numeric_products": {
+        "winner": 0,
+        "margin": 0,
+        "total": 0
+      },
+      "blockers": [
+        "STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK"
+      ]
+    }
+  },
+  "blockers": [
+    "DURABLE_ARCHIVE_UNVERIFIED",
+    "INDEPENDENT_FULL_SLATE_CENSUS_UNAVAILABLE",
+    "PRODUCER_PARTIAL",
+    "PRODUCER_REPORTED_FAILURES",
+    "REGISTRATION_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK",
+    "cbb:STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK",
+    "cfb:STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK",
+    "mlb:STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK",
+    "mls:STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK",
+    "nba:PROVIDER_SCHEDULE_UNVERIFIED",
+    "nfl:STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK",
+    "nhl:STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK",
+    "wnba:STAGE_UNVERIFIED:MISSING_DIRECTORY_OR_SYMLINK",
+    "FULL_COMPLETION_ADMISSION_ADAPTER_NOT_IMPLEMENTED"
+  ],
+  "completion_allowed": false,
+  "status": "PARTIAL_OR_BLOCKED",
+  "date": "2026-12-02",
+  "aggregate_manifest_sha256": "eef0de89d769c852f13e60adb15645afb56cc8fc58f04ac981802886515cb1d7",
+  "operational_source": {
+    "status": "UNVERIFIED",
+    "reason": "MISSING_DIRECTORY_OR_SYMLINK"
+  },
+  "numeric_products": {
+    "winner": 11,
+    "margin": 11,
+    "total": 11
+  }
+}

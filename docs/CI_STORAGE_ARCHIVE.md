@@ -87,6 +87,25 @@ only after the real bridge/auth path has passed an upload/download test and
 state-conflict test against the intended destination. Current tooling cannot
 configure GitHub variables/secrets, dispatch workflows or read account billing.
 
+For a destination-bound access check, use `ci-storage-config-v2` with the
+same configuration fields and pinned adapter protocol. The adapter must
+advertise `check_access` and use its authenticated provider connection to check
+the requested destination and operations before writing. Return the exact
+`destination_id`, boolean `authenticated`, and `allowed_operations` covering
+`put_immutable` and `download`. An older v1 configuration uses this operation
+when offered and records `auth_preflight: NOT_PERFORMED` on a successful
+legacy readback otherwise. A denied operation may return a nonzero exit and
+JSON with `provider: "google_drive"` and integer `http_status: 401` or `403`.
+The failure receipt preserves the operation and status code. The bridge must
+supply opaque object and destination IDs.
+
+Retry a failed delivery of already sealed bytes with
+`python scripts/ci_evidence_archive.py --retry-bundle ORIGINAL/bundle.json --output-dir FRESH_RECEIPT_DIR`
+in the original run/attempt environment. The retry validates the bundle size,
+ZIP hash, manifest hash, member checksums and producer identity and sends the
+same name and byte sequence to the immutable writer. Its independent readback
+must pass again. The original delivery receipt stays in its own directory.
+
 ## Persistent threshold monitor
 
 `scripts/ci_storage_monitor.py` requires complete paginated artifact metadata.

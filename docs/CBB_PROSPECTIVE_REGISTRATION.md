@@ -1,0 +1,19 @@
+# CBB prospective registration contract for review
+
+The supported output today is `NOT_SUPPORTED / NO_REGISTERED_CBB_CANONICAL_WRITER`. This proposal defines the evidence needed to extend the existing canonical writer. A CBB producer verification of `PASS` establishes offline replay. On its own it grants zero registrations, grades, wagers or units.
+
+## Native input and admission
+
+| Check | Evidence required for a future positive writer receipt |
+|---|---|
+| Source and attempt | Resolve the exact `evidence-cbb-{date}-{run_id}-{attempt}` artifact and digest from the current validated main run, verify its readback and stage manifest, then match the source commit, run, attempt, date and reviewed CBB producer commit to the authoritative run-start contract. Retain its exact bytes and validated schema identity. |
+| Scope and chronology | Accept only `sports.cbb.shadow_card.v1`, men's Division I, the exact supported model version, full game including overtime, and market-blind/non-actionable inputs. Match each generated row to exactly one ESPN event and one NCAA contest at the approved orientation and cutoff. Hold ambiguities, collisions, exclusions and late events individually. Bind the source and consumed-state watermarks. Compare source observation, capture, generation and independent artifact times with the actual writer clock. Registration must precede the earliest admitted cutoff for that row. |
+| Replay | Re-run the pinned `verify_cbb_shadow.py` on the exact captured model inputs, reconciliation inputs and native card. Preserve both manifests, coverage, code/state hashes and per-row input identity. Verify each retained `<event>.npz` with `allow_pickle=False`, exact home/away arrays, deterministic seed, approved count and packed little-endian int32 pair hash as the native verifier does. Bind exact `p_home_win`, sampled `p_home_win_sim`, and the supported margin and total mass functions to that row. |
+| Product | Key a writer claim by the admitted event, model and product under the reviewed typed admission policy. Record the parent card, original row and draw hash. A spread or total settlement claim additionally requires its frozen side, exact line, refund/tie policy, period and matching quote identity where applicable. A single row can supply several forecast products; its complementary sides do not increase the independent event count. |
+| Durable receipt | Use existing append-only writer locking, retry and remote byte-readback controls. The writer owns its timestamp. A correction or pregame successor links its parent and keeps the original retrieval/forecast and evaluation denominator intact. Surface independent archive and registry readback separately. |
+
+The current shared-card writer opens `diagnostic_card.json` and validates a one-dimensional binary `winner_draws.npy`. CBB emits `native/card.json`, separately computed exact laws and paired integer scores. Renaming the file or synthesizing a winner-only archive loses the product and replay evidence. The registration adapter must consume the actual CBB artifact and the common typed product admission path. Strengthening the alias table changes the approved identity matches on a future capture. An earlier hold retains its original code revision and disposition.
+
+## Activation evidence
+
+Require a reviewed writer implementation and an authorized, fresh prospective test. Verify successful remote readback for each admitted record, retry idempotency, and refusal of wrong producer/attempt, wrong raw manifest or artifact, reused or disputed identities, stale model inputs, altered replay arrays/census, post-start writer clock, unsupported product and registry/archive readback failures. A partial slate must retain evidence for independently valid rows and an explicit disposition for every hold. While this contract is under review, the registration workflow continues to report the CBB hold.

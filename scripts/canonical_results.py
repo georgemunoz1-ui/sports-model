@@ -9,10 +9,12 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+from http.client import HTTPException
 import json
 import math
 from pathlib import Path
 import re
+import urllib.error
 import urllib.request
 
 ROUTES = {'NFL': 'football/nfl', 'CFB': 'football/college-football',
@@ -197,6 +199,42 @@ def _fetch(url):
     return raw
 
 
+def http_failure_receipt(url, error):
+    # Only persist the locally constructed public request URL. A redirect URL,
+    # response body or headers can contain credentials echoed by an upstream.
+    receipt = {'source_url': url, 'method': 'GET', 'http_status': error.code,
+               'fetched_at_utc': dt.datetime.now(dt.timezone.utc).isoformat(),
+               'reason': ('RESULT_REQUEST_REJECTED_HTTP_400' if error.code == 400
+                          else f'RESULT_SOURCE_HTTP_{error.code}')}
+    limit = 64 * 1024
+    try:
+        if error.fp is None:
+            return {**receipt, 'body_evidence': 'UNAVAILABLE'}
+        raw = error.read(limit + 1)
+    except (OSError, HTTPException):
+        return {**receipt, 'body_evidence': 'READ_FAILED'}
+    finally:
+        error.close()
+    captured = raw[:limit]
+    return {**receipt, 'body_evidence': 'PREFIX_HASH' if len(raw) > limit else 'FULL_BODY_HASH',
+            'body_bytes_hashed': len(captured), 'body_sha256': hashlib.sha256(captured).hexdigest()}
+
+
+def capture_url(url, root, fetcher):
+    try:
+        raw = fetcher(url)
+    except urllib.error.HTTPError as error:
+        return None, http_failure_receipt(url, error)
+    fetched = dt.datetime.now(dt.timezone.utc).isoformat()
+    sha = hashlib.sha256(raw).hexdigest()
+    path = root / 'raw' / (sha + '.json')
+    if not path.exists():
+        with path.open('xb') as handle:
+            handle.write(raw)
+    receipt = {'source_url': url, 'source_sha256': sha, 'raw_path': str(path), 'fetched_at_utc': fetched}
+    return json.loads(raw), receipt
+
+
 def acquire_results(forecasts, output_dir, fetcher=None):
     """Independent events continue after failures; all failures remain explicit."""
     root = Path(output_dir)
@@ -215,18 +253,16 @@ def acquire_results(forecasts, output_dir, fetcher=None):
         try:
             url = source_url(f)
             if url not in cache:
-                raw = fetcher(url)
-                fetched = dt.datetime.now(dt.timezone.utc).isoformat()
-                sha = hashlib.sha256(raw).hexdigest()
-                path = root / 'raw' / (sha + '.json')
-                if not path.exists():
-                    with path.open('xb') as handle:
-                        handle.write(raw)
-                receipt = {'source_url': url, 'source_sha256': sha, 'raw_path': str(path), 'fetched_at_utc': fetched}
-                cache[url] = (json.loads(raw), receipt)
+                cache[url] = capture_url(url, root, fetcher)
             payload, receipt = cache[url]
+            if 'http_status' in receipt:
+                rows.append({**f, 'status': 'BLOCKED', 'reason': receipt['reason'],
+                             'source_url': url, 'action_authority': False})
+                continue
             parser = parse_wnba if f['league'] == 'WNBA' else parse_espn
             rows.append(parser(payload, f, receipt))
+        except urllib.error.URLError:
+            rows.append({**f, 'status': 'BLOCKED', 'reason': 'RESULT_TRANSPORT_FAILED', 'action_authority': False})
         except (ValueError, KeyError, TypeError, OSError) as exc:
             rows.append({**f, 'status': 'BLOCKED', 'reason': str(exc), 'action_authority': False})
     report = {'status': 'PARTIAL' if any(r['status'] == 'BLOCKED' for r in rows) else 'COMPLETED',
@@ -234,7 +270,8 @@ def acquire_results(forecasts, output_dir, fetcher=None):
               'action_authority': False}
     (root / 'report.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
     (root / 'results.json').write_text(json.dumps(rows, indent=2, sort_keys=True, allow_nan=False) + '\n')
-    (root / 'capture_receipts.json').write_text(json.dumps([r for _, r in cache.values()], indent=2, sort_keys=True) + '\n')
+    receipts = [r for _, r in cache.values()]
+    (root / 'capture_receipts.json').write_text(json.dumps(receipts, indent=2, sort_keys=True) + '\n')
     return rows
 
 

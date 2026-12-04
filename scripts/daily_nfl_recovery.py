@@ -173,6 +173,84 @@ def run_command(label, args, checkout, output, env, timeout=1200):
     return stdout
 
 
+def check_starter_identities(games, plays, seed, cutoff):
+    """Compare every historical starter with the same team's qualifying native plays."""
+    from models.nfl.contextual.starter_adjudication import apply as adjudicate
+
+    teams = games.set_index("game_id")
+    for field in ("season", "week", "home_team", "away_team"):
+        expected = plays.game_id.map(teams[field])
+        invalid = plays[expected.isna() | plays[field].ne(expected)]
+        if not invalid.empty:
+            raise ValueError(f"NFL_PBP_IDENTITY:{invalid.iloc[0].game_id}:{field}")
+    nonregular = plays[plays.season_type.ne("REG")]
+    if not nonregular.empty:
+        raise ValueError(f"NFL_PBP_IDENTITY:{nonregular.iloc[0].game_id}:season_type")
+
+    # This is the immutable weekly reducer's EPA/dropback filter. Leave its QB
+    # update and separately reviewed nominal/active-starter adjudications intact.
+    drops = plays[(plays.qb_dropback == 1) & (plays.qb_kneel != 1) & (plays.qb_spike != 1)
+                  & plays.epa.notna() & plays.passer_player_id.notna()]
+    invalid_team = drops[drops.posteam.ne(drops.home_team) & drops.posteam.ne(drops.away_team)]
+    if not invalid_team.empty:
+        raise ValueError(f"NFL_PBP_IDENTITY:{invalid_team.iloc[0].game_id}:posteam")
+    shared = drops.groupby(["game_id", "passer_player_id"]).posteam.nunique()
+    if shared.gt(1).any():
+        event, passer = shared[shared.gt(1)].index[0]
+        raise ValueError(f"NFL_PBP_IDENTITY:{event}:multiple_passer_teams:{passer}")
+    observed = {key: part.passer_player_id.value_counts().to_dict()
+                for key, part in drops.groupby(["game_id", "posteam"])}
+    resolved = adjudicate(games, plays, seed.get("starter_adjudications", []), cutoff)
+    rows = []
+    for game in resolved.to_dict("records"):
+        for side in ("away", "home"):
+            team = game[side + "_team"]
+            starter = game[side + "_active_qb_id"]
+            passers = observed.get((game["game_id"], team), {})
+            nominal = teams.at[game["game_id"], side + "_qb_id"]
+            rows.append({"game_id": game["game_id"], "week": int(game["week"]), "team": team,
+                         "schedule_starter": nominal if isinstance(nominal, str) else None,
+                         "active_starter": starter if isinstance(starter, str) else None,
+                         "qualifying_dropbacks_by_passer": passers,
+                         "matched": isinstance(starter, str) and starter in passers})
+    return rows
+
+
+def preflight_weekly_identities(output, schedule, pbp_path, pbp_receipt, seed, target_week, cutoff):
+    """Check the entire requested range before the first native advance can publish a HEAD."""
+    from models.nfl.contextual import weekly_state as ws
+
+    season = seed["season"]
+    first = seed["completed_week"] + 1
+    receipt = {"schema": "nfl.prior_week_identity_check.v1", "season": season,
+               "first_week": first, "through_week": target_week - 1, "checked_at_utc": cutoff,
+               "schedule_sha256": schedule["receipt"]["sha256"], "pbp_sha256": pbp_receipt["sha256"],
+               "native_code_sha": CHECKOUT_SHA, "seed_id": SEED_ID, "status": "BLOCKED"}
+    path = output / "prior_week_identities.json"
+    try:
+        full_schedule = ws._schedule(schedule, season, cutoff)
+        games = full_schedule[full_schedule.week.between(first, target_week - 1)]
+        pbp = ws._frame(ws.capture(pbp_path, pbp_receipt), cutoff, SOURCE_BASE + pbp_path.name)
+        # The union catches both a known event bearing the wrong week and an
+        # unknown event purporting to belong to one of the completed weeks.
+        in_scope = (pbp.season.eq(season) & pbp.season_type.eq("REG")
+                    & pbp.week.between(first, target_week - 1))
+        plays = pbp[in_scope | pbp.game_id.isin(games.game_id)]
+        rows = check_starter_identities(games, plays, seed, cutoff)
+        receipt["team_sides"] = rows
+        conflicts = [row for row in rows if not row["matched"]]
+        if conflicts:
+            keys = ",".join(f"{r['game_id']}/{r['team']}" for r in conflicts)
+            raise ValueError("NFL_STARTER_DROPBACK_BINDING:" + keys)
+    except (KeyError, ValueError) as exc:
+        receipt["reason"] = str(exc)
+        write_json(path, receipt)
+        raise
+    receipt["status"] = "MATCHED"
+    write_json(path, receipt)
+    return sha256(path.read_bytes())
+
+
 def execute(day, inputs, output, checkout):
     checkout = verify_checkout(checkout)
     d = load_common(checkout)
@@ -242,6 +320,8 @@ def execute(day, inputs, output, checkout):
         "pbp_retrieved_at_utc": pbp_receipt["retrieved_at_utc"],
         "seed_id": SEED_ID, "native_code_sha": CHECKOUT_SHA,
         "chain_policy": "NEW_DESCENDANTS_FROM_RETAINED_REVIEWED_SEED_WITH_FRESH_PRIOR_WEEK_SOURCES"})
+    identity["prior_week_identities_sha256"] = preflight_weekly_identities(
+        output, schedule, pbp_path, pbp_receipt, state, week, d.now().isoformat())
     # The native CLI verifies the full independent week census, source chronology,
     # finals, starter adjudications and every preceding transition. No partial week.
     for completed_week in range(1, week):

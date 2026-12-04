@@ -36,6 +36,15 @@ root=pathlib.Path(__file__).parent/'fake_remote'
 p=json.load(sys.stdin); op=sys.argv[1]; result={'provider':'google_drive'}
 if op=='capabilities':
  result.update(protocol='ci-storage-adapter-v1',operations=['put_immutable','download','state_get','state_compare_and_swap'])
+ if MODE.startswith('access') or MODE=='unauthorized':
+  result['operations'].append('check_access')
+elif op=='check_access':
+ if MODE=='unauthorized':
+  print(json.dumps({'provider':'google_drive','http_status':401,'detail':'test-secret'})); sys.exit(1)
+ if MODE=='access_denied_zero_exit':
+  print(json.dumps({'provider':'google_drive','http_status':403,'detail':'test-secret'})); sys.exit(0)
+ result.update(destination_id=p['destination_id'],authenticated=True,allowed_operations=p['operations'])
+ if MODE=='access_read_only': result['allowed_operations']=['download']
 elif op=='put_immutable':
  target=root/p['name']
  if target.exists() and hashlib.sha256(target.read_bytes()).hexdigest()!=p['sha256']: sys.exit(9)
@@ -96,6 +105,43 @@ def test_corrupt_remote_bytes_never_grant_archive_success(tmp_path):
     adapter, _ = fake_adapter(tmp_path, "corrupt")
     with pytest.raises(ArchiveError, match="READBACK_SHA256_MISMATCH"):
         archive_to_drive(metadata, adapter)
+
+
+@pytest.mark.parametrize(('mode', 'reason'), [
+    ('good', 'ARCHIVE_AUTH_PREFLIGHT_UNAVAILABLE'),
+    ('access_read_only', 'ARCHIVE_AUTH_PREFLIGHT_UNVERIFIED'),
+    ('unauthorized', 'ARCHIVE_AUTH_FAILED:check_access:HTTP_401'),
+    ('access_denied_zero_exit', 'ARCHIVE_AUTH_FAILED:check_access:HTTP_403'),
+])
+def test_required_preflight_blocks_archive_before_write(tmp_path, mode, reason):
+    original = sample(tmp_path)
+    _, config = fake_adapter(tmp_path, mode)
+    config['schema'] = 'ci-storage-config-v2'
+    attempt = tmp_path / 'delivery'
+    result = subprocess.run([sys.executable, str(ROOT / 'scripts/ci_evidence_archive.py'),
+        '--retry-bundle', str(tmp_path / 'bundle/bundle.json'), '--output-dir', str(attempt)],
+        env={**os.environ, **ENV, 'CI_STORAGE_CONFIG_JSON': json.dumps(config)}, capture_output=True)
+    assert result.returncode == 1 and b'test-secret' not in result.stdout + result.stderr
+    status = json.loads((attempt / 'archive-status.json').read_text())
+    assert status['reason'] == reason and status['durable_archive_verified'] is False
+    assert not list((tmp_path / 'fake_remote').iterdir())
+    assert digest(original['archive_path']) == original['archive_sha256']
+
+
+def test_archive_retry_reuses_original_sealed_identity_and_reads_it_back(tmp_path):
+    original = sample(tmp_path)
+    _, config = fake_adapter(tmp_path, 'access_ok')
+    config['schema'] = 'ci-storage-config-v2'
+    for number in (1, 2):
+        attempt = tmp_path / f'delivery-{number}'
+        result = subprocess.run([sys.executable, str(ROOT / 'scripts/ci_evidence_archive.py'),
+            '--retry-bundle', str(tmp_path / 'bundle/bundle.json'), '--output-dir', str(attempt)],
+            env={**os.environ, **ENV, 'CI_STORAGE_CONFIG_JSON': json.dumps(config)}, capture_output=True)
+        assert result.returncode == 0, result.stderr
+        status = json.loads((attempt / 'archive-status.json').read_text())
+        assert status['auth_preflight'] == 'VERIFIED_FOR_DESTINATION'
+        assert status['durable_archive_verified'] is True and status['archive_sha256'] == original['archive_sha256']
+    assert [p.name for p in (tmp_path / 'fake_remote').iterdir()] == [original['archive_name']]
 
 
 def test_pinned_adapter_code_cannot_change_after_authorization(tmp_path):

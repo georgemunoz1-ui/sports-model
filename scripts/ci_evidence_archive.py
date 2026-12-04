@@ -165,12 +165,13 @@ def verify_bundle(path, expected_manifest=None):
 class PinnedAdapter:
     """Trusted local bridge to an existing uploader; no shell or implicit auth."""
     def __init__(self, config):
-        if not isinstance(config, dict) or config.get("schema") != "ci-storage-config-v1":
+        if not isinstance(config, dict) or config.get("schema") not in ("ci-storage-config-v1", "ci-storage-config-v2"):
             raise ArchiveError("INVALID_STORAGE_CONFIG")
+        self.require_auth_preflight = config["schema"] == "ci-storage-config-v2"
         self.path = Path(config.get("adapter_path", "")).resolve(strict=True)
         self.expected_hash = config.get("adapter_sha256")
         self.destination = config.get("drive_destination_id")
-        if not isinstance(self.destination, str) or not self.destination.strip():
+        if not isinstance(self.destination, str) or re.fullmatch(r"[A-Za-z0-9_.-]+", self.destination) is None:
             raise ArchiveError("DRIVE_DESTINATION_REQUIRED")
         if not self.path.is_file() or digest(self.path) != self.expected_hash:
             raise ArchiveError("ADAPTER_CODE_HASH_MISMATCH")
@@ -180,29 +181,60 @@ class PinnedAdapter:
             raise ArchiveError("ADAPTER_CODE_CHANGED")
         process = subprocess.run([sys.executable, str(self.path), operation], input=canonical(payload),
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=300, check=False)
+        # Free text, headers and response URLs may contain secrets. A typed
+        # denial from the pinned bridge takes precedence over its exit code.
+        try:
+            result = decode(process.stdout)
+        except (ValueError, UnicodeError):
+            if not process.returncode:
+                raise ArchiveError("ADAPTER_RESPONSE_INVALID") from None
+            result = None
+        if isinstance(result, dict) and result.get("provider") == "google_drive":
+            status = result.get("http_status")
+            if type(status) is int and status in (401, 403):
+                raise ArchiveError(f"ARCHIVE_AUTH_FAILED:{operation}:HTTP_{status}")
         if process.returncode:
-            # Adapter output might contain credentials. Preserve only operation/exit.
             raise ArchiveError(f"ADAPTER_OPERATION_FAILED:{operation}:exit={process.returncode}")
-        result = decode(process.stdout)
         if not isinstance(result, dict) or result.get("provider") != "google_drive":
             raise ArchiveError("ADAPTER_PROVIDER_NOT_GOOGLE_DRIVE")
         return result
 
     def capabilities(self, required):
         result = self.call("capabilities", {})
-        if result.get("protocol") != "ci-storage-adapter-v1" or not set(required) <= set(result.get("operations", [])):
+        ops = result.get("operations")
+        if result.get("protocol") != "ci-storage-adapter-v1" or not isinstance(ops, list) or not all(op in ops for op in required):
             raise ArchiveError("ADAPTER_CAPABILITY_MISSING")
+        if self.require_auth_preflight and "put_immutable" in required and "check_access" not in ops:
+            raise ArchiveError("ARCHIVE_AUTH_PREFLIGHT_UNAVAILABLE")
+        return ops
 
 
 def archive_to_drive(metadata, adapter):
-    adapter.capabilities({"put_immutable", "download"})
+    required = {"put_immutable", "download"}
+    operations = adapter.capabilities(required) or ()
+    preflight = "NOT_PERFORMED"
+    if "check_access" in operations:
+        access = adapter.call("check_access", {"destination_id": adapter.destination, "operations": sorted(required)})
+        if (access.get("destination_id") != adapter.destination or access.get("authenticated") is not True
+                or not isinstance(access.get("allowed_operations"), list)
+                or not all(op in access["allowed_operations"] for op in required)):
+            raise ArchiveError("ARCHIVE_AUTH_PREFLIGHT_UNVERIFIED")
+        preflight = "VERIFIED_FOR_DESTINATION"
     local = Path(metadata["archive_path"])
-    if digest(local) != metadata["archive_sha256"]:
+    if (local.is_symlink() or local.name != metadata["archive_name"] or local.stat().st_size != metadata["size_bytes"]
+            or digest(local) != metadata["archive_sha256"]):
         raise ArchiveError("LOCAL_BUNDLE_CHANGED")
+    with zipfile.ZipFile(local) as bundle:
+        if hashlib.sha256(bundle.read("manifest.json")).hexdigest() != metadata["manifest_sha256"]:
+            raise ArchiveError("LOCAL_MANIFEST_HASH_MISMATCH")
+    if verify_bundle(local)["identity"] != metadata["identity"]:
+        raise ArchiveError("LOCAL_RUN_IDENTITY_MISMATCH")
     uploaded = adapter.call("put_immutable", {"destination_id": adapter.destination,
         "name": metadata["archive_name"], "local_path": str(local),
         "sha256": metadata["archive_sha256"], "size_bytes": metadata["size_bytes"]})
-    if uploaded.get("destination_id") != adapter.destination or uploaded.get("name") != metadata["archive_name"] or not isinstance(uploaded.get("object_id"), str) or not uploaded["object_id"]:
+    if (uploaded.get("destination_id") != adapter.destination or uploaded.get("name") != metadata["archive_name"]
+            or not isinstance(uploaded.get("object_id"), str)
+            or re.fullmatch(r"[A-Za-z0-9_.-]+", uploaded["object_id"]) is None):
         raise ArchiveError("UPLOAD_IDENTITY_MISMATCH")
     with tempfile.TemporaryDirectory(prefix="ci-drive-readback-") as temporary:
         downloaded = Path(temporary) / "readback.zip"
@@ -213,6 +245,7 @@ def archive_to_drive(metadata, adapter):
         if manifest["identity"] != metadata["identity"]:
             raise ArchiveError("DRIVE_READBACK_RUN_IDENTITY_MISMATCH")
     return {"status": "VERIFIED", "reason": "DRIVE_BYTES_AND_MEMBERS_VERIFIED",
+            "auth_preflight": preflight,
             "object_id": uploaded["object_id"], "destination_id": adapter.destination,
             "archive_sha256": metadata["archive_sha256"], "verified_at_utc": now(),
             "durable_archive_verified": True, "optional_github_upload_allowed": True}
@@ -240,13 +273,28 @@ def main(argv=None):
     parser.add_argument("--output-dir", required=True, help="Fresh directory for the bundle and receipts.")
     parser.add_argument("--source", action="append", default=[], help="Required archive_member=local_file.")
     parser.add_argument("--optional-source", action="append", default=[], help="Missing members explicitly recorded.")
+    parser.add_argument("--retry-bundle", type=Path, help="Retry delivery of a sealed bundle.json from this run/attempt.")
     parser.add_argument("--config-env", default="CI_STORAGE_CONFIG_JSON", help="Explicit adapter/destination config; never credentials.")
     args = parser.parse_args(argv)
     output_existed = Path(args.output_dir).exists() or Path(args.output_dir).is_symlink()
     status = {"status": "FAILED", "reason": "NOT_EXECUTED", "durable_archive_verified": False,
               "optional_github_upload_allowed": False, "created_at_utc": now()}
     try:
-        metadata = build_bundle(args.output_dir, identity_from_environment(os.environ), args.source, args.optional_source)
+        identity = identity_from_environment(os.environ)
+        if args.retry_bundle is None:
+            metadata = build_bundle(args.output_dir, identity, args.source, args.optional_source)
+        else:
+            if args.source or args.optional_source:
+                raise ArchiveError("RETRY_REQUIRES_ORIGINAL_SEALED_SOURCES")
+            metadata = decode(args.retry_bundle.read_bytes())
+            if (not isinstance(metadata, dict) or metadata.get("schema") != "ci-evidence-bundle-v1"
+                    or metadata.get("identity") != identity):
+                raise ArchiveError("RETRY_BUNDLE_RUN_IDENTITY_MISMATCH")
+            name = metadata.get("archive_name")
+            if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+\.zip", name):
+                raise ArchiveError("INVALID_RETRY_ARCHIVE_NAME")
+            metadata["archive_path"] = str(args.retry_bundle.parent / name)
+            Path(args.output_dir).mkdir(exist_ok=False)
         config = config_from_environment(args.config_env)
         if config is None:
             status.update(status="BLOCKED_UNCONFIGURED", reason="AUTHORIZED_UPLOADER_AND_DRIVE_DESTINATION_NOT_CONFIGURED")

@@ -22,6 +22,7 @@ from scripts import daily_card_workflow as daily
 
 REPOSITORY = "georgemunoz1-ui/sports-model"
 LEAGUES = ("cfb", "nba", "nhl", "nfl")
+CBB_WRITER_HOLD = "NO_REGISTERED_CBB_CANONICAL_WRITER"
 SUCCESS = {"REGISTERED", "ALREADY_REGISTERED", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", daily.EMPTY_FBS_STATUS}
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
@@ -89,6 +90,10 @@ def download_artifact(artifact, destination, context):
 
 
 def validate_stage(stage, league, context):
+    # CBB freezes paired-score evidence and has its own proposed admission contract.
+    # Apply this guard even to an empty or shared-format artifact.
+    if league == "cbb":
+        raise ValueError(CBB_WRITER_HOLD)
     if stage.is_symlink() or not stage.is_dir() or any(p.is_symlink() for p in stage.rglob("*")):
         raise ValueError("REGISTRATION_STAGE_SYMLINK_OR_DIRECTORY_INVALID")
     daily.verify_manifest(stage, "stage_manifest.json")
@@ -219,7 +224,7 @@ def register_all(context, inputs, reports, registry):
             outcome["writer_report_sha256"] = daily.digest(report)
         daily.write(reports / (league + ".json"), outcome)
         outcomes[league] = outcome
-    outcomes["cbb"] = {"status": "NOT_SUPPORTED", "reason": "NO_REGISTERED_CBB_CANONICAL_WRITER",
+    outcomes["cbb"] = {"status": "NOT_SUPPORTED", "reason": CBB_WRITER_HOLD,
                        "action_authority": False}
     failed = [league for league in LEAGUES if outcomes[league]["status"] not in SUCCESS]
     summary = {"schema": "sports.daily_canonical_registration.v1", **context,

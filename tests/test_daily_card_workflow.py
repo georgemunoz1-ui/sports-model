@@ -304,7 +304,7 @@ class WorkflowContracts(unittest.TestCase):
                         return subprocess.CompletedProcess(command, 0)
                     self.assertEqual(script, "generate_card_force")
                     card_dir = output / "card"
-                    draws = card_dir / "draws/test_cfb_event.semantic-v2"
+                    draws = card_dir / "draws/CFB_TEST_EVENT.semantic-v2"
                     draws.mkdir(parents=True)
                     winner = np.zeros(d.DRAWS, dtype=np.uint8)
                     winner[:75000] = 1
@@ -318,7 +318,7 @@ class WorkflowContracts(unittest.TestCase):
                         "as_of_utc": clock.isoformat(), "generated_at_utc": clock.isoformat(),
                         "forecast_count": 1, "scheduled_game_count": 2, "incidents": [],
                         "coverage_breach_event_ids": [], "forecasts": [{
-                            "event_id": "test:cfb:event", "forecast_status": "FORECAST_GENERATED",
+                            "event_id": "CFB:TEST_EVENT", "forecast_status": "FORECAST_GENERATED",
                             "action_authority": False, "dose": 0, "model_id": "synthetic.cfb.v1",
                             "input_snapshot_hash": "test-input", "model_state_config_hash": "test-state",
                             "simulation": {"draw_directory": str(draws)}, "home_team": "TEST_HOME",
@@ -340,7 +340,7 @@ class WorkflowContracts(unittest.TestCase):
                 if native_rc == 2 and not invalid_probability:
                     self.assertEqual(receipt["status"], "PARTIAL_NATIVE_OUTPUT")
                     self.assertEqual(receipt["native_exit_code"], 2)
-                    self.assertEqual(receipt["verified_event_ids"], ["test:cfb:event"])
+                    self.assertEqual(receipt["verified_event_ids"], ["CFB:TEST_EVENT"])
                     self.assertEqual(len(board), 1)
                     self.assertTrue(board[0]["verified_pregame"])
                     self.assertEqual(board[0]["simulated_winner_probability"], .75)

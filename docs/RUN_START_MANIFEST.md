@@ -11,3 +11,5 @@ The validation step archives an attempt-scoped receipt and a byte-for-byte copy 
 A manual dispatch with `diagnostic_only=true` and no pin runs the existing research producers, records `DIAGNOSTIC_UNBOUND` and skips canonical registration. A failed required binding never falls back to this lane. No legacy count is promoted into a manifest-authorized target.
 
 Missing bytes or a missing pin return `MANIFEST_REQUIRED`. A malformed pin, symlinked path or digest mismatch returns `MANIFEST_INVALID`. No historical card or registration is backfilled.
+
+The typed product writer reads each stage’s binding before creating native admission evidence, writes the original bytes into its temporary edition, and independently verifies the binding before publication. The registration job requires schema validation from the run validator, and the canonical writer enforces it again before any ledger access. The present transport only attests byte identity, so a bound run can produce research outputs while canonical registration stays closed.

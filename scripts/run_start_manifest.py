@@ -40,8 +40,10 @@ def verify_stage(root, receipt, expected):
     """The finalizer and registration writer validate downloaded bytes independently."""
     if receipt.get("run_start_manifest") != expected:
         raise ValueError("STAGE_RUN_START_MANIFEST_BINDING")
+    path = root / "run_start.manifest"
+    if expected["sha256"] is None and (path.exists() or path.is_symlink()):
+        raise ValueError("DIAGNOSTIC_UNEXPECTED_RUN_START_MANIFEST")
     if expected["sha256"] is not None:
-        path = root / "run_start.manifest"
         if (not path.is_file() or path.is_symlink()
                 or hashlib.sha256(path.read_bytes()).hexdigest() != expected["sha256"]):
             raise ValueError("STAGE_RUN_START_MANIFEST_READBACK")

@@ -23,8 +23,6 @@ on:
     paths:
       - '.github/workflows/daily-card.yml'
       - 'scripts/daily_card_workflow.py'
-      - 'scripts/run_start_manifest.py'
-      - 'tests/test_run_start_manifest.py'
       - 'pipelines/cards/forecast_review.py'
       - 'pipelines/cards/live_forecast.py'
       - 'pipelines/cards/cbb_pace_scoring.py'
@@ -43,6 +41,13 @@ on:
       - 'tests/test_register_daily_card.py'
       - 'scripts/nhl_atomic_capture.py'
       - 'tests/test_daily_card_workflow.py'
+      - 'scripts/run_start_manifest.py'
+      - 'tests/test_run_start_manifest.py'
+      - 'scripts/card_product_gate.py'
+      - 'scripts/daily_product_source.py'
+      - 'tests/test_card_product_enforcement.py'
+      - 'tests/fixtures/product-gate-fixtures-v2.json'
+      - 'tests/fixtures/p0a-nov29-original.zip'
       - 'tests/test_nhl_atomic_capture.py'
 
 concurrency:
@@ -109,6 +114,20 @@ jobs:
           for script in capture_operational_inputs capture_model_recovery prepare_cfb_current capture_team_histories prepare_initial_baselines generate_card_force advance_nfl_weekly_state prepare_nfl_weekly_events run_fresh_nfl_research check_cutoff_integrity; do
             python "scripts/$script.py" --help >/dev/null
           done
+      - name: P0-A writer and manifest admission/rejection regressions
+        env:
+          P0A_EVIDENCE_DIR: p0a-regression-evidence
+        run: |
+          python -m py_compile scripts/card_product_gate.py scripts/daily_product_source.py
+          python -m unittest discover -s tests -p 'test_card_product_enforcement.py' -v
+      - name: Retain P0-A persisted writer and manifest regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0a-regression-${{ github.run_id }}-${{ github.run_attempt }}
+          path: p0a-regression-evidence
+          if-no-files-found: error
+          retention-days: 14
       - name: Lint workflow
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/daily-card.yml
       - name: Checkout reviewed CBB identity successor
@@ -184,6 +203,7 @@ jobs:
       date: ${{ steps.date.outputs.date }}
       attempt: ${{ steps.date.outputs.attempt }}
       manifest_mode: ${{ steps.date.outputs.manifest_mode }}
+      manifest_schema_validated: ${{ steps.date.outputs.manifest_schema_validated }}
       manifest_sha256: ${{ steps.date.outputs.manifest_sha256 }}
     steps:
       - uses: actions/checkout@v4
@@ -489,7 +509,7 @@ jobs:
 
   register:
     needs: [validate, cfb_card, basketball_hockey, nfl_card]
-    if: ${{ always() && !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.attempt == format('{0}', github.run_attempt) && needs.validate.outputs.manifest_mode == 'required' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ always() && !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.attempt == format('{0}', github.run_attempt) && needs.validate.outputs.manifest_mode == 'required' && needs.validate.outputs.manifest_schema_validated == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -601,12 +621,16 @@ jobs:
     if: ${{ always() && !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.attempt == format('{0}', github.run_attempt) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
     env:
       DATE: ${{ needs.validate.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.validate.outputs.attempt }}
       RUN_MANIFEST_MODE: ${{ needs.validate.outputs.manifest_mode }}
       RUN_MANIFEST_SHA256: ${{ needs.validate.outputs.manifest_sha256 }}
       JOB_RESULTS: ${{ toJSON(needs) }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -614,6 +638,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install native evidence verification dependencies
+        run: python -m pip install -r requirements-consolidated.txt
       - name: Download every evidence artifact for this attempt
         id: download
         continue-on-error: true
@@ -623,13 +649,25 @@ jobs:
           path: final_card
           merge-multiple: false
       - name: Validate artifact manifests and publish explicit coverage
+        id: finalize
         env:
           DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
         run: python scripts/daily_card_workflow.py finalize --date "$DATE" --inputs final_card --output aggregate
-      - if: always()
+      - name: Retain only manifest-verified published research edition
+        if: ${{ always() && hashFiles('aggregate/product_manifest.json') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: daily-card-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: aggregate
+          retention-days: 7
+          if-no-files-found: error
+      - name: Retain NON-PUBLISHABLE finalization failure audit
+        if: ${{ always() && hashFiles('aggregate.failure.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: non-publishable-daily-card-failure-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            aggregate.failure.json
+            aggregate.failed
           retention-days: 7
           if-no-files-found: error

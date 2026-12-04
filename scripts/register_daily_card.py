@@ -26,6 +26,13 @@ SUCCESS = {"REGISTERED", "ALREADY_REGISTERED", "NO_SCHEDULED_EVENTS_IN_RECONCILE
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
+def require_registration_binding(binding):
+    if binding.get("status") != "EXACT_BYTES_BOUND":
+        raise ValueError("REGISTRATION_REQUIRES_BOUND_MANIFEST")
+    if binding.get("schema_validated") is not True:
+        raise ValueError("REGISTRATION_REQUIRES_VALIDATED_MANIFEST_SCHEMA")
+
+
 def runtime_context(day, source_sha, *, env, event, checkout_sha):
     """The workflow guard is repeated here before any registry file is written."""
     repository = event.get("repository", {})
@@ -45,8 +52,7 @@ def runtime_context(day, source_sha, *, env, event, checkout_sha):
         raise ValueError("REGISTRATION_CURRENT_VALIDATED_ATTEMPT_REQUIRED")
     daily.validate_date(day)
     manifest = daily.run_start_manifest.binding(day, repo=ROOT, env=env)
-    if manifest["status"] != "EXACT_BYTES_BOUND":
-        raise ValueError("REGISTRATION_REQUIRES_BOUND_MANIFEST")
+    require_registration_binding(manifest)
     return {"date": day, "repository": REPOSITORY, "source_sha": sha,
             "run_id": run_id, "run_attempt": attempt, "run_start_manifest": manifest}
 
@@ -178,6 +184,7 @@ def blocked_attempt(path, context, league, reason):
 
 def register_all(context, inputs, reports, registry):
     """Continue independent leagues; this function never pushes or rewrites cards."""
+    require_registration_binding(context.get("run_start_manifest") or {})
     inputs.mkdir(parents=True, exist_ok=False)
     outcomes = {}
     for league in LEAGUES:

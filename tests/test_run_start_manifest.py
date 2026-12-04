@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from scripts import daily_card_workflow as daily
+from scripts import daily_product_source as product_source
 from scripts.run_start_manifest import binding, verify_stage
 
 
@@ -70,6 +71,12 @@ class ManifestBinding(unittest.TestCase):
             self.assertEqual((output/"run_start.manifest").read_bytes(), self.raw)
             self.assertEqual(daily.read(output/"receipt.json")["run_start_manifest"]["sha256"], self.pin)
             self.assertIn("manifest_sha256="+self.pin, github_output.read_text())
+            self.assertIn("manifest_schema_validated=false", github_output.read_text())
+        import yaml
+        workflow = yaml.load((daily.ROOT/".github/workflows/daily-card.yml").read_text(), Loader=yaml.BaseLoader)
+        self.assertIn("needs.validate.outputs.manifest_schema_validated == 'true'", workflow["jobs"]["register"]["if"])
+        self.assertEqual(workflow["jobs"]["validate"]["outputs"]["manifest_schema_validated"],
+                         "${{ steps.date.outputs.manifest_schema_validated }}")
         event = {"repository":{"full_name":register.REPOSITORY, "default_branch":"main"}}
         env.update(GITHUB_REPOSITORY=register.REPOSITORY, GITHUB_REF="refs/heads/main", VALIDATED_ATTEMPT="1",
                    RUN_MANIFEST_MODE="diagnostic", RUN_MANIFEST_SHA256="")
@@ -95,8 +102,59 @@ class ManifestBinding(unittest.TestCase):
             daily.write(dest/"stage_receipt.json", {**valid, "run_start_manifest": {"sha256": "a"*64}})
             (dest/"stage_manifest.json").unlink()
             daily.write(dest/"stage_manifest.json", daily.manifest(dest, "stage_manifest.json"))
-            self.assertEqual(daily.finalize(self.day, dest.parent, self.root/"aggregate"), 2)
-            report = daily.read(self.root/"aggregate/report.json")
-            self.assertEqual(report["stage_results"]["nba"]["reason"], "STAGE_RUN_START_MANIFEST_BINDING")
-            self.assertEqual(report["run_start_manifest"]["sha256"], self.pin)
-            self.assertFalse(report["full_slate_certified"])
+            # Substitute authenticated network I/O only; stage verification and typed admission are real.
+            op = dest.parent / "evidence-raw-operational-2026-12-03-924-1"
+            self.assertEqual(daily.stage(op, self.day, "raw-operational", lambda root: {"status": "ACQUIRED"}), 0)
+            run = {"id": 924, "run_attempt": 1, "head_sha": "a"*40,
+                   "repository": {"full_name": product_source.REPOSITORY}, "path": ".github/workflows/daily-card.yml"}
+            metadata = {"run_id": "924", "attempt": "1", "source_commit": "a"*40, "run": run,
+                        "artifacts": [{"id": i, "name": folder.name, "digest": "sha256:"+"b"*64,
+                                       "workflow_run": run} for i, folder in enumerate((op, dest), 1)]}
+            with patch.object(product_source, "resolve_producer_metadata", return_value=metadata), \
+                    patch.object(product_source, "verify_artifact_archive", return_value="b"*64):
+                def check(name, reason, expected_binding):
+                    out = self.root / name
+                    self.assertEqual(daily.finalize(self.day, dest.parent, out), 2)
+                    report = daily.read(out / "report.json")
+                    self.assertEqual(report["run_start_manifest"], expected_binding)
+                    self.assertFalse(report["full_slate_certified"])
+                    stage = report["stage_results"]["nba"]
+                    if reason:
+                        self.assertEqual(stage["reason"], reason)
+                        self.assertEqual(stage["status"], "MISSING_OR_INVALID_ARTIFACT")
+                    else:
+                        self.assertEqual(stage["status"], daily.EMPTY_PROVIDER)
+                    self.assertEqual(daily.read(out / "product_manifest.json")["admitted_count"], 0)
+                    return out
+
+                def rewrite(receipt):
+                    (dest/"stage_receipt.json").unlink()
+                    daily.write(dest/"stage_receipt.json", receipt)
+                    (dest/"stage_manifest.json").unlink()
+                    daily.write(dest/"stage_manifest.json", daily.manifest(dest, "stage_manifest.json"))
+
+                bound = valid["run_start_manifest"]
+                out = check("wrong-declaration", "STAGE_RUN_START_MANIFEST_BINDING", bound)
+                self.assertEqual((out/"run_start.manifest").read_bytes(), self.raw)
+                self.assertEqual(daily.read(out/"product_manifest.json")["artifact_files"]["run_start.manifest"], self.pin)
+                (dest/"run_start.manifest").write_bytes(self.raw.strip())
+                rewrite(valid)
+                check("wrong-bytes", "STAGE_RUN_START_MANIFEST_READBACK", bound)
+                (dest/"run_start.manifest").write_bytes(self.raw)
+                rewrite(valid)
+                check("matched-binding", None, bound)
+                with patch.dict(os.environ, {"RUN_MANIFEST_MODE": "diagnostic", "RUN_MANIFEST_SHA256": ""}):
+                    for stage in (op, dest):
+                        rec = daily.read(stage/"stage_receipt.json")
+                        rec["run_start_manifest"] = binding(self.day, repo=self.root)
+                        (stage/"run_start.manifest").unlink()
+                        (stage/"stage_receipt.json").unlink()
+                        daily.write(stage/"stage_receipt.json", rec)
+                        (stage/"stage_manifest.json").unlink()
+                        daily.write(stage/"stage_manifest.json", daily.manifest(stage, "stage_manifest.json"))
+                    unbound = check("diagnostic", None, binding(self.day, repo=self.root))
+                    self.assertFalse((unbound/"run_start.manifest").exists())
+                    (dest/"run_start.manifest").write_bytes(self.raw)
+                    (dest/"stage_manifest.json").unlink()
+                    daily.write(dest/"stage_manifest.json", daily.manifest(dest, "stage_manifest.json"))
+                    check("unexpected-bytes", "DIAGNOSTIC_UNEXPECTED_RUN_START_MANIFEST", binding(self.day, repo=self.root))

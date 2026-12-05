@@ -557,8 +557,18 @@ jobs:
         if: ${{ steps.registration.outcome == 'failure' || steps.persistence.outcome == 'failure' }}
         run: exit 1
 
+  cfb_full_slate:
+    needs: [validate, cfb_card]
+    if: ${{ !cancelled() && needs.validate.result == 'success' && github.ref_name == github.event.repository.default_branch }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/cfb-full-slate.yml
+    with:
+      date: ${{ needs.validate.outputs.date }}
+
   finalize:
-    needs: [validate, operational, recovery, cfb_card, basketball_hockey, cbb_card, nfl_card, seasonal_models]
+    needs: [validate, operational, recovery, cfb_card, cfb_full_slate, basketball_hockey, cbb_card, nfl_card, seasonal_models]
     if: ${{ always() && !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.attempt == format('{0}', github.run_attempt) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -581,6 +591,7 @@ jobs:
           pattern: evidence-*-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: final_card
           merge-multiple: false
+      - run: python -m pip install -r requirements-consolidated.txt
       - name: Validate artifact manifests and publish explicit coverage
         env:
           DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}

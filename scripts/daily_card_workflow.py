@@ -869,9 +869,23 @@ def finalize(day, inputs, output):
                                   "market_status": "NO_AUTHENTIC_EXACT_LINE_COMPARISON", "qualification": "NO_PICK"})
         except Exception as e:
             stages[label] = {"status": "MISSING_OR_INVALID_ARTIFACT", "artifact": name, "reason": str(e)}
+    football = f"evidence-cfb-full-{day}-{run_id}-{attempt}"
+    try:
+        from scripts.cfb_full_slate import read_board
+        football_rows, coverage = read_board(inputs / football, day, run_id, attempt, output)
+        board = [row for row in board if row["league"] != "cfb"] + football_rows
+        write(output / "cfb_full_slate.json", coverage)
+        stages["cfb-full"] = dict(status="COMPLETE_BEFORE_FIRST_KICKOFF" if coverage["complete"] else "PARTIAL",
+                                  artifact=football, scheduled=coverage["scheduled"], simulated=coverage["simulated"],
+                                  before_first_kickoff=coverage["before_first_kickoff"], counted_before_first=coverage["counted_before_first"],
+                                  issues=coverage["issues"])
+    except (OSError, KeyError, ValueError, TypeError) as exc:
+        stages["cfb-full"] = dict(status="MISSING_OR_INVALID_ARTIFACT", artifact=football, reason=str(exc))
     jobs = json.loads(os.getenv("JOB_RESULTS", "{}"))
     accepted = {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS, EMPTY_PROVIDER}
     failed = [k for k in ("raw-operational", "raw-recovery", *LEAGUES) if stages[k]["status"] not in accepted]
+    if stages["cfb-full"]["status"] != "COMPLETE_BEFORE_FIRST_KICKOFF":
+        failed.append("cfb-full")
     failed_jobs = [k for k, v in jobs.items() if v.get("result") != "success"]
     status = "NATIVE_EVIDENCE_AVAILABLE_FULL_SLATE_NOT_CERTIFIED"
     if failed or failed_jobs or os.getenv("DOWNLOAD_OUTCOME") != "success":
@@ -895,7 +909,7 @@ def finalize(day, inputs, output):
     rows = "".join("<tr>" + cells([r[k] for k in fields]) + "</tr>" for r in board)
     (output / "board.html").write_text("<!doctype html><meta charset=utf-8><title>Research daily card</title>"
         "<h1>" + html.escape(day + " — " + status) + "</h1><p>RED/HOLD; NO_PICK; ACTION OFF; 0 units. "
-        "Native forecast scope only; no verified full slate or market comparison.</p><table><thead><tr>" +
+        "CFB subdivision coverage is reported in the dated coverage receipt. Other sports use their stated scopes.</p><table><thead><tr>" +
         cells(fields) + "</tr></thead><tbody>" + rows + "</tbody></table>", encoding="utf-8")
     write(output / "manifest.json", manifest(output))
     print(json.dumps({"status": status, "failed_stages": failed, "failed_jobs": failed_jobs, "board_rows": len(board)}))

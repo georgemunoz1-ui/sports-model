@@ -358,7 +358,7 @@ class WorkflowContracts(unittest.TestCase):
                 self.assertEqual(d.finalize("2026-11-28", root / "missing", root / "final"), 2)
             report = d.read(root / "final/report.json")
             self.assertEqual(report["status"], "PARTIAL_OR_BLOCKED")
-            self.assertEqual(len(report["failed_stages"]), 10)
+            self.assertEqual(set(report["failed_stages"]), {"raw-operational", "raw-recovery", "cfb-full", *d.LEAGUES})
             self.assertFalse(report["action_authority"])
             d.verify_manifest(root / "final")
 
@@ -390,7 +390,7 @@ class WorkflowContracts(unittest.TestCase):
         self.assertEqual(wf["jobs"]["checks"]["steps"][0]["with"]["fetch-depth"], "0")
         self.assertEqual(wf["permissions"], {"contents": "read"})
         for job in wf["jobs"].values():
-            for step in job["steps"]:
+            for step in job.get("steps", []):
                 if "run" in step:
                     self.assertNotIn("$" + "{{", step["run"])
                     subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)

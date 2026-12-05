@@ -28,6 +28,15 @@ def binary(root, spec):
     return rec
 
 
+def cfb_sources(year):
+    manifest=json.loads((ROOT/'data/cfb/model/CFB_V2_ACQUISITION_MANIFEST.json').read_text())
+    c=manifest['source']['commit'];binaries=[]
+    for f in manifest['files']:
+        binaries.append((f['path'],f'https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/{c}/'+f['path'],f['sha256']))
+    binaries.append(('cfb_current.parquet',f'https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/schedules/parquet/cfb_schedules_{year}.parquet',None))
+    return binaries
+
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=False);today=dt.datetime.now(dt.timezone.utc).date()
@@ -59,11 +68,7 @@ def main():
                         u=f'https://statsapi.mlb.com/api/v1/people/{pid}/stats?stats=gameLog&group=pitching&season={today.year}'
                         details[u]=('mlb','starter_game_logs',u,1)
     with ThreadPoolExecutor(max_workers=6) as pool: results.extend(pool.map(lambda s:capture(a.output,s),details.values()))
-    manifest=json.loads((ROOT/'data/cfb/model/CFB_V2_ACQUISITION_MANIFEST.json').read_text())
-    c=manifest['source']['commit'];binaries=[]
-    for f in manifest['files']:
-        binaries.append((f['path'],f'https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/{c}/'+f['path'],f['sha256']))
-    binaries.append(('cfb_current.parquet',f'https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/schedules/parquet/cfb_schedules_{today.year}.parquet',None))
+    binaries=cfb_sources(today.year)
     binaries.extend([
         ('nba_schedule_master.parquet','https://raw.githubusercontent.com/sportsdataverse/hoopR-data/main/nba_schedule_master.parquet',None),
         ('nhl_schedule_master.parquet','https://raw.githubusercontent.com/sportsdataverse/fastRhockey-data/main/nhl_schedule_master.parquet',None),

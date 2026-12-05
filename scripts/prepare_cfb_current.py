@@ -54,6 +54,7 @@ def prepare(source,output):
     for row in upcoming.to_dict('records'):
         e={'event_id':'CFB:'+str(row['game_id']),'home_team':row['home_team'],'away_team':row['away_team'],'start_time_utc':row['kick'].isoformat(),
             'slate_date':row['kick'].astimezone(ZoneInfo('America/Los_Angeles')).date().isoformat(),'season':int(row['season']),'week':int(row['week']),
+            'home_id':str(row['home_id']),'away_id':str(row['away_id']),
             'division_scope':'FBS_VS_FBS','neutral_site':bool(row['neutral_site']),'conference_game':bool(row['conference_game'])}
         # Validate the portable state against the untouched original transform.
         test=dict(row,home_points=0,away_points=0);probe=C.build_state(pd.concat([allgames,pd.DataFrame([test])],ignore_index=True),**params).iloc[-1]

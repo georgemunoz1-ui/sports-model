@@ -66,6 +66,47 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(result["contracts"][0]["grade"], "push")
         self.assertIsNone(result["contracts"][0]["decisive_brier"])
         self.assertEqual(len(result["point_errors"]), 2)
+        self.assertEqual(result["contracts"][0]["direction_status"], "TIE_NO_DIRECTION")
+        self.assertAlmostEqual(result["contracts"][0]["half_classsum_brier"], 0.27)
+        self.assertEqual(result["contracts"][0]["final_status"], "UNSPECIFIED_LEGACY")
+        margin = next(p for p in result["point_errors"] if p["product"] == "margin")
+        self.assertAlmostEqual(margin["crps"], 0.54)
+        self.assertAlmostEqual(margin["pit_lower"], 0.3)
+        self.assertAlmostEqual(margin["pit_upper"], 0.7)
+        self.assertEqual((margin["interval90_lower"], margin["interval90_upper"]), (-2, 4))
+        self.assertTrue(margin["interval90_hit"])
+        at_tip = grade(board, dict(league="CBB", results=[dict(f, observed=self.start)]))
+        self.assertFalse(at_tip["contracts"])
+        self.assertFalse(at_tip["point_errors"])
+
+    def test_provisional_final_is_visible_only_in_exclusions(self):
+        board = build(self.card, context=self.ctx)
+        f = dict(
+            event_id="CBB:1", settlement=self.law, status="FINAL",
+            home="H", away="A", start=self.start, observed="2099-12-01T18:00:00Z",
+            home_score=78, away_score=70, source_sha256="b" * 64,
+            final_status="FINAL_PROVISIONAL_COMMUNITY",
+        )
+
+        def settle(*results):
+            return grade(board, dict(league="CBB", results=results))
+
+        excluded = settle(f)
+        self.assertFalse(excluded["contracts"] or excluded["winner_grades"] or excluded["point_errors"])
+        self.assertEqual(len(excluded["exclusions"]), 1)
+        reason = excluded["exclusions"][0]
+        self.assertEqual(reason["reason"], "FINAL_PROVENANCE_INELIGIBLE")
+        self.assertEqual(reason["final_status"], f["final_status"])
+        official = dict(f, final_status="FINAL_PUBLIC_DIAGNOSTIC")
+        with self.assertRaisesRegex(ValueError, "DUPLICATE_RESULT"):
+            settle(f, official)
+        successor = settle(official)
+        self.assertEqual(successor["contracts"][0]["grade"], "loss")
+        self.assertEqual(successor["contracts"][0]["direction_status"], "TIE_NO_DIRECTION")
+        for row in [*successor["contracts"], *successor["winner_grades"], *successor["point_errors"]]:
+            self.assertEqual(row["final_status"], official["final_status"])
+            self.assertEqual(row["result_observed"], official["observed"])
+            self.assertNotEqual(reason["result_receipt_sha256"], row["result_receipt_sha256"])
 
     def test_late_quote_does_not_change_forecast(self):
         self.quote["retrieved"] = "2026-12-01T14:01:00Z"

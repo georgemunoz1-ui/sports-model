@@ -75,18 +75,30 @@ def governing_time(news_record):
     return _utc(news_record["publication_time"])
 
 
+def _event_market(records, market_type, outcome, event_id):
+    rows = [r for r in records if r["market_type"] == market_type and r["outcome"] == outcome
+            and (event_id is None or r["event_id"] == str(event_id))]
+    if len({(r["league"], r["event_id"], _utc(r["start_time_utc"])) for r in rows}) > 1:
+        raise ValueError("AMBIGUOUS_EVENT_OR_START")
+    return rows
+
+
 def entry_executable(records, signal_time, sportsbook, market_type, outcome,
-                     latency_seconds=EXECUTION_LATENCY_SECONDS):
+                     latency_seconds=EXECUTION_LATENCY_SECONDS, *, event_id=None):
     """Execution-realistic entry (Addendum 4 #6): the FIRST executable quote at or after
     signal_time + latency — not the last quote before. None = bet unavailable/skip; choosing the
     best book after seeing the outcome is forbidden, so the book is a parameter, not an argmax."""
+    if latency_seconds < 0:
+        raise ValueError("NEGATIVE_EXECUTION_LATENCY")
     t0 = _utc(signal_time) + dt.timedelta(seconds=latency_seconds)
-    cand = [r for r in records
-            if r["sportsbook"] == sportsbook and r["market_type"] == market_type
-            and r["outcome"] == outcome and _utc(r["snapshot_time_utc"]) >= t0]
+    cand = [r for r in _event_market(records, market_type, outcome, event_id)
+            if r["sportsbook"] == sportsbook and r["line_kind"] != "CLOSING"
+            and t0 <= _utc(r["snapshot_time_utc"])
+            and r.get("timestamp_captured")
+            and market_history.available_at(r) < _utc(r["start_time_utc"])]
     if not cand:
         return None
-    return min(cand, key=lambda r: _utc(r["snapshot_time_utc"]))
+    return min(cand, key=market_history.available_at)
 
 
 def rolling_feature_lint(source_text):
@@ -185,30 +197,34 @@ class PointInTimeStore:
         return list(self._records)
 
 
-def entry_line(records, decision_time, sportsbook, market_type, outcome):
+def entry_line(records, decision_time, sportsbook, market_type, outcome, *, event_id=None):
     """ENTRY = last price at or before decision_time for this book/market/outcome.
 
     Returns the record, or None when no such price exists (the bet is UNAVAILABLE and must be
     skipped — rule 4 forbids backfilling from later snapshots, so None is the honest answer)."""
     cutoff = _utc(decision_time)
-    cand = [r for r in records
-            if r["sportsbook"] == sportsbook and r["market_type"] == market_type
-            and r["outcome"] == outcome and _utc(r["snapshot_time_utc"]) <= cutoff]
+    cand = [r for r in _event_market(records, market_type, outcome, event_id)
+            if r["sportsbook"] == sportsbook and r["line_kind"] != "CLOSING"
+            and r.get("timestamp_captured")
+            and market_history.available_at(r) <= cutoff < _utc(r["start_time_utc"])]
     if not cand:
         return None
     return max(cand, key=lambda r: _utc(r["snapshot_time_utc"]))
 
 
-def closing_line(records, event_start_time, market_type, outcome,
-                 window_minutes=CLOSE_WINDOW_MINUTES, book_priority=CLOSING_BOOK_PRIORITY):
-    """CLOSING = last valid price inside the market-close window before event start.
-
-    Book: Circa by default, Pinnacle fallback, then any book present in the window (documented
-    as a degradation, not silently sharpened). Returns (record, book_note) or (None, note)."""
+def _closing_candidates(records, event_start_time, market_type, outcome, window_minutes, event_id):
     start = _utc(event_start_time)
     lo = start - dt.timedelta(minutes=window_minutes)
-    cand = [r for r in records if r["market_type"] == market_type and r["outcome"] == outcome
-            and lo <= _utc(r["snapshot_time_utc"]) <= start]
+    return [r for r in _event_market(records, market_type, outcome, event_id)
+            if _utc(r["start_time_utc"]) == start and lo <= _utc(r["snapshot_time_utc"]) < start
+            and r.get("timestamp_captured") and market_history.available_at(r) < start]
+
+
+def closing_line(records, event_start_time, market_type, outcome,
+                 window_minutes=CLOSE_WINDOW_MINUTES, book_priority=CLOSING_BOOK_PRIORITY,
+                 *, event_id=None):
+    """Last observable pre-start quote in the window, with the configured book priority."""
+    cand = _closing_candidates(records, event_start_time, market_type, outcome, window_minutes, event_id)
     if not cand:
         return None, "no price inside the close window — closing benchmark unavailable"
     for book in book_priority:
@@ -220,36 +236,50 @@ def closing_line(records, event_start_time, market_type, outcome,
 
 
 def consensus_close(records, event_start_time, market_type, outcome,
-                    window_minutes=CLOSE_WINDOW_MINUTES):
-    """Median of books observable AT the closing cutoff — never the day's full history (rule 5)."""
-    start = _utc(event_start_time)
-    lo = start - dt.timedelta(minutes=window_minutes)
+                    window_minutes=CLOSE_WINDOW_MINUTES, *, event_id=None):
+    """Per-book latest pre-start snapshot. A window benchmark alone cannot authenticate a close."""
     per_book = {}
-    for r in records:
-        if r["market_type"] == market_type and r["outcome"] == outcome:
-            t = _utc(r["snapshot_time_utc"])
-            if lo <= t <= start:
-                cur = per_book.get(r["sportsbook"])
-                if cur is None or t > _utc(cur["snapshot_time_utc"]):
-                    per_book[r["sportsbook"]] = r
+    for r in _closing_candidates(records, event_start_time, market_type, outcome, window_minutes, event_id):
+        cur = per_book.get(r["sportsbook"])
+        if cur is None or _utc(r["snapshot_time_utc"]) > _utc(cur["snapshot_time_utc"]):
+            per_book[r["sportsbook"]] = r
     if not per_book:
         return None
+    points = [r["point"] for r in per_book.values()]
+    consensus_price = None
+    if min(points) == max(points):
+        decimal = statistics.median(1 / implied_prob(r["american_price"]) for r in per_book.values())
+        consensus_price = round(100 * (decimal - 1) if decimal >= 2 else -100 / (decimal - 1), 6)
     return {"books": sorted(per_book), "n_books": len(per_book),
-            "consensus_point": statistics.median(r["point"] for r in per_book.values()),
-            "consensus_price": statistics.median(float(r["american_price"])
-                                                 for r in per_book.values())}
+            "benchmark_type": "OBSERVED_PRESTART_WINDOW",
+            "point_range": [min(points), max(points)],
+            "consensus_point": statistics.median(points), "consensus_price": consensus_price}
 
 
 def clv(entry, closing):
     """CLV, computed POST-WAGER only (rule 9). entry/closing are records with point/american_price.
-    spread markets: closing_spread - entry_spread. price: closing_implied - entry_implied.
+    Spread movement is closing minus entry. Price movement requires identical points.
     Entry and closing stay SEPARATE column families — this function joins them only to subtract."""
+    if _utc(entry["start_time_utc"]) != _utc(closing["start_time_utc"]):
+        raise ValueError("CLV contract mismatch on start_time_utc")
+    for field in ("league", "event_id", "market_type", "outcome"):
+        if entry[field] != closing[field]:
+            raise ValueError(f"CLV contract mismatch on {field}")
+    entry_seen, close_seen = (market_history.available_at(record) for record in (entry, closing))
+    start = _utc(entry["start_time_utc"])
+    if (entry_seen is None or close_seen is None or not entry_seen <= close_seen < start
+            or _utc(entry["snapshot_time_utc"]) > _utc(closing["snapshot_time_utc"])):
+        raise ValueError("CLV requires ordered prestart snapshots and capture clocks")
+    same_line = entry["point"] == closing["point"]
     return {"entry_point": entry["point"], "closing_point": closing["point"],
             "entry_price": entry["american_price"], "closing_price": closing["american_price"],
             "entry_timestamp": entry["snapshot_time_utc"],
             "closing_timestamp": closing["snapshot_time_utc"],
             "clv_spread": closing["point"] - entry["point"],
-            "clv_implied": implied_prob(closing["american_price"]) - implied_prob(entry["american_price"])}
+            "entry_captured_at": entry.get("timestamp_captured"),
+            "closing_captured_at": closing.get("timestamp_captured"),
+            "clv_implied": (implied_prob(closing["american_price"]) - implied_prob(entry["american_price"])
+                            if same_line else None)}
 
 
 def validate_causal(event):
@@ -300,7 +330,8 @@ def selftest():
     base = dict(event_id="E1", league="mlb", start_time_utc="2026-08-28T23:10:00Z",
                 home_team="New York Mets", away_team="Houston Astros", market_type="spread",
                 outcome="Houston Astros -1.5", source="moneyline_api")
-    mk = lambda **kw: market_history.make_history_record(**{**base, **kw})
+    def mk(**kw):
+        return market_history.make_history_record(**base, **kw, timestamp_captured=kw["snapshot_time_utc"])
     recs = [mk(sportsbook="circa", point=-1.5, american_price=-110,
                snapshot_time_utc="2026-08-28T18:00:00Z", line_kind="OPENING"),
             mk(sportsbook="circa", point=-2.0, american_price=-110,
@@ -332,7 +363,7 @@ def selftest():
     if cc["n_books"] != 2 or cc["consensus_point"] != -2.5:
         f.append(f"consensus close wrong: {cc}")
     v = clv(ent, clo)
-    if v["clv_spread"] != -0.5 or round(v["clv_implied"], 4) != round(implied_prob(-115) - implied_prob(-110), 4):
+    if v["clv_spread"] != -0.5 or v["clv_implied"] is not None:
         f.append(f"clv wrong: {v}")
     # audit checklist
     probs = validate_causal({"decision_time": "2026-08-28T21:00:00Z",

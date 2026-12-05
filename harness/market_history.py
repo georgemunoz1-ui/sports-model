@@ -61,6 +61,7 @@ MISSING_FIELD = "MISSING_IDENTITY_FIELD"
 BAD_KIND = "UNKNOWN_LINE_KIND"
 TEMPORAL_VIOLATION = "POST_CUTOFF_LINE_READ"
 CLOSING_IN_PREGAME = "CLOSING_LINE_IN_PREGAME_PATH"
+UNKNOWN_CAPTURE = "MISSING_CAPTURE_CLOCK"
 
 
 class TemporalFirewallError(RuntimeError):
@@ -95,7 +96,7 @@ def make_history_record(event_id, league, start_time_utc, home_team, away_team, 
            "market_type": market_type, "outcome": outcome, "point": float(point),
            "american_price": american_price, "snapshot_time_utc": snapshot_time_utc,
            "source": source, "line_kind": line_kind,
-           "timestamp_captured": timestamp_captured or snapshot_time_utc,
+           "timestamp_captured": timestamp_captured,
            "grade": grade or SOURCE_GRADES.get(source, market_capture.GRADE_UNCONFIRMED),
            "information_class": market_capture.INFORMATION_CLASS}
     problems = validate_history_record(rec)
@@ -116,11 +117,18 @@ def movement(records, event_id, market_type):
     return sorted(rows, key=lambda r: (_utc(r["snapshot_time_utc"]), r["sportsbook"]))
 
 
+def available_at(record):
+    """Earliest instant when both the quote and its local capture could be known."""
+    snapshot = _utc(record["snapshot_time_utc"])
+    captured = record.get("timestamp_captured")
+    return max(snapshot, _utc(captured)) if captured else None
+
+
 def pregame_read(records, cutoff_utc, event_id=None, market_type=None):
     """THE TEMPORAL FIREWALL. What a pregame forecast path may read, and nothing else.
 
     Raises TemporalFirewallError when the candidate set contains:
-      - any record whose snapshot_time_utc is at/after the model's information cutoff, or
+      - an unavailable capture clock or a quote observable only at/after cutoff or start, or
       - any CLOSING record (a pregame path never sees the close, even an early-stamped one:
         the kind is the boundary, not the clock).
     Refusals are returned in the error's .refused so the audit shows exactly what was withheld.
@@ -135,10 +143,13 @@ def pregame_read(records, cutoff_utc, event_id=None, market_type=None):
             refused.append({"code": CLOSING_IN_PREGAME, "record": r,
                             "detail": "a pregame path never reads a closing line; the kind is "
                                       "the boundary, not the timestamp"})
-        elif _utc(r["snapshot_time_utc"]) >= cutoff:
+        elif not r.get("timestamp_captured"):
+            refused.append({"code": UNKNOWN_CAPTURE, "record": r,
+                            "detail": "local capture time unavailable"})
+        elif available_at(r) >= min(cutoff, _utc(r["start_time_utc"])):
             refused.append({"code": TEMPORAL_VIOLATION, "record": r,
                             "cutoff_utc": cutoff.isoformat(),
-                            "detail": "snapshot at/after the model information cutoff — "
+                            "detail": "quote available at/after cutoff or event start — "
                                       "look-ahead bias if consumed"})
     if refused:
         err = TemporalFirewallError(
@@ -157,7 +168,7 @@ def selftest():
                 market_type="spread", outcome="Houston Astros -1.5", point=-1.5,
                 american_price=-110, source="moneyline_api")
     opener = make_history_record(**base, snapshot_time_utc="2026-08-26T12:00:00Z",
-                                 line_kind="OPENING")
+                                 timestamp_captured="2026-08-26T12:00:00Z", line_kind="OPENING")
     closer = make_history_record(**dict(base, point=-2.5, american_price=-115),
                                  snapshot_time_utc="2026-08-28T23:05:00Z", line_kind="CLOSING")
     if validate_history_record(opener):

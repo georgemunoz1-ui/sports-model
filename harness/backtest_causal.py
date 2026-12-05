@@ -40,6 +40,7 @@ import sys
 
 sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 import market_history
+from market_history import quote_time
 
 UTC = dt.timezone.utc
 
@@ -77,8 +78,9 @@ def governing_time(news_record):
 
 def _event_market(records, market_type, outcome, event_id):
     rows = [r for r in records if r["market_type"] == market_type and r["outcome"] == outcome
-            and (event_id is None or r["event_id"] == str(event_id))]
-    if len({(r["league"], r["event_id"], _utc(r["start_time_utc"])) for r in rows}) > 1:
+            and (event_id is None or r["event_id"] == str(event_id))
+            and not market_history.invalid_clock_fields(r)]
+    if len({(r["league"], r["event_id"], quote_time(r["start_time_utc"])) for r in rows}) > 1:
         raise ValueError("AMBIGUOUS_EVENT_OR_START")
     return rows
 
@@ -90,12 +92,12 @@ def entry_executable(records, signal_time, sportsbook, market_type, outcome,
     best book after seeing the outcome is forbidden, so the book is a parameter, not an argmax."""
     if latency_seconds < 0:
         raise ValueError("NEGATIVE_EXECUTION_LATENCY")
-    t0 = _utc(signal_time) + dt.timedelta(seconds=latency_seconds)
+    t0 = quote_time(signal_time) + dt.timedelta(seconds=latency_seconds)
     cand = [r for r in _event_market(records, market_type, outcome, event_id)
             if r["sportsbook"] == sportsbook and r["line_kind"] != "CLOSING"
-            and t0 <= _utc(r["snapshot_time_utc"])
+            and t0 <= quote_time(r["snapshot_time_utc"])
             and r.get("timestamp_captured")
-            and market_history.available_at(r) < _utc(r["start_time_utc"])]
+            and market_history.available_at(r) < quote_time(r["start_time_utc"])]
     if not cand:
         return None
     return min(cand, key=market_history.available_at)
@@ -202,21 +204,21 @@ def entry_line(records, decision_time, sportsbook, market_type, outcome, *, even
 
     Returns the record, or None when no such price exists (the bet is UNAVAILABLE and must be
     skipped — rule 4 forbids backfilling from later snapshots, so None is the honest answer)."""
-    cutoff = _utc(decision_time)
+    cutoff = quote_time(decision_time)
     cand = [r for r in _event_market(records, market_type, outcome, event_id)
             if r["sportsbook"] == sportsbook and r["line_kind"] != "CLOSING"
             and r.get("timestamp_captured")
-            and market_history.available_at(r) <= cutoff < _utc(r["start_time_utc"])]
+            and market_history.available_at(r) <= cutoff < quote_time(r["start_time_utc"])]
     if not cand:
         return None
-    return max(cand, key=lambda r: _utc(r["snapshot_time_utc"]))
+    return max(cand, key=lambda r: quote_time(r["snapshot_time_utc"]))
 
 
 def _closing_candidates(records, event_start_time, market_type, outcome, window_minutes, event_id):
-    start = _utc(event_start_time)
+    start = quote_time(event_start_time)
     lo = start - dt.timedelta(minutes=window_minutes)
     return [r for r in _event_market(records, market_type, outcome, event_id)
-            if _utc(r["start_time_utc"]) == start and lo <= _utc(r["snapshot_time_utc"]) < start
+            if quote_time(r["start_time_utc"]) == start and lo <= quote_time(r["snapshot_time_utc"]) < start
             and r.get("timestamp_captured") and market_history.available_at(r) < start]
 
 
@@ -230,8 +232,8 @@ def closing_line(records, event_start_time, market_type, outcome,
     for book in book_priority:
         own = [r for r in cand if r["sportsbook"] == book]
         if own:
-            return max(own, key=lambda r: _utc(r["snapshot_time_utc"])), f"closing book: {book}"
-    rec = max(cand, key=lambda r: _utc(r["snapshot_time_utc"]))
+            return max(own, key=lambda r: quote_time(r["snapshot_time_utc"])), f"closing book: {book}"
+    rec = max(cand, key=lambda r: quote_time(r["snapshot_time_utc"]))
     return rec, f"closing book DEGRADED to {rec['sportsbook']} (neither circa nor pinnacle in window)"
 
 
@@ -241,7 +243,7 @@ def consensus_close(records, event_start_time, market_type, outcome,
     per_book = {}
     for r in _closing_candidates(records, event_start_time, market_type, outcome, window_minutes, event_id):
         cur = per_book.get(r["sportsbook"])
-        if cur is None or _utc(r["snapshot_time_utc"]) > _utc(cur["snapshot_time_utc"]):
+        if cur is None or quote_time(r["snapshot_time_utc"]) > quote_time(cur["snapshot_time_utc"]):
             per_book[r["sportsbook"]] = r
     if not per_book:
         return None
@@ -260,15 +262,15 @@ def clv(entry, closing):
     """CLV, computed POST-WAGER only (rule 9). entry/closing are records with point/american_price.
     Spread movement is closing minus entry. Price movement requires identical points.
     Entry and closing stay SEPARATE column families — this function joins them only to subtract."""
-    if _utc(entry["start_time_utc"]) != _utc(closing["start_time_utc"]):
+    if quote_time(entry["start_time_utc"]) != quote_time(closing["start_time_utc"]):
         raise ValueError("CLV contract mismatch on start_time_utc")
     for field in ("league", "event_id", "market_type", "outcome"):
         if entry[field] != closing[field]:
             raise ValueError(f"CLV contract mismatch on {field}")
     entry_seen, close_seen = (market_history.available_at(record) for record in (entry, closing))
-    start = _utc(entry["start_time_utc"])
+    start = quote_time(entry["start_time_utc"])
     if (entry_seen is None or close_seen is None or not entry_seen <= close_seen < start
-            or _utc(entry["snapshot_time_utc"]) > _utc(closing["snapshot_time_utc"])):
+            or quote_time(entry["snapshot_time_utc"]) > quote_time(closing["snapshot_time_utc"])):
         raise ValueError("CLV requires ordered prestart snapshots and capture clocks")
     same_line = entry["point"] == closing["point"]
     return {"entry_point": entry["point"], "closing_point": closing["point"],
@@ -286,16 +288,16 @@ def validate_causal(event):
     """The audit checklist as assertions (rules 1-3, 6). event: dict with the TIMELINE_FIELDS
     plus feature_available_time(s), entry_odds_time, closing_odds_time. Returns problems."""
     problems = []
-    dec = _utc(event["decision_time"])
+    dec = quote_time(event["decision_time"])
     for ft in event.get("feature_available_times") or [event.get("feature_available_time")]:
-        if ft and _utc(ft) > dec:
+        if ft and quote_time(ft) > dec:
             problems.append({"code": "FEATURE_AFTER_DECISION", "feature_available_time": ft,
                              "decision_time": event["decision_time"]})
     ent = event.get("entry_odds_time")
-    if ent and _utc(ent) > dec:
+    if ent and quote_time(ent) > dec:
         problems.append({"code": "ENTRY_AFTER_DECISION", "entry_odds_time": ent})
     clo = event.get("closing_odds_time")
-    if ent and clo and _utc(clo) < _utc(ent):
+    if ent and clo and quote_time(clo) < quote_time(ent):
         problems.append({"code": "CLOSING_BEFORE_ENTRY", "entry_odds_time": ent,
                          "closing_odds_time": clo})
     if event.get("implied_prob_source") not in (None, "entry"):

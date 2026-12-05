@@ -62,14 +62,19 @@ def parse_moneyline_payload(payload, event_id, timestamp_captured,
             skipped.append({"snapshot": snap, "reason": f"unmapped role {snap.get('role')!r}; "
                                                        "skipped, not guessed into a line_kind"})
             continue
-        records.append(market_history.make_history_record(
-            event_id=ev.get("id", event_id), league=ev.get("league"),
-            start_time_utc=ev.get("starts_at"), home_team=ev.get("home"),
-            away_team=ev.get("away"), sportsbook=str(snap.get("sportsbook", "")).lower(),
-            market_type=snap.get("market"), outcome=snap.get("outcome"),
-            point=snap.get("point"), american_price=snap.get("american_price"),
-            snapshot_time_utc=snap.get("snapshot_time"), source="moneyline_api",
-            line_kind=kind, timestamp_captured=timestamp_captured))
+        try:
+            record = market_history.make_history_record(
+                event_id=ev.get("id", event_id), league=ev.get("league"),
+                start_time_utc=ev.get("starts_at"), home_team=ev.get("home"),
+                away_team=ev.get("away"), sportsbook=str(snap.get("sportsbook", "")).lower(),
+                market_type=snap.get("market"), outcome=snap.get("outcome"),
+                point=snap.get("point"), american_price=snap.get("american_price"),
+                snapshot_time_utc=snap.get("snapshot_time"), source="moneyline_api",
+                line_kind=kind, timestamp_captured=timestamp_captured)
+        except (TypeError, ValueError) as exc:
+            skipped.append({"snapshot": snap, "reason": str(exc)})
+            continue
+        records.append(record)
     return records, skipped
 
 

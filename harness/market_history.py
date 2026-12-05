@@ -62,15 +62,32 @@ BAD_KIND = "UNKNOWN_LINE_KIND"
 TEMPORAL_VIOLATION = "POST_CUTOFF_LINE_READ"
 CLOSING_IN_PREGAME = "CLOSING_LINE_IN_PREGAME_PATH"
 UNKNOWN_CAPTURE = "MISSING_CAPTURE_CLOCK"
+INVALID_CLOCK = "INVALID_QUOTE_CLOCK"
 
 
 class TemporalFirewallError(RuntimeError):
     """A forecast path asked for a line it must not see. Raised, never filtered away quietly."""
 
 
-def _utc(value):
-    p = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    return p if p.tzinfo else p.replace(tzinfo=UTC)
+def quote_time(value):
+    """Parse a historical market clock as an instant with a known UTC offset."""
+    parsed = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    if parsed.utcoffset() is None:
+        raise ValueError("Historical market clocks require an explicit UTC offset")
+    return parsed.astimezone(UTC)
+
+
+def invalid_clock_fields(record):
+    invalid = []
+    for field in ("start_time_utc", "snapshot_time_utc", "timestamp_captured"):
+        value = record.get(field)
+        if field == "timestamp_captured" and value in (None, ""):
+            continue  # Historical records may have no capture receipt.
+        try:
+            quote_time(value)
+        except (ValueError, OverflowError):
+            invalid.append(field)
+    return invalid
 
 
 def validate_history_record(rec):
@@ -78,6 +95,9 @@ def validate_history_record(rec):
     for f in HISTORY_FIELDS:
         if rec.get(f) in (None, "", "TBD"):
             problems.append({"code": MISSING_FIELD, "field": f})
+    for field in invalid_clock_fields(rec):
+        if rec.get(field) not in (None, "", "TBD") or field == "timestamp_captured":
+            problems.append({"code": INVALID_CLOCK, "field": field})
     if rec.get("line_kind") not in LINE_KINDS:
         problems.append({"code": BAD_KIND, "line_kind": rec.get("line_kind"),
                          "valid": list(LINE_KINDS)})
@@ -114,14 +134,14 @@ def movement(records, event_id, market_type):
     """
     rows = [r for r in records
             if r["event_id"] == str(event_id) and r["market_type"] == market_type]
-    return sorted(rows, key=lambda r: (_utc(r["snapshot_time_utc"]), r["sportsbook"]))
+    return sorted(rows, key=lambda r: (quote_time(r["snapshot_time_utc"]), r["sportsbook"]))
 
 
 def available_at(record):
     """Earliest instant when both the quote and its local capture could be known."""
-    snapshot = _utc(record["snapshot_time_utc"])
+    snapshot = quote_time(record["snapshot_time_utc"])
     captured = record.get("timestamp_captured")
-    return max(snapshot, _utc(captured)) if captured else None
+    return max(snapshot, quote_time(captured)) if captured else None
 
 
 def pregame_read(records, cutoff_utc, event_id=None, market_type=None):
@@ -133,7 +153,7 @@ def pregame_read(records, cutoff_utc, event_id=None, market_type=None):
         the kind is the boundary, not the clock).
     Refusals are returned in the error's .refused so the audit shows exactly what was withheld.
     """
-    cutoff = _utc(cutoff_utc)
+    cutoff = quote_time(cutoff_utc)
     cand = [r for r in records
             if (event_id is None or r["event_id"] == str(event_id))
             and (market_type is None or r["market_type"] == market_type)]
@@ -143,10 +163,13 @@ def pregame_read(records, cutoff_utc, event_id=None, market_type=None):
             refused.append({"code": CLOSING_IN_PREGAME, "record": r,
                             "detail": "a pregame path never reads a closing line; the kind is "
                                       "the boundary, not the timestamp"})
+        elif bad_clocks := invalid_clock_fields(r):
+            refused.append({"code": INVALID_CLOCK, "fields": bad_clocks, "record": r,
+                            "detail": "each supplied market clock must identify a UTC instant"})
         elif not r.get("timestamp_captured"):
             refused.append({"code": UNKNOWN_CAPTURE, "record": r,
                             "detail": "local capture time unavailable"})
-        elif available_at(r) >= min(cutoff, _utc(r["start_time_utc"])):
+        elif available_at(r) >= min(cutoff, quote_time(r["start_time_utc"])):
             refused.append({"code": TEMPORAL_VIOLATION, "record": r,
                             "cutoff_utc": cutoff.isoformat(),
                             "detail": "quote available at/after cutoff or event start — "

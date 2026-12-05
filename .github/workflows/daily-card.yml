@@ -1,4 +1,5 @@
 name: Daily Card Generation
+run-name: ${{ github.event_name == 'pull_request' && 'Daily card PR checks' || format('Daily card {0}', inputs.date || 'scheduled') }}
 
 on:
   # Fixed UTC: 04:17 PST / 05:17 PDT, ahead of 08:00 Pacific delivery.
@@ -15,6 +16,15 @@ on:
     paths:
       - '.github/workflows/daily-card.yml'
       - 'scripts/daily_card_workflow.py'
+      - 'scripts/daily_card_claim.py'
+      - 'scripts/readback_lock_artifact.py'
+      - 'tests/test_readback_lock_artifact.py'
+      - '.github/workflows/daily-card-recovery.yml'
+      - 'scripts/daily_card_recovery.py'
+      - 'scripts/daily_card_handoff.py'
+      - 'tests/test_daily_card_recovery.py'
+      - 'tests/test_daily_card_handoff.py'
+      - 'tests/test_daily_card_claim.py'
       - 'pipelines/cards/forecast_review.py'
       - 'pipelines/cards/live_forecast.py'
       - 'pipelines/cards/cbb_pace_scoring.py'
@@ -44,6 +54,9 @@ permissions:
 
 jobs:
   checks:
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -88,6 +101,7 @@ jobs:
           python -m py_compile scripts/daily_card_workflow.py
           python -m unittest discover -s tests -p test_forecast_review.py -v
           python -m unittest discover -s tests -p 'test_daily_card_workflow.py' -v
+          python -m pytest -q tests/test_daily_card_claim.py tests/test_daily_card_recovery.py tests/test_daily_card_handoff.py tests/test_readback_lock_artifact.py
           python -m unittest discover -s tests -p 'test_daily_cfb_scope.py' -v
           python -m unittest discover -s tests -p 'test_daily_nfl_recovery.py' -v
           python -m unittest discover -s tests -p 'test_register_daily_card.py' -v
@@ -135,6 +149,7 @@ jobs:
           d.verify_nhl_transport(root)
           PY
       - name: Upload verified regression fixture with preserved native lock
+        id: upload_lock_fixture
         uses: actions/upload-artifact@v4
         with:
           name: contract-lockfile-${{ github.run_id }}-${{ github.run_attempt }}
@@ -142,31 +157,43 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
-      - name: Download regression fixture
-        uses: actions/download-artifact@v4
-        with:
-          name: contract-lockfile-${{ github.run_id }}-${{ github.run_attempt }}
-          path: artifact-contract-readback
-      - name: Verify downloaded fixture and nested native manifest
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          from scripts import daily_card_workflow as d
+      - name: Read back exact regression fixture and verify archive and native locks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOCK_ARTIFACT_ID: ${{ steps.upload_lock_fixture.outputs.artifact-id }}
+          LOCK_ARCHIVE_SHA256: ${{ steps.upload_lock_fixture.outputs.artifact-digest }}
+        run: python -m scripts.readback_lock_artifact
 
-          root = Path("artifact-contract-readback")
-          d.verify_manifest(root, "stage_manifest.json")
-          d.verify_manifest(root / "history")
-          d.verify_nhl_transport(root)
-          assert (root / "history/.collector.lock").read_bytes() == b""
-          assert (root / "history/dependency.lock").read_bytes() == b"retained evidence"
-          print("LOCKFILE_ARTIFACT_ROUNDTRIP_PASS")
-          PY
+  claim:
+    if: ${{ vars.DAILY_CARD_AUTORECOVERY == 'enabled' && github.repository == 'georgemunoz1-ui/sports-model' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      is_owner: ${{ steps.owner.outputs.is_owner }}
+      date: ${{ steps.owner.outputs.date }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Claim a single native run for the Pacific slate
+        id: owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_DATE: ${{ inputs.date }}
+        run: python3 scripts/daily_card_claim.py
 
   validate:
     # Pull requests run offline checks only; dated review acceptance is retained
     # in its original run and request commit, with no standing push bridge.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
-    needs: checks
+    if: >-
+      ${{ always() && !cancelled() && needs.checks.result == 'success' &&
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') &&
+      (github.ref != 'refs/heads/main' || vars.DAILY_CARD_AUTORECOVERY != 'enabled' || (needs.claim.result == 'success' && needs.claim.outputs.is_owner == 'true')) }}
+    needs: [checks, claim]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -181,7 +208,7 @@ jobs:
           python-version: '3.12'
       - id: date
         env:
-          REQUESTED_DATE: ${{ inputs.date }}
+          REQUESTED_DATE: ${{ needs.claim.outputs.date || inputs.date }}
         run: python scripts/daily_card_workflow.py validate
 
   operational:

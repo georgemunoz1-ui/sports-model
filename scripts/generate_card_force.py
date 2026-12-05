@@ -505,20 +505,25 @@ def render_md(card, disclosures=None):
         lines.append('')
 
     lines.extend([
-        "| Game | Tier | Dose | Winner | Analytic P | Stochastic Sim P | Gap | Divergence | Margin | Total | Grade | Warnings |",
-        "|---|---|---:|---|---:|---:|---:|---|---:|---:|---|---|",
+        "Primary P is the producer's reported probability for the listed winner. "
+        "The analytic and Monte Carlo columns document its estimators. "
+        "Monte Carlo-only models use the simulation as their primary estimate. "
+        "Count each event once when evaluating accuracy.",
+        "",
+        "| Game | Tier | Dose | Winner | Primary P | Analytic P | Stochastic Sim P | Gap | Divergence | Margin | Total | Grade | Warnings |",
+        "|---|---|---:|---|---:|---:|---:|---:|---|---:|---:|---|---|",
     ])
     for row in card["forecasts"]:
         game = f"{row.get('away_team')} @ {row.get('home_team')}"
         if row.get("forecast_status") != "FORECAST_GENERATED":
-            lines.append(f"| {game} | POST_START | — | — | — | — | — | — | — | — | INELIGIBLE | post-start; no new pregame forecast |")
+            lines.append(f"| {game} | POST_START | — | — | — | — | — | — | — | — | — | INELIGIBLE | post-start; no new pregame forecast |")
             continue
         pct = lambda x: "—" if x is None else f"{100 * x:.1f}%"
         gap = "—" if row["analytic_sim_gap_pp"] is None else f"{row['analytic_sim_gap_pp']:+.2f} pp"
         grade = "AWAITING" if (row.get("grading") or {}).get("awaiting_outcome") else "INELIGIBLE"
         lines.append(
             f"| {game} | {row['forecast_tier']} | {row['dose']:.2f} | {row.get('model_winner', '—')} | "
-            f"{pct(row['analytic_p'])} | {pct(row['stochastic_sim_p'])} | "
+            f"{pct(row.get('model_p'))} | {pct(row['analytic_p'])} | {pct(row['stochastic_sim_p'])} | "
             f"{gap} | {row['analytic_sim_divergence']} | "
             f"{row.get('projected_margin', '—')} | {row.get('projected_total', '—')} | {grade} | "
             f"{', '.join(row.get('warnings', [])) or 'None'} |"
@@ -587,6 +592,7 @@ def main():
         "analytic_p_home", "stochastic_sim_p_home", "grading_eligible",
         "base_home_probability", "qb_home_probability", "base_qb_gap_pp",
         "base_qb_pick_flip", "base_qb_comparison_status",
+        "model_p", "probability_estimator",
     ]
     with (output / "diagnostic_card.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")

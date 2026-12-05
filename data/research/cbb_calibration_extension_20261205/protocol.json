@@ -1,0 +1,50 @@
+{
+  "schema": "sports.cbb_extended_calibration_protocol.v1",
+  "frozen_at_utc": "2026-12-05T08:10:58.698089+00:00",
+  "league": "CBB",
+  "timezone": "America/Los_Angeles",
+  "first_slate": "2026-12-19",
+  "last_slate": "2027-01-29",
+  "decision": "HOLD",
+  "action_authority": false,
+  "registered_wagering_forecasts": false,
+  "population": "All scheduled men’s Division I versus Division I games on the declared Pacific dates. Count schedule, eligibility, verified pregame PMF, paired quotes, reconciled final and decisive grade separately. Include all eligible failures in coverage.",
+  "eligibility": "Retain the original timestamped pregame research panel, model identity and score-law hashes. Exclude overlapping training events, unsigned or post-start panel changes, ambiguous identity, unverified finals and settlement conflicts. Review date or later retrieval of prices never changes the pregame clock.",
+  "ats": {
+    "artifact": "frozen_ats_calibrator.json",
+    "file_sha256": "4280a13988e01d2d42b635148662e1049f62c5d53ecd8a29f7a24c8aa51c59da",
+    "procedure_sha256": "e91297e471ea4777a539c0f12b20c6c4e7cf044b1d1d675c64f542bb9363bc91",
+    "baseline": "Frozen raw signed home-minus-away margin PMF at the closing line",
+    "challenger": "Earlier fit of one monotone temperature slope, fixed at 0.25. Evaluate unconditional win, push and loss. Score decisive home probability conditional on no push for comparisons against 0.50 and paired book prices."
+  },
+  "totals": {
+    "baseline": "Frozen market-blind native full-game CBB total PMF",
+    "challenger": "One integer translation applied equally to all support points. Fit once by minimizing CRPS, using equal event weight and the 66 completed November 23, December 3 and December 4 development games. Preserve mass and interval width. Freeze the fitted artifact before prospective panel use; no refit within the window.",
+    "primary_population": "All panel games with a verified final and both pregame laws, regardless of price coverage. Report the same score separately for exact-line multibook matches.",
+    "metrics": [
+      "CRPS",
+      "mean forecast minus actual",
+      "MAE",
+      "central 50/80/90 percent coverage and width",
+      "discrete PIT"
+    ],
+    "file_sha256": "d8ac75fd7f3f42420a22f64103522dc6c63bfa5d8793576c5b1d992d438cf21f"
+  },
+  "close_benchmark": {
+    "scope": "Provider-designated closing spread or total for a full game including overtime, with both sides from the same operator, event, line and published closing snapshot. Keep source bytes and retrieval clock.",
+    "probability": "Normalize the two implied probabilities within each book, then take the median over distinct books at the same numeric line. Interpret as conditional on decisive settlement.",
+    "selection": "Require at least two approved independent book brands at the same point. If multiple exact points qualify, use the one with most matched books, then the smallest signed home spread or total on ties. Select before reading outcomes. One scored contract per event per market.",
+    "comparison": "A single-book retrospective estimate is reported separately. Market movement and closing prices are evaluation data. Price coverage cannot select model inputs."
+  },
+  "inference": {
+    "timing": "One analysis per cohort, after six complete Pacific weeks. Report acquisition counts during collection. Withhold slope and reliability bins until the fixed window has elapsed, all slate receipts are accounted for and at least 500 unique decisive games with defined conditional probabilities across at least 28 slates are available in that cohort. No refit or window extension based on results.",
+    "required_decisive_games": 500,
+    "minimum_distinct_slates": 28,
+    "primary": "Authenticated provider-designated two-book closes at the same signed line. Operator execution time, limit, fills and executable EV are separate and unverified.",
+    "secondary": "Separately evaluate the exact pregame DraftKings line archived from ESPN. Bind both prices to the same event, source and line. Never substitute these games for missing authenticated closing contracts.",
+    "uncertainty": "Using each cohort separately, report the identical raw and recalibrated probabilities, calibration slope with slate-clustered 95% interval, preferred-side bins and signed home bins, paired Brier and log loss vs neutral and its own price benchmark. A confidence bin requires at least ten observations and a slate-clustered upper 95% overconfidence bound of ten percentage points or less. Unpopulated and unassessed bins carry no claims.",
+    "missing": "Required dates without a verified daily receipt are visible and block analysis. A proven empty slate may count toward date coverage but cannot contribute a game. Count pushes separately.",
+    "release": "Research only; no automatic selection, stake or promotion."
+  },
+  "parent_protocol_sha256": "f52d6b8deb7e1051ce6434a3d39400644e30709a4c5454e277414c3fb7dc0361"
+}

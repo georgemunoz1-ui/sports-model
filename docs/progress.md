@@ -5037,6 +5037,32 @@ A separate empty-CFB helper validates the original current-run raw artifact mani
 
 Prepared reviewed main deployment: daily 12:17 UTC cron, fresh source acquisition and per-league execution, pinned NFL recovery, explicit CBB routing, independently retained health transcript with full Git history, and unchanged canonical writer invoked only on scheduled/manual default-branch runs. Canonical persistence uses ordinary Git push and independent remote byte readback; branch acceptance never registers. The one-time request trigger and PR-opening live path are removed. Final deployment-head CI and the fresh default-branch registration receipt remain required before claiming those paths exercised. Seven-day Actions retention is not verified external archive durability. Repository-wide release/qualification debt remains separate. Action OFF, NO_PICK, zero units.
 
+## 2026-12-04 — exact-line ATS and distribution calibration replay
+
+The December 4 review's 271 contract grades were checked against the recorded final scores and signed lines. The original snapshot has 31 public finals. A successor includes a community-reported score for North Dakota State at New Mexico. All 32 published decisions were PASS. The grading path now records result provenance, separately scores pushes and displays direction ties. The historical quote reader now requires an observable capture before the pregame cutoff and tip. A closing-window benchmark preserves book count and price comparability across lines.
+
+The market-blind CBB ATS challenger used 47 prior exact DraftKings lines from November 23 and December 3. On 17 December 4 games the decisive Brier score went from 0.28435 to 0.25325 and log loss from 0.76483 to 0.69961. Both exceeded the neutral benchmark. All test finals were public diagnostics. The retrospective application reproduced all 17 win/push/loss triples. The historical inputs did not establish a tradable Novig close or return.
+
+The CBB distribution challenger used 49 earlier games. Held-out total CRPS rose from 8.8280 to 9.0121 and margin CRPS from 6.0943 to 6.1012. Total coverage fell from 15/17 to 14/17. A separate reconstructed regular-season replay using 2024–25 for calibration and 2025–26 for evaluation raised total CRPS from 10.7783 to 10.7823 on 1,230 NBA games, and from 1.28625 to 1.28727 on 1,312 NHL games. Both paired weekly bootstrap intervals include zero. The external winner comparison found 22 CBB/NHL games with insufficient market-input provenance or decision-time evidence to evaluate blend weights.
+
+Reproduction files and source hashes are in [the calibration replay folder](../data/research/score_recalibration_20261204/). Run `python data/research/score_recalibration_20261204/replay_cbb.py --output-dir /tmp/dec04-cbb-replay` with a new output directory. Run `python scripts/run_total_recalibration.py --study-dir data/research/distribution_replay_20261007/nba` for the reconstructed NBA holdout and use the sibling `nhl` directory for hockey. Calibrators remain available for opt-in research. No default changes or wagering authority were earned.
+
+## 2026-12-04 Pacific — CBB closing-line review and prospective holdout
+
+The December 4 CBB ATS challenger scored 0.25325 Brier and 0.69961 log loss on 17 original lines, both above the constant 50% benchmark. Nine of 17 preferred sides covered, all at less than 60% predicted confidence. A replay at ESPN's published DraftKings closes produced 0.25339 Brier for the challenger and 0.24653 for the same-book no-vig prices. The source checks verified 17 closing spreads and 17 closing totals. Independently matched multi-book closes remain unacquired.
+
+A December 5–18 research protocol and the December 5 native pregame panel were frozen before the first tip. Independent replay verified 102 of 121 scheduled games and 10.2 million paired draws. The day grader and fixed-window evaluator report coverage separately for verified finals and same-line multi-book prices. The translated totals challenger uses a one-point downward shift fixed on 66 earlier games. The opening receipt has zero grades. See the [study files and reproduction commands](../data/research/closing_holdout_20261205/README.md). HOLD, 0 official units.
+
+### December 4 closing-price and clock follow-up
+
+The historical quote readers now require timezone-qualified source, capture, decision and start clocks. A 15:30 capture without a zone could previously pass a 19:00 UTC decision even though that wall time in Pacific was after tip. The December 4 input clocks already had offsets. All 51 original ATS probability components replayed.
+
+Two public archives supplied timestamped book prices across the 17-game holdout. BetSharp and LineSmart agreed on both prices for DraftKings and FanDuel at the exact point on 11 spreads and seven totals. The ATS challenger and the two-book no-vig consensus scored 0.25630 and 0.24551 Brier respectively on those 11 spreads. The original totals model and consensus scored 0.25616 and 0.25250 on seven totals. These are recorded pretip snapshots with retrospective retrieval. Operator close clocks and authenticated multi-book settlement remain unresolved. The December 5–18 scorer now aggregates binary closing-total scores and separate push counts alongside total-distribution CRPS. [Evidence and reproduction](../data/research/closing_holdout_20261205/README.md).
+
+## 2026-12-05 — CBB totals attribution and expanded calibration
+
+Replayed 66 development forecasts against historical finals and compared regulation scoring pace and efficiency to preceding Division I box scores. Bound 102 December 5 pretip DraftKings spreads to the existing frozen panel. Fixed a six-week calibration window with separate 500-game requirements for captured public spreads and authenticated multi-book closes. Research receipts, run commands and event-level results are in [the study](../data/research/cbb_calibration_extension_20261205/README.md). HOLD remains in force with zero official units.
+
 ## 2026-12-05 — MLB archive and score verification
 
 Reconciled the successor archive's 59 published daily files to 788 official games. The earlier candidate missed 12. Replayed the original 126 provisional score units, confirmed 123, and retained one score conflict plus two unresolved doubleheader IDs. Source hashes, per-game exceptions and reproducible commands are in [the recovery evidence](releases/2026-12-05-archive/README.md). Production release and live allocation remain blocked.

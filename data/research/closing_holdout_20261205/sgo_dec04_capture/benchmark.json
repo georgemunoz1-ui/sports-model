@@ -1,0 +1,267 @@
+{
+  "schema": "sports.sgo_closing_benchmark.v1",
+  "status": "ACQUIRE_REQUIRED",
+  "action_authority": false,
+  "used_as_model_input": false,
+  "source": "SportsGameOdds v2",
+  "provider_docs": "https://sportsgameodds.com/docs/data-types/odds",
+  "books_requested": [
+    "draftkings",
+    "fanduel",
+    "betmgm",
+    "caesars",
+    "pinnacle",
+    "circa",
+    "novig"
+  ],
+  "method": "median per-book proportional no-vig probability conditional on decisive settlement",
+  "verification_scope": "historical book close fields at event start; original observation clock unavailable",
+  "target_events": 17,
+  "target_event_markets": 34,
+  "covered_event_markets": 0,
+  "coverage": [
+    {
+      "event_id": "CBB:401911314",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401911314",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401924706",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401924706",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401920925",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401920925",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401909569",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401909569",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401909801",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401909801",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401913532",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401913532",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401919763",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401919763",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401920281",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401920281",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401920416",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401920416",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401921193",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401921193",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401924765",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401924765",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401924797",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401924797",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401924812",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401924812",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401921099",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401921099",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401925832",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401925832",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401925899",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401925899",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401917557",
+      "market": "spread",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    },
+    {
+      "event_id": "CBB:401917557",
+      "market": "total",
+      "n_close_pairs": 0,
+      "n_consensus_lines": 0,
+      "reason": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+    }
+  ],
+  "consensus": [],
+  "board_sha256": "eceaedf2f42d714fa7eedc41d6c67375fc65c95de33c6236c1c0a6c23261d6fe",
+  "source_pages": [],
+  "checked_at_utc": "2026-12-05T07:08:26.366087+00:00",
+  "acquisition_failure": "SPORTSGAMEODDS_API_KEY_UNCONFIGURED"
+}

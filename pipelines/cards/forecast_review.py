@@ -305,6 +305,12 @@ def build(card, *, context=None, phase="pregame"):
             simulation=row.get("simulation"),
             parent_row_sha256=D.digest(row),
         )
+        flags = (card.get("market_input"), row.get("market_input"),
+                 (row.get("diagnostics") or {}).get("market_input"))
+        if any(type(value) is bool for value in flags):
+            item["market_input"] = any(value is True for value in flags)
+        if row.get("cohort") or card.get("cohort"):
+            item["cohort"] = row.get("cohort") or card["cohort"]
         rows.append(item)
         if row.get("forecast_status") != "FORECAST_GENERATED":
             continue

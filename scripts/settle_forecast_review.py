@@ -1,18 +1,48 @@
 """Grade a retained research board at its original lines using supplied final-score receipts."""
 
 import argparse
+from collections import Counter
+from itertools import accumulate
 import hashlib
 import json
+import math
 from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from harness.totals_estimand import crps_discrete
 from models.common import discrete_research as D
-from scripts.rolling_external_review import scores
+from scripts.rolling_external_review import GRADEABLE_FINAL_STATUSES, scores
 
 
 from pipelines.cards.forecast_review import BINARY_SETTLEMENT
+
+
+def distribution_grade(law, actual):
+    """Distribution-only scores. PIT endpoints retain the mass at a discrete outcome."""
+    pmf = Counter()
+    for value, mass in zip(law["support"], law["masses"]):
+        pmf[value] += mass
+    support = sorted(pmf)
+    cdf = list(accumulate(pmf[v] for v in support))
+    low, high = (next(v for v, c in zip(support, cdf) if c >= q) for q in (.05, .95))
+    return dict(
+        crps=crps_discrete(pmf, actual),
+        pit_lower=min(1.0, math.fsum(p for v, p in pmf.items() if v < actual)),
+        pit_upper=min(1.0, math.fsum(p for v, p in pmf.items() if v <= actual)),
+        interval90_lower=low,
+        interval90_upper=high,
+        interval90_hit=low <= actual <= high,
+    )
+
+
+def result_provenance(final):
+    return dict(
+        final_status=final.get("final_status", "UNSPECIFIED_LEGACY"),
+        result_observed=final["observed"],
+        result_receipt_sha256=D.digest(final),
+    )
 
 
 def grade(report, finals):
@@ -23,16 +53,30 @@ def grade(report, finals):
     ):
         raise ValueError("REPORT_IDENTITY")
     observed = {}
+    exclusions = []
+    seen = set()
+    event_ids = {row["event_id"] for row in report["rows"]}
     for f in finals["results"]:
         key = f["event_id"], f["settlement"]
-        if key in observed:
+        if key in seen:
             raise ValueError("DUPLICATE_RESULT")
+        seen.add(key)
+        if "final_status" in f and f["final_status"] not in GRADEABLE_FINAL_STATUSES:
+            if f["event_id"] in event_ids:
+                exclusions.append(dict(
+                    event_id=f["event_id"],
+                    settlement=f["settlement"],
+                    reason="FINAL_PROVENANCE_INELIGIBLE",
+                    final_status=f["final_status"],
+                    source_sha256=f.get("source_sha256"),
+                    result_receipt_sha256=D.digest(f),
+                ))
+            continue
         observed[key] = f
     contracts = []
     points = []
     winners = []
     scenarios = []
-    exclusions = []
     for row in report["rows"]:
         eid = row["event_id"]
         live = report["phase"] == "live"
@@ -100,6 +144,7 @@ def grade(report, finals):
                         ),
                         log_loss=scores(law[outcome], 1)[1],
                         result_sha256=f["source_sha256"],
+                        **result_provenance(f),
                     )
                 )
         winner_final = observed.get((eid, BINARY_SETTLEMENT.get(report["league"])))
@@ -124,6 +169,7 @@ def grade(report, finals):
                         brier=brier,
                         log_loss=loss,
                         result_sha256=winner_final["source_sha256"],
+                        **result_provenance(winner_final),
                     )
                 )
         for product, value in row.get("point_forecasts", {}).items():
@@ -141,14 +187,15 @@ def grade(report, finals):
                         error=error,
                         absolute_error=abs(error),
                         source_sha256=winner_final["source_sha256"],
+                        **result_provenance(winner_final),
                     )
                 )
         for product, law in row["products"].items():
-            f = observed.get((eid, law["settlement"]))
+            key = (eid, law["settlement"])
+            f = observed.get(key)
             if not eligible(f):
-                exclusions.append(
-                    dict(event_id=eid, product=product, reason="NO_MATCHED_FINAL")
-                )
+                if f is not None or key not in seen:
+                    exclusions.append(dict(event_id=eid, product=product, reason="NO_MATCHED_FINAL"))
                 continue
             actual = (
                 f["home_score"] - f["away_score"]
@@ -165,17 +212,19 @@ def grade(report, finals):
                     actual=actual,
                     error=point - actual,
                     absolute_error=abs(point - actual),
+                    **distribution_grade(law, actual),
                     source_sha256=f["source_sha256"],
+                    **result_provenance(f),
                 )
             )
         for c in row["contracts"]:
             q = c["snapshot"]
             product = q["product"]
-            f = observed.get((eid, q["settlement"]))
+            key = (eid, q["settlement"])
+            f = observed.get(key)
             if not eligible(f):
-                exclusions.append(
-                    dict(event_id=eid, product=product, reason="NO_MATCHED_FINAL")
-                )
+                if f is not None or key not in seen:
+                    exclusions.append(dict(event_id=eid, product=product, reason="NO_MATCHED_FINAL"))
                 continue
             margin = f["home_score"] - f["away_score"]
             total = f["home_score"] + f["away_score"]
@@ -214,6 +263,18 @@ def grade(report, finals):
                     brier, log_loss = scores(
                         probs["win"] / decisive, int(outcome == "win")
                     )
+            if outcome not in D.STATES:
+                raise ValueError("UNSUPPORTED_SETTLEMENT_OUTCOME")
+            classsum = sum(
+                (probs.get(label, 0.0) - int(label == outcome)) ** 2 for label in D.STATES
+            )
+            direction = None
+            if product in {"margin", "total"} and not (probs.get("half_win") or probs.get("half_loss")):
+                advantage = probs["win"] - probs["loss"]
+                if abs(advantage) < 1e-12:
+                    direction = "TIE_NO_DIRECTION"
+                else:
+                    direction = "PREFERS_THIS_SIDE" if advantage > 0 else "PREFERS_OPPOSITE_SIDE"
             contracts.append(
                 dict(
                     event_id=eid,
@@ -224,10 +285,13 @@ def grade(report, finals):
                     ),
                     snapshot=q,
                     grade=outcome,
+                    half_classsum_brier=classsum / 2,
+                    direction_status=direction,
                     probabilities=probs,
                     decisive_brier=brier,
                     decisive_log_loss=log_loss,
                     result_sha256=f["source_sha256"],
+                    **result_provenance(f),
                 )
             )
     return dict(
@@ -255,7 +319,7 @@ def valid(final, row):
         final["home"] == row["home"]
         and final["away"] == row["away"]
         and D.stamp(final["start"]) == D.stamp(row["start"])
-        and D.stamp(final["observed"]) >= D.stamp(row["start"])
+        and D.stamp(final["observed"]) > D.stamp(row["start"])
     )
 
 

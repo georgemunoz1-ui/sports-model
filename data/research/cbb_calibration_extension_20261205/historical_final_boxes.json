@@ -1,0 +1,2327 @@
+{
+  "scope": "Retained official final status and published box-score fields from ESPN summaries. Postgame reconstruction.",
+  "events": [
+    {
+      "event_id": "401909536",
+      "start_time_utc": "2026-11-24T02:00Z",
+      "teams": [
+        {
+          "team_id": 2507,
+          "side": "home",
+          "score": 72,
+          "period_points": [
+            40,
+            24,
+            8
+          ],
+          "fga": 59,
+          "fta": 8,
+          "oreb": 9,
+          "turnovers": 20
+        },
+        {
+          "team_id": 2670,
+          "side": "away",
+          "score": 66,
+          "period_points": [
+            35,
+            29,
+            2
+          ],
+          "fga": 64,
+          "fta": 28,
+          "oreb": 17,
+          "turnovers": 12
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909536",
+      "source_sha256": "cb5fae907e95b6af41933c6e29dc4c68b0cacac27af25834f5933de74fcfe651",
+      "retrieved_at_utc": "2026-12-05T08:05:08.613749+00:00"
+    },
+    {
+      "event_id": "401909569",
+      "start_time_utc": "2026-12-05T00:00Z",
+      "teams": [
+        {
+          "team_id": 150,
+          "side": "home",
+          "score": 78,
+          "period_points": [
+            35,
+            43
+          ],
+          "fga": 64,
+          "fta": 17,
+          "oreb": 14,
+          "turnovers": 12
+        },
+        {
+          "team_id": 108,
+          "side": "away",
+          "score": 46,
+          "period_points": [
+            28,
+            18
+          ],
+          "fga": 60,
+          "fta": 9,
+          "oreb": 8,
+          "turnovers": 15
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909569",
+      "source_sha256": "899957e2fc468d0a28c74a02b1036899da68de9dc3b9cd9d298bf87e4ce9088e",
+      "retrieved_at_utc": "2026-12-05T08:05:08.509271+00:00"
+    },
+    {
+      "event_id": "401909788",
+      "start_time_utc": "2026-11-24T01:00Z",
+      "teams": [
+        {
+          "team_id": 2305,
+          "side": "home",
+          "score": 84,
+          "period_points": [
+            42,
+            42
+          ],
+          "fga": 64,
+          "fta": 12,
+          "oreb": 8,
+          "turnovers": 10
+        },
+        {
+          "team_id": 2172,
+          "side": "away",
+          "score": 67,
+          "period_points": [
+            28,
+            39
+          ],
+          "fga": 52,
+          "fta": 9,
+          "oreb": 5,
+          "turnovers": 18
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909788",
+      "source_sha256": "a654b13e37e6a67878ae5bc33bb9c67a781cd0f3cf6bda7993b605733136f80a",
+      "retrieved_at_utc": "2026-12-05T08:05:08.929792+00:00"
+    },
+    {
+      "event_id": "401909801",
+      "start_time_utc": "2026-12-05T00:00Z",
+      "teams": [
+        {
+          "team_id": 2550,
+          "side": "home",
+          "score": 72,
+          "period_points": [
+            34,
+            38
+          ],
+          "fga": 51,
+          "fta": 28,
+          "oreb": 11,
+          "turnovers": 13
+        },
+        {
+          "team_id": 2306,
+          "side": "away",
+          "score": 57,
+          "period_points": [
+            35,
+            22
+          ],
+          "fga": 59,
+          "fta": 14,
+          "oreb": 8,
+          "turnovers": 10
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909801",
+      "source_sha256": "8d81510d87debbafdbd27612ad3c3ac1ee0fe97fa10c19d3e283d192c3eff871",
+      "retrieved_at_utc": "2026-12-05T08:05:08.506100+00:00"
+    },
+    {
+      "event_id": "401911281",
+      "start_time_utc": "2026-12-04T00:00Z",
+      "teams": [
+        {
+          "team_id": 2330,
+          "side": "home",
+          "score": 59,
+          "period_points": [
+            26,
+            33
+          ],
+          "fga": 60,
+          "fta": 20,
+          "oreb": 13,
+          "turnovers": 9
+        },
+        {
+          "team_id": 2066,
+          "side": "away",
+          "score": 60,
+          "period_points": [
+            26,
+            34
+          ],
+          "fga": 49,
+          "fta": 22,
+          "oreb": 9,
+          "turnovers": 14
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911281",
+      "source_sha256": "b81f7961a0b811478dfc40a81e0437cb40190fb60e56c3d50e34abc431b726c5",
+      "retrieved_at_utc": "2026-12-05T08:05:10.244506+00:00"
+    },
+    {
+      "event_id": "401911314",
+      "start_time_utc": "2026-12-04T23:00Z",
+      "teams": [
+        {
+          "team_id": 2803,
+          "side": "home",
+          "score": 64,
+          "period_points": [
+            31,
+            33
+          ],
+          "fga": 54,
+          "fta": 16,
+          "oreb": 6,
+          "turnovers": 10
+        },
+        {
+          "team_id": 225,
+          "side": "away",
+          "score": 67,
+          "period_points": [
+            41,
+            26
+          ],
+          "fga": 58,
+          "fta": 9,
+          "oreb": 7,
+          "turnovers": 10
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911314",
+      "source_sha256": "537077130b746f12e8754ff9556e84a50455b40857605b3e5d6bfe7f24d31c77",
+      "retrieved_at_utc": "2026-12-05T08:05:08.612652+00:00"
+    },
+    {
+      "event_id": "401911526",
+      "start_time_utc": "2026-12-04T01:00Z",
+      "teams": [
+        {
+          "team_id": 2449,
+          "side": "home",
+          "score": 95,
+          "period_points": [
+            51,
+            44
+          ],
+          "fga": 69,
+          "fta": 27,
+          "oreb": 14,
+          "turnovers": 6
+        },
+        {
+          "team_id": 302,
+          "side": "away",
+          "score": 98,
+          "period_points": [
+            42,
+            56
+          ],
+          "fga": 55,
+          "fta": 24,
+          "oreb": 2,
+          "turnovers": 9
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911526",
+      "source_sha256": "a2cf07634959a3494c878f7b71261d9d833843dc4b3b310e1a2abd96fec9689c",
+      "retrieved_at_utc": "2026-12-05T08:05:12.501119+00:00"
+    },
+    {
+      "event_id": "401913102",
+      "start_time_utc": "2026-11-24T01:00Z",
+      "teams": [
+        {
+          "team_id": 153,
+          "side": "home",
+          "score": 85,
+          "period_points": [
+            51,
+            34
+          ],
+          "fga": 66,
+          "fta": 15,
+          "oreb": 9,
+          "turnovers": 10
+        },
+        {
+          "team_id": 2405,
+          "side": "away",
+          "score": 45,
+          "period_points": [
+            15,
+            30
+          ],
+          "fga": 62,
+          "fta": 16,
+          "oreb": 10,
+          "turnovers": 16
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401913102",
+      "source_sha256": "5cbcc1ea0bb91e1037689bc44590f8140c5731e061752211cd2ffe69bb6079bf",
+      "retrieved_at_utc": "2026-12-05T08:05:12.207468+00:00"
+    },
+    {
+      "event_id": "401913416",
+      "start_time_utc": "2026-12-04T03:00Z",
+      "teams": [
+        {
+          "team_id": 2502,
+          "side": "home",
+          "score": 86,
+          "period_points": [
+            42,
+            44
+          ],
+          "fga": 62,
+          "fta": 28,
+          "oreb": 16,
+          "turnovers": 13
+        },
+        {
+          "team_id": 331,
+          "side": "away",
+          "score": 71,
+          "period_points": [
+            29,
+            42
+          ],
+          "fga": 44,
+          "fta": 38,
+          "oreb": 4,
+          "turnovers": 18
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401913416",
+      "source_sha256": "13f7e10086c673e5b91091d21dd25bcb78ac27e81441e936dc95068632518dd4",
+      "retrieved_at_utc": "2026-12-05T08:05:12.609568+00:00"
+    },
+    {
+      "event_id": "401913417",
+      "start_time_utc": "2026-12-04T01:00Z",
+      "teams": [
+        {
+          "team_id": 2458,
+          "side": "home",
+          "score": 76,
+          "period_points": [
+            25,
+            51
+          ],
+          "fga": 56,
+          "fta": 23,
+          "oreb": 8,
+          "turnovers": 8
+        },
+        {
+          "team_id": 70,
+          "side": "away",
+          "score": 74,
+          "period_points": [
+            37,
+            37
+          ],
+          "fga": 54,
+          "fta": 34,
+          "oreb": 13,
+          "turnovers": 12
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401913417",
+      "source_sha256": "40627712f1d0fbc1466728a578b3be3343c2ac6b5484c7e1d73d2298d673e84f",
+      "retrieved_at_utc": "2026-12-05T08:05:12.309807+00:00"
+    },
+    {
+      "event_id": "401913418",
+      "start_time_utc": "2026-12-04T01:30Z",
+      "teams": [
+        {
+          "team_id": 253,
+          "side": "home",
+          "score": 70,
+          "period_points": [
+            22,
+            48
+          ],
+          "fga": 65,
+          "fta": 25,
+          "oreb": 19,
+          "turnovers": 9
+        },
+        {
+          "team_id": 304,
+          "side": "away",
+          "score": 86,
+          "period_points": [
+            52,
+            34
+          ],
+          "fga": 48,
+          "fta": 30,
+          "oreb": 8,
+          "turnovers": 11
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401913418",
+      "source_sha256": "a829223054a6ac5fff1b4281b69bce2dbb5aa489dc8445d4b11d3221d24ef2c8",
+      "retrieved_at_utc": "2026-12-05T08:05:12.370136+00:00"
+    },
+    {
+      "event_id": "401913419",
+      "start_time_utc": "2026-12-04T01:00Z",
+      "teams": [
+        {
+          "team_id": 2464,
+          "side": "home",
+          "score": 62,
+          "period_points": [
+            30,
+            32
+          ],
+          "fga": 47,
+          "fta": 24,
+          "oreb": 12,
+          "turnovers": 15
+        },
+        {
+          "team_id": 149,
+          "side": "away",
+          "score": 80,
+          "period_points": [
+            35,
+            45
+          ],
+          "fga": 56,
+          "fta": 9,
+          "oreb": 6,
+          "turnovers": 8
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401913419",
+      "source_sha256": "354cb40eecc781ddd8e20fd9c0a9f935e8635bf204e67349793363a8242c28f5",
+      "retrieved_at_utc": "2026-12-05T08:05:12.372066+00:00"
+    },
+    {
+      "event_id": "401913420",
+      "start_time_utc": "2026-12-04T02:00Z",
+      "teams": [
+        {
+          "team_id": 3101,
+          "side": "home",
+          "score": 82,
+          "period_points": [
+            41,
+            41
+          ],
+          "fga": 70,
+          "fta": 31,
+          "oreb": 17,
+          "turnovers": 11
+        },
+        {
+          "team_id": 2692,
+          "side": "away",
+          "score": 77,
+          "period_points": [
+            38,
+            39
+          ],
+          "fga": 67,
+          "fta": 22,
+          "oreb": 15,
+          "turnovers": 16
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401913420",
+      "source_sha256": "03c64dabfe2f4662f9fa60aea9beaf3ca47d714db57d60c24286e3ba491ff6d4",
+      "retrieved_at_utc": "2026-12-05T08:05:15.977258+00:00"
+    },
+    {
+      "event_id": "401913530",
+      "start_time_utc": "2026-11-24T01:00Z",
+      "teams": [
+        {
+          "team_id": 356,
+          "side": "home",
+          "score": 133,
+          "period_points": [
+            62,
+            71
+          ],
+          "fga": 85,
+          "fta": 25,
+          "oreb": 23,
+          "turnovers": 9
+        },
+        {
+          "team_id": 2737,
+          "side": "away",
+          "score": 83,
+          "period_points": [
+            53,
+            30
+          ],
+          "fga": 68,
+          "fta": 13,
+          "oreb": 11,
+          "turnovers": 17
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401913530",
+      "source_sha256": "a51482cd07bd2cedd3e7d31c60f2c652960dc1b60632db557ff6512f081c4f90",
+      "retrieved_at_utc": "2026-12-05T08:05:15.975778+00:00"
+    },
+    {
+      "event_id": "401913532",
+      "start_time_utc": "2026-12-05T00:00Z",
+      "teams": [
+        {
+          "team_id": 356,
+          "side": "home",
+          "score": 90,
+          "period_points": [
+            49,
+            41
+          ],
+          "fga": 63,
+          "fta": 21,
+          "oreb": 12,
+          "turnovers": 9
+        },
+        {
+          "team_id": 41,
+          "side": "away",
+          "score": 68,
+          "period_points": [
+            35,
+            33
+          ],
+          "fga": 61,
+          "fta": 21,
+          "oreb": 14,
+          "turnovers": 15
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401913532",
+      "source_sha256": "1d8c0dca1535795a9a2cf2abe3bb3aaee2cd8d5257e9289d886c59775292bc48",
+      "retrieved_at_utc": "2026-12-05T08:05:16.207434+00:00"
+    },
+    {
+      "event_id": "401917374",
+      "start_time_utc": "2026-12-04T03:00Z",
+      "teams": [
+        {
+          "team_id": 2239,
+          "side": "home",
+          "score": 94,
+          "period_points": [
+            44,
+            50
+          ],
+          "fga": 57,
+          "fta": 32,
+          "oreb": 8,
+          "turnovers": 13
+        },
+        {
+          "team_id": 16,
+          "side": "away",
+          "score": 84,
+          "period_points": [
+            35,
+            49
+          ],
+          "fga": 73,
+          "fta": 20,
+          "oreb": 15,
+          "turnovers": 11
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917374",
+      "source_sha256": "6f80d5158c4cad5389f40cb8070e6f746858b240a8b0f0781262b6f06b6f982e",
+      "retrieved_at_utc": "2026-12-05T08:05:16.299263+00:00"
+    },
+    {
+      "event_id": "401917375",
+      "start_time_utc": "2026-12-04T03:00Z",
+      "teams": [
+        {
+          "team_id": 299,
+          "side": "home",
+          "score": 80,
+          "period_points": [
+            39,
+            41
+          ],
+          "fga": 50,
+          "fta": 32,
+          "oreb": 7,
+          "turnovers": 10
+        },
+        {
+          "team_id": 3084,
+          "side": "away",
+          "score": 68,
+          "period_points": [
+            38,
+            30
+          ],
+          "fga": 57,
+          "fta": 23,
+          "oreb": 11,
+          "turnovers": 12
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917375",
+      "source_sha256": "7aa5482cd407341e5bd1c421027b607cf653a24682eb35d5dd610354c0ff448e",
+      "retrieved_at_utc": "2026-12-05T08:05:16.062990+00:00"
+    },
+    {
+      "event_id": "401917376",
+      "start_time_utc": "2026-12-04T03:00Z",
+      "teams": [
+        {
+          "team_id": 300,
+          "side": "home",
+          "score": 87,
+          "period_points": [
+            40,
+            47
+          ],
+          "fga": 56,
+          "fta": 40,
+          "oreb": 7,
+          "turnovers": 12
+        },
+        {
+          "team_id": 27,
+          "side": "away",
+          "score": 78,
+          "period_points": [
+            21,
+            57
+          ],
+          "fga": 82,
+          "fta": 28,
+          "oreb": 26,
+          "turnovers": 12
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917376",
+      "source_sha256": "6184b275d490ef585315f8466651c825fdb3166eabce75ff4b4d3e9199b2a8d1",
+      "retrieved_at_utc": "2026-12-05T08:05:16.091197+00:00"
+    },
+    {
+      "event_id": "401917377",
+      "start_time_utc": "2026-12-04T03:30Z",
+      "teams": [
+        {
+          "team_id": 28,
+          "side": "home",
+          "score": 77,
+          "period_points": [
+            36,
+            41
+          ],
+          "fga": 55,
+          "fta": 22,
+          "oreb": 6,
+          "turnovers": 9
+        },
+        {
+          "team_id": 2856,
+          "side": "away",
+          "score": 83,
+          "period_points": [
+            31,
+            52
+          ],
+          "fga": 59,
+          "fta": 23,
+          "oreb": 8,
+          "turnovers": 8
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917377",
+      "source_sha256": "221bcf727209309f253ff00ea8d709737def0a37b8be128cdcd8a9da4fa97d0f",
+      "retrieved_at_utc": "2026-12-05T08:05:19.592392+00:00"
+    },
+    {
+      "event_id": "401917378",
+      "start_time_utc": "2026-12-04T02:30Z",
+      "teams": [
+        {
+          "team_id": 2934,
+          "side": "home",
+          "score": 72,
+          "period_points": [
+            32,
+            40
+          ],
+          "fga": 55,
+          "fta": 15,
+          "oreb": 8,
+          "turnovers": 10
+        },
+        {
+          "team_id": 2540,
+          "side": "away",
+          "score": 67,
+          "period_points": [
+            32,
+            35
+          ],
+          "fga": 53,
+          "fta": 26,
+          "oreb": 11,
+          "turnovers": 12
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917378",
+      "source_sha256": "9275e9c088ac05e75efb5845d01e83bff215a7ecea87097bee91f1cfb9040f42",
+      "retrieved_at_utc": "2026-12-05T08:05:19.503980+00:00"
+    },
+    {
+      "event_id": "401917379",
+      "start_time_utc": "2026-12-04T03:00Z",
+      "teams": [
+        {
+          "team_id": 2463,
+          "side": "home",
+          "score": 96,
+          "period_points": [
+            45,
+            51
+          ],
+          "fga": 61,
+          "fta": 33,
+          "oreb": 10,
+          "turnovers": 20
+        },
+        {
+          "team_id": 13,
+          "side": "away",
+          "score": 92,
+          "period_points": [
+            40,
+            52
+          ],
+          "fga": 70,
+          "fta": 22,
+          "oreb": 11,
+          "turnovers": 18
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917379",
+      "source_sha256": "bca374625944d692179543d1a44665768ba7af987997b232d436393a86e21bc5",
+      "retrieved_at_utc": "2026-12-05T08:05:19.772263+00:00"
+    },
+    {
+      "event_id": "401917557",
+      "start_time_utc": "2026-12-05T03:00Z",
+      "teams": [
+        {
+          "team_id": 2351,
+          "side": "home",
+          "score": 56,
+          "period_points": [
+            26,
+            30
+          ],
+          "fga": 53,
+          "fta": 18,
+          "oreb": 5,
+          "turnovers": 11
+        },
+        {
+          "team_id": 62,
+          "side": "away",
+          "score": 61,
+          "period_points": [
+            35,
+            26
+          ],
+          "fga": 57,
+          "fta": 17,
+          "oreb": 8,
+          "turnovers": 7
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917557",
+      "source_sha256": "12cc1fab3e2dd2566943a66f2eb3a17fc80ac3f84c088caefc55864fc5834af5",
+      "retrieved_at_utc": "2026-12-05T08:05:20.032642+00:00"
+    },
+    {
+      "event_id": "401917919",
+      "start_time_utc": "2026-11-24T00:00Z",
+      "teams": [
+        {
+          "team_id": 2454,
+          "side": "home",
+          "score": 66,
+          "period_points": [
+            23,
+            43
+          ],
+          "fga": 64,
+          "fta": 20,
+          "oreb": 13,
+          "turnovers": 16
+        },
+        {
+          "team_id": 2110,
+          "side": "away",
+          "score": 80,
+          "period_points": [
+            44,
+            36
+          ],
+          "fga": 62,
+          "fta": 13,
+          "oreb": 11,
+          "turnovers": 14
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917919",
+      "source_sha256": "c1d5015597837acf0bc04c1262a95dd54b681d31040072c70487db7cd8b70f2d",
+      "retrieved_at_utc": "2026-12-05T08:05:19.735815+00:00"
+    },
+    {
+      "event_id": "401918057",
+      "start_time_utc": "2026-11-24T03:00Z",
+      "teams": [
+        {
+          "team_id": 25,
+          "side": "home",
+          "score": 96,
+          "period_points": [
+            53,
+            43
+          ],
+          "fga": 62,
+          "fta": 23,
+          "oreb": 13,
+          "turnovers": 10
+        },
+        {
+          "team_id": 2011,
+          "side": "away",
+          "score": 54,
+          "period_points": [
+            25,
+            29
+          ],
+          "fga": 60,
+          "fta": 9,
+          "oreb": 9,
+          "turnovers": 14
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401918057",
+      "source_sha256": "4a491b8b2552e926a43210a4df5dd3475df276d14278893c4516ffa4e3a860ca",
+      "retrieved_at_utc": "2026-12-05T08:05:20.087051+00:00"
+    },
+    {
+      "event_id": "401918076",
+      "start_time_utc": "2026-11-23T19:30Z",
+      "teams": [
+        {
+          "team_id": 228,
+          "side": "home",
+          "score": 62,
+          "period_points": [
+            26,
+            36
+          ],
+          "fga": 53,
+          "fta": 15,
+          "oreb": 9,
+          "turnovers": 19
+        },
+        {
+          "team_id": 145,
+          "side": "away",
+          "score": 82,
+          "period_points": [
+            50,
+            32
+          ],
+          "fga": 57,
+          "fta": 14,
+          "oreb": 7,
+          "turnovers": 14
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401918076",
+      "source_sha256": "1ae7acea163f214b5353fac994a8ba3e107ae14963fbc7b916ac0a531cfe8c3f",
+      "retrieved_at_utc": "2026-12-05T08:05:23.053439+00:00"
+    },
+    {
+      "event_id": "401919006",
+      "start_time_utc": "2026-11-23T21:00Z",
+      "teams": [
+        {
+          "team_id": 2247,
+          "side": "home",
+          "score": 73,
+          "period_points": [
+            38,
+            35
+          ],
+          "fga": 54,
+          "fta": 16,
+          "oreb": 10,
+          "turnovers": 14
+        },
+        {
+          "team_id": 2655,
+          "side": "away",
+          "score": 63,
+          "period_points": [
+            31,
+            32
+          ],
+          "fga": 50,
+          "fta": 27,
+          "oreb": 5,
+          "turnovers": 7
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401919006",
+      "source_sha256": "d02912c2381a45e3adc6ca43f4a0acd3136534df4e2d2b50d298b84fc0c333e9",
+      "retrieved_at_utc": "2026-12-05T08:05:23.296594+00:00"
+    },
+    {
+      "event_id": "401919032",
+      "start_time_utc": "2026-11-24T00:30Z",
+      "teams": [
+        {
+          "team_id": 2724,
+          "side": "home",
+          "score": 91,
+          "period_points": [
+            36,
+            55
+          ],
+          "fga": 63,
+          "fta": 22,
+          "oreb": 12,
+          "turnovers": 7
+        },
+        {
+          "team_id": 357,
+          "side": "away",
+          "score": 73,
+          "period_points": [
+            29,
+            44
+          ],
+          "fga": 59,
+          "fta": 10,
+          "oreb": 8,
+          "turnovers": 14
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401919032",
+      "source_sha256": "528c2e18170af339d844e04800151fc3f1c5e5c0e50fd9eb117d530ffacaf4c3",
+      "retrieved_at_utc": "2026-12-05T08:05:23.159497+00:00"
+    },
+    {
+      "event_id": "401919206",
+      "start_time_utc": "2026-12-04T00:30Z",
+      "teams": [
+        {
+          "team_id": 2739,
+          "side": "home",
+          "score": 71,
+          "period_points": [
+            35,
+            36
+          ],
+          "fga": 55,
+          "fta": 27,
+          "oreb": 11,
+          "turnovers": 6
+        },
+        {
+          "team_id": 2459,
+          "side": "away",
+          "score": 74,
+          "period_points": [
+            36,
+            38
+          ],
+          "fga": 53,
+          "fta": 28,
+          "oreb": 16,
+          "turnovers": 11
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401919206",
+      "source_sha256": "2fb6cfefb06f07a646ee448cd3af0d1d553e43f62aff75a39ab7c18bce4301c7",
+      "retrieved_at_utc": "2026-12-05T08:05:23.284986+00:00"
+    },
+    {
+      "event_id": "401919207",
+      "start_time_utc": "2026-12-04T01:00Z",
+      "teams": [
+        {
+          "team_id": 270,
+          "side": "home",
+          "score": 67,
+          "period_points": [
+            30,
+            37
+          ],
+          "fga": 49,
+          "fta": 23,
+          "oreb": 8,
+          "turnovers": 13
+        },
+        {
+          "team_id": 2750,
+          "side": "away",
+          "score": 86,
+          "period_points": [
+            42,
+            44
+          ],
+          "fga": 54,
+          "fta": 27,
+          "oreb": 10,
+          "turnovers": 8
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401919207",
+      "source_sha256": "113bdfd6f55755f19351d13131838c13d6c0137c76834ef43ed8732adbf599ba",
+      "retrieved_at_utc": "2026-12-05T08:05:23.139802+00:00"
+    },
+    {
+      "event_id": "401919761",
+      "start_time_utc": "2026-11-24T00:00Z",
+      "teams": [
+        {
+          "team_id": 314,
+          "side": "home",
+          "score": 46,
+          "period_points": [
+            25,
+            21
+          ],
+          "fga": 50,
+          "fta": 23,
+          "oreb": 15,
+          "turnovers": 13
+        },
+        {
+          "team_id": 161,
+          "side": "away",
+          "score": 49,
+          "period_points": [
+            25,
+            24
+          ],
+          "fga": 51,
+          "fta": 13,
+          "oreb": 11,
+          "turnovers": 13
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401919761",
+      "source_sha256": "a53b8804142b76b2f9aba7bd31c2e419250d6b270e7ea017d1d1e8035d3cff68",
+      "retrieved_at_utc": "2026-12-05T08:05:23.430162+00:00"
+    },
+    {
+      "event_id": "401919763",
+      "start_time_utc": "2026-12-05T00:00Z",
+      "teams": [
+        {
+          "team_id": 161,
+          "side": "home",
+          "score": 78,
+          "period_points": [
+            41,
+            37
+          ],
+          "fga": 54,
+          "fta": 23,
+          "oreb": 9,
+          "turnovers": 13
+        },
+        {
+          "team_id": 322,
+          "side": "away",
+          "score": 74,
+          "period_points": [
+            39,
+            35
+          ],
+          "fga": 71,
+          "fta": 8,
+          "oreb": 15,
+          "turnovers": 10
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401919763",
+      "source_sha256": "16806e94c3d1c90cf8be2765932fa105651e640f7e40232ec41d1cf59f93e4b5",
+      "retrieved_at_utc": "2026-12-05T08:05:26.715266+00:00"
+    },
+    {
+      "event_id": "401920203",
+      "start_time_utc": "2026-12-04T00:00Z",
+      "teams": [
+        {
+          "team_id": 2670,
+          "side": "home",
+          "score": 93,
+          "period_points": [
+            44,
+            49
+          ],
+          "fga": 62,
+          "fta": 24,
+          "oreb": 15,
+          "turnovers": 10
+        },
+        {
+          "team_id": 2154,
+          "side": "away",
+          "score": 55,
+          "period_points": [
+            28,
+            27
+          ],
+          "fga": 46,
+          "fta": 19,
+          "oreb": 8,
+          "turnovers": 17
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920203",
+      "source_sha256": "183a869eb233dfcc42a44f15b0da4dc6eef949297009ffa9c64e3a91902fd29c",
+      "retrieved_at_utc": "2026-12-05T08:05:26.547899+00:00"
+    },
+    {
+      "event_id": "401920281",
+      "start_time_utc": "2026-12-05T00:00Z",
+      "teams": [
+        {
+          "team_id": 2099,
+          "side": "home",
+          "score": 59,
+          "period_points": [
+            26,
+            33
+          ],
+          "fga": 56,
+          "fta": 19,
+          "oreb": 11,
+          "turnovers": 7
+        },
+        {
+          "team_id": 2520,
+          "side": "away",
+          "score": 70,
+          "period_points": [
+            35,
+            35
+          ],
+          "fga": 57,
+          "fta": 19,
+          "oreb": 11,
+          "turnovers": 6
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920281",
+      "source_sha256": "6fbe1393b1fc9187582bc34c738d0885221f7464dac954c2a8de87c53773c8af",
+      "retrieved_at_utc": "2026-12-05T08:05:26.649755+00:00"
+    },
+    {
+      "event_id": "401920416",
+      "start_time_utc": "2026-12-05T00:00Z",
+      "teams": [
+        {
+          "team_id": 2272,
+          "side": "home",
+          "score": 79,
+          "period_points": [
+            37,
+            42
+          ],
+          "fga": 61,
+          "fta": 13,
+          "oreb": 13,
+          "turnovers": 16
+        },
+        {
+          "team_id": 2681,
+          "side": "away",
+          "score": 46,
+          "period_points": [
+            20,
+            26
+          ],
+          "fga": 54,
+          "fta": 7,
+          "oreb": 5,
+          "turnovers": 15
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920416",
+      "source_sha256": "0e6742eb44acfbcb7b29a3447fd771bd8bb852c60e75732f2195b5f2fec2c0b4",
+      "retrieved_at_utc": "2026-12-05T08:05:26.472143+00:00"
+    },
+    {
+      "event_id": "401920696",
+      "start_time_utc": "2026-12-03T23:00Z",
+      "teams": [
+        {
+          "team_id": 261,
+          "side": "home",
+          "score": 73,
+          "period_points": [
+            35,
+            38
+          ],
+          "fga": 56,
+          "fta": 4,
+          "oreb": 9,
+          "turnovers": 9
+        },
+        {
+          "team_id": 163,
+          "side": "away",
+          "score": 78,
+          "period_points": [
+            37,
+            41
+          ],
+          "fga": 54,
+          "fta": 11,
+          "oreb": 5,
+          "turnovers": 7
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920696",
+      "source_sha256": "6e3e198702a214f2ebb70166829d550a874ccb1f4e0d1f6be50f589afce06d22",
+      "retrieved_at_utc": "2026-12-05T08:05:28.544580+00:00"
+    },
+    {
+      "event_id": "401920721",
+      "start_time_utc": "2026-11-24T03:00Z",
+      "teams": [
+        {
+          "team_id": 2439,
+          "side": "home",
+          "score": 82,
+          "period_points": [
+            40,
+            42
+          ],
+          "fga": 65,
+          "fta": 28,
+          "oreb": 16,
+          "turnovers": 15
+        },
+        {
+          "team_id": 331,
+          "side": "away",
+          "score": 61,
+          "period_points": [
+            31,
+            30
+          ],
+          "fga": 54,
+          "fta": 23,
+          "oreb": 8,
+          "turnovers": 22
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920721",
+      "source_sha256": "3273b2e73e577dbcc826c0cd2a8c2fe6a178b4ff896a887035044f234281b014",
+      "retrieved_at_utc": "2026-12-05T08:05:26.642675+00:00"
+    },
+    {
+      "event_id": "401920752",
+      "start_time_utc": "2026-11-23T23:30Z",
+      "teams": [
+        {
+          "team_id": 2754,
+          "side": "home",
+          "score": 69,
+          "period_points": [
+            32,
+            37
+          ],
+          "fga": 49,
+          "fta": 29,
+          "oreb": 7,
+          "turnovers": 11
+        },
+        {
+          "team_id": 2379,
+          "side": "away",
+          "score": 65,
+          "period_points": [
+            29,
+            36
+          ],
+          "fga": 57,
+          "fta": 12,
+          "oreb": 9,
+          "turnovers": 11
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920752",
+      "source_sha256": "75946837f8605e04f0d3ab13fc079900c8dd137372620103d29533b4fa924662",
+      "retrieved_at_utc": "2026-12-05T08:05:30.021542+00:00"
+    },
+    {
+      "event_id": "401920925",
+      "start_time_utc": "2026-12-04T23:30Z",
+      "teams": [
+        {
+          "team_id": 315,
+          "side": "home",
+          "score": 71,
+          "period_points": [
+            37,
+            34
+          ],
+          "fga": 55,
+          "fta": 20,
+          "oreb": 5,
+          "turnovers": 8
+        },
+        {
+          "team_id": 116,
+          "side": "away",
+          "score": 64,
+          "period_points": [
+            23,
+            41
+          ],
+          "fga": 63,
+          "fta": 9,
+          "oreb": 10,
+          "turnovers": 12
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920925",
+      "source_sha256": "a6f070110cea8c18c1b3a11ced7632631a7ceadf6d5b4112975446bc314eb3ca",
+      "retrieved_at_utc": "2026-12-05T08:05:30.904850+00:00"
+    },
+    {
+      "event_id": "401920955",
+      "start_time_utc": "2026-12-04T01:00Z",
+      "teams": [
+        {
+          "team_id": 79,
+          "side": "home",
+          "score": 84,
+          "period_points": [
+            44,
+            40
+          ],
+          "fga": 63,
+          "fta": 16,
+          "oreb": 13,
+          "turnovers": 10
+        },
+        {
+          "team_id": 265,
+          "side": "away",
+          "score": 69,
+          "period_points": [
+            40,
+            29
+          ],
+          "fga": 62,
+          "fta": 7,
+          "oreb": 17,
+          "turnovers": 20
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920955",
+      "source_sha256": "699a3e6f1965ddcacf6326433e45b72748c23fc351c5f9822e5166418dffb273",
+      "retrieved_at_utc": "2026-12-05T08:05:30.141044+00:00"
+    },
+    {
+      "event_id": "401921029",
+      "start_time_utc": "2026-11-24T00:00Z",
+      "teams": [
+        {
+          "team_id": 94,
+          "side": "home",
+          "score": 79,
+          "period_points": [
+            29,
+            44,
+            6
+          ],
+          "fga": 71,
+          "fta": 34,
+          "oreb": 22,
+          "turnovers": 18
+        },
+        {
+          "team_id": 290,
+          "side": "away",
+          "score": 84,
+          "period_points": [
+            34,
+            39,
+            11
+          ],
+          "fga": 66,
+          "fta": 29,
+          "oreb": 11,
+          "turnovers": 15
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921029",
+      "source_sha256": "a94f109559d95b12cbba1afc9ea944ed91d8b4d1ea48efdb46a15d2cc415dfec",
+      "retrieved_at_utc": "2026-12-05T08:05:30.130007+00:00"
+    },
+    {
+      "event_id": "401921099",
+      "start_time_utc": "2026-12-05T01:00Z",
+      "teams": [
+        {
+          "team_id": 242,
+          "side": "home",
+          "score": 79,
+          "period_points": [
+            40,
+            39
+          ],
+          "fga": 64,
+          "fta": 6,
+          "oreb": 10,
+          "turnovers": 9
+        },
+        {
+          "team_id": 2534,
+          "side": "away",
+          "score": 71,
+          "period_points": [
+            36,
+            35
+          ],
+          "fga": 68,
+          "fta": 7,
+          "oreb": 12,
+          "turnovers": 7
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921099",
+      "source_sha256": "5223a72148155562e6da42678f0dede5ddaa8c616ba9ff4efd4f328fdde39c49",
+      "retrieved_at_utc": "2026-12-05T08:05:29.958145+00:00"
+    },
+    {
+      "event_id": "401921143",
+      "start_time_utc": "2026-12-04T00:00Z",
+      "teams": [
+        {
+          "team_id": 2210,
+          "side": "home",
+          "score": 78,
+          "period_points": [
+            37,
+            26,
+            15
+          ],
+          "fga": 70,
+          "fta": 26,
+          "oreb": 17,
+          "turnovers": 7
+        },
+        {
+          "team_id": 256,
+          "side": "away",
+          "score": 70,
+          "period_points": [
+            30,
+            33,
+            7
+          ],
+          "fga": 73,
+          "fta": 13,
+          "oreb": 15,
+          "turnovers": 8
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921143",
+      "source_sha256": "acfd50e2406f622af32d57b00529dc0978af13f40ac8c74944aba916462b5c40",
+      "retrieved_at_utc": "2026-12-05T08:05:30.164789+00:00"
+    },
+    {
+      "event_id": "401921157",
+      "start_time_utc": "2026-11-24T00:00Z",
+      "teams": [
+        {
+          "team_id": 2569,
+          "side": "home",
+          "score": 60,
+          "period_points": [
+            32,
+            28
+          ],
+          "fga": 70,
+          "fta": 6,
+          "oreb": 13,
+          "turnovers": 12
+        },
+        {
+          "team_id": 2448,
+          "side": "away",
+          "score": 62,
+          "period_points": [
+            32,
+            30
+          ],
+          "fga": 49,
+          "fta": 22,
+          "oreb": 8,
+          "turnovers": 21
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921157",
+      "source_sha256": "08b39d999b887a9a4f2af2264ac3bed0f5df42fa4da408d5f73a110cf294b9d8",
+      "retrieved_at_utc": "2026-12-05T08:05:33.446625+00:00"
+    },
+    {
+      "event_id": "401921177",
+      "start_time_utc": "2026-11-23T20:30Z",
+      "teams": [
+        {
+          "team_id": 85,
+          "side": "home",
+          "score": 82,
+          "period_points": [
+            48,
+            34
+          ],
+          "fga": 61,
+          "fta": 30,
+          "oreb": 12,
+          "turnovers": 12
+        },
+        {
+          "team_id": 2729,
+          "side": "away",
+          "score": 87,
+          "period_points": [
+            42,
+            45
+          ],
+          "fga": 55,
+          "fta": 29,
+          "oreb": 10,
+          "turnovers": 17
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921177",
+      "source_sha256": "05227c38049baa59c0bdf4219b663437b3d980ec6494cac78a255c2f355b4ccf",
+      "retrieved_at_utc": "2026-12-05T08:05:33.948293+00:00"
+    },
+    {
+      "event_id": "401921193",
+      "start_time_utc": "2026-12-05T00:00Z",
+      "teams": [
+        {
+          "team_id": 314,
+          "side": "home",
+          "score": 86,
+          "period_points": [
+            35,
+            31,
+            5,
+            15
+          ],
+          "fga": 57,
+          "fta": 45,
+          "oreb": 13,
+          "turnovers": 16
+        },
+        {
+          "team_id": 2514,
+          "side": "away",
+          "score": 82,
+          "period_points": [
+            31,
+            35,
+            5,
+            11
+          ],
+          "fga": 65,
+          "fta": 31,
+          "oreb": 11,
+          "turnovers": 11
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921193",
+      "source_sha256": "b59a11a27150aed4052d35a4b345077b9619c3a9e6ef43210c166dc6448a3531",
+      "retrieved_at_utc": "2026-12-05T08:05:33.658199+00:00"
+    },
+    {
+      "event_id": "401921208",
+      "start_time_utc": "2026-11-24T01:00Z",
+      "teams": [
+        {
+          "team_id": 3084,
+          "side": "home",
+          "score": 72,
+          "period_points": [
+            32,
+            40
+          ],
+          "fga": 44,
+          "fta": 36,
+          "oreb": 10,
+          "turnovers": 20
+        },
+        {
+          "team_id": 2617,
+          "side": "away",
+          "score": 77,
+          "period_points": [
+            32,
+            45
+          ],
+          "fga": 62,
+          "fta": 23,
+          "oreb": 12,
+          "turnovers": 13
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921208",
+      "source_sha256": "b6935e964dc5393e44e38199f5e68f9f012ec97038e5ac269af02bd25a364a7d",
+      "retrieved_at_utc": "2026-12-05T08:05:33.682585+00:00"
+    },
+    {
+      "event_id": "401921209",
+      "start_time_utc": "2026-11-23T17:30Z",
+      "teams": [
+        {
+          "team_id": 151,
+          "side": "home",
+          "score": 76,
+          "period_points": [
+            33,
+            30,
+            13
+          ],
+          "fga": 56,
+          "fta": 24,
+          "oreb": 8,
+          "turnovers": 11
+        },
+        {
+          "team_id": 282,
+          "side": "away",
+          "score": 77,
+          "period_points": [
+            32,
+            31,
+            14
+          ],
+          "fga": 53,
+          "fta": 25,
+          "oreb": 7,
+          "turnovers": 14
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921209",
+      "source_sha256": "a7ef05c0e9bb3f49473e494b7dfceb18683a94aac71439286bcbe4b59338a9f6",
+      "retrieved_at_utc": "2026-12-05T08:05:33.660858+00:00"
+    },
+    {
+      "event_id": "401921658",
+      "start_time_utc": "2026-11-23T19:00Z",
+      "teams": [
+        {
+          "team_id": 204,
+          "side": "home",
+          "score": 69,
+          "period_points": [
+            32,
+            37
+          ],
+          "fga": 53,
+          "fta": 13,
+          "oreb": 8,
+          "turnovers": 18
+        },
+        {
+          "team_id": 202,
+          "side": "away",
+          "score": 66,
+          "period_points": [
+            34,
+            32
+          ],
+          "fga": 63,
+          "fta": 22,
+          "oreb": 14,
+          "turnovers": 9
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921658",
+      "source_sha256": "caa2d785b4fe9ccb709adde7bf4018107c77418868de03dd318d4b365e04d020",
+      "retrieved_at_utc": "2026-12-05T08:05:33.949883+00:00"
+    },
+    {
+      "event_id": "401921663",
+      "start_time_utc": "2026-11-24T02:30Z",
+      "teams": [
+        {
+          "team_id": 2547,
+          "side": "home",
+          "score": 76,
+          "period_points": [
+            45,
+            31
+          ],
+          "fga": 58,
+          "fta": 16,
+          "oreb": 11,
+          "turnovers": 10
+        },
+        {
+          "team_id": 2350,
+          "side": "away",
+          "score": 63,
+          "period_points": [
+            31,
+            32
+          ],
+          "fga": 51,
+          "fta": 12,
+          "oreb": 12,
+          "turnovers": 21
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921663",
+      "source_sha256": "7858a4069291f2a06d76b390e9c7bbccea68d0d0447bc22046f4a09aa98ea7c0",
+      "retrieved_at_utc": "2026-12-05T08:05:37.594366+00:00"
+    },
+    {
+      "event_id": "401921664",
+      "start_time_utc": "2026-11-24T04:59Z",
+      "teams": [
+        {
+          "team_id": 28,
+          "side": "home",
+          "score": 79,
+          "period_points": [
+            42,
+            37
+          ],
+          "fga": 58,
+          "fta": 17,
+          "oreb": 9,
+          "turnovers": 8
+        },
+        {
+          "team_id": 23,
+          "side": "away",
+          "score": 88,
+          "period_points": [
+            43,
+            45
+          ],
+          "fga": 50,
+          "fta": 31,
+          "oreb": 10,
+          "turnovers": 11
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921664",
+      "source_sha256": "fa5eee800c8b782031683d22743a336be8cd0fccc84d3161f240be8a9a6c8670",
+      "retrieved_at_utc": "2026-12-05T08:05:37.201905+00:00"
+    },
+    {
+      "event_id": "401921700",
+      "start_time_utc": "2026-11-23T16:00Z",
+      "teams": [
+        {
+          "team_id": 2166,
+          "side": "home",
+          "score": 79,
+          "period_points": [
+            34,
+            45
+          ],
+          "fga": 55,
+          "fta": 14,
+          "oreb": 6,
+          "turnovers": 9
+        },
+        {
+          "team_id": 2460,
+          "side": "away",
+          "score": 48,
+          "period_points": [
+            25,
+            23
+          ],
+          "fga": 48,
+          "fta": 21,
+          "oreb": 9,
+          "turnovers": 14
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921700",
+      "source_sha256": "2edaeaf65eabe7f7df7a12831bd004f7120fca09e6e08c4e439f8ced9d4acbd7",
+      "retrieved_at_utc": "2026-12-05T08:05:37.199815+00:00"
+    },
+    {
+      "event_id": "401921701",
+      "start_time_utc": "2026-11-23T18:30Z",
+      "teams": [
+        {
+          "team_id": 526,
+          "side": "home",
+          "score": 58,
+          "period_points": [
+            29,
+            29
+          ],
+          "fga": 56,
+          "fta": 12,
+          "oreb": 7,
+          "turnovers": 12
+        },
+        {
+          "team_id": 2429,
+          "side": "away",
+          "score": 71,
+          "period_points": [
+            37,
+            34
+          ],
+          "fga": 53,
+          "fta": 10,
+          "oreb": 7,
+          "turnovers": 15
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921701",
+      "source_sha256": "76a0e1c424a6de56297ec4f2404e7338221c77df70e6f6e904842ea6ce040b13",
+      "retrieved_at_utc": "2026-12-05T08:05:37.294169+00:00"
+    },
+    {
+      "event_id": "401921708",
+      "start_time_utc": "2026-11-23T22:00Z",
+      "teams": [
+        {
+          "team_id": 252,
+          "side": "home",
+          "score": 83,
+          "period_points": [
+            31,
+            52
+          ],
+          "fga": 53,
+          "fta": 36,
+          "oreb": 14,
+          "turnovers": 14
+        },
+        {
+          "team_id": 264,
+          "side": "away",
+          "score": 77,
+          "period_points": [
+            39,
+            38
+          ],
+          "fga": 55,
+          "fta": 27,
+          "oreb": 11,
+          "turnovers": 11
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921708",
+      "source_sha256": "7d52e7f8abc7f9f72d9b88df6559b116dff7ce7e563754ed369b0ac806bd0e66",
+      "retrieved_at_utc": "2026-12-05T08:05:37.501579+00:00"
+    },
+    {
+      "event_id": "401922225",
+      "start_time_utc": "2026-12-04T00:00Z",
+      "teams": [
+        {
+          "team_id": 2454,
+          "side": "home",
+          "score": 67,
+          "period_points": [
+            28,
+            39
+          ],
+          "fga": 72,
+          "fta": 17,
+          "oreb": 9,
+          "turnovers": 4
+        },
+        {
+          "team_id": 233,
+          "side": "away",
+          "score": 78,
+          "period_points": [
+            42,
+            36
+          ],
+          "fga": 63,
+          "fta": 25,
+          "oreb": 12,
+          "turnovers": 10
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401922225",
+      "source_sha256": "ac30fa5456c2fac035468690429bd755de3bfa27d7f844047930e37703476543",
+      "retrieved_at_utc": "2026-12-05T08:05:37.108144+00:00"
+    },
+    {
+      "event_id": "401924266",
+      "start_time_utc": "2026-11-23T18:00Z",
+      "teams": [
+        {
+          "team_id": 2229,
+          "side": "home",
+          "score": 79,
+          "period_points": [
+            45,
+            34
+          ],
+          "fga": 51,
+          "fta": 23,
+          "oreb": 5,
+          "turnovers": 14
+        },
+        {
+          "team_id": 299,
+          "side": "away",
+          "score": 75,
+          "period_points": [
+            42,
+            33
+          ],
+          "fga": 50,
+          "fta": 22,
+          "oreb": 8,
+          "turnovers": 18
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401924266",
+      "source_sha256": "27e005b6cbffffb000d62f1c04e3b4ba38ce5dcbc230d1491cd5b6fa8a2a39c8",
+      "retrieved_at_utc": "2026-12-05T08:05:41.313920+00:00"
+    },
+    {
+      "event_id": "401924706",
+      "start_time_utc": "2026-12-04T23:00Z",
+      "teams": [
+        {
+          "team_id": 2441,
+          "side": "home",
+          "score": 64,
+          "period_points": [
+            34,
+            30
+          ],
+          "fga": 52,
+          "fta": 13,
+          "oreb": 9,
+          "turnovers": 15
+        },
+        {
+          "team_id": 171,
+          "side": "away",
+          "score": 79,
+          "period_points": [
+            24,
+            55
+          ],
+          "fga": 59,
+          "fta": 19,
+          "oreb": 12,
+          "turnovers": 9
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401924706",
+      "source_sha256": "f1a4d0f46b07a3124fa545899704436bc161f3d344fb4005487eaa13caee3ff8",
+      "retrieved_at_utc": "2026-12-05T08:05:40.848879+00:00"
+    },
+    {
+      "event_id": "401924765",
+      "start_time_utc": "2026-12-05T00:00Z",
+      "teams": [
+        {
+          "team_id": 2217,
+          "side": "home",
+          "score": 81,
+          "period_points": [
+            37,
+            44
+          ],
+          "fga": 57,
+          "fta": 21,
+          "oreb": 8,
+          "turnovers": 17
+        },
+        {
+          "team_id": 2363,
+          "side": "away",
+          "score": 70,
+          "period_points": [
+            31,
+            39
+          ],
+          "fga": 59,
+          "fta": 25,
+          "oreb": 7,
+          "turnovers": 11
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401924765",
+      "source_sha256": "0a34c875357dcc51b8b9f4a4cae6df4452744627d475c137cf397a840cf65e31",
+      "retrieved_at_utc": "2026-12-05T08:05:41.160249+00:00"
+    },
+    {
+      "event_id": "401924797",
+      "start_time_utc": "2026-12-05T00:00Z",
+      "teams": [
+        {
+          "team_id": 2368,
+          "side": "home",
+          "score": 54,
+          "period_points": [
+            23,
+            31
+          ],
+          "fga": 56,
+          "fta": 12,
+          "oreb": 10,
+          "turnovers": 15
+        },
+        {
+          "team_id": 2529,
+          "side": "away",
+          "score": 63,
+          "period_points": [
+            31,
+            32
+          ],
+          "fga": 44,
+          "fta": 23,
+          "oreb": 4,
+          "turnovers": 14
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401924797",
+      "source_sha256": "38097fb0d3f94fd06764d689eb9a83299cfa106f530c15a7b47cafbbe3574b85",
+      "retrieved_at_utc": "2026-12-05T08:05:40.986987+00:00"
+    },
+    {
+      "event_id": "401924812",
+      "start_time_utc": "2026-12-05T00:00Z",
+      "teams": [
+        {
+          "team_id": 2561,
+          "side": "home",
+          "score": 78,
+          "period_points": [
+            38,
+            40
+          ],
+          "fga": 53,
+          "fta": 43,
+          "oreb": 15,
+          "turnovers": 17
+        },
+        {
+          "team_id": 2771,
+          "side": "away",
+          "score": 75,
+          "period_points": [
+            31,
+            44
+          ],
+          "fga": 68,
+          "fta": 9,
+          "oreb": 12,
+          "turnovers": 15
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401924812",
+      "source_sha256": "0bc3eda50a48c28a823283d55f74cf56354fd94ce59c1c4b374b997c8b5f9b27",
+      "retrieved_at_utc": "2026-12-05T08:05:40.985682+00:00"
+    },
+    {
+      "event_id": "401925832",
+      "start_time_utc": "2026-12-05T01:00Z",
+      "teams": [
+        {
+          "team_id": 249,
+          "side": "home",
+          "score": 76,
+          "period_points": [
+            34,
+            42
+          ],
+          "fga": 60,
+          "fta": 13,
+          "oreb": 9,
+          "turnovers": 8
+        },
+        {
+          "team_id": 71,
+          "side": "away",
+          "score": 49,
+          "period_points": [
+            25,
+            24
+          ],
+          "fga": 58,
+          "fta": 13,
+          "oreb": 17,
+          "turnovers": 17
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401925832",
+      "source_sha256": "b9274705d06bde31a0255496eb14fc312cc014ab61fbb715f9b5a28d71a66304",
+      "retrieved_at_utc": "2026-12-05T08:05:40.752588+00:00"
+    },
+    {
+      "event_id": "401925899",
+      "start_time_utc": "2026-12-05T01:30Z",
+      "teams": [
+        {
+          "team_id": 2450,
+          "side": "home",
+          "score": 70,
+          "period_points": [
+            37,
+            33
+          ],
+          "fga": 58,
+          "fta": 27,
+          "oreb": 8,
+          "turnovers": 12
+        },
+        {
+          "team_id": 50,
+          "side": "away",
+          "score": 59,
+          "period_points": [
+            25,
+            34
+          ],
+          "fga": 60,
+          "fta": 23,
+          "oreb": 14,
+          "turnovers": 18
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401925899",
+      "source_sha256": "e3171546c0737ac796343c2d3be3fbc6589d161b9c36f3bfa1acae1c969ba86c",
+      "retrieved_at_utc": "2026-12-05T08:05:44.335991+00:00"
+    },
+    {
+      "event_id": "401926183",
+      "start_time_utc": "2026-11-24T02:30Z",
+      "teams": [
+        {
+          "team_id": 2492,
+          "side": "home",
+          "score": 89,
+          "period_points": [
+            36,
+            53
+          ],
+          "fga": 56,
+          "fta": 15,
+          "oreb": 6,
+          "turnovers": 11
+        },
+        {
+          "team_id": 2430,
+          "side": "away",
+          "score": 62,
+          "period_points": [
+            28,
+            34
+          ],
+          "fga": 52,
+          "fta": 20,
+          "oreb": 8,
+          "turnovers": 15
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401926183",
+      "source_sha256": "984545ab50dd9235de02ea593e4b37ad09c3ed94f19924fb2ebcbeab6df4b0f2",
+      "retrieved_at_utc": "2026-12-05T08:05:44.446109+00:00"
+    },
+    {
+      "event_id": "401927397",
+      "start_time_utc": "2026-11-23T16:00Z",
+      "teams": [
+        {
+          "team_id": 2026,
+          "side": "home",
+          "score": 65,
+          "period_points": [
+            22,
+            43
+          ],
+          "fga": 50,
+          "fta": 17,
+          "oreb": 9,
+          "turnovers": 13
+        },
+        {
+          "team_id": 179,
+          "side": "away",
+          "score": 71,
+          "period_points": [
+            31,
+            40
+          ],
+          "fga": 52,
+          "fta": 15,
+          "oreb": 8,
+          "turnovers": 10
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401927397",
+      "source_sha256": "cd605eda535698099d231a2653274987517d8ffc1ed956cd5343e002b66e7858",
+      "retrieved_at_utc": "2026-12-05T08:05:44.398594+00:00"
+    },
+    {
+      "event_id": "401928391",
+      "start_time_utc": "2026-12-04T01:00Z",
+      "teams": [
+        {
+          "team_id": 47,
+          "side": "home",
+          "score": 81,
+          "period_points": [
+            35,
+            46
+          ],
+          "fga": 59,
+          "fta": 25,
+          "oreb": 8,
+          "turnovers": 9
+        },
+        {
+          "team_id": 2755,
+          "side": "away",
+          "score": 71,
+          "period_points": [
+            30,
+            41
+          ],
+          "fga": 66,
+          "fta": 15,
+          "oreb": 12,
+          "turnovers": 14
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401928391",
+      "source_sha256": "bf59e7d3a051844344ffc5da4ab15810aeac38bfcd5831fa816ed69d83d0d89e",
+      "retrieved_at_utc": "2026-12-05T08:05:44.438462+00:00"
+    },
+    {
+      "event_id": "401928626",
+      "start_time_utc": "2026-12-04T01:00Z",
+      "teams": [
+        {
+          "team_id": 2032,
+          "side": "home",
+          "score": 89,
+          "period_points": [
+            46,
+            43
+          ],
+          "fga": 73,
+          "fta": 16,
+          "oreb": 19,
+          "turnovers": 16
+        },
+        {
+          "team_id": 2623,
+          "side": "away",
+          "score": 69,
+          "period_points": [
+            28,
+            41
+          ],
+          "fga": 62,
+          "fta": 24,
+          "oreb": 14,
+          "turnovers": 16
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401928626",
+      "source_sha256": "ec7cf834db64cee8ff69998c2d3f1fc6d95a2e8d75ded91fc8c12eaac80dbc78",
+      "retrieved_at_utc": "2026-12-05T08:05:44.855488+00:00"
+    },
+    {
+      "event_id": "401928830",
+      "start_time_utc": "2026-11-23T18:30Z",
+      "teams": [
+        {
+          "team_id": 2750,
+          "side": "home",
+          "score": 66,
+          "period_points": [
+            35,
+            31
+          ],
+          "fga": 60,
+          "fta": 13,
+          "oreb": 13,
+          "turnovers": 9
+        },
+        {
+          "team_id": 2006,
+          "side": "away",
+          "score": 64,
+          "period_points": [
+            33,
+            31
+          ],
+          "fga": 60,
+          "fta": 14,
+          "oreb": 10,
+          "turnovers": 5
+        }
+      ],
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401928830",
+      "source_sha256": "8b3a5c55f1b8d1956748c22a4c634415362f050f2cb6d50b9bdd3f52051f8058",
+      "retrieved_at_utc": "2026-12-05T08:05:44.563573+00:00"
+    }
+  ]
+}

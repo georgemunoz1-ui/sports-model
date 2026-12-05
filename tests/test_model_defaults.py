@@ -55,6 +55,15 @@ class ModelDefaults(unittest.TestCase):
         self.assertEqual(r['analytic_sim_divergence'],'NOT_APPLICABLE_MC_ONLY')
         card={'league':'MLB','card_date':'2099-01-01','pregame_coverage':1.,'forecasts':[r],'incidents':[]}
         text=render_md(card);self.assertIn('NOT_APPLICABLE_MC_ONLY',text)
+    def test_card_displays_declared_winner_probability_separately_from_estimators(self):
+        event, raw = self.fixture()
+        raw.update(forecast_tier="REDUCED", model_p=0.61, analytic_p=0.6, stochastic_sim_p=0.58)
+        card = {"league": "NBA", "card_date": "2099-01-01", "pregame_coverage": 1.0,
+                "forecasts": [normalize(event, raw)], "incidents": []}
+        text = render_md(card)
+        self.assertIn("Winner | Primary P | Analytic P | Stochastic Sim P", text)
+        self.assertIn("H | 61.0% | 60.0% | 58.0%", text)
+
     def test_selection_does_not_enable_action(self):
         for p in inventory()['profiles'].values():self.assertFalse(p['action_authority']);self.assertFalse(p['official_release'])
 

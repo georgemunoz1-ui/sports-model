@@ -72,8 +72,17 @@ jobs:
           python scripts/build_operational_rest_candidate.py --help
           python scripts/capture_team_histories.py --help
           python scripts/prepare_initial_baselines.py --help
+      - name: Check out the revision retaining the October execution receipt and tested sources
+        uses: actions/checkout@v4
+        with:
+          ref: a8c5d2340228f5e850fd720cc72aea8c7301f3cb
+          path: october-acceptance
+          persist-credentials: false
       - name: Verify finding closure evidence
-        run: python -m research.finding_evidence docs/research/overhaul_2026_10_23/FINDING_EVIDENCE_remaining_prs_v1.json
+        run: >-
+          python -m research.verify_archived_findings
+          docs/research/overhaul_2026_10_23/FINDING_EVIDENCE_remaining_prs_v1.json
+          --archive-root october-acceptance
       - name: Explain verification scope
         if: always()
         run: |

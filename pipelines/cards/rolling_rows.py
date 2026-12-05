@@ -28,6 +28,7 @@ def paired_price(q, quotes):
             provider=q["provider"],
             line=None,
             observed=q.get("observed"),
+            retrieved=q["retrieved"],
             p=implied[q["side"]] / sum(implied.values()) if len(implied) == 3 else None,
         )
     partner_line = -q["line"] if q["product"] == "margin" else q["line"]
@@ -44,6 +45,7 @@ def paired_price(q, quotes):
         provider=q["provider"],
         line=q["line"],
         observed=q.get("observed"),
+        retrieved=q["retrieved"],
         p=a / (a + b) if a and b else None,
     )
 
@@ -67,7 +69,7 @@ def export(report, graded, finals):
             if not decisive or probs.get("half_win") or probs.get("half_loss"):
                 continue
             product, side = q["product"], q["side"]
-            ext = dict(provider="unavailable", p=None, observed=None, line=None)
+            forecasts = {}
             for comp in row.get("comparisons", []):
                 if (
                     comp["kind"] == "external_forecast"
@@ -77,17 +79,22 @@ def export(report, graded, finals):
                     )
                     and comp.get("p_decisive") is not None
                 ):
-                    if ext["p"] is not None:
+                    if comp["provider"] in forecasts:
                         raise ValueError("AMBIGUOUS_EXTERNAL_BENCHMARK")
                     p = D.finite(comp["p_decisive"])
                     if not 0 <= p <= 1:
                         raise ValueError("INVALID_EXTERNAL_PROBABILITY")
-                    ext = dict(
+                    forecasts[comp["provider"]] = dict(
                         provider=comp["provider"],
+                        kind=comp["kind"],
+                        market_input=comp.get("market_input"),
+                        source_sha256=comp["source_sha256"],
+                        retrieved=comp["retrieved"],
                         p=p,
                         observed=comp["observed"],
                         line=q["line"],
                     )
+            comparisons = list(forecasts.values()) or [dict(provider="unavailable", p=None, observed=None, line=None)]
             point = points.get((c["event_id"], c["model"], product), {})
             center = -q["line"] if product == "margin" and side == "HOME" else q["line"]
             final = final_map[c["event_id"], q["settlement"]]
@@ -117,7 +124,11 @@ def export(report, graded, finals):
                     forecast_sha256=report["parent_card_sha256"],
                     result_sha256=c["result_sha256"],
                     result_observed=final["observed"],
-                    external=ext,
+                    final_status=final.get("final_status", "UNSPECIFIED_LEGACY"),
+                    market_input=row.get("market_input") if c["model"] == row["model_id"] else None,
+                    **({"cohort": row["cohort"]} if row.get("cohort") else {}),
+                    external=comparisons[0],
+                    **({"additional_external": comparisons[1:]} if len(comparisons) > 1 else {}),
                     price=paired_price(q, quotes),
                 )
             )

@@ -7,7 +7,6 @@ from collections import Counter
 import csv
 import datetime as dt
 import hashlib
-import html
 import json
 import os
 from pathlib import Path
@@ -16,6 +15,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 from urllib.parse import parse_qs, urlparse
 from zipfile import ZipFile
 from zoneinfo import ZoneInfo
@@ -358,6 +358,8 @@ def retained_winner_probability(league, arrays, row, draws):
         if any(a.shape != (draws,) or a.dtype.kind not in "iu" or np.any(a < 0) for a in (home, away)):
             raise ValueError("MLS_SCORE_DRAW_DOMAIN")
         outcomes = {row["home_team"]: home > away, row["away_team"]: away > home, "Draw": home == away}
+        from scripts.card_favorites import verify_mls_draw_frequencies
+        verify_mls_draw_frequencies(row, *(float(mask.mean()) for mask in (away > home, away == home, home > away)))
         if winner not in outcomes:
             raise ValueError("WINNER_IDENTITY")
         return float(outcomes[winner].mean())
@@ -791,6 +793,21 @@ def nfl_recovery(day, inputs, output, checkout):
 
 
 def finalize(day, inputs, output):
+    # A failed display check cannot leave a publishable card at the upload path.
+    if output.exists():
+        raise FileExistsError(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as scratch:
+        candidate = Path(scratch) / "aggregate"
+        result = build_aggregate(day, inputs, candidate)
+        candidate.rename(output)
+    return result
+
+
+def build_aggregate(day, inputs, output):
+    from scripts.card_summary_evidence import event_reviews, summary_row
+    from scripts.visible_card import write_visible_card
+
     output.mkdir(parents=True, exist_ok=False)
     stages = {}
     board = []
@@ -830,15 +847,12 @@ def finalize(day, inputs, output):
                 review_path = path.with_name("forecast_review.json")
                 if label in {"nfl","cbb"} and (root / "forecast_review.json").is_file():
                     review_path=root / "forecast_review.json"
-                review_by_event={}
-                if review_path.is_file():
-                    supplement = read(review_path)
-                    encoded = json.dumps(card, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
-                    if supplement["parent_card_sha256"] != hashlib.sha256(encoded).hexdigest():
-                        raise ValueError("FORECAST_REVIEW_PARENT_MISMATCH")
+                supplement = read(review_path) if review_path.is_file() else None
+                review_by_event = event_reviews(card, supplement)
+                if supplement is not None:
                     shutil.copyfile(review_path, native.with_name("forecast_review.json"))
-                    review_by_event={item["event_id"]:item for item in supplement["rows"]}
                 eligible = set(r.get("verified_event_ids", []))
+                stage_board = []
                 for row in card["forecasts"]:
                     p = row.get("model_p")
                     sim = row.get("sim_p")
@@ -855,18 +869,19 @@ def finalize(day, inputs, output):
                         total = row.get("total")
                     verified = row["event_id"] in eligible
                     item=review_by_event.get(row["event_id"],{}) if verified else {}
-                    board.append({"forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
+                    visible = summary_row(label, row, item, root, verified)
+                    stage_board.append({**visible, "forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
                                   "exact_contracts": json.dumps(item.get("contracts",[]),separators=(",",":")),
                                   "available_distributions": ", ".join(sorted(item.get("products",{}))),
-                                  "league": label, "event_id": row["event_id"], "away": row.get("away_team"),
-                                  "home": row.get("home_team"), "start_utc": row.get("start_time_utc"),
-                                  "native_status": row.get("forecast_status"), "verified_pregame": verified,
+                                  "native_status": row.get("forecast_status"),
                                   "model_id": row.get("model_id"), "winner": winner if verified else None,
                                   "winner_probability": p if verified else None,
                                   "simulated_winner_probability": sim if verified else None,
                                   "projected_winner_margin": margin if verified else None,
                                   "projected_total": total if verified else None,
-                                  "market_status": "NO_AUTHENTIC_EXACT_LINE_COMPARISON", "qualification": "NO_PICK"})
+                                  "market_status": ("SAVED_RESEARCH_CONTRACTS" if item.get("contracts")
+                                                    else "NO_AUTHENTIC_EXACT_LINE_COMPARISON"), "qualification": "NO_PICK"})
+                board.extend(stage_board)
         except Exception as e:
             stages[label] = {"status": "MISSING_OR_INVALID_ARTIFACT", "artifact": name, "reason": str(e)}
     jobs = json.loads(os.getenv("JOB_RESULTS", "{}"))
@@ -885,21 +900,109 @@ def finalize(day, inputs, output):
     board.sort(key=lambda row: (instant(row["start_utc"]), row["league"], row["event_id"]))
     write(output / "board.json", board)
     fields = ["league", "event_id", "away", "home", "start_utc", "native_status", "verified_pregame",
+              "model_favorite", "simulation_favorite", "market_favorite", "spread_forecast", "total_forecast",
               "model_id", "winner", "winner_probability", "simulated_winner_probability",
               "projected_winner_margin", "projected_total", "available_distributions", "exact_contracts", "forecast_review", "market_status", "qualification"]
     with (output / "board.csv").open("x", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         writer.writerows(board)
-    cells = lambda xs: "".join("<td>" + html.escape(str(x if x is not None else "")) + "</td>" for x in xs)
-    rows = "".join("<tr>" + cells([r[k] for k in fields]) + "</tr>" for r in board)
-    (output / "board.html").write_text("<!doctype html><meta charset=utf-8><title>Research daily card</title>"
-        "<h1>" + html.escape(day + " — " + status) + "</h1><p>RED/HOLD; NO_PICK; ACTION OFF; 0 units. "
-        "Native forecast scope only; no verified full slate or market comparison.</p><table><thead><tr>" +
-        cells(fields) + "</tr></thead><tbody>" + rows + "</tbody></table>", encoding="utf-8")
+    write_visible_card(output, day, status, fields, board)
+    receipt = verify_aggregate_display(inputs, output, day)
+    write(output / "display-verification.json", receipt)
     write(output / "manifest.json", manifest(output))
     print(json.dumps({"status": status, "failed_stages": failed, "failed_jobs": failed_jobs, "board_rows": len(board)}))
     return 2 if status == "PARTIAL_OR_BLOCKED" else 0
+
+
+
+def verify_aggregate_display(inputs, output, day):
+    """Re-open the original stage evidence, independent of board JSON and the renderer."""
+    from scripts.card_summary_evidence import event_reviews, summary_row
+    from scripts.visible_card import verify_visible_card
+
+    report = read(output / "report.json")
+    if report["date"] != day:
+        raise ValueError("DISPLAY_DATE_MISMATCH")
+    expected = []
+    sources = {}
+    for league in LEAGUES:
+        stage = report["stage_results"][league]
+        stage_name = f"evidence-{league}-{day}-{os.getenv('GITHUB_RUN_ID')}-{os.getenv('GITHUB_RUN_ATTEMPT')}"
+        root = inputs / stage_name
+        if stage["artifact"] != stage_name:
+            raise ValueError("DISPLAY_STAGE_IDENTITY")
+        receipt_path = root / "stage_receipt.json"
+        if not stage.get("card"):
+            # Stage faults remain explicit and independent. A missing or edited
+            # public report cannot erase a manifest-valid original card.
+            try:
+                original = read(receipt_path)
+                if not original.get("card"):
+                    continue
+                hashes = verify_manifest(root, "stage_manifest.json")
+                declared = original["card"]
+                original_card = inside(root, declared)
+            except (OSError, ValueError, KeyError):
+                continue
+            if ((original.get("stage"), original.get("date"), original.get("run_id"), original.get("run_attempt"))
+                    == (league, day, os.getenv("GITHUB_RUN_ID"), os.getenv("GITHUB_RUN_ATTEMPT"))
+                    and original.get("action_authority") is False
+                    and hashes[declared] == original.get("card_sha256") == digest(original_card)):
+                raise ValueError(f"DISPLAY_MISSING_ORIGINAL_STAGE: {league}: {stage.get('reason', '')}")
+            continue
+        stage_manifest = root / "stage_manifest.json"
+        if digest(stage_manifest) != stage["stage_manifest_sha256"]:
+            raise ValueError("DISPLAY_STAGE_MANIFEST_MISMATCH")
+        file_hashes = read(stage_manifest)
+        receipt = read(inside(root, "stage_receipt.json"))
+        if (digest(receipt_path) != file_hashes["stage_receipt.json"]
+                or (receipt["stage"], receipt["date"], receipt["run_id"], receipt["run_attempt"])
+                != (league, day, os.getenv("GITHUB_RUN_ID"), os.getenv("GITHUB_RUN_ATTEMPT"))
+                or receipt["action_authority"] is not False
+                or any(stage.get(key) != value for key, value in receipt.items())):
+            raise ValueError("DISPLAY_STAGE_RECEIPT_MISMATCH")
+        card_path = inside(root, receipt["card"])
+        native = output / "native" / league / card_path.name
+        if (digest(card_path) != receipt["card_sha256"] or receipt["card_sha256"] != file_hashes[receipt["card"]]
+                or digest(native) != receipt["card_sha256"]):
+            raise ValueError("DISPLAY_NATIVE_HASH_MISMATCH")
+        card = read(card_path)
+        review_path = card_path.with_name("forecast_review.json")
+        if league in {"nfl", "cbb"} and (root / "forecast_review.json").is_file():
+            review_path = root / "forecast_review.json"
+        supplement = None
+        review_sha = None
+        if review_path.is_file():
+            review_sha = file_hashes[str(review_path.relative_to(root))]
+            if digest(review_path) != review_sha or digest(native.with_name("forecast_review.json")) != review_sha:
+                raise ValueError("DISPLAY_REVIEW_HASH_MISMATCH")
+            supplement = read(review_path)
+        reviews = event_reviews(card, supplement)
+        eligible = set(receipt.get("verified_event_ids", []))
+        for row in card["forecasts"]:
+            event = row["event_id"]
+            expected.append(summary_row(league, row, reviews.get(event, {}), root, event in eligible))
+        sources[league] = {"native_card_sha256": receipt["card_sha256"], "review_sha256": review_sha,
+                           "stage_manifest_sha256": stage["stage_manifest_sha256"]}
+    expected.sort(key=lambda row: (instant(row["start_utc"]), row["league"], row["event_id"]))
+    if report["board_rows"] != len(expected):
+        raise ValueError("DISPLAY_REPORT_COVERAGE")
+    stats = verify_visible_card(output, expected)
+    board = read(output / "board.json")
+    with (output / "board.csv").open(newline="") as f:
+        csv_rows = list(csv.DictReader(f))
+    if not len(expected) == len(board) == len(csv_rows):
+        raise ValueError("DISPLAY_EXPORT_COVERAGE")
+    for source, saved, csv_row in zip(expected, board, csv_rows, strict=True):
+        for key, value in source.items():
+            if saved[key] != value or csv_row[key] != (str(value) if value is not None else ""):
+                raise ValueError(f"DISPLAY_EXPORT_MISMATCH: {source['event_id']} {key}")
+    return {"schema": "sports.visible_card_verification.v1", "date": day, "sources": sources,
+            "rows": len(expected), "rendered": stats, "files": {
+                name: digest(output / name) for name in ("board.json", "board.csv", "board.html", "board-summary.md")},
+            "action_authority": False}
+
 
 
 def main():
@@ -909,7 +1012,7 @@ def main():
     transport = subs.add_parser("verify-nhl-transport")
     transport.add_argument("--output", type=Path, required=True)
     transport.add_argument("--receipt", type=Path)
-    for command in ("acquire", "shared", "cbb", "nfl", "nfl-recovery", "finalize"):
+    for command in ("acquire", "shared", "cbb", "nfl", "nfl-recovery", "finalize", "verify-display"):
         s = subs.add_parser(command)
         s.add_argument("--date", required=True)
         s.add_argument("--output", type=Path, required=True)
@@ -919,7 +1022,7 @@ def main():
             s.add_argument("--league", choices=("cfb", "nba", "nhl", "mlb", "wnba", "mls"), required=True)
             s.add_argument("--operational-inputs", type=Path,
                            help="Separate date root for independently retained CFB operational census")
-        if command in {"shared", "nfl", "nfl-recovery", "finalize"}:
+        if command in {"shared", "nfl", "nfl-recovery", "finalize", "verify-display"}:
             s.add_argument("--inputs", type=Path, required=True)
         if command in {"cbb", "nfl-recovery"}:
             s.add_argument("--checkout", type=Path, required=True)
@@ -948,6 +1051,11 @@ def main():
             day = resolve_request_date(os.getenv("REQUESTED_DATE", ""), os.getenv("GITHUB_EVENT_NAME")).isoformat()
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write("date=" + day + "\nattempt=" + os.environ["GITHUB_RUN_ATTEMPT"] + "\n")
+        return 0
+    if a.command == "verify-display":
+        receipt = verify_aggregate_display(a.inputs.resolve(), a.output.resolve(), a.date)
+        if receipt != read(a.output / "display-verification.json"):
+            raise ValueError("DISPLAY_VERIFICATION_RECEIPT_MISMATCH")
         return 0
     if a.command == "finalize":
         # Finalization may occur after midnight; validation belongs to the

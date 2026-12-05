@@ -342,8 +342,13 @@ if __name__ == "__main__":
     if "--selftest" in sys.argv:
         sys.exit(0 if selftest() else 1)
     if "--report" in sys.argv:
-        jobs = load() or default_jobs()
-        print(json.dumps(status_report(jobs, sys.argv[-1] if "T" in sys.argv[-1]
-                                       else "2026-08-25T03:00:00Z"), indent=1))
+        import datetime as dt
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from scripts.current_recovery import current_jobs
+
+        explicit_time = sys.argv[-1] if "T" in sys.argv[-1] else None
+        jobs = load() if explicit_time else current_jobs()
+        print(json.dumps(status_report(jobs, explicit_time or dt.datetime.now(dt.timezone.utc).isoformat()), indent=1))
     else:
         print(__doc__)

@@ -1,0 +1,65 @@
+{
+  "decided_at_utc": "2026-12-05T08:50:33.342347+00:00",
+  "original_code_commit": "772b6ea6562a1e8b2a9cf06d218b5731678a409b",
+  "result_sha256": "1eb1e7f3e71e601f209af06120a52d54fc18878ae6b03b066a917c57478193ce",
+  "jobs": {
+    "RJ-001-PROVENANCE": {
+      "parent_sha256": "ee9b160ead9c9f1bb891945040c49c1015af3bf3d4ae00f2f3d284c3ceaef2e6",
+      "status": "COMPLETE",
+      "units_done": 123,
+      "reason": "The retrospective score successor has 126 unique official finals. The two retired doubleheader labels are ineligible for row-level joins.",
+      "disposition": "RECONSTRUCTED",
+      "phases": {
+        "RJ-001B_SCORE_VERIFICATION": {
+          "progress": "126/126",
+          "status": "COMPLETE",
+          "note": "124 individual legacy links plus two source-identified replacements of a retired pair."
+        },
+        "RJ-001_INCIDENT": "CLOSED_FOR_RETROSPECTIVE_SCORE_LEDGER"
+      }
+    },
+    "RJ-005-WNBA-FEATURE-PIPELINE": {
+      "parent_sha256": "bb0206faed135d82ff75610e03e955b0891dcd76ea6446627d83f8d32ba5b83c",
+      "status": "BLOCKED_EXTERNAL",
+      "units_done": 11,
+      "reason": "Six historical availability slots lack independent team and date identities.",
+      "quarantine": {
+        "scope": "historical WNBA availability",
+        "objects": [
+          "RJ-005-AVAILABILITY-01",
+          "RJ-005-AVAILABILITY-02",
+          "RJ-005-AVAILABILITY-03",
+          "RJ-005-AVAILABILITY-04",
+          "RJ-005-AVAILABILITY-05",
+          "RJ-005-AVAILABILITY-06"
+        ],
+        "status": "QUARANTINED",
+        "eligible_for_features": false,
+        "eligible_for_grading": false
+      }
+    },
+    "RJ-006-NFL-MODEL-RESTORATION": {
+      "parent_sha256": "82127292e42e1e9729d5cfe85ad9d640fa99df5eddce8f4df70bbe42f73da04b",
+      "status": "BLOCKED_EXTERNAL",
+      "units_done": 1,
+      "reason": "The original historical run and invalidation receipt are unavailable.",
+      "quarantine": {
+        "scope": "historical NFL model lineage",
+        "objects": [
+          "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2",
+          "original invalidation receipt for that run"
+        ],
+        "status": "QUARANTINED",
+        "eligible_for_features": false,
+        "eligible_for_grading": false
+      }
+    },
+    "RJ-007-DATELESS-JOIN-REMEDIATION": {
+      "parent_sha256": "236e39760d36aa6e2b33fd1e9f73f72f398b7ef55da32c272399c61787ec2eb6",
+      "status": "COMPLETE",
+      "units_done": 6,
+      "reason": "Source-backed board/result successors bind the historical dates. Date, identity and duplicate guards protect both comparison paths and the two fixed-slate legacy replays.",
+      "disposition": "RECONSTRUCTED"
+    }
+  }
+}

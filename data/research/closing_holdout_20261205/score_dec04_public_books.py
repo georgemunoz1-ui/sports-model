@@ -11,9 +11,11 @@ from statistics import median
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
+import numpy as np
 
 from score_dec04_draftkings import HERE, LAW, PRIOR, compare as draftkings_replay
 from score_dec04_draftkings import instant, pair_index, pair_quote, score_stage, summary
+from scripts.ats_holdout_diagnostics import bootstrap_interval, confidence_bins, plot, slope_profile
 from scripts.capture_cbb_closing_benchmark import BOOKS, american, line
 
 EASTERN = ZoneInfo("America/New_York")
@@ -171,6 +173,31 @@ def book_prices(row):
     return {(v["book"], v["line"], v["side_odds"], v["opposite_odds"]): v for v in row["close"]["books"]}
 
 
+def matched_diagnostics(rows, product):
+    decisive = [r["close"] for r in rows if r["close"]["side_outcome"] != "push"]
+    y = np.array([r["side_outcome"] == "win" for r in decisive], dtype=int)
+    def probabilities(arm):
+        return np.array([r["conditional_on_decisive"][arm] for r in decisive])
+
+    model = probabilities("challenger" if product == "margin" else "raw")
+    out = {"n_decisive": len(y), "game_date_ci": None, "model_minus_benchmark": {},
+           "uncertainty": "One Pacific slate. Paired percentile bootstrap treats games as independent."}
+    for arm in ("coin", MARKET_KEY):
+        delta = (model - y) ** 2 - (probabilities(arm) - y) ** 2
+        out["model_minus_benchmark"][arm] = {
+            "mean_brier_difference": float(delta.mean()) if len(delta) else None,
+            "iid_game_95": bootstrap_interval(delta, range(len(delta))),
+        }
+    if product == "margin":
+        out.update(sport="cbb", pacific_game_dates=["2026-12-04"], arms={})
+        for arm in ("raw", "challenger"):
+            p = probabilities(arm)
+            bins, ties = confidence_bins(p, y)
+            out["arms"][arm] = {"preferred_side_bins": bins, "direction_ties": ties,
+                                 "home_calibration": slope_profile(p, y)}
+    return out
+
+
 def compare(archive):
     proof = json.loads((PRIOR / "cbb_evidence.json").read_bytes())
     frozen = (PRIOR / "cbb_replay_inputs.json.gz").read_bytes()
@@ -249,7 +276,8 @@ def compare(archive):
                                    matched_espn_published_draftkings_close=len(espn_matched),
                                    espn_draftkings_matched_event_ids=espn_matched,
                                    price_matched_event_ids=[r["event_id"] for r in corroborated],
-                                   price_matched_scores=summary(corroborated, "close"))
+                                   price_matched_scores=summary(corroborated, "close"),
+                                   price_matched_diagnostics=matched_diagnostics(corroborated, product))
     result["cross_publisher"] = comparison
     return result
 
@@ -259,10 +287,15 @@ if __name__ == "__main__":
     parser.add_argument("--archive", type=Path, default=ARCHIVE)
     parser.add_argument("--pack-from", type=Path, help="Directory with original HTTPS responses and manifest")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--plot", type=Path, help="New PNG for ATS calibration on the price-matched subset")
     args = parser.parse_args()
+    if args.output.exists() or (args.plot and args.plot.exists()):
+        parser.error("Choose new output paths")
     if args.pack_from:
         pack_from_capture(args.pack_from, args.archive)
     report = compare(args.archive)
     with args.output.open("x") as f:
         json.dump(report, f, indent=2, allow_nan=False)
         f.write("\n")
+    if args.plot:
+        plot(report["cross_publisher"]["margin"]["price_matched_diagnostics"], args.plot)

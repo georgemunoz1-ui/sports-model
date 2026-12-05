@@ -31,6 +31,8 @@ BetSharp and LineSmart each published opposite prices by book. Across the 17-gam
 | Spread, ATS challenger | 11 | 0.25630 | 0.24551 | 0.70576 | 0.68417 |
 | Total, original model | 7 | 0.25616 | 0.25250 | 0.70739 | 0.69814 |
 
+On the 11 corroborated spreads the challenger favored a side with 53.75% average confidence. Six covered, and every forecast was below 60%. Its excess Brier over the two-book benchmark was 0.01079, with a paired game-bootstrap 95% interval of −0.01405 to +0.03420 under independent games. The fitted home-cover calibration slope was −1.54, with a profile-likelihood 95% interval of −10.16 to 5.49. [Reliability at the corroborated spreads](dec04_two_book_ats_reliability.png).
+
 BetSharp’s matched board updates were two to eight minutes before the scheduled start. LineSmart’s matched book columns were recorded 15 minutes before tip. These are publisher observation times. The operators’ last executable prices and original ticket terms remain unverified. ESPN's published DraftKings close agreed on the line and both prices in nine of the 11 corroborated spreads and all seven totals. Games without two eligible books at the same point are listed in the results. The two publications may share upstream odds data.
 
 The replay checks the retained numerical tables, source identity, team orientation and tip against the pregame record. The evidence records the digest and retrieval time of each of 34 original HTTPS responses. The archived table fragments support offline replay. The publishers’ pages may change after retrieval. [Event-level quotes and scores](dec04_public_book_scores.json) · [Archived source tables](dec04_public_book_tables.json.gz).

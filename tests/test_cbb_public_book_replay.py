@@ -20,6 +20,11 @@ def test_public_replay_counts_common_prices_once_and_keeps_forecasts_out_of_the_
     assert (spreads["decisive_n"], totals["decisive_n"]) == (11, 7)
     assert spreads["scores"]["challenger"]["brier"] == pytest.approx(0.25630108445)
     assert totals["scores"][replay.MARKET_KEY]["log_loss"] == pytest.approx(0.69813904538)
+    common = result["cross_publisher"]["margin"]["price_matched_diagnostics"]
+    bins = common["arms"]["challenger"]["preferred_side_bins"]
+    assert [(b["games"], b["correct"]) for b in bins] == [(11, 6)] + [(0, 0)] * 4
+    lo, hi = common["model_minus_benchmark"][replay.MARKET_KEY]["iid_game_95"]
+    assert lo < 0 < hi
     assert all(set(row["close"]["conditional_on_decisive"]) >= {"raw", "coin", replay.MARKET_KEY}
                for source in result["publishers"].values() for market in source.values() for row in market["rows"])
 

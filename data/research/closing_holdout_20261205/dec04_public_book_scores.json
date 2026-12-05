@@ -2212,6 +2212,161 @@
             "abstentions": 0
           }
         }
+      },
+      "price_matched_diagnostics": {
+        "n_decisive": 11,
+        "game_date_ci": null,
+        "model_minus_benchmark": {
+          "coin": {
+            "mean_brier_difference": 0.006301084450196726,
+            "iid_game_95": [
+              -0.020017314498979887,
+              0.0315319272091597
+            ]
+          },
+          "published_books_no_vig": {
+            "mean_brier_difference": 0.010790334337767455,
+            "iid_game_95": [
+              -0.014045249743956888,
+              0.03420356560427742
+            ]
+          }
+        },
+        "uncertainty": "One Pacific slate. Paired percentile bootstrap treats games as independent.",
+        "sport": "cbb",
+        "pacific_game_dates": [
+          "2026-12-04"
+        ],
+        "arms": {
+          "raw": {
+            "preferred_side_bins": [
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "games": 4,
+                "correct": 3,
+                "mean_confidence": 0.5456548593095315,
+                "hit_rate": 0.75,
+                "hit_rate_95": [
+                  0.19412044968324338,
+                  0.9936905367902901
+                ]
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "games": 4,
+                "correct": 2,
+                "mean_confidence": 0.6662867597086225,
+                "hit_rate": 0.5,
+                "hit_rate_95": [
+                  0.06758598648854298,
+                  0.932414013511457
+                ]
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.8,
+                "games": 3,
+                "correct": 1,
+                "mean_confidence": 0.7367546275928522,
+                "hit_rate": 0.3333333333333333,
+                "hit_rate_95": [
+                  0.008403758659612647,
+                  0.9057006759492866
+                ]
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "games": 0,
+                "correct": 0,
+                "mean_confidence": null,
+                "hit_rate": null,
+                "hit_rate_95": null
+              },
+              {
+                "lower": 0.9,
+                "upper": 1.0,
+                "games": 0,
+                "correct": 0,
+                "mean_confidence": null,
+                "hit_rate": null,
+                "hit_rate_95": null
+              }
+            ],
+            "direction_ties": 0,
+            "home_calibration": {
+              "intercept": 0.5943351041685125,
+              "slope": -0.3846240929333535,
+              "profile_likelihood_95": [
+                -2.539937645649896,
+                1.3716129842592597
+              ]
+            }
+          },
+          "challenger": {
+            "preferred_side_bins": [
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "games": 11,
+                "correct": 6,
+                "mean_confidence": 0.53750138720629,
+                "hit_rate": 0.5454545454545454,
+                "hit_rate_95": [
+                  0.23379359765934504,
+                  0.8325119059362929
+                ]
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "games": 0,
+                "correct": 0,
+                "mean_confidence": null,
+                "hit_rate": null,
+                "hit_rate_95": null
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.8,
+                "games": 0,
+                "correct": 0,
+                "mean_confidence": null,
+                "hit_rate": null,
+                "hit_rate_95": null
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "games": 0,
+                "correct": 0,
+                "mean_confidence": null,
+                "hit_rate": null,
+                "hit_rate_95": null
+              },
+              {
+                "lower": 0.9,
+                "upper": 1.0,
+                "games": 0,
+                "correct": 0,
+                "mean_confidence": null,
+                "hit_rate": null,
+                "hit_rate_95": null
+              }
+            ],
+            "direction_ties": 0,
+            "home_calibration": {
+              "intercept": 0.5943350990379336,
+              "slope": -1.5384963963232676,
+              "profile_likelihood_95": [
+                -10.159750582599573,
+                5.486451937037044
+              ]
+            }
+          }
+        }
       }
     },
     "total": {
@@ -2265,6 +2420,27 @@
             "abstentions": 7
           }
         }
+      },
+      "price_matched_diagnostics": {
+        "n_decisive": 7,
+        "game_date_ci": null,
+        "model_minus_benchmark": {
+          "coin": {
+            "mean_brier_difference": 0.006156057325300827,
+            "iid_game_95": [
+              -0.07394350109063454,
+              0.09790864992245273
+            ]
+          },
+          "published_books_no_vig": {
+            "mean_brier_difference": 0.003660290725086751,
+            "iid_game_95": [
+              -0.07821933161553067,
+              0.09803427391267164
+            ]
+          }
+        },
+        "uncertainty": "One Pacific slate. Paired percentile bootstrap treats games as independent."
       }
     }
   }

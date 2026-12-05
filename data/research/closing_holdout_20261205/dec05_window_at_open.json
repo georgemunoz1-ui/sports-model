@@ -1,0 +1,676 @@
+{
+  "schema": "sports.cbb_fixed_window_summary.v1",
+  "protocol_sha256": "f52d6b8deb7e1051ce6434a3d39400644e30709a4c5454e277414c3fb7dc0361",
+  "slate_status": {
+    "2026-12-05": "AWAITING_FINALS"
+  },
+  "missing_slates": [
+    "2026-12-06",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-13",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18"
+  ],
+  "window_complete": false,
+  "counts": {
+    "scheduled": 121,
+    "eligible": 102,
+    "verified_finals": 0,
+    "spread_close": 0,
+    "total_close": 0,
+    "spread_graded": 0,
+    "total_graded": 0,
+    "spread_decisive": 0,
+    "total_decisive": 0
+  },
+  "screen_timing": "AWAITING_COMPLETE_WINDOW",
+  "status": "FIXED_WINDOW_DESCRIPTIVE",
+  "uncertainty": "Event-weighted paired differences from 10,000 whole-Pacific-slate bootstrap draws. Few slates give imprecise limits. Bin hit-rate exact intervals assume independent games.",
+  "ats": {
+    "n": 0,
+    "n_matched_decisive_contracts": 0,
+    "n_undefined_conditional": 0,
+    "slates": 0,
+    "scores": {
+      "raw": {
+        "brier": null,
+        "log_loss": null
+      },
+      "challenger": {
+        "brier": null,
+        "log_loss": null
+      },
+      "neutral": {
+        "brier": null,
+        "log_loss": null
+      },
+      "market_benchmark": {
+        "brier": null,
+        "log_loss": null
+      }
+    },
+    "challenger_minus": {
+      "raw": {
+        "brier": {
+          "mean": null,
+          "slate_bootstrap_95": null
+        },
+        "log_loss": {
+          "mean": null,
+          "slate_bootstrap_95": null
+        }
+      },
+      "neutral": {
+        "brier": {
+          "mean": null,
+          "slate_bootstrap_95": null
+        },
+        "log_loss": {
+          "mean": null,
+          "slate_bootstrap_95": null
+        }
+      },
+      "market_benchmark": {
+        "brier": {
+          "mean": null,
+          "slate_bootstrap_95": null
+        },
+        "log_loss": {
+          "mean": null,
+          "slate_bootstrap_95": null
+        }
+      }
+    },
+    "calibration": {
+      "raw": {
+        "fit": {
+          "intercept": null,
+          "slope": null,
+          "profile_likelihood_95": null,
+          "slope_slate_clustered_95": null
+        },
+        "preferred_side_bins": [
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "games": 0,
+            "correct": 0,
+            "mean_confidence": null,
+            "hit_rate": null,
+            "hit_rate_95": null,
+            "overconfidence": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            },
+            "slates": 0,
+            "assessed_within_10pp": null
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "games": 0,
+            "correct": 0,
+            "mean_confidence": null,
+            "hit_rate": null,
+            "hit_rate_95": null,
+            "overconfidence": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            },
+            "slates": 0,
+            "assessed_within_10pp": null
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "games": 0,
+            "correct": 0,
+            "mean_confidence": null,
+            "hit_rate": null,
+            "hit_rate_95": null,
+            "overconfidence": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            },
+            "slates": 0,
+            "assessed_within_10pp": null
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "games": 0,
+            "correct": 0,
+            "mean_confidence": null,
+            "hit_rate": null,
+            "hit_rate_95": null,
+            "overconfidence": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            },
+            "slates": 0,
+            "assessed_within_10pp": null
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "games": 0,
+            "correct": 0,
+            "mean_confidence": null,
+            "hit_rate": null,
+            "hit_rate_95": null,
+            "overconfidence": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            },
+            "slates": 0,
+            "assessed_within_10pp": null
+          }
+        ],
+        "direction_ties": 0,
+        "signed_home_probability_bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          }
+        ]
+      },
+      "challenger": {
+        "fit": {
+          "intercept": null,
+          "slope": null,
+          "profile_likelihood_95": null,
+          "slope_slate_clustered_95": null
+        },
+        "preferred_side_bins": [
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "games": 0,
+            "correct": 0,
+            "mean_confidence": null,
+            "hit_rate": null,
+            "hit_rate_95": null,
+            "overconfidence": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            },
+            "slates": 0,
+            "assessed_within_10pp": null
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "games": 0,
+            "correct": 0,
+            "mean_confidence": null,
+            "hit_rate": null,
+            "hit_rate_95": null,
+            "overconfidence": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            },
+            "slates": 0,
+            "assessed_within_10pp": null
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "games": 0,
+            "correct": 0,
+            "mean_confidence": null,
+            "hit_rate": null,
+            "hit_rate_95": null,
+            "overconfidence": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            },
+            "slates": 0,
+            "assessed_within_10pp": null
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "games": 0,
+            "correct": 0,
+            "mean_confidence": null,
+            "hit_rate": null,
+            "hit_rate_95": null,
+            "overconfidence": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            },
+            "slates": 0,
+            "assessed_within_10pp": null
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "games": 0,
+            "correct": 0,
+            "mean_confidence": null,
+            "hit_rate": null,
+            "hit_rate_95": null,
+            "overconfidence": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            },
+            "slates": 0,
+            "assessed_within_10pp": null
+          }
+        ],
+        "direction_ties": 0,
+        "signed_home_probability_bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "games": 0,
+            "home_wins": 0,
+            "mean_home_probability": null,
+            "observed_home_rate": null,
+            "probability_minus_observed": {
+              "mean": null,
+              "slate_bootstrap_95": null
+            }
+          }
+        ]
+      }
+    },
+    "assessed_high_bins": 0,
+    "high_bin_status": "NO_ASSESSED_HIGH_CONFIDENCE_BINS"
+  },
+  "totals_all_verified": {
+    "n": 0,
+    "slates": 0,
+    "arms": {
+      "raw": {
+        "crps": null,
+        "bias": null,
+        "absolute_error": null,
+        "pit_decile_fraction": null,
+        "central_intervals": {
+          "50": {
+            "hits": 0,
+            "n": 0,
+            "coverage": null,
+            "mean_width": null
+          },
+          "80": {
+            "hits": 0,
+            "n": 0,
+            "coverage": null,
+            "mean_width": null
+          },
+          "90": {
+            "hits": 0,
+            "n": 0,
+            "coverage": null,
+            "mean_width": null
+          }
+        }
+      },
+      "challenger": {
+        "crps": null,
+        "bias": null,
+        "absolute_error": null,
+        "pit_decile_fraction": null,
+        "central_intervals": {
+          "50": {
+            "hits": 0,
+            "n": 0,
+            "coverage": null,
+            "mean_width": null
+          },
+          "80": {
+            "hits": 0,
+            "n": 0,
+            "coverage": null,
+            "mean_width": null
+          },
+          "90": {
+            "hits": 0,
+            "n": 0,
+            "coverage": null,
+            "mean_width": null
+          }
+        }
+      }
+    },
+    "challenger_minus_raw_crps": {
+      "mean": null,
+      "slate_bootstrap_95": null
+    }
+  },
+  "totals_at_matched_total_close": {
+    "n": 0,
+    "slates": 0,
+    "arms": {
+      "raw": {
+        "crps": null,
+        "bias": null,
+        "absolute_error": null,
+        "pit_decile_fraction": null,
+        "central_intervals": {
+          "50": {
+            "hits": 0,
+            "n": 0,
+            "coverage": null,
+            "mean_width": null
+          },
+          "80": {
+            "hits": 0,
+            "n": 0,
+            "coverage": null,
+            "mean_width": null
+          },
+          "90": {
+            "hits": 0,
+            "n": 0,
+            "coverage": null,
+            "mean_width": null
+          }
+        }
+      },
+      "challenger": {
+        "crps": null,
+        "bias": null,
+        "absolute_error": null,
+        "pit_decile_fraction": null,
+        "central_intervals": {
+          "50": {
+            "hits": 0,
+            "n": 0,
+            "coverage": null,
+            "mean_width": null
+          },
+          "80": {
+            "hits": 0,
+            "n": 0,
+            "coverage": null,
+            "mean_width": null
+          },
+          "90": {
+            "hits": 0,
+            "n": 0,
+            "coverage": null,
+            "mean_width": null
+          }
+        }
+      }
+    },
+    "challenger_minus_raw_crps": {
+      "mean": null,
+      "slate_bootstrap_95": null
+    }
+  },
+  "screen": {
+    "complete_window": false,
+    "ats_50_decisive_multiple_slates": false,
+    "ats_brier_vs_neutral_upper_below_minus_0_005": null,
+    "ats_log_loss_vs_neutral_upper_below_zero": null,
+    "ats_brier_vs_market_upper_below_zero": null,
+    "ats_log_loss_vs_market_upper_below_zero": null,
+    "ats_calibration_slope_0_8_to_1_2": null,
+    "totals_crps_all_upper_below_zero": null,
+    "ats_eligible_high_confidence_bins_within_10pp": null
+  },
+  "ats_screen_assessment": {
+    "status": "WINDOW_INCOMPLETE",
+    "failed": [
+      "ats_50_decisive_multiple_slates"
+    ],
+    "unassessed": [
+      "ats_brier_vs_neutral_upper_below_minus_0_005",
+      "ats_log_loss_vs_neutral_upper_below_zero",
+      "ats_brier_vs_market_upper_below_zero",
+      "ats_log_loss_vs_market_upper_below_zero",
+      "ats_calibration_slope_0_8_to_1_2",
+      "ats_eligible_high_confidence_bins_within_10pp"
+    ],
+    "high_bins_without_evidence": [
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "high_bins_with_insufficient_precision": [],
+    "scope": "Only populated and assessed bins support a bin-level conclusion."
+  },
+  "decision": "HOLD",
+  "action_authority": false,
+  "changes_defaults": false,
+  "day_report_sha256": [
+    "7340fc8949f2e66b30a63fd9c798e8be831fa89d25009007662b04329e67a365"
+  ]
+}

@@ -1,0 +1,619 @@
+{
+  "schema": "sports.cbb_holdout_close_scope.v1",
+  "date": "2026-12-05",
+  "panel_sha256": "761b985f7047e37d9207201b82cbe64f5b8d9d560a04484f8edb558f18884aaa",
+  "events": [
+    {
+      "event_id": "CBB:401909538",
+      "home": "Rhode Island Rams",
+      "away": "Providence Friars",
+      "start_time_utc": "2026-12-05T17:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401909700",
+      "home": "Florida State Seminoles",
+      "away": "Dayton Flyers",
+      "start_time_utc": "2026-12-05T17:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401909745",
+      "home": "St. John's Red Storm",
+      "away": "Arizona Wildcats",
+      "start_time_utc": "2026-12-05T17:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401909754",
+      "home": "Baylor Bears",
+      "away": "Memphis Tigers",
+      "start_time_utc": "2026-12-05T17:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401918951",
+      "home": "Michigan Wolverines",
+      "away": "Louisville Cardinals",
+      "start_time_utc": "2026-12-05T17:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911265",
+      "home": "St. Bonaventure Bonnies",
+      "away": "Florida Atlantic Owls",
+      "start_time_utc": "2026-12-05T17:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401909497",
+      "home": "Creighton Bluejays",
+      "away": "Nebraska Cornhuskers",
+      "start_time_utc": "2026-12-05T18:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911041",
+      "home": "Ball State Cardinals",
+      "away": "Eastern Michigan Eagles",
+      "start_time_utc": "2026-12-05T18:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911397",
+      "home": "Gardner-Webb Runnin' Bulldogs",
+      "away": "Queens University Royals",
+      "start_time_utc": "2026-12-05T18:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911820",
+      "home": "Western Carolina Catamounts",
+      "away": "The Citadel Bulldogs",
+      "start_time_utc": "2026-12-05T18:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911821",
+      "home": "VMI Keydets",
+      "away": "East Tennessee State Buccaneers",
+      "start_time_utc": "2026-12-05T18:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919210",
+      "home": "Detroit Mercy Titans",
+      "away": "Northern Kentucky Norse",
+      "start_time_utc": "2026-12-05T18:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919213",
+      "home": "Robert Morris Colonials",
+      "away": "Youngstown State Penguins",
+      "start_time_utc": "2026-12-05T18:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919852",
+      "home": "Stonehill Skyhawks",
+      "away": "Holy Cross Crusaders",
+      "start_time_utc": "2026-12-05T18:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401921805",
+      "home": "Kentucky Wildcats",
+      "away": "App State Mountaineers",
+      "start_time_utc": "2026-12-05T18:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401923308",
+      "home": "Maine Black Bears",
+      "away": "Stony Brook Seawolves",
+      "start_time_utc": "2026-12-05T18:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401909529",
+      "home": "Marquette Golden Eagles",
+      "away": "Wisconsin Badgers",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911244",
+      "home": "Old Dominion Monarchs",
+      "away": "Richmond Spiders",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911822",
+      "home": "UNC Greensboro Spartans",
+      "away": "Furman Paladins",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911944",
+      "home": "UL Monroe Warhawks",
+      "away": "Georgia State Panthers",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401918981",
+      "home": "East Carolina Pirates",
+      "away": "Radford Highlanders",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919051",
+      "home": "Notre Dame Fighting Irish",
+      "away": "TCU Horned Frogs",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919209",
+      "home": "Green Bay Phoenix",
+      "away": "Wright State Raiders",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919211",
+      "home": "IU Indianapolis Jaguars",
+      "away": "Oakland Golden Grizzlies",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919212",
+      "home": "Purdue Fort Wayne Mastodons",
+      "away": "Cleveland State Vikings",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919739",
+      "home": "Chicago State Cougars",
+      "away": "Illinois State Redbirds",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919811",
+      "home": "George Washington Revolutionaries",
+      "away": "Long Island University Sharks",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919831",
+      "home": "Morgan State Bears",
+      "away": "Mercyhurst Lakers",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401920744",
+      "home": "Campbell Fighting Camels",
+      "away": "Norfolk State Spartans",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401920777",
+      "home": "Colgate Raiders",
+      "away": "Cornell Big Red",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401920820",
+      "home": "SE Louisiana Lions",
+      "away": "Incarnate Word Cardinals",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401920851",
+      "home": "Bucknell Bison",
+      "away": "St. Thomas Tommies",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401920908",
+      "home": "Delaware Blue Hens",
+      "away": "Yale Bulldogs",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401920967",
+      "home": "Morehead State Eagles",
+      "away": "Presbyterian Blue Hose",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401921089",
+      "home": "Delaware State Hornets",
+      "away": "UMBC Retrievers",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401921160",
+      "home": "Maryland Eastern Shore Hawks",
+      "away": "North Carolina A&T Aggies",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401921812",
+      "home": "LSU Tigers",
+      "away": "Hofstra Pride",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401922286",
+      "home": "North Carolina Central Eagles",
+      "away": "South Carolina Upstate Spartans",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401926759",
+      "home": "Lehigh Mountain Hawks",
+      "away": "Monmouth Hawks",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401927370",
+      "home": "Evansville Purple Aces",
+      "away": "Western Kentucky Hilltoppers",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401929041",
+      "home": "Lindenwood Lions",
+      "away": "Omaha Mavericks",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401929278",
+      "home": "Drexel Dragons",
+      "away": "La Salle Explorers",
+      "start_time_utc": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401924899",
+      "home": "New Mexico Lobos",
+      "away": "New Mexico State Aggies",
+      "start_time_utc": "2026-12-05T19:15:00+00:00"
+    },
+    {
+      "event_id": "CBB:401925758",
+      "home": "Michigan State Spartans",
+      "away": "Drake Bulldogs",
+      "start_time_utc": "2026-12-05T19:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401928362",
+      "home": "Fresno State Bulldogs",
+      "away": "Southern Jaguars",
+      "start_time_utc": "2026-12-05T19:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401909711",
+      "home": "Pittsburgh Panthers",
+      "away": "Tarleton State Texans",
+      "start_time_utc": "2026-12-05T20:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919208",
+      "home": "Northern Illinois Huskies",
+      "away": "Milwaukee Panthers",
+      "start_time_utc": "2026-12-05T20:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401920881",
+      "home": "Jacksonville Dolphins",
+      "away": "Florida International Panthers",
+      "start_time_utc": "2026-12-05T20:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401921760",
+      "home": "Utah Utes",
+      "away": "Washington Huskies",
+      "start_time_utc": "2026-12-05T20:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401925712",
+      "home": "Coastal Carolina Chanticleers",
+      "away": "Winthrop Eagles",
+      "start_time_utc": "2026-12-05T20:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401929621",
+      "home": "South Alabama Jaguars",
+      "away": "UTSA Roadrunners",
+      "start_time_utc": "2026-12-05T20:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401917558",
+      "home": "Oklahoma State Cowboys",
+      "away": "Saint Mary's Gaels",
+      "start_time_utc": "2026-12-05T20:15:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911536",
+      "home": "UTEP Miners",
+      "away": "North Dakota Fighting Hawks",
+      "start_time_utc": "2026-12-05T21:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911823",
+      "home": "Mercer Bears",
+      "away": "Wofford Terriers",
+      "start_time_utc": "2026-12-05T21:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401913421",
+      "home": "Northern Colorado Bears",
+      "away": "Eastern Washington Eagles",
+      "start_time_utc": "2026-12-05T21:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401917382",
+      "home": "Utah Valley Wolverines",
+      "away": "Sacramento State Hornets",
+      "start_time_utc": "2026-12-05T21:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401917560",
+      "home": "Wyoming Cowboys",
+      "away": "San Diego Toreros",
+      "start_time_utc": "2026-12-05T21:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401921880",
+      "home": "Oregon Ducks",
+      "away": "USC Trojans",
+      "start_time_utc": "2026-12-05T21:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401926147",
+      "home": "SIU Edwardsville Cougars",
+      "away": "Denver Pioneers",
+      "start_time_utc": "2026-12-05T21:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401929374",
+      "home": "Arkansas Razorbacks",
+      "away": "Oral Roberts Golden Eagles",
+      "start_time_utc": "2026-12-05T21:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401920384",
+      "home": "West Virginia Mountaineers",
+      "away": "Virginia Tech Hokies",
+      "start_time_utc": "2026-12-05T21:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401923403",
+      "home": "Boston University Terriers",
+      "away": "New Hampshire Wildcats",
+      "start_time_utc": "2026-12-05T21:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401924914",
+      "home": "San Diego State Aztecs",
+      "away": "UNLV Rebels",
+      "start_time_utc": "2026-12-05T21:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911042",
+      "home": "Buffalo Bulls",
+      "away": "Miami (OH) RedHawks",
+      "start_time_utc": "2026-12-05T22:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911824",
+      "home": "Tennessee Tech Golden Eagles",
+      "away": "Samford Bulldogs",
+      "start_time_utc": "2026-12-05T22:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401913422",
+      "home": "Portland State Vikings",
+      "away": "Idaho Vandals",
+      "start_time_utc": "2026-12-05T22:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401917385",
+      "home": "Cal State Bakersfield Roadrunners",
+      "away": "Cal State Northridge Matadors",
+      "start_time_utc": "2026-12-05T22:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401921724",
+      "home": "Miami Hurricanes",
+      "away": "Stetson Hatters",
+      "start_time_utc": "2026-12-05T22:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401924956",
+      "home": "McNeese Cowboys",
+      "away": "Houston Christian Huskies",
+      "start_time_utc": "2026-12-05T22:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919023",
+      "home": "Troy Trojans",
+      "away": "UAB Blazers",
+      "start_time_utc": "2026-12-05T22:15:00+00:00"
+    },
+    {
+      "event_id": "CBB:401909508",
+      "home": "DePaul Blue Demons",
+      "away": "SMU Mustangs",
+      "start_time_utc": "2026-12-05T22:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401917956",
+      "home": "Austin Peay Governors",
+      "away": "Kennesaw State Owls",
+      "start_time_utc": "2026-12-05T22:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401925704",
+      "home": "Houston Cougars",
+      "away": "Texas State Bobcats",
+      "start_time_utc": "2026-12-05T22:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911039",
+      "home": "Toledo Rockets",
+      "away": "Kent State Golden Flashes",
+      "start_time_utc": "2026-12-05T23:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911709",
+      "home": "Florida A&M Rattlers",
+      "away": "Tennessee State Tigers",
+      "start_time_utc": "2026-12-05T23:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401922033",
+      "home": "Utah State Aggies",
+      "away": "Montana Grizzlies",
+      "start_time_utc": "2026-12-05T23:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401909557",
+      "home": "Boston College Eagles",
+      "away": "UMass Lowell River Hawks",
+      "start_time_utc": "2026-12-06T00:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911383",
+      "home": "South Carolina State Bulldogs",
+      "away": "Charleston Southern Buccaneers",
+      "start_time_utc": "2026-12-06T00:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401912234",
+      "home": "UAlbany Great Danes",
+      "away": "Army Black Knights",
+      "start_time_utc": "2026-12-06T00:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401917381",
+      "home": "Cal State Fullerton Titans",
+      "away": "Long Beach State Beach",
+      "start_time_utc": "2026-12-06T00:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401917970",
+      "home": "Abilene Christian Wildcats",
+      "away": "South Dakota State Jackrabbits",
+      "start_time_utc": "2026-12-06T00:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401919035",
+      "home": "Wichita State Shockers",
+      "away": "Boise State Broncos",
+      "start_time_utc": "2026-12-06T00:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401920861",
+      "home": "Marshall Thundering Herd",
+      "away": "Bethune-Cookman Wildcats",
+      "start_time_utc": "2026-12-06T00:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401921067",
+      "home": "San Francisco Dons",
+      "away": "South Dakota Coyotes",
+      "start_time_utc": "2026-12-06T00:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401925015",
+      "home": "Lamar Cardinals",
+      "away": "Northwestern State Demons",
+      "start_time_utc": "2026-12-06T00:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401926865",
+      "home": "UNC Wilmington Seahawks",
+      "away": "Valparaiso Beacons",
+      "start_time_utc": "2026-12-06T00:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401909547",
+      "home": "Cincinnati Bearcats",
+      "away": "Xavier Musketeers",
+      "start_time_utc": "2026-12-06T01:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401909777",
+      "home": "Iowa State Cyclones",
+      "away": "Purdue Boilermakers",
+      "start_time_utc": "2026-12-06T01:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911350",
+      "home": "Grand Canyon Lopes",
+      "away": "Santa Clara Broncos",
+      "start_time_utc": "2026-12-06T01:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401913424",
+      "home": "Northern Arizona Lumberjacks",
+      "away": "Montana State Bobcats",
+      "start_time_utc": "2026-12-06T01:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401917559",
+      "home": "Pepperdine Waves",
+      "away": "Florida Gulf Coast Eagles",
+      "start_time_utc": "2026-12-06T01:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401920985",
+      "home": "Stephen F. Austin Lumberjacks",
+      "away": "East Texas A&M Lions",
+      "start_time_utc": "2026-12-06T01:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401913425",
+      "home": "Southern Utah Thunderbirds",
+      "away": "Weber State Wildcats",
+      "start_time_utc": "2026-12-06T01:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401929193",
+      "home": "Oregon State Beavers",
+      "away": "Southern Miss Golden Eagles",
+      "start_time_utc": "2026-12-06T01:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401929290",
+      "home": "Howard Bison",
+      "away": "Hampton Pirates",
+      "start_time_utc": "2026-12-06T01:30:00+00:00"
+    },
+    {
+      "event_id": "CBB:401911474",
+      "home": "San Jos\u00e9 State Spartans",
+      "away": "Seattle U Redhawks",
+      "start_time_utc": "2026-12-06T02:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401913423",
+      "home": "Utah Tech Trailblazers",
+      "away": "Idaho State Bengals",
+      "start_time_utc": "2026-12-06T02:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401917380",
+      "home": "UC Santa Barbara Gauchos",
+      "away": "Cal Poly Mustangs",
+      "start_time_utc": "2026-12-06T02:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401917383",
+      "home": "UC Riverside Highlanders",
+      "away": "California Baptist Lancers",
+      "start_time_utc": "2026-12-06T02:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401909765",
+      "home": "Colorado Buffaloes",
+      "away": "Colorado State Rams",
+      "start_time_utc": "2026-12-06T03:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401917384",
+      "home": "UC Irvine Anteaters",
+      "away": "UC San Diego Tritons",
+      "start_time_utc": "2026-12-06T03:00:00+00:00"
+    },
+    {
+      "event_id": "CBB:401926138",
+      "home": "UCLA Bruins",
+      "away": "Gonzaga Bulldogs",
+      "start_time_utc": "2026-12-06T04:30:00+00:00"
+    }
+  ]
+}

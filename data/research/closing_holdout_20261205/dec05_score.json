@@ -1,0 +1,53 @@
+{
+  "schema": "sports.cbb_frozen_closing_day.v1",
+  "date": "2026-12-05",
+  "action_authority": false,
+  "status": "AWAITING_FINALS",
+  "counts": {
+    "scheduled": 121,
+    "eligible": 102,
+    "verified_finals": 0,
+    "spread_close": 0,
+    "spread_graded": 0,
+    "spread_decisive": 0,
+    "total_close": 0,
+    "total_graded": 0,
+    "total_decisive": 0
+  },
+  "missing_finals": {
+    "NO_POSTGAME_RECEIPT": 102
+  },
+  "panel_exclusions": {
+    "OUTSIDE_VERIFIED_D1_PAIR": 8,
+    "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED": 10,
+    "RECONCILIATION_HOLD:TIP_RECONCILIATION_REQUIRED": 1
+  },
+  "missing_closes": {
+    "SPORTSGAMEODDS_API_KEY_UNCONFIGURED": 204
+  },
+  "closing_capture_status": "ACQUIRE_REQUIRED",
+  "totals_summary": {
+    "all_official_finals": {
+      "n": 0,
+      "raw_crps": null,
+      "challenger_crps": null
+    },
+    "matched_total_close": {
+      "n": 0,
+      "raw_crps": null,
+      "challenger_crps": null
+    }
+  },
+  "totals": [],
+  "contracts": [],
+  "input_sha256": {
+    "protocol": "f52d6b8deb7e1051ce6434a3d39400644e30709a4c5454e277414c3fb7dc0361",
+    "panel": "761b985f7047e37d9207201b82cbe64f5b8d9d560a04484f8edb558f18884aaa",
+    "ats_model": "4280a13988e01d2d42b635148662e1049f62c5d53ecd8a29f7a24c8aa51c59da",
+    "total_model": "d8ac75fd7f3f42420a22f64103522dc6c63bfa5d8793576c5b1d992d438cf21f",
+    "close_capture": "5d4716901fc2bccd532437f10e3d01eee2383dcaf0169387fc1895707ebb80e3",
+    "finals": null,
+    "close_board": "173aa20b93db9e882fe05bd9829a0ec330a7bce3c9a3085142df3bc4f58f0426"
+  },
+  "created_at_utc": "2026-12-05T07:13:32.894312+00:00"
+}

@@ -1,0 +1,27 @@
+{
+  "checked_at_utc": "2026-12-05T08:53:06.561760+00:00",
+  "baseline_commit": "772b6ea6562a1e8b2a9cf06d218b5731678a409b",
+  "backup_tree": "a8d769e97aa55637d773d5fd6385cec9fa181e9e",
+  "backup_bundle_sha256": "c9d4c9cd625c599c249c9b99ef697e42517cd2b375770932bbcd2a97bbf87bd4",
+  "restored_tree": "a8d769e97aa55637d773d5fd6385cec9fa181e9e",
+  "first_and_second_migration_sha256": "1eb1e7f3e71e601f209af06120a52d54fc18878ae6b03b066a917c57478193ce",
+  "candidate": {
+    "scope": "CBB_RESEARCH_COLLECTION",
+    "receipt": {
+      "date": "2026-12-05",
+      "scheduled": 121,
+      "eligible": 102,
+      "public_spreads": 102,
+      "public_grades": 0,
+      "verified_finals": 0,
+      "authenticated_spreads": 0
+    },
+    "quarantined_jobs": [
+      "RJ-005-WNBA-FEATURE-PIPELINE",
+      "RJ-006-NFL-MODEL-RESTORATION"
+    ],
+    "status": "PASS",
+    "official_release_eligible": false,
+    "official_units": 0
+  }
+}

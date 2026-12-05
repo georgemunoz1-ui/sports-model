@@ -173,6 +173,8 @@ def compare_against_references(challenger, references, reps=4000, seed=20260823)
         rows = []
         for g in common:
             c, rr = by_g[g], rby[g]
+            if "@" in str(g) and (not c.get("slate_date") or not rr.get("slate_date")):
+                raise ValueError("DATE_REQUIRED_FOR_MATCHUP_ID:" + str(g))
             if c.get("slate_date") and rr.get("slate_date") and c["slate_date"] != rr["slate_date"]:
                 raise ValueError("EVALUATION_DATE_CONFLICT:" + str(g))
             if "y" in rr and int(c["y"]) != int(rr["y"]):

@@ -1,0 +1,27 @@
+{
+  "tag": "rc-cbb-research-20261205",
+  "parent_main": "772b6ea6562a1e8b2a9cf06d218b5731678a409b",
+  "date": "2026-12-05",
+  "graded_dir": "data/research/cbb_study_receipts/2026-12-05/opening",
+  "pregame_sha256": "dcfa2e07f379b595e3b953ee558d956418a0cff0495a86098cfd1b9813fe5785",
+  "receipt_sha256": "88fa7954f1c452869bdf5273f922714eb5396ef0cd107890b6649c424dbb9fcd",
+  "expected": {
+    "scope": "CBB_RESEARCH_COLLECTION",
+    "receipt": {
+      "date": "2026-12-05",
+      "scheduled": 121,
+      "eligible": 102,
+      "public_spreads": 102,
+      "public_grades": 0,
+      "verified_finals": 0,
+      "authenticated_spreads": 0
+    },
+    "quarantined_jobs": [
+      "RJ-005-WNBA-FEATURE-PIPELINE",
+      "RJ-006-NFL-MODEL-RESTORATION"
+    ],
+    "status": "PASS",
+    "official_release_eligible": false,
+    "official_units": 0
+  }
+}

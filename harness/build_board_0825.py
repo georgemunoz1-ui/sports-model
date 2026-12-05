@@ -190,6 +190,11 @@ def build():
     form, form_n = AC.form_table(SLATE_DATE)
     parks = json.load(open(PARKS))
     slate = load_slate()
+    # Historical seed law uses one matchup per slate. Refuse a doubleheader replay
+    # rather than assign the same identity and simulation stream twice.
+    ids = {(AC._abbr(g["away"]), AC._abbr(g["home"])) for g in slate}
+    if len(ids) != len(slate) or any(scheduled_date_et(g["start_utc"]) != SLATE_DATE for g in slate):
+        raise ValueError("Ambiguous matchup or date in August 25 replay")
     evidence = {
         "results_sha256": hashlib.sha256(open(RESULTS, "rb").read()).hexdigest(),
         "slate_sha256": hashlib.sha256(open(SLATE_PSV, "rb").read()).hexdigest(),

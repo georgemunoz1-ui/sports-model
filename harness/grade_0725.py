@@ -45,6 +45,16 @@ for g in api["games"]:
     if g["status"] != "Final":
         print("REFUSE: %s is %s, not Final" % (k, g["status"])); sys.exit(1)
 
+# This frozen replay accepts only the original single-date, single-game matchups.
+# A repeated matchup in the paste cannot be assigned a game number from its score.
+if {source.get("date") for source in (api, box, card)} != {"2026-07-25"}:
+    raise ValueError("July 25 replay source date mismatch")
+card_ids = {r["away"] + "@" + r["home"]: str(r["gamePk"]) for r in card["rows"]}
+if (len(A) != len(box["games"]) or len(B) != len(api["games"])
+        or len(card_ids) != len(card["rows"]) or len(set(card_ids.values())) != len(card_ids)
+        or card_ids != {k: str(v) for k, v in PK.items()}):
+    raise ValueError("Missing, duplicate or conflicting July 25 game identity")
+
 mismatch = [k for k in set(A) | set(B) if A.get(k) != B.get(k)]
 if mismatch:
     for k in mismatch:

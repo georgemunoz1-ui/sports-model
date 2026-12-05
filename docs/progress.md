@@ -5066,3 +5066,7 @@ Replayed 66 development forecasts against historical finals and compared regulat
 ## 2026-12-05 — MLB archive and score verification
 
 Reconciled the successor archive's 59 published daily files to 788 official games. The earlier candidate missed 12. Replayed the original 126 provisional score units, confirmed 123, and retained one score conflict plus two unresolved doubleheader IDs. Source hashes, per-game exceptions and reproducible commands are in [the recovery evidence](releases/2026-12-05-archive/README.md). Production release and live allocation remain blocked.
+
+## 2026-12-05 — CBB collection release candidate and historical identity migration
+
+Rebuilt the August result cohorts against provider game IDs and wrote the corrected MLB successor ledger. The research health profile replays the frozen daily CBB artifacts and fails on an unknown recovery dependency. The historical WNBA availability and NFL lineage records have explicit quarantines. See the [release candidate and replay instructions](releases/2026-12-05-cbb-rc/README.md). Wagering remains off.

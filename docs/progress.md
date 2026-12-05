@@ -5070,3 +5070,7 @@ Reconciled the successor archive's 59 published daily files to 788 official game
 ## 2026-12-05 — CBB collection release candidate and historical identity migration
 
 Rebuilt the August result cohorts against provider game IDs and wrote the corrected MLB successor ledger. The research health profile replays the frozen daily CBB artifacts and fails on an unknown recovery dependency. The historical WNBA availability and NFL lineage records have explicit quarantines. See the [release candidate and replay instructions](releases/2026-12-05-cbb-rc/README.md). Wagering remains off.
+
+### 2026-12-05 — Full FBS and FCS research coverage
+
+Added a Pacific-date football census, an evening first run, a pre-dawn retry, preserved original simulation draws and explicit first-kickoff coverage in the daily aggregate. The November 14, 21 and 28 retrospective audit reconciles 295 scheduled games. See [the event-level audit](research/cfb-coverage-2026-12-05/README.md). The additional paired-score model has research status. Wagering authority remains off.

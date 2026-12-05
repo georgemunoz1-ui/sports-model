@@ -1,0 +1,67 @@
+{
+  "archived_off_date": [
+    {
+      "card_date": "2026-11-14",
+      "current_event": {
+        "away": "145",
+        "away_name": "Ole Miss Rebels",
+        "away_score": 17,
+        "conflict": false,
+        "division": "FBS/FBS",
+        "final": true,
+        "home": "201",
+        "home_name": "Oklahoma Sooners",
+        "home_score": 24,
+        "id": "401856887",
+        "kickoff": "2026-11-15T18:00:00+00:00",
+        "neutral": false,
+        "status": "STATUS_FINAL",
+        "timed": true
+      },
+      "event_id": "401856887",
+      "forecast_kickoff": "2026-11-14T21:15:00+00:00",
+      "in_original_card": false
+    }
+  ],
+  "sources_sha256": {
+    "November-14-2026-Pregame.json": "597ae7d23b9fe3eb4265ea107cde362775285c3641c4a9ad06576f47211a481f",
+    "November-14-Recovery-models.zip!current-cfb/diagnostic_card.json": "29343b7ee33489e59920f2a11434dcd35c0c31f5d2950eef2622394e7c5c949f",
+    "November-21-Missing-Forecast-Recheck-Final.zip!assessment.json": "2a39f833b9106f120e300601f58b92a86a6a0df06d7c43f94925457032a695c4",
+    "Sports betting/daily-card-2026-11-28-46132853175-1.zip!native/cfb/diagnostic_card.json": "2f6e58198f6244cb5989076807364a4c5bf831146ace3c3c5c369d495c596aa6",
+    "Sports-Card-2026-11-21.json": "dd9dd939bd4346b119f87cdb9e210c23bb217ba2e00ff5ad279345f24bef8afc",
+    "cfb_current.parquet": "f8b6e4e590e21553ae9ec98bbf6c124ea256b1b0da0b956d72c3466567fa150c",
+    "normalized-season.json": "3c4e71c5e046c61d19cf73e9a928c9281d83534093ca1026f55c4b0749efa55c"
+  },
+  "summary": {
+    "2026-11-14": {
+      "archived_native_card_rows": 46,
+      "before_first_kickoff": 0,
+      "corroborated_fbs_participant_ids": 55,
+      "no_native_forecast_found": 72,
+      "original_listed": 25,
+      "retained_before_own": 45,
+      "retained_with_revised_kickoff": 8,
+      "scheduled": 117
+    },
+    "2026-11-21": {
+      "archived_native_card_rows": 0,
+      "before_first_kickoff": 0,
+      "corroborated_fbs_participant_ids": 58,
+      "no_native_forecast_found": 116,
+      "original_listed": 25,
+      "retained_before_own": 0,
+      "retained_with_revised_kickoff": 0,
+      "scheduled": 116
+    },
+    "2026-11-28": {
+      "archived_native_card_rows": 53,
+      "before_first_kickoff": 53,
+      "corroborated_fbs_participant_ids": 53,
+      "no_native_forecast_found": 9,
+      "original_listed": 53,
+      "retained_before_own": 53,
+      "retained_with_revised_kickoff": 1,
+      "scheduled": 62
+    }
+  }
+}

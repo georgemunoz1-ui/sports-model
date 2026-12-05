@@ -128,7 +128,7 @@
       "evidence": [
         {
           "path": "harness/recovery_jobs.py",
-          "sha256": "5462cfd9a5dc8e7b45299922975d9b4e9195fd7e7a1095ca23a18a2bd4d5fb65"
+          "sha256": "14aa53d73c362767a36f40761a04db090ddeabfa3b2c8f825f9426f3b438f1d3"
         },
         {
           "path": "data/registry/recovery_jobs.json",
@@ -155,7 +155,7 @@
       "last_verified_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_material_change_at_utc": "2026-09-16T04:26:41.997358+00:00",
       "last_touched_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "previous_record_sha256": "408b34ba5ce0086dc9a5b72ffdfbca5e6fa04201fc14b9160d52193ed1b1bd47",
+      "previous_record_sha256": "530757c257ff36865eab1f01933430ef9cae11bdfc95f8ed539a0125d1d15ba7",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -211,7 +211,7 @@
         "rationale": "Maintain the existing release block until the recorded dependency is verified.",
         "release_override": false
       },
-      "record_sha256": "530757c257ff36865eab1f01933430ef9cae11bdfc95f8ed539a0125d1d15ba7"
+      "record_sha256": "646f16dcd579f4928cf1c010155e3cf13276485b4233e6f6b505bb8fc33d825a"
     },
     {
       "issue_id": "REL-HISTORICAL-001",
@@ -344,7 +344,7 @@
         },
         {
           "path": "harness/recovery_jobs.py",
-          "sha256": "5462cfd9a5dc8e7b45299922975d9b4e9195fd7e7a1095ca23a18a2bd4d5fb65"
+          "sha256": "14aa53d73c362767a36f40761a04db090ddeabfa3b2c8f825f9426f3b438f1d3"
         },
         {
           "path": "docs/releases/2026-09-16-health-triage/remote-health-summary.json",
@@ -379,7 +379,7 @@
       "last_verified_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_material_change_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_touched_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "previous_record_sha256": "11c33871540980b3b0225d5cfd76fb2b40fca18a32472dbb4fec745f46bf44bb",
+      "previous_record_sha256": "d06a9562fe078f3f8051f23b4ea9ba81c84feb4291d35dc3c82abf7f90427709",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -454,7 +454,7 @@
       "revision_verification": "Current escalation/card revision requires its own test receipt; prior verification field refers only to the cited earlier commit.",
       "physical_action_evidence": "Audited the 126 original tier-2/3 provisional IDs against official MLB final scores from the retained schedule. Confirmed 123, identified one score correction, and isolated two ambiguous doubleheader identities.",
       "closure_evidence": "docs/releases/2026-12-05-cbb-rc/result-successor.json",
-      "record_sha256": "d06a9562fe078f3f8051f23b4ea9ba81c84feb4291d35dc3c82abf7f90427709"
+      "record_sha256": "1723e11b434b10d1aebe67f63c468a6cdd9ecf961c1baaf04358f296a2b0ee1a"
     },
     {
       "issue_id": "RJ-002-OOF-REPLAY",
@@ -475,7 +475,7 @@
         },
         {
           "path": "harness/recovery_jobs.py",
-          "sha256": "5462cfd9a5dc8e7b45299922975d9b4e9195fd7e7a1095ca23a18a2bd4d5fb65"
+          "sha256": "14aa53d73c362767a36f40761a04db090ddeabfa3b2c8f825f9426f3b438f1d3"
         },
         {
           "path": "data/audit/2026-08-27_rj002_oof_replay.json",
@@ -494,7 +494,7 @@
       "last_verified_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_material_change_at_utc": "2026-08-27T06:50:00Z",
       "last_touched_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "previous_record_sha256": "5521b3d815a8f457cee6a91a944b28c5fb6e257e907abefc45d0aa6c9b295b6b",
+      "previous_record_sha256": "0a7eb56c1c6a8bc3968f65e556a1000c2d1d677f6bcc9f450b700064b8fd7a7f",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -539,7 +539,7 @@
         "scope": "Software/triage contracts and archive candidate; not unperformed historical recovery",
         "url": "https://github.com/georgemunoz1-ui/sports-model/actions/runs/35055900817"
       },
-      "record_sha256": "0a7eb56c1c6a8bc3968f65e556a1000c2d1d677f6bcc9f450b700064b8fd7a7f"
+      "record_sha256": "3da37e1eec1aaac39a9241b92ae259898fb1e56e0187d39ca1336ec5d810e06a"
     },
     {
       "issue_id": "RJ-003-FALLBACK-ARM",
@@ -560,7 +560,7 @@
         },
         {
           "path": "harness/recovery_jobs.py",
-          "sha256": "5462cfd9a5dc8e7b45299922975d9b4e9195fd7e7a1095ca23a18a2bd4d5fb65"
+          "sha256": "14aa53d73c362767a36f40761a04db090ddeabfa3b2c8f825f9426f3b438f1d3"
         },
         {
           "path": "data/audit/2026-08-27_rj002_oof_replay.json",
@@ -579,7 +579,7 @@
       "last_verified_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_material_change_at_utc": "2026-08-27T06:53:30Z",
       "last_touched_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "previous_record_sha256": "552cf171243057f803a3545240fa58e11ed198babc6512532f18e7884a8c4dd7",
+      "previous_record_sha256": "cfc43d8af28854f20966a285ed96762fceb91f9d8362716ff003aa520a19bfc7",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -625,7 +625,7 @@
         "scope": "Software/triage contracts and archive candidate; not unperformed historical recovery",
         "url": "https://github.com/georgemunoz1-ui/sports-model/actions/runs/35055900817"
       },
-      "record_sha256": "cfc43d8af28854f20966a285ed96762fceb91f9d8362716ff003aa520a19bfc7"
+      "record_sha256": "2a37a94bd6fea672ecaf421757c2731b2d4ae323589efd576ac378bce7817601"
     },
     {
       "issue_id": "RJ-004-WNBA-INJURY",
@@ -646,7 +646,7 @@
         },
         {
           "path": "harness/recovery_jobs.py",
-          "sha256": "5462cfd9a5dc8e7b45299922975d9b4e9195fd7e7a1095ca23a18a2bd4d5fb65"
+          "sha256": "14aa53d73c362767a36f40761a04db090ddeabfa3b2c8f825f9426f3b438f1d3"
         },
         {
           "path": "docs/releases/2026-09-16-health-triage/remote-health-summary.json",
@@ -661,7 +661,7 @@
       "last_verified_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_material_change_at_utc": "2026-08-25T22:20:00Z",
       "last_touched_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "previous_record_sha256": "5dce8ce05629003d2b0d7e861b7359c1b627fc44979929f3568099e3ee7cb031",
+      "previous_record_sha256": "79c36438a61eb293bbe65f01200063a288826d547aaaa5c728d770684868e912",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -707,7 +707,7 @@
         "scope": "Software/triage contracts and archive candidate; not unperformed historical recovery",
         "url": "https://github.com/georgemunoz1-ui/sports-model/actions/runs/35055900817"
       },
-      "record_sha256": "79c36438a61eb293bbe65f01200063a288826d547aaaa5c728d770684868e912"
+      "record_sha256": "d109fda2e920536dea772ea93435107ac61ef8f3d1e66882c2a3cf4b3f312d67"
     },
     {
       "issue_id": "RJ-005-WNBA-FEATURE-PIPELINE",
@@ -728,7 +728,7 @@
         },
         {
           "path": "harness/recovery_jobs.py",
-          "sha256": "5462cfd9a5dc8e7b45299922975d9b4e9195fd7e7a1095ca23a18a2bd4d5fb65"
+          "sha256": "14aa53d73c362767a36f40761a04db090ddeabfa3b2c8f825f9426f3b438f1d3"
         },
         {
           "path": "docs/releases/2026-09-16-health-triage/remote-health-summary.json",
@@ -755,7 +755,7 @@
       "last_verified_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_material_change_at_utc": "2026-09-03T19:21:08Z",
       "last_touched_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "previous_record_sha256": "2a5bb20683aa4467a9a6ffae699331bc060fb0d40debedf66e109c7349d07751",
+      "previous_record_sha256": "dfd2ebc16a32dbc812016c789ac5bf1fddacaf19e97d37d16b64191d377576ec",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -815,7 +815,7 @@
         "rationale": "Maintain the existing release block until the recorded dependency is verified.",
         "release_override": false
       },
-      "record_sha256": "dfd2ebc16a32dbc812016c789ac5bf1fddacaf19e97d37d16b64191d377576ec"
+      "record_sha256": "09dd81ecce44a9894700db0970e552f88a7fba51a98c6e2410a9b4a24bd0c55e"
     },
     {
       "issue_id": "RJ-006-NFL-MODEL-RESTORATION",
@@ -837,7 +837,7 @@
         },
         {
           "path": "harness/recovery_jobs.py",
-          "sha256": "5462cfd9a5dc8e7b45299922975d9b4e9195fd7e7a1095ca23a18a2bd4d5fb65"
+          "sha256": "14aa53d73c362767a36f40761a04db090ddeabfa3b2c8f825f9426f3b438f1d3"
         },
         {
           "path": "docs/releases/2026-09-16-health-triage/remote-health-summary.json",
@@ -864,7 +864,7 @@
       "last_verified_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_material_change_at_utc": "2026-08-27T08:43:15Z",
       "last_touched_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "previous_record_sha256": "c364767efc795e7f2cdc0f76e3c393e31ea20278a20be358ec4cb0d8ba47e5a4",
+      "previous_record_sha256": "561d9e69bbf7726cfa60eed13eead5637f33ea0caab98672b2903156e3068775",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -923,7 +923,7 @@
         "release_override": false
       },
       "revision_verification": "Current escalation/card revision requires its own test receipt; prior verification field refers only to the cited earlier commit.",
-      "record_sha256": "561d9e69bbf7726cfa60eed13eead5637f33ea0caab98672b2903156e3068775"
+      "record_sha256": "0a0f138ab66fabe63af89c467612f3716b1fe906d2cfc03b724f4574aed49ee4"
     },
     {
       "issue_id": "RJ-007-DATELESS-JOIN-REMEDIATION",
@@ -944,7 +944,7 @@
         },
         {
           "path": "harness/recovery_jobs.py",
-          "sha256": "5462cfd9a5dc8e7b45299922975d9b4e9195fd7e7a1095ca23a18a2bd4d5fb65"
+          "sha256": "14aa53d73c362767a36f40761a04db090ddeabfa3b2c8f825f9426f3b438f1d3"
         },
         {
           "path": "harness/evaluation_standard.py",
@@ -975,7 +975,7 @@
       "last_verified_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_material_change_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_touched_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "previous_record_sha256": "5c5c2361669cc1bd00a45499a37d59651b7ed69e02f3907e84575e81c3b484b4",
+      "previous_record_sha256": "fa8be7a9d1b7585e2ded14b48283c9035ed48446e503e22fbbe615d9cc9b4d6d",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -1034,7 +1034,7 @@
         "release_override": false
       },
       "closure_evidence": "docs/releases/2026-12-05-cbb-rc/result-successor.json",
-      "record_sha256": "fa8be7a9d1b7585e2ded14b48283c9035ed48446e503e22fbbe615d9cc9b4d6d"
+      "record_sha256": "23bc73bc8bb5b0f67a81b0d9418c4a4ef838d290d8befc15e2b0fddd98ba64c5"
     },
     {
       "issue_id": "RJ-008-NFL-LAUNCH-SHADOW",
@@ -1055,7 +1055,7 @@
         },
         {
           "path": "harness/recovery_jobs.py",
-          "sha256": "5462cfd9a5dc8e7b45299922975d9b4e9195fd7e7a1095ca23a18a2bd4d5fb65"
+          "sha256": "14aa53d73c362767a36f40761a04db090ddeabfa3b2c8f825f9426f3b438f1d3"
         },
         {
           "path": "docs/releases/2026-09-16-health-triage/remote-health-summary.json",
@@ -1070,7 +1070,7 @@
       "last_verified_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_material_change_at_utc": "2026-09-03T19:21:08Z",
       "last_touched_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "previous_record_sha256": "03bcb1aca18643882e19e47fee7ae37797cec5e4572292c29ac7113c9efb44b7",
+      "previous_record_sha256": "1cbf566fb7eff07b13aad4bc08a066b6611468340f0829c696c05fa4a1b205b8",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -1115,7 +1115,7 @@
         "scope": "Software/triage contracts and archive candidate; not unperformed historical recovery",
         "url": "https://github.com/georgemunoz1-ui/sports-model/actions/runs/35055900817"
       },
-      "record_sha256": "1cbf566fb7eff07b13aad4bc08a066b6611468340f0829c696c05fa4a1b205b8"
+      "record_sha256": "ae9940e03f1eaed902c103649b4d6702d0505184f0c988e6c13c913a8dbbbca4"
     },
     {
       "issue_id": "RJ-009-CFB-LAUNCH-SHADOW",
@@ -1136,7 +1136,7 @@
         },
         {
           "path": "harness/recovery_jobs.py",
-          "sha256": "5462cfd9a5dc8e7b45299922975d9b4e9195fd7e7a1095ca23a18a2bd4d5fb65"
+          "sha256": "14aa53d73c362767a36f40761a04db090ddeabfa3b2c8f825f9426f3b438f1d3"
         },
         {
           "path": "docs/releases/2026-09-16-health-triage/remote-health-summary.json",
@@ -1151,7 +1151,7 @@
       "last_verified_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_material_change_at_utc": "2026-09-03T19:21:08Z",
       "last_touched_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "previous_record_sha256": "fc24fdcbd7f9b959c24feef0623c3c8f3ebf54e73a8b130c95caff8de8e41eff",
+      "previous_record_sha256": "8fdd6d0367a8a4eab7809dc6abd405e089126c6df4261f69f2c931ab03a4364a",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -1196,7 +1196,7 @@
         "scope": "Software/triage contracts and archive candidate; not unperformed historical recovery",
         "url": "https://github.com/georgemunoz1-ui/sports-model/actions/runs/35055900817"
       },
-      "record_sha256": "8fdd6d0367a8a4eab7809dc6abd405e089126c6df4261f69f2c931ab03a4364a"
+      "record_sha256": "12f8adc2d2a185f7025d2bae9d70d0761264b2adb31a804a1e4cba9b9f8f3eaa"
     },
     {
       "owner": "wnba_features maintainer (Codex)",

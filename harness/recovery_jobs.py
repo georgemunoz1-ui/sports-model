@@ -345,10 +345,14 @@ if __name__ == "__main__":
         import datetime as dt
         from pathlib import Path
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-        from scripts.current_recovery import current_jobs
+        from scripts.current_recovery import DISPOSITIONS, current_jobs
 
         explicit_time = sys.argv[-1] if "T" in sys.argv[-1] else None
-        jobs = load() if explicit_time else current_jobs()
-        print(json.dumps(status_report(jobs, explicit_time or dt.datetime.now(dt.timezone.utc).isoformat()), indent=1))
+        clock = dt.datetime.fromisoformat(explicit_time.replace("Z", "+00:00")) if explicit_time else dt.datetime.now(dt.timezone.utc)
+        if clock.tzinfo is None:
+            sys.exit("The report time requires an explicit timezone")
+        effective = dt.datetime.fromisoformat(json.loads(DISPOSITIONS.read_bytes())["decided_at_utc"])
+        jobs = current_jobs() if clock >= effective else load()
+        print(json.dumps(status_report(jobs, clock.astimezone(dt.timezone.utc).isoformat()), indent=1))
     else:
         print(__doc__)

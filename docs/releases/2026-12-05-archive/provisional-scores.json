@@ -1,0 +1,2400 @@
+{
+  "scope": "RJ-001B retrospective identity and score reconciliation",
+  "source_schedule_sha256": "218799efa255a0a7b430c872cba357fdba859c5beef51b54c4f29c646b98b9a8",
+  "original_pregame_availability_verified": false,
+  "release_authority": false,
+  "total_units": 126,
+  "counts": {
+    "SCORE_CONFIRMED": 123,
+    "AMBIGUOUS_IDENTITY": 2,
+    "SCORE_CONFLICT": 1
+  },
+  "rows": [
+    {
+      "legacy_id": "mlb:2026:ws0729-PHIMIA",
+      "date": "2026-07-29",
+      "home": "MIA",
+      "away": "PHI",
+      "legacy_away_home_score": [
+        6,
+        8
+      ],
+      "official_candidates": [
+        823837
+      ],
+      "game_pk": 823837,
+      "official_away_home_score": [
+        6,
+        8
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-AZPIT",
+      "date": "2026-07-29",
+      "home": "PIT",
+      "away": "AZ",
+      "legacy_away_home_score": [
+        3,
+        0
+      ],
+      "official_candidates": [
+        823351
+      ],
+      "game_pk": 823351,
+      "official_away_home_score": [
+        3,
+        0
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-TORWSH",
+      "date": "2026-07-29",
+      "home": "WSH",
+      "away": "TOR",
+      "legacy_away_home_score": [
+        5,
+        2
+      ],
+      "official_candidates": [
+        822702
+      ],
+      "game_pk": 822702,
+      "official_away_home_score": [
+        5,
+        2
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-BALDET",
+      "date": "2026-07-29",
+      "home": "DET",
+      "away": "BAL",
+      "legacy_away_home_score": [
+        10,
+        9
+      ],
+      "official_candidates": [
+        824242
+      ],
+      "game_pk": 824242,
+      "official_away_home_score": [
+        10,
+        9
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-ATLNYM",
+      "date": "2026-07-29",
+      "home": "NYM",
+      "away": "ATL",
+      "legacy_away_home_score": [
+        2,
+        3
+      ],
+      "official_candidates": [
+        823596,
+        823598
+      ],
+      "status": "AMBIGUOUS_IDENTITY"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-ATLNYMb",
+      "date": "2026-07-29",
+      "home": "NYM",
+      "away": "ATL",
+      "legacy_away_home_score": [
+        1,
+        0
+      ],
+      "official_candidates": [
+        823596,
+        823598
+      ],
+      "status": "AMBIGUOUS_IDENTITY"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-MILSF",
+      "date": "2026-07-29",
+      "home": "SF",
+      "away": "MIL",
+      "legacy_away_home_score": [
+        3,
+        16
+      ],
+      "official_candidates": [
+        823192
+      ],
+      "game_pk": 823192,
+      "official_away_home_score": [
+        3,
+        16
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-COLSD",
+      "date": "2026-07-29",
+      "home": "SD",
+      "away": "COL",
+      "legacy_away_home_score": [
+        1,
+        3
+      ],
+      "official_candidates": [
+        823273
+      ],
+      "game_pk": 823273,
+      "official_away_home_score": [
+        1,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-TEXTB",
+      "date": "2026-07-29",
+      "home": "TB",
+      "away": "TEX",
+      "legacy_away_home_score": [
+        0,
+        3
+      ],
+      "official_candidates": [
+        822947
+      ],
+      "game_pk": 822947,
+      "official_away_home_score": [
+        0,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-CLECIN",
+      "date": "2026-07-29",
+      "home": "CIN",
+      "away": "CLE",
+      "legacy_away_home_score": [
+        6,
+        1
+      ],
+      "official_candidates": [
+        824487
+      ],
+      "game_pk": 824487,
+      "official_away_home_score": [
+        6,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-NYYCWS",
+      "date": "2026-07-29",
+      "home": "CWS",
+      "away": "NYY",
+      "legacy_away_home_score": [
+        5,
+        6
+      ],
+      "official_candidates": [
+        824567
+      ],
+      "game_pk": 824567,
+      "official_away_home_score": [
+        5,
+        6
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-KCMIN",
+      "date": "2026-07-29",
+      "home": "MIN",
+      "away": "KC",
+      "legacy_away_home_score": [
+        4,
+        0
+      ],
+      "official_candidates": [
+        823677
+      ],
+      "game_pk": 823677,
+      "official_away_home_score": [
+        4,
+        0
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-CHCSTL",
+      "date": "2026-07-29",
+      "home": "STL",
+      "away": "CHC",
+      "legacy_away_home_score": [
+        2,
+        3
+      ],
+      "official_candidates": [
+        823022
+      ],
+      "game_pk": 823022,
+      "official_away_home_score": [
+        2,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-HOULAA",
+      "date": "2026-07-29",
+      "home": "LAA",
+      "away": "HOU",
+      "legacy_away_home_score": [
+        7,
+        4
+      ],
+      "official_candidates": [
+        824002
+      ],
+      "game_pk": 824002,
+      "official_away_home_score": [
+        7,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-BOSATH",
+      "date": "2026-07-29",
+      "home": "ATH",
+      "away": "BOS",
+      "legacy_away_home_score": [
+        4,
+        2
+      ],
+      "official_candidates": [
+        824973
+      ],
+      "game_pk": 824973,
+      "official_away_home_score": [
+        4,
+        2
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0729-SEALAD",
+      "date": "2026-07-29",
+      "home": "LAD",
+      "away": "SEA",
+      "legacy_away_home_score": [
+        2,
+        4
+      ],
+      "official_candidates": [
+        823924
+      ],
+      "game_pk": 823924,
+      "official_away_home_score": [
+        2,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-NYYCHC",
+      "date": "2026-07-31",
+      "home": "CHC",
+      "away": "NYY",
+      "legacy_away_home_score": [
+        2,
+        0
+      ],
+      "official_candidates": [
+        824651
+      ],
+      "game_pk": 824651,
+      "official_away_home_score": [
+        2,
+        0
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-PITCIN",
+      "date": "2026-07-31",
+      "home": "CIN",
+      "away": "PIT",
+      "legacy_away_home_score": [
+        7,
+        8
+      ],
+      "official_candidates": [
+        824486
+      ],
+      "game_pk": 824486,
+      "official_away_home_score": [
+        7,
+        8
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-PHIBAL",
+      "date": "2026-07-31",
+      "home": "BAL",
+      "away": "PHI",
+      "legacy_away_home_score": [
+        4,
+        6
+      ],
+      "official_candidates": [
+        824809
+      ],
+      "game_pk": 824809,
+      "official_away_home_score": [
+        4,
+        6
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-STLTOR",
+      "date": "2026-07-31",
+      "home": "TOR",
+      "away": "STL",
+      "legacy_away_home_score": [
+        1,
+        3
+      ],
+      "official_candidates": [
+        822782
+      ],
+      "game_pk": 822782,
+      "official_away_home_score": [
+        1,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-AZCLE",
+      "date": "2026-07-31",
+      "home": "CLE",
+      "away": "AZ",
+      "legacy_away_home_score": [
+        4,
+        1
+      ],
+      "official_candidates": [
+        824407
+      ],
+      "game_pk": 824407,
+      "official_away_home_score": [
+        4,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-CWSTB",
+      "date": "2026-07-31",
+      "home": "TB",
+      "away": "CWS",
+      "legacy_away_home_score": [
+        6,
+        1
+      ],
+      "official_candidates": [
+        822945
+      ],
+      "game_pk": 822945,
+      "official_away_home_score": [
+        6,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-MIANYM",
+      "date": "2026-07-31",
+      "home": "NYM",
+      "away": "MIA",
+      "legacy_away_home_score": [
+        5,
+        2
+      ],
+      "official_candidates": [
+        823593
+      ],
+      "game_pk": 823593,
+      "official_away_home_score": [
+        5,
+        2
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-WSHATL",
+      "date": "2026-07-31",
+      "home": "ATL",
+      "away": "WSH",
+      "legacy_away_home_score": [
+        2,
+        6
+      ],
+      "official_candidates": [
+        824892
+      ],
+      "game_pk": 824892,
+      "official_away_home_score": [
+        2,
+        6
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-TEXHOU",
+      "date": "2026-07-31",
+      "home": "HOU",
+      "away": "TEX",
+      "legacy_away_home_score": [
+        2,
+        11
+      ],
+      "official_candidates": [
+        824164
+      ],
+      "game_pk": 824164,
+      "official_away_home_score": [
+        2,
+        11
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-KCCOL",
+      "date": "2026-07-31",
+      "home": "COL",
+      "away": "KC",
+      "legacy_away_home_score": [
+        1,
+        3
+      ],
+      "official_candidates": [
+        824325
+      ],
+      "game_pk": 824325,
+      "official_away_home_score": [
+        1,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-MILLAA",
+      "date": "2026-07-31",
+      "home": "LAA",
+      "away": "MIL",
+      "legacy_away_home_score": [
+        6,
+        2
+      ],
+      "official_candidates": [
+        823999
+      ],
+      "game_pk": 823999,
+      "official_away_home_score": [
+        6,
+        2
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-DETATH",
+      "date": "2026-07-31",
+      "home": "ATH",
+      "away": "DET",
+      "legacy_away_home_score": [
+        13,
+        1
+      ],
+      "official_candidates": [
+        824975
+      ],
+      "game_pk": 824975,
+      "official_away_home_score": [
+        13,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-SFSD",
+      "date": "2026-07-31",
+      "home": "SD",
+      "away": "SF",
+      "legacy_away_home_score": [
+        0,
+        7
+      ],
+      "official_candidates": [
+        823272
+      ],
+      "game_pk": 823272,
+      "official_away_home_score": [
+        0,
+        7
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-MINSEA",
+      "date": "2026-07-31",
+      "home": "SEA",
+      "away": "MIN",
+      "legacy_away_home_score": [
+        5,
+        3
+      ],
+      "official_candidates": [
+        823111
+      ],
+      "game_pk": 823111,
+      "official_away_home_score": [
+        5,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0731-BOSLAD",
+      "date": "2026-07-31",
+      "home": "LAD",
+      "away": "BOS",
+      "legacy_away_home_score": [
+        9,
+        4
+      ],
+      "official_candidates": [
+        823922
+      ],
+      "game_pk": 823922,
+      "official_away_home_score": [
+        9,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-STLTOR",
+      "date": "2026-08-01",
+      "home": "TOR",
+      "away": "STL",
+      "legacy_away_home_score": [
+        1,
+        5
+      ],
+      "official_candidates": [
+        822781
+      ],
+      "game_pk": 822781,
+      "official_away_home_score": [
+        1,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-MINSEA",
+      "date": "2026-08-01",
+      "home": "SEA",
+      "away": "MIN",
+      "legacy_away_home_score": [
+        3,
+        4
+      ],
+      "official_candidates": [
+        823109
+      ],
+      "game_pk": 823109,
+      "official_away_home_score": [
+        3,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-CWSTB",
+      "date": "2026-08-01",
+      "home": "TB",
+      "away": "CWS",
+      "legacy_away_home_score": [
+        0,
+        1
+      ],
+      "official_candidates": [
+        822944
+      ],
+      "game_pk": 822944,
+      "official_away_home_score": [
+        0,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-MIANYM",
+      "date": "2026-08-01",
+      "home": "NYM",
+      "away": "MIA",
+      "legacy_away_home_score": [
+        6,
+        2
+      ],
+      "official_candidates": [
+        823594
+      ],
+      "game_pk": 823594,
+      "official_away_home_score": [
+        6,
+        2
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-PITCIN",
+      "date": "2026-08-01",
+      "home": "CIN",
+      "away": "PIT",
+      "legacy_away_home_score": [
+        4,
+        1
+      ],
+      "official_candidates": [
+        824485
+      ],
+      "game_pk": 824485,
+      "official_away_home_score": [
+        4,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-PHIBAL",
+      "date": "2026-08-01",
+      "home": "BAL",
+      "away": "PHI",
+      "legacy_away_home_score": [
+        5,
+        0
+      ],
+      "official_candidates": [
+        824808
+      ],
+      "game_pk": 824808,
+      "official_away_home_score": [
+        5,
+        0
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-TEXHOU",
+      "date": "2026-08-01",
+      "home": "HOU",
+      "away": "TEX",
+      "legacy_away_home_score": [
+        4,
+        5
+      ],
+      "official_candidates": [
+        824162
+      ],
+      "game_pk": 824162,
+      "official_away_home_score": [
+        4,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-AZCLE",
+      "date": "2026-08-01",
+      "home": "CLE",
+      "away": "AZ",
+      "legacy_away_home_score": [
+        12,
+        8
+      ],
+      "official_candidates": [
+        824405
+      ],
+      "game_pk": 824405,
+      "official_away_home_score": [
+        12,
+        8
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-WSHATL",
+      "date": "2026-08-01",
+      "home": "ATL",
+      "away": "WSH",
+      "legacy_away_home_score": [
+        3,
+        8
+      ],
+      "official_candidates": [
+        824890
+      ],
+      "game_pk": 824890,
+      "official_away_home_score": [
+        3,
+        8
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-NYYCHC",
+      "date": "2026-08-01",
+      "home": "CHC",
+      "away": "NYY",
+      "legacy_away_home_score": [
+        2,
+        5
+      ],
+      "official_candidates": [
+        824649
+      ],
+      "game_pk": 824649,
+      "official_away_home_score": [
+        2,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-KCCOL",
+      "date": "2026-08-01",
+      "home": "COL",
+      "away": "KC",
+      "legacy_away_home_score": [
+        6,
+        12
+      ],
+      "official_candidates": [
+        824326
+      ],
+      "game_pk": 824326,
+      "official_away_home_score": [
+        6,
+        12
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-SFSD",
+      "date": "2026-08-01",
+      "home": "SD",
+      "away": "SF",
+      "legacy_away_home_score": [
+        5,
+        6
+      ],
+      "official_candidates": [
+        823269
+      ],
+      "game_pk": 823269,
+      "official_away_home_score": [
+        5,
+        6
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-BOSLAD",
+      "date": "2026-08-01",
+      "home": "LAD",
+      "away": "BOS",
+      "legacy_away_home_score": [
+        3,
+        2
+      ],
+      "official_candidates": [
+        823920
+      ],
+      "game_pk": 823920,
+      "official_away_home_score": [
+        3,
+        2
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-MILLAA",
+      "date": "2026-08-01",
+      "home": "LAA",
+      "away": "MIL",
+      "legacy_away_home_score": [
+        3,
+        1
+      ],
+      "official_candidates": [
+        824000
+      ],
+      "game_pk": 824000,
+      "official_away_home_score": [
+        3,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0801-DETATH",
+      "date": "2026-08-01",
+      "home": "ATH",
+      "away": "DET",
+      "legacy_away_home_score": [
+        8,
+        6
+      ],
+      "official_candidates": [
+        824972
+      ],
+      "game_pk": 824972,
+      "official_away_home_score": [
+        8,
+        6
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-WSHATL",
+      "date": "2026-08-02",
+      "home": "ATL",
+      "away": "WSH",
+      "legacy_away_home_score": [
+        2,
+        4
+      ],
+      "official_candidates": [
+        824891
+      ],
+      "game_pk": 824891,
+      "official_away_home_score": [
+        2,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-MIANYM",
+      "date": "2026-08-02",
+      "home": "NYM",
+      "away": "MIA",
+      "legacy_away_home_score": [
+        2,
+        0
+      ],
+      "official_candidates": [
+        823592
+      ],
+      "game_pk": 823592,
+      "official_away_home_score": [
+        2,
+        0
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-PITCIN",
+      "date": "2026-08-02",
+      "home": "CIN",
+      "away": "PIT",
+      "legacy_away_home_score": [
+        2,
+        10
+      ],
+      "official_candidates": [
+        824483
+      ],
+      "game_pk": 824483,
+      "official_away_home_score": [
+        2,
+        10
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-SFSD",
+      "date": "2026-08-02",
+      "home": "SD",
+      "away": "SF",
+      "legacy_away_home_score": [
+        4,
+        5
+      ],
+      "official_candidates": [
+        823270
+      ],
+      "game_pk": 823270,
+      "official_away_home_score": [
+        4,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-CWSTB",
+      "date": "2026-08-02",
+      "home": "TB",
+      "away": "CWS",
+      "legacy_away_home_score": [
+        9,
+        1
+      ],
+      "official_candidates": [
+        822943
+      ],
+      "game_pk": 822943,
+      "official_away_home_score": [
+        9,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-TEXHOU",
+      "date": "2026-08-02",
+      "home": "HOU",
+      "away": "TEX",
+      "legacy_away_home_score": [
+        3,
+        7
+      ],
+      "official_candidates": [
+        824163
+      ],
+      "game_pk": 824163,
+      "official_away_home_score": [
+        3,
+        7
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-DETATH",
+      "date": "2026-08-02",
+      "home": "ATH",
+      "away": "DET",
+      "legacy_away_home_score": [
+        11,
+        0
+      ],
+      "official_candidates": [
+        824971
+      ],
+      "game_pk": 824971,
+      "official_away_home_score": [
+        11,
+        0
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-MINSEA",
+      "date": "2026-08-02",
+      "home": "SEA",
+      "away": "MIN",
+      "legacy_away_home_score": [
+        6,
+        7
+      ],
+      "official_candidates": [
+        823107
+      ],
+      "game_pk": 823107,
+      "official_away_home_score": [
+        6,
+        7
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-PHIBAL",
+      "date": "2026-08-02",
+      "home": "BAL",
+      "away": "PHI",
+      "legacy_away_home_score": [
+        8,
+        0
+      ],
+      "official_candidates": [
+        824807
+      ],
+      "game_pk": 824807,
+      "official_away_home_score": [
+        8,
+        0
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-STLTOR",
+      "date": "2026-08-02",
+      "home": "TOR",
+      "away": "STL",
+      "legacy_away_home_score": [
+        5,
+        1
+      ],
+      "official_candidates": [
+        822783
+      ],
+      "game_pk": 822783,
+      "official_away_home_score": [
+        5,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-AZCLE",
+      "date": "2026-08-02",
+      "home": "CLE",
+      "away": "AZ",
+      "legacy_away_home_score": [
+        0,
+        5
+      ],
+      "official_candidates": [
+        824404
+      ],
+      "game_pk": 824404,
+      "official_away_home_score": [
+        0,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-NYYCHC",
+      "date": "2026-08-02",
+      "home": "CHC",
+      "away": "NYY",
+      "legacy_away_home_score": [
+        2,
+        1
+      ],
+      "official_candidates": [
+        824648
+      ],
+      "game_pk": 824648,
+      "official_away_home_score": [
+        2,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-KCCOL",
+      "date": "2026-08-02",
+      "home": "COL",
+      "away": "KC",
+      "legacy_away_home_score": [
+        1,
+        8
+      ],
+      "official_candidates": [
+        824323
+      ],
+      "game_pk": 824323,
+      "official_away_home_score": [
+        1,
+        8
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-MILLAA",
+      "date": "2026-08-02",
+      "home": "LAA",
+      "away": "MIL",
+      "legacy_away_home_score": [
+        0,
+        3
+      ],
+      "official_candidates": [
+        823996
+      ],
+      "game_pk": 823996,
+      "official_away_home_score": [
+        0,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:v0802-BOSLAD",
+      "date": "2026-08-02",
+      "home": "LAD",
+      "away": "BOS",
+      "legacy_away_home_score": [
+        8,
+        4
+      ],
+      "official_candidates": [
+        823919
+      ],
+      "game_pk": 823919,
+      "official_away_home_score": [
+        8,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823431",
+      "date": "2026-08-03",
+      "home": "PHI",
+      "away": "WSH",
+      "legacy_away_home_score": [
+        3,
+        6
+      ],
+      "official_candidates": [
+        823431
+      ],
+      "game_pk": 823431,
+      "official_away_home_score": [
+        3,
+        6
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823520",
+      "date": "2026-08-03",
+      "home": "NYY",
+      "away": "STL",
+      "legacy_away_home_score": [
+        13,
+        7
+      ],
+      "official_candidates": [
+        823520
+      ],
+      "game_pk": 823520,
+      "official_away_home_score": [
+        13,
+        7
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823757",
+      "date": "2026-08-03",
+      "home": "MIL",
+      "away": "PIT",
+      "legacy_away_home_score": [
+        4,
+        3
+      ],
+      "official_candidates": [
+        823757
+      ],
+      "game_pk": 823757,
+      "official_away_home_score": [
+        4,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:822867",
+      "date": "2026-08-03",
+      "home": "TEX",
+      "away": "SF",
+      "legacy_away_home_score": [
+        5,
+        1
+      ],
+      "official_candidates": [
+        822867
+      ],
+      "game_pk": 822867,
+      "official_away_home_score": [
+        5,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824647",
+      "date": "2026-08-03",
+      "home": "CHC",
+      "away": "LAD",
+      "legacy_away_home_score": [
+        5,
+        10
+      ],
+      "official_candidates": [
+        824647
+      ],
+      "game_pk": 824647,
+      "official_away_home_score": [
+        5,
+        10
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824160",
+      "date": "2026-08-03",
+      "home": "HOU",
+      "away": "TOR",
+      "legacy_away_home_score": [
+        3,
+        1
+      ],
+      "official_candidates": [
+        824160
+      ],
+      "game_pk": 824160,
+      "official_away_home_score": [
+        3,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824324",
+      "date": "2026-08-03",
+      "home": "COL",
+      "away": "TB",
+      "legacy_away_home_score": [
+        13,
+        9
+      ],
+      "official_candidates": [
+        824324
+      ],
+      "game_pk": 824324,
+      "official_away_home_score": [
+        13,
+        9
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:825095",
+      "date": "2026-08-03",
+      "home": "AZ",
+      "away": "SD",
+      "legacy_away_home_score": [
+        1,
+        5
+      ],
+      "official_candidates": [
+        825095
+      ],
+      "game_pk": 825095,
+      "official_away_home_score": [
+        1,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823432",
+      "date": "2026-08-04",
+      "home": "PHI",
+      "away": "WSH",
+      "legacy_away_home_score": [
+        0,
+        5
+      ],
+      "official_candidates": [
+        823432
+      ],
+      "game_pk": 823432,
+      "official_away_home_score": [
+        0,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824888",
+      "date": "2026-08-04",
+      "home": "ATL",
+      "away": "MIA",
+      "legacy_away_home_score": [
+        2,
+        4
+      ],
+      "official_candidates": [
+        824888
+      ],
+      "game_pk": 824888,
+      "official_away_home_score": [
+        2,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823756",
+      "date": "2026-08-04",
+      "home": "MIL",
+      "away": "PIT",
+      "legacy_away_home_score": [
+        2,
+        4
+      ],
+      "official_candidates": [
+        823756
+      ],
+      "game_pk": 823756,
+      "official_away_home_score": [
+        2,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824645",
+      "date": "2026-08-04",
+      "home": "CHC",
+      "away": "LAD",
+      "legacy_away_home_score": [
+        1,
+        5
+      ],
+      "official_candidates": [
+        824645
+      ],
+      "game_pk": 824645,
+      "official_away_home_score": [
+        1,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:825054",
+      "date": "2026-08-04",
+      "home": "AZ",
+      "away": "SD",
+      "legacy_away_home_score": [
+        9,
+        4
+      ],
+      "official_candidates": [
+        825054
+      ],
+      "game_pk": 825054,
+      "official_away_home_score": [
+        9,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824805",
+      "date": "2026-08-04",
+      "home": "BAL",
+      "away": "LAA",
+      "legacy_away_home_score": [
+        1,
+        3
+      ],
+      "official_candidates": [
+        824805
+      ],
+      "game_pk": 824805,
+      "official_away_home_score": [
+        1,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824731",
+      "date": "2026-08-04",
+      "home": "BOS",
+      "away": "CWS",
+      "legacy_away_home_score": [
+        2,
+        14
+      ],
+      "official_candidates": [
+        824731
+      ],
+      "game_pk": 824731,
+      "official_away_home_score": [
+        2,
+        14
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824084",
+      "date": "2026-08-04",
+      "home": "KC",
+      "away": "MIN",
+      "legacy_away_home_score": [
+        2,
+        8
+      ],
+      "official_candidates": [
+        824084
+      ],
+      "game_pk": 824084,
+      "official_away_home_score": [
+        2,
+        8
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824161",
+      "date": "2026-08-04",
+      "home": "HOU",
+      "away": "TOR",
+      "legacy_away_home_score": [
+        2,
+        7
+      ],
+      "official_candidates": [
+        824161
+      ],
+      "game_pk": 824161,
+      "official_away_home_score": [
+        2,
+        7
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823108",
+      "date": "2026-08-04",
+      "home": "SEA",
+      "away": "DET",
+      "legacy_away_home_score": [
+        8,
+        0
+      ],
+      "official_candidates": [
+        823108
+      ],
+      "game_pk": 823108,
+      "official_away_home_score": [
+        8,
+        0
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824403",
+      "date": "2026-08-04",
+      "home": "CLE",
+      "away": "NYM",
+      "legacy_away_home_score": [
+        6,
+        2
+      ],
+      "official_candidates": [
+        824403
+      ],
+      "game_pk": 824403,
+      "official_away_home_score": [
+        6,
+        2
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824484",
+      "date": "2026-08-04",
+      "home": "CIN",
+      "away": "ATH",
+      "legacy_away_home_score": [
+        4,
+        5
+      ],
+      "official_candidates": [
+        824484
+      ],
+      "game_pk": 824484,
+      "official_away_home_score": [
+        4,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823517",
+      "date": "2026-08-04",
+      "home": "NYY",
+      "away": "STL",
+      "legacy_away_home_score": [
+        0,
+        2
+      ],
+      "official_candidates": [
+        823517
+      ],
+      "game_pk": 823517,
+      "official_away_home_score": [
+        0,
+        2
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:822865",
+      "date": "2026-08-04",
+      "home": "TEX",
+      "away": "SF",
+      "legacy_away_home_score": [
+        4,
+        5
+      ],
+      "official_candidates": [
+        822865
+      ],
+      "game_pk": 822865,
+      "official_away_home_score": [
+        4,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824321",
+      "date": "2026-08-04",
+      "home": "COL",
+      "away": "TB",
+      "legacy_away_home_score": [
+        9,
+        7
+      ],
+      "official_candidates": [
+        824321
+      ],
+      "game_pk": 824321,
+      "official_away_home_score": [
+        9,
+        7
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823429",
+      "date": "2026-08-05",
+      "home": "PHI",
+      "away": "WSH",
+      "legacy_away_home_score": [
+        10,
+        4
+      ],
+      "official_candidates": [
+        823429
+      ],
+      "game_pk": 823429,
+      "official_away_home_score": [
+        10,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824889",
+      "date": "2026-08-05",
+      "home": "ATL",
+      "away": "MIA",
+      "legacy_away_home_score": [
+        1,
+        4
+      ],
+      "official_candidates": [
+        824889
+      ],
+      "game_pk": 824889,
+      "official_away_home_score": [
+        1,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823753",
+      "date": "2026-08-05",
+      "home": "MIL",
+      "away": "PIT",
+      "legacy_away_home_score": [
+        2,
+        4
+      ],
+      "official_candidates": [
+        823753
+      ],
+      "game_pk": 823753,
+      "official_away_home_score": [
+        2,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824646",
+      "date": "2026-08-05",
+      "home": "CHC",
+      "away": "LAD",
+      "legacy_away_home_score": [
+        6,
+        7
+      ],
+      "official_candidates": [
+        824646
+      ],
+      "game_pk": 824646,
+      "official_away_home_score": [
+        6,
+        7
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:825052",
+      "date": "2026-08-05",
+      "home": "AZ",
+      "away": "SD",
+      "legacy_away_home_score": [
+        4,
+        10
+      ],
+      "official_candidates": [
+        825052
+      ],
+      "game_pk": 825052,
+      "official_away_home_score": [
+        4,
+        10
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824806",
+      "date": "2026-08-05",
+      "home": "BAL",
+      "away": "LAA",
+      "legacy_away_home_score": [
+        2,
+        5
+      ],
+      "official_candidates": [
+        824806
+      ],
+      "game_pk": 824806,
+      "official_away_home_score": [
+        2,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824728",
+      "date": "2026-08-05",
+      "home": "BOS",
+      "away": "CWS",
+      "legacy_away_home_score": [
+        0,
+        4
+      ],
+      "official_candidates": [
+        824728
+      ],
+      "game_pk": 824728,
+      "official_away_home_score": [
+        0,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824082",
+      "date": "2026-08-05",
+      "home": "KC",
+      "away": "MIN",
+      "legacy_away_home_score": [
+        1,
+        2
+      ],
+      "official_candidates": [
+        824082
+      ],
+      "game_pk": 824082,
+      "official_away_home_score": [
+        1,
+        2
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824158",
+      "date": "2026-08-05",
+      "home": "HOU",
+      "away": "TOR",
+      "legacy_away_home_score": [
+        5,
+        4
+      ],
+      "official_candidates": [
+        824158
+      ],
+      "game_pk": 824158,
+      "official_away_home_score": [
+        5,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823106",
+      "date": "2026-08-05",
+      "home": "SEA",
+      "away": "DET",
+      "legacy_away_home_score": [
+        2,
+        4
+      ],
+      "official_candidates": [
+        823106
+      ],
+      "game_pk": 823106,
+      "official_away_home_score": [
+        2,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824402",
+      "date": "2026-08-05",
+      "home": "CLE",
+      "away": "NYM",
+      "legacy_away_home_score": [
+        6,
+        5
+      ],
+      "official_candidates": [
+        824402
+      ],
+      "game_pk": 824402,
+      "official_away_home_score": [
+        6,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824482",
+      "date": "2026-08-05",
+      "home": "CIN",
+      "away": "ATH",
+      "legacy_away_home_score": [
+        2,
+        3
+      ],
+      "official_candidates": [
+        824482
+      ],
+      "game_pk": 824482,
+      "official_away_home_score": [
+        2,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823516",
+      "date": "2026-08-05",
+      "home": "NYY",
+      "away": "STL",
+      "legacy_away_home_score": [
+        3,
+        1
+      ],
+      "official_candidates": [
+        823516
+      ],
+      "game_pk": 823516,
+      "official_away_home_score": [
+        3,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:822866",
+      "date": "2026-08-05",
+      "home": "TEX",
+      "away": "SF",
+      "legacy_away_home_score": [
+        0,
+        6
+      ],
+      "official_candidates": [
+        822866
+      ],
+      "game_pk": 822866,
+      "official_away_home_score": [
+        0,
+        6
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824322",
+      "date": "2026-08-05",
+      "home": "COL",
+      "away": "TB",
+      "legacy_away_home_score": [
+        4,
+        0
+      ],
+      "official_candidates": [
+        824322
+      ],
+      "game_pk": 824322,
+      "official_away_home_score": [
+        4,
+        0
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0723-AZSTL",
+      "date": "2026-07-23",
+      "home": "STL",
+      "away": "AZ",
+      "legacy_away_home_score": [
+        10,
+        6
+      ],
+      "official_candidates": [
+        823042
+      ],
+      "game_pk": 823042,
+      "official_away_home_score": [
+        10,
+        6
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:822699",
+      "date": "2026-08-07",
+      "home": "WSH",
+      "away": "CIN",
+      "legacy_away_home_score": [
+        3,
+        5
+      ],
+      "official_candidates": [
+        822699
+      ],
+      "game_pk": 822699,
+      "official_away_home_score": [
+        3,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823515",
+      "date": "2026-08-07",
+      "home": "NYY",
+      "away": "ATL",
+      "legacy_away_home_score": [
+        2,
+        3
+      ],
+      "official_candidates": [
+        823515
+      ],
+      "game_pk": 823515,
+      "official_away_home_score": [
+        2,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823349",
+      "date": "2026-08-07",
+      "home": "PIT",
+      "away": "NYM",
+      "legacy_away_home_score": [
+        6,
+        4
+      ],
+      "official_candidates": [
+        823349
+      ],
+      "game_pk": 823349,
+      "official_away_home_score": [
+        6,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823428",
+      "date": "2026-08-07",
+      "home": "PHI",
+      "away": "TOR",
+      "legacy_away_home_score": [
+        5,
+        4
+      ],
+      "official_candidates": [
+        823428
+      ],
+      "game_pk": 823428,
+      "official_away_home_score": [
+        5,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:825051",
+      "date": "2026-08-07",
+      "home": "AZ",
+      "away": "LAD",
+      "legacy_away_home_score": [
+        3,
+        4
+      ],
+      "official_candidates": [
+        825051
+      ],
+      "game_pk": 825051,
+      "official_away_home_score": [
+        3,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0807-LAAMIA",
+      "date": "2026-08-07",
+      "home": "MIA",
+      "away": "LAA",
+      "legacy_away_home_score": [
+        4,
+        2
+      ],
+      "official_candidates": [
+        823836
+      ],
+      "game_pk": 823836,
+      "official_away_home_score": [
+        4,
+        3
+      ],
+      "status": "SCORE_CONFLICT"
+    },
+    {
+      "legacy_id": "mlb:2026:823266",
+      "date": "2026-08-07",
+      "home": "SD",
+      "away": "HOU",
+      "legacy_away_home_score": [
+        6,
+        3
+      ],
+      "official_candidates": [
+        823266
+      ],
+      "game_pk": 823266,
+      "official_away_home_score": [
+        6,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823103",
+      "date": "2026-08-07",
+      "home": "SEA",
+      "away": "TB",
+      "legacy_away_home_score": [
+        2,
+        1
+      ],
+      "official_candidates": [
+        823103
+      ],
+      "game_pk": 823103,
+      "official_away_home_score": [
+        2,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0807-DETSF",
+      "date": "2026-08-07",
+      "home": "SF",
+      "away": "DET",
+      "legacy_away_home_score": [
+        2,
+        5
+      ],
+      "official_candidates": [
+        823191
+      ],
+      "game_pk": 823191,
+      "official_away_home_score": [
+        2,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824566",
+      "date": "2026-08-07",
+      "home": "CWS",
+      "away": "CLE",
+      "legacy_away_home_score": [
+        8,
+        2
+      ],
+      "official_candidates": [
+        824566
+      ],
+      "game_pk": 824566,
+      "official_away_home_score": [
+        8,
+        2
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824081",
+      "date": "2026-08-07",
+      "home": "KC",
+      "away": "CHC",
+      "legacy_away_home_score": [
+        6,
+        4
+      ],
+      "official_candidates": [
+        824081
+      ],
+      "game_pk": 824081,
+      "official_away_home_score": [
+        6,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823750",
+      "date": "2026-08-07",
+      "home": "MIL",
+      "away": "MIN",
+      "legacy_away_home_score": [
+        8,
+        6
+      ],
+      "official_candidates": [
+        823750
+      ],
+      "game_pk": 823750,
+      "official_away_home_score": [
+        8,
+        6
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823024",
+      "date": "2026-08-07",
+      "home": "STL",
+      "away": "COL",
+      "legacy_away_home_score": [
+        2,
+        3
+      ],
+      "official_candidates": [
+        823024
+      ],
+      "game_pk": 823024,
+      "official_away_home_score": [
+        2,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824727",
+      "date": "2026-08-07",
+      "home": "BOS",
+      "away": "ATH",
+      "legacy_away_home_score": [
+        1,
+        13
+      ],
+      "official_candidates": [
+        824727
+      ],
+      "game_pk": 824727,
+      "official_away_home_score": [
+        1,
+        13
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:822863",
+      "date": "2026-08-07",
+      "home": "TEX",
+      "away": "BAL",
+      "legacy_away_home_score": [
+        1,
+        2
+      ],
+      "official_candidates": [
+        822863
+      ],
+      "game_pk": 822863,
+      "official_away_home_score": [
+        1,
+        2
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823514",
+      "date": "2026-08-08",
+      "home": "NYY",
+      "away": "ATL",
+      "legacy_away_home_score": [
+        4,
+        5
+      ],
+      "official_candidates": [
+        823514
+      ],
+      "game_pk": 823514,
+      "official_away_home_score": [
+        4,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823426",
+      "date": "2026-08-08",
+      "home": "PHI",
+      "away": "TOR",
+      "legacy_away_home_score": [
+        7,
+        5
+      ],
+      "official_candidates": [
+        823426
+      ],
+      "game_pk": 823426,
+      "official_away_home_score": [
+        7,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0808-NYMPIT",
+      "date": "2026-08-08",
+      "home": "PIT",
+      "away": "NYM",
+      "legacy_away_home_score": [
+        0,
+        9
+      ],
+      "official_candidates": [
+        823348
+      ],
+      "game_pk": 823348,
+      "official_away_home_score": [
+        0,
+        9
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:822701",
+      "date": "2026-08-08",
+      "home": "WSH",
+      "away": "CIN",
+      "legacy_away_home_score": [
+        2,
+        8
+      ],
+      "official_candidates": [
+        822701
+      ],
+      "game_pk": 822701,
+      "official_away_home_score": [
+        2,
+        8
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0808-CHCKC",
+      "date": "2026-08-08",
+      "home": "KC",
+      "away": "CHC",
+      "legacy_away_home_score": [
+        3,
+        6
+      ],
+      "official_candidates": [
+        824079
+      ],
+      "game_pk": 824079,
+      "official_away_home_score": [
+        3,
+        6
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:823752",
+      "date": "2026-08-08",
+      "home": "MIL",
+      "away": "MIN",
+      "legacy_away_home_score": [
+        3,
+        4
+      ],
+      "official_candidates": [
+        823752
+      ],
+      "game_pk": 823752,
+      "official_away_home_score": [
+        3,
+        4
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:824565",
+      "date": "2026-08-08",
+      "home": "CWS",
+      "away": "CLE",
+      "legacy_away_home_score": [
+        3,
+        6
+      ],
+      "official_candidates": [
+        824565
+      ],
+      "game_pk": 824565,
+      "official_away_home_score": [
+        3,
+        6
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0808-COLSTL",
+      "date": "2026-08-08",
+      "home": "STL",
+      "away": "COL",
+      "legacy_away_home_score": [
+        8,
+        6
+      ],
+      "official_candidates": [
+        823021
+      ],
+      "game_pk": 823021,
+      "official_away_home_score": [
+        8,
+        6
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0808-BALTEX",
+      "date": "2026-08-08",
+      "home": "TEX",
+      "away": "BAL",
+      "legacy_away_home_score": [
+        1,
+        5
+      ],
+      "official_candidates": [
+        822864
+      ],
+      "game_pk": 822864,
+      "official_away_home_score": [
+        1,
+        5
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:ws0808-HOUSD",
+      "date": "2026-08-08",
+      "home": "SD",
+      "away": "HOU",
+      "legacy_away_home_score": [
+        2,
+        3
+      ],
+      "official_candidates": [
+        823267
+      ],
+      "game_pk": 823267,
+      "official_away_home_score": [
+        2,
+        3
+      ],
+      "status": "SCORE_CONFIRMED"
+    },
+    {
+      "legacy_id": "mlb:2026:825049",
+      "date": "2026-08-08",
+      "home": "AZ",
+      "away": "LAD",
+      "legacy_away_home_score": [
+        2,
+        1
+      ],
+      "official_candidates": [
+        825049
+      ],
+      "game_pk": 825049,
+      "official_away_home_score": [
+        2,
+        1
+      ],
+      "status": "SCORE_CONFIRMED"
+    }
+  ]
+}

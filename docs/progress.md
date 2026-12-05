@@ -5062,3 +5062,7 @@ Two public archives supplied timestamped book prices across the 17-game holdout.
 ## 2026-12-05 — CBB totals attribution and expanded calibration
 
 Replayed 66 development forecasts against historical finals and compared regulation scoring pace and efficiency to preceding Division I box scores. Bound 102 December 5 pretip DraftKings spreads to the existing frozen panel. Fixed a six-week calibration window with separate 500-game requirements for captured public spreads and authenticated multi-book closes. Research receipts, run commands and event-level results are in [the study](../data/research/cbb_calibration_extension_20261205/README.md). HOLD remains in force with zero official units.
+
+## 2026-12-05 — MLB archive and score verification
+
+Reconciled the successor archive's 59 published daily files to 788 official games. The earlier candidate missed 12. Replayed the original 126 provisional score units, confirmed 123, and retained one score conflict plus two unresolved doubleheader IDs. Source hashes, per-game exceptions and reproducible commands are in [the recovery evidence](releases/2026-12-05-archive/README.md). Production release and live allocation remain blocked.

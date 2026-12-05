@@ -1,0 +1,72 @@
+{
+  "schema": "sports.score_cdf_challenger.v1",
+  "league": "cbb",
+  "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+  "evaluation_final_status": "FINAL_PUBLIC_DIAGNOSTIC",
+  "product": "margin",
+  "cohort": "NATIVE_CBB_RESIDUAL",
+  "source_format": "SUPPLIED_SCORE_LAW",
+  "settlement": "FULL_GAME_INCLUDING_OVERTIME",
+  "baseline": {
+    "games": 17,
+    "crps": 6.094251484818063,
+    "mean_minus_actual": 0.25688200144165746,
+    "mae": 8.422594709180546,
+    "coverage90": 1.0,
+    "mean_width90": 39.470588235294116,
+    "pit_decile_fractions": [
+      0.11764705882352941,
+      0.11764705882352941,
+      0.058823529411764705,
+      0.0450687737781681,
+      0.06905791489720714,
+      0.238814487795213,
+      0.058823529411764705,
+      0.11764705882352941,
+      0.11764705882352941,
+      0.058823529411764705
+    ],
+    "pit_total_variation_from_uniform": 0.20940272308933064
+  },
+  "training_games": 49,
+  "evaluation_sha256": "a06214a8e1ee09c02efd1db33a4d85da99bfe0934c79ba4c67b2e88aef9f002a",
+  "earliest_test_cutoff": "2026-12-04T20:54:41.637340+00:00",
+  "code_sha256": "041225ef20e57359e1f6b641f0331c295682ca977a86a47d77852bc42252bd3f",
+  "status": "DIAGNOSTIC",
+  "action_authority": false,
+  "challenger": {
+    "games": 17,
+    "crps": 6.101214931773976,
+    "mean_minus_actual": 0.2763227837122848,
+    "mae": 8.418538731886985,
+    "coverage90": 1.0,
+    "mean_width90": 40.76470588235294,
+    "pit_decile_fractions": [
+      0.11764705882352941,
+      0.11764705882352941,
+      0.058823529411764705,
+      0.03929895153070576,
+      0.07482780817246841,
+      0.23881441676741405,
+      0.058823529411764705,
+      0.11764705882352941,
+      0.11764705882352941,
+      0.058823529411764705
+    ],
+    "pit_total_variation_from_uniform": 0.2094026520615317
+  },
+  "training_final_status_counts": {
+    "FINAL_RECONCILED": 22,
+    "STATUS_FINAL": 27
+  },
+  "training_sha256": "d96d6f7b4ad40b6fc7b190afb1bf6c5db2499737e3a96ee922a99fa711ca2427",
+  "last_training_result_available": "2026-12-04T16:27:52.617987+00:00",
+  "fit_status": "EVALUATED_ON_LATER_GAMES",
+  "intercept": 0.0,
+  "log_slope": -0.0359325247962615,
+  "crps_delta": 0.006963446955913366,
+  "holdout_weeks": 1,
+  "crps_delta_week_bootstrap_95": null,
+  "evidence_basis": "SUPPLIED_GRADED_FORECAST_ROWS",
+  "release_decision": "RESEARCH_ONLY_NO_DEFAULT_CHANGE"
+}

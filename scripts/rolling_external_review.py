@@ -2,12 +2,14 @@
 import argparse
 import json
 import math
+import re
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 from statistics import NormalDist, mean
 
 GRID = (0, .25, .5, .75, 1)
+GRADEABLE_FINAL_STATUSES = frozenset({"official", "OFFICIAL", "FINAL_OFFICIAL", "FINAL_PUBLIC_DIAGNOSTIC"})
 
 
 def instant(value):
@@ -54,9 +56,90 @@ def ensemble_holdout(samples):
         weights=min(GRID, key=lambda w: (sum(((1-w)*a+w*b-y)**2 for _,_,_,a,b,y in past),w))
         results=[scores((1-weights)*a+weights*b,y) for _,_,_,a,b,y in current]
         folds.append(dict(slate=day, training_contracts=len(past), heldout_contracts=len(current),
-                          weight_model_b=weights,brier=mean(x for x,_ in results),
+                          weight_model_b=weights,
+                          model_a_brier=mean(scores(a,y)[0] for _,_,_,a,_,y in current),
+                          model_a_log_loss=mean(scores(a,y)[1] for _,_,_,a,_,y in current),
+                          model_b_brier=mean(scores(b,y)[0] for _,_,_,_,b,y in current),
+                          model_b_log_loss=mean(scores(b,y)[1] for _,_,_,_,b,y in current),
+                          brier=mean(x for x,_ in results),
                           log_loss=mean(y for _,y in results)))
     return folds
+
+
+def external_forecasts(row):
+    yield row["external"]
+    yield from row.get("additional_external", ())
+
+
+def external_ml_holdout(rows):
+    """Walk-forward CBB/NHL blend of two pregame forecasts, without using book prices."""
+    laws = {"CBB": "FULL_GAME_INCLUDING_OVERTIME", "NHL": "FULL_GAME_OT_SO_PLUS_ONE"}
+    cells = defaultdict(dict)
+    exclusions = Counter()
+    candidates = (r for r in rows if r["league"] in laws and r["market"] == "moneyline")
+    for r, ref in ((r, ref) for r in candidates for ref in external_forecasts(r)):
+        if ref.get("p") is None:
+            exclusions["missing_external_forecast"] += 1
+            continue
+        if r.get("market_input") is not False or ref.get("market_input") is not False:
+            exclusions["unverified_market_blind_inputs"] += 1
+            continue
+        if not all(re.fullmatch(r"[0-9a-f]{64}", str(digest)) for digest in (
+            r.get("forecast_sha256"), r.get("result_sha256"), ref.get("source_sha256")
+        )):
+            exclusions["missing_source_identity"] += 1
+            continue
+        if (r.get("phase") != "pregame" or r.get("settlement") != laws[r["league"]]
+                or r.get("grade") not in ("W", "L") or r.get("side") not in ("home", "away")
+                or not all((r.get("scope"), r.get("model"), r.get("event"), ref.get("provider")))
+                or ref.get("kind") != "external_forecast" or r["line"] is not None
+                or ref.get("line") is not None):
+            exclusions["unsupported_contract"] += 1
+            continue
+        if r.get("final_status") not in GRADEABLE_FINAL_STATUSES:
+            exclusions["unconfirmed_final_provenance"] += 1
+            continue
+        clocks = (r.get("frozen"), ref.get("observed"), ref.get("retrieved"),
+                  r.get("decision_cutoff"), r.get("start"), r.get("result_observed"))
+        if not all(clocks):
+            exclusions["missing_clock"] += 1
+            continue
+        frozen, observed, retrieved, cutoff, start, final = map(instant, clocks)
+        if not (frozen <= cutoff and observed <= retrieved <= cutoff < start < final):
+            exclusions["ineligible_clock_order"] += 1
+            continue
+
+        native, external, outcome = r["p"], ref["p"], int(r["grade"] == "W")
+        scores(native, outcome)
+        scores(external, outcome)
+        if r["side"] == "away":
+            native, external, outcome = 1 - native, 1 - external, 1 - outcome
+        cell = (r["league"], r["scope"], r.get("cohort") or r["scope"], r["settlement"], r["model"], ref["provider"])
+        by_event = cells[cell]
+        sample = (r["slate"], cutoff, final, native, external, outcome)
+        existing = by_event.get(r["event"])
+        if existing:
+            if existing[0] != sample[0] or existing[5] != outcome:
+                raise ValueError("Conflicting grades or slate for external blend event")
+            if cutoff == existing[1] and not all(
+                math.isclose(sample[index], existing[index], rel_tol=0, abs_tol=1e-12)
+                for index in (3, 4)
+            ):
+                raise ValueError("Conflicting forecasts at external blend cutoff")
+            # A second book, opposite side, or later refresh is still one game.
+            if cutoff > existing[1] or (cutoff == existing[1] and final >= existing[2]):
+                continue
+        by_event[r["event"]] = sample
+
+    comparisons = []
+    for cell, events in sorted(cells.items()):
+        folds = ensemble_holdout(list(events.values()))
+        comparisons.append(dict(zip(("league", "scope", "cohort", "settlement", "model_a", "provider_b"), cell),
+                                matched_events=len(events), folds=folds,
+                                heldout_events=sum(f["heldout_contracts"] for f in folds)))
+    return dict(scope="research only", weighting="earlier observed slates, Brier grid fit",
+                action_authority=False, changes_defaults=False, comparisons=comparisons,
+                excluded_rows=dict(exclusions))
 
 
 def model_comparisons(rows):
@@ -124,8 +207,10 @@ def review(rows):
             raise ValueError(f"Duplicate event/product/model: {key}")
         seen.add(key)
         start = instant(r["start"])
-        for source in ("price", "external"):
-            ref = r[source]
+        comparators = [("price", r["price"])]
+        comparators.extend(("external", ref) for ref in external_forecasts(r))
+        for source, ref in comparators:
+            decision = instant(r["decision_cutoff"]) if r.get("decision_cutoff") else None
             cell = (r["league"], r["market"], r["model"], source, ref["provider"],
                     r.get("phase","pregame"), r.get("settlement") or "unspecified", r.get("scope") or "research")
             group = cells[cell]
@@ -134,10 +219,18 @@ def review(rows):
                 reason = "live vintage excluded from pregame review"
             elif instant(r["frozen"]) >= start:
                 reason = "late native forecast"
+            elif decision is not None and not instant(r["frozen"]) <= decision < start:
+                reason = "invalid pregame decision cutoff"
             elif ref["p"] is None:
                 reason = "missing comparison"
             elif not ref["observed"] or instant(ref["observed"]) >= start:
                 reason = "missing or late comparator clock"
+            elif decision is not None and instant(ref["observed"]) > decision:
+                reason = "comparator observed after decision cutoff"
+            elif ref.get("retrieved") and not (
+                instant(ref["observed"]) <= instant(ref["retrieved"]) <= (decision or start)
+            ):
+                reason = "comparator retrieval outside eligible window"
             elif r["market"] != "moneyline" and ref["line"] != r["line"]:
                 reason = "different line"
             elif r["grade"] not in ("W", "L"):
@@ -178,12 +271,15 @@ def review(rows):
     return dict(scope="research diagnostics", delta="native minus comparator; lower favors native",
                 inference="Contract-weighted mean, CR1 slate-cluster SE; descriptive t. Approximate normal MDE, two-sided alpha .05, power .80. Single slate uncertainty null.",
                 shrink="Market-line weights 0/.25/.5/.75/1, endpoints native/line. Diagnostic grid only; choose weights on earlier slates before holdout.",
-                cells=output, model_comparisons=model_comparisons(rows))
+                cells=output, model_comparisons=model_comparisons(rows),
+                external_ml_holdout=external_ml_holdout(rows))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("slates", nargs="+", type=Path)
+    parser.add_argument("--external-ml-only", action="store_true",
+                        help="Evaluate market-blind CBB/NHL external ML blends by provider and cohort.")
     args = parser.parse_args()
     records = [row for f in args.slates for row in json.loads(f.read_text())["rows"]]
-    print(json.dumps(review(records), indent=2, allow_nan=False))
+    print(json.dumps(external_ml_holdout(records) if args.external_ml_only else review(records), indent=2, allow_nan=False))

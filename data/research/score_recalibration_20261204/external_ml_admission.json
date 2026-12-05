@@ -1,0 +1,26 @@
+{
+  "source_archive_sha256": "5c35fa8347c7299ae14fddc8fa9c52ef5051f4fb77abe8c7f1e4ea8e7857fdd5",
+  "source_member": "request_snapshot/external_winner_comparisons.csv",
+  "source_member_sha256": "ed4265e2b0e7c96b659f00f01367dad636c1749c4a9b7e3f7a6e74eca0a6d270",
+  "archive_rows": 148,
+  "candidates_by_league": {
+    "CBB": 104,
+    "NHL": 16
+  },
+  "distinct_candidate_events": 22,
+  "missing_in_source": [
+    "market-input attestations for both forecasts",
+    "per-external-forecast receipt, issuance, retrieval and decision clocks",
+    "per-outcome receipt and observation clock"
+  ],
+  "result": {
+    "scope": "research only",
+    "weighting": "earlier observed slates, Brier grid fit",
+    "action_authority": false,
+    "changes_defaults": false,
+    "comparisons": [],
+    "excluded_rows": {
+      "unverified_market_blind_inputs": 120
+    }
+  }
+}

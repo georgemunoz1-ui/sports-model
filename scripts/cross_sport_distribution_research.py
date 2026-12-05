@@ -13,6 +13,7 @@ from models.common import discrete_research as D
 from models.common import discrete_calibration as C
 from pipelines.cards.distribution_research import build, load_config
 from research.evaluate_discrete_products import evaluate
+from research.ats_calibration import apply_ats, evaluate_ats
 
 
 def main():
@@ -27,6 +28,12 @@ def main():
     grading = commands.add_parser("evaluate")
     grading.add_argument("--input", required=True, help="JSON: rows, baseline_id, challenger_id")
     grading.add_argument("--output", required=True)
+    ats = commands.add_parser("evaluate-ats", help="Chronological exact-line ATS calibration replay")
+    ats.add_argument("--input", required=True, help="JSON: rows, cutoff (UTC timestamp)")
+    ats.add_argument("--output", required=True)
+    apply = commands.add_parser("apply-ats", help="Score pregame lines with a fitted ATS research calibrator")
+    apply.add_argument("--input", required=True, help="JSON: model (report calibrator), rows (pregame quotes)")
+    apply.add_argument("--output", required=True)
     card = commands.add_parser("card")
     card.add_argument("--card", required=True)
     card.add_argument("--config", required=True)
@@ -43,6 +50,10 @@ def main():
         result = D.fit_residuals(**payload)
     elif args.command == "calibrate":
         result = C.fit(**payload)
+    elif args.command == "apply-ats":
+        result = apply_ats(**payload)
+    elif args.command == "evaluate-ats":
+        result = evaluate_ats(**payload)
     else:
         result = evaluate(**payload)
     path = Path(args.output); path.parent.mkdir(parents=True, exist_ok=True)

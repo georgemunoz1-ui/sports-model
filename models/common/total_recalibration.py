@@ -25,22 +25,27 @@ class Scope(NamedTuple):
 
 
 @dataclass
-class Game:
+class Forecast:
     scope: Scope
     event: str
     cutoff: datetime
     start: datetime
-    available: datetime
-    observed: int
+    forecast_at: datetime
     x: np.ndarray
     p: np.ndarray
     forecast_hash: str
+
+
+@dataclass
+class Game(Forecast):
+    available: datetime
+    observed: int
     result_hash: str
     final_status: str
 
 
-def read_game(row):
-    """Read exact, signed CBB home margins or totals and retain source and cohort identity."""
+def read_forecast(row):
+    """Validate an exact, pregame score law independently of its eventual outcome."""
     if row.get("timing", "PRE_START") not in {"PRE_START", "PREGAME"}:
         raise ValueError("timing sensitivity excluded")
     dist = row.get("distribution", {})
@@ -49,15 +54,6 @@ def read_game(row):
     if not isinstance(cohort, str) or not cohort or any(label in cohort.upper() for label in
             ("OUTSIDE_SCOPE", "TIMING_SENSITIVITY", "PROVISIONAL", "COMMUNITY_REPORTED")):
         raise ValueError("eligible named cohort required")
-    status = row.get("final_status", "legacy_archive" if replay else None)
-    raw_status = row.get("raw_final_status", status)
-    accepted_statuses = {"official": {"official", "FINAL_RECONCILED"},
-                         "diagnostic": {"STATUS_FINAL", "FINAL_PUBLIC_DIAGNOSTIC"},
-                         "FINAL_PUBLIC_DIAGNOSTIC": {"FINAL_PUBLIC_DIAGNOSTIC"}}
-    if replay:
-        accepted_statuses["legacy_archive"] = {"legacy_archive"}
-    if raw_status not in accepted_statuses.get(status, set()):
-        raise ValueError("unsupported or unavailable final status")
     if replay:
         x, p = D.validate(dist)
         prov = dist["provenance"]
@@ -88,19 +84,41 @@ def read_game(row):
     if np.any(p <= 0) or not np.isclose(np.sum(p), 1., rtol=0, atol=1e-9):
         raise ValueError("invalid PMF masses")
     scope = Scope(*(D.identity(row[k], k) for k in ("league", "model_id", "settlement")), product, cohort, source_format)
-    cutoff, start, available = (D.stamp(row[k]) for k in ("forecast_cutoff", "start_time_utc", "result_available_at"))
-    if not cutoff < start < available:
-        raise ValueError("invalid pregame forecast or result chronology")
-    observed = D.finite(row["observed"])
-    if not observed.is_integer() or (product == "total" and (observed < 0 or np.any(x < 0))):
-        raise ValueError("invalid observed score or support")
+    cutoff, start = D.stamp(row["forecast_cutoff"]), D.stamp(row["start_time_utc"])
+    forecast_at = D.stamp(row.get("forecast_at_utc", row["forecast_cutoff"]))
+    if not cutoff <= forecast_at < start:
+        raise ValueError("invalid pregame forecast chronology")
+    if product == "total" and np.any(x < 0):
+        raise ValueError("negative total support")
     if product == "margin" and scope.settlement not in {"FULL_GAME_OT", "FULL_GAME_INCLUDING_OVERTIME"}:
         raise ValueError("CBB home margin requires full game including overtime")
-    if product == "margin" and (observed == 0 or np.any(x == 0)):
+    if product == "margin" and np.any(x == 0):
         raise ValueError("full game CBB margin cannot tie")
-    return Game(scope, D.identity(row["event_id"], "event_id"), cutoff, start, available, int(observed),
-                x.astype(int), p / p.sum(), D.source_hash(row["forecast_sha256"]),
-                D.source_hash(row["result_source_sha256"]), raw_status)
+    return Forecast(scope, D.identity(row["event_id"], "event_id"), cutoff, start, forecast_at, x.astype(int),
+                    p / p.sum(), D.source_hash(row["forecast_sha256"]))
+
+
+def read_game(row):
+    forecast = read_forecast(row)
+    replay = forecast.scope.format == "DISCRETE_RESEARCH_REPLAY"
+    status = row.get("final_status", "legacy_archive" if replay else None)
+    raw_status = row.get("raw_final_status", status)
+    accepted_statuses = {"official": {"official", "FINAL_RECONCILED"},
+                         "diagnostic": {"STATUS_FINAL", "FINAL_PUBLIC_DIAGNOSTIC"},
+                         "FINAL_PUBLIC_DIAGNOSTIC": {"FINAL_PUBLIC_DIAGNOSTIC"}}
+    if replay:
+        accepted_statuses["legacy_archive"] = {"legacy_archive"}
+    if raw_status not in accepted_statuses.get(status, set()):
+        raise ValueError("unsupported or unavailable final status")
+    available = D.stamp(row["result_available_at"])
+    if forecast.start >= available:
+        raise ValueError("result time must be after event start")
+    observed = D.finite(row["observed"])
+    product = forecast.scope.product
+    if not observed.is_integer() or (product == "total" and observed < 0) or (product == "margin" and observed == 0):
+        raise ValueError("invalid final outcome")
+    return Game(**vars(forecast), available=available, observed=int(observed),
+                result_hash=D.source_hash(row["result_source_sha256"]), final_status=raw_status)
 
 
 def _check_group(games):
@@ -175,7 +193,7 @@ def _summary(metrics):
 
 def _cohort_digest(games):
     return D.digest(sorted((g.scope, g.final_status, g.event, g.forecast_hash, g.result_hash, g.observed, g.cutoff.isoformat(),
-                            g.start.isoformat(), g.available.isoformat(), D.digest([g.x.tolist(), g.p.tolist()]))
+                            g.forecast_at.isoformat(), g.start.isoformat(), g.available.isoformat(), D.digest([g.x.tolist(), g.p.tolist()]))
                            for g in games))
 
 
@@ -246,3 +264,34 @@ def build_card_calibrator(report, training):
     model["model_id"] = report["model_id"] + "." + report["product"] + ".cdf_crps." + D.digest(model)[:16]
     model["artifact_sha256"] = D.digest(model)
     return model
+
+
+def apply_forecast(row, model):
+    """Issue a separate research PMF from a frozen parent law, without requiring an outcome."""
+    forecast = read_forecast(row)
+    material = dict(model)
+    expected = material.pop("artifact_sha256", None)
+    if model.get("schema") != "sports.discrete_cdf_calibration.research.v1" or D.digest(material) != expected:
+        raise ValueError("calibrator hash mismatch")
+    if (model.get("fitter_code_sha256") != hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+            or model.get("code_sha256") != hashlib.sha256(Path(C.__file__).read_bytes()).hexdigest()
+            or model.get("action_authority") is not False):
+        raise ValueError("unverified calibration artifact")
+    scope = forecast.scope
+    if (scope.league, scope.model_id, scope.settlement, scope.product, scope.cohort, scope.format) != (
+            model["league"], model["reference_model_id"], model["settlement"], model["product"],
+            model["cohort"], model["source_format"]):
+        raise ValueError("forecast and fitted calibration scope mismatch")
+    if (forecast.event in model["training_event_ids"] or D.stamp(model["fit_as_of_utc"]) > forecast.cutoff):
+        raise ValueError("calibration chronology or event reuse")
+    masses = C.transformed_masses(forecast.p, model["intercept"], model["log_slope"])
+    keep = masses > 0
+    output = {"league": scope.league, "product": scope.product, "settlement": scope.settlement,
+              "event_id": forecast.event, "forecast_cutoff": forecast.cutoff.isoformat(), "cohort": scope.cohort,
+              "support": forecast.x[keep].tolist(), "masses": masses[keep].tolist(),
+              "model_id": model["model_id"], "parent_forecast_sha256": forecast.forecast_hash,
+              "calibration_artifact_sha256": expected, "action_authority": False,
+              "calibrator_existed_at_forecast_cutoff": D.stamp(model["created_at_utc"]) <= forecast.cutoff,
+              "status": "DIAGNOSTIC", "prospective_grade_eligible": False}
+    output["distribution_sha256"] = D.digest(output)
+    return output

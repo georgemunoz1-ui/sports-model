@@ -1,0 +1,750 @@
+{
+  "schema": "sports.cbb.grades.shadow.v2",
+  "postgame_manifest_sha256": "a8809c2d89d95dc56ecbfe82b6d1891bd2411dced730088adfcf6768376e40b7",
+  "coverage_sha256": "f3244e3fd76b77f96e184334f0a37314e70c7da9b88d8791ca92a66873c340cd",
+  "reconciliation": {
+    "source": "coverage.json",
+    "sha256": "f3244e3fd76b77f96e184334f0a37314e70c7da9b88d8791ca92a66873c340cd",
+    "date": "20261205",
+    "status": "REQUIRES_REVIEW"
+  },
+  "frozen_market_sha256": "2df5d3650e632cd8d56451b6f2ce3407f1c735f16f26d756adbb564c351660c7",
+  "date": "2026-12-05",
+  "frozen_parent_sha256": "f25534c373628ac9dae51aaa9e548c6161290ba465d68c7c4d315de0c8ad51d3",
+  "created_at_utc": "2026-12-05T08:33:23.625156+00:00",
+  "action_authority": false,
+  "rows": [
+    {
+      "event_id": "CBB:401906809",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401909538",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401909700",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401909745",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401909754",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401918951",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911265",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401909497",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911041",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911397",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911820",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911821",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919210",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919213",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919852",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401921033",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401921805",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401923308",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401926797",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401909529",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911040",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911244",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911822",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911944",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401917922",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401918981",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919051",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919209",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919211",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919212",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919739",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919811",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919831",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920744",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920777",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920820",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920851",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920908",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920967",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920979",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401921089",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401921109",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401921160",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401921812",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401922226",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401922255",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401922286",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401926759",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401927370",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401929041",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401929278",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401924899",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401925758",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401928362",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401909711",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911043",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919208",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920881",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401921760",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401925712",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401929621",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401917558",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911282",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911536",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911823",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401913421",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401917382",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401917560",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920738",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401921880",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401925069",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401926147",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401929374",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920384",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401923403",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401924914",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401929279",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:TIP_RECONCILIATION_REQUIRED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911042",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911824",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401913422",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401917385",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920711",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401921724",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401924956",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919023",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401909508",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401917956",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401925704",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911039",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911709",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401925051",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401922033",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401909557",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911383",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401912234",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401917381",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401917970",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401919035",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920861",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401921011",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401921067",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401925015",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401926865",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401929280",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401909547",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401909777",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911350",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401913424",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401917559",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920763",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401920985",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401913425",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401929193",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401929290",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401911474",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401913423",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401917380",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401917383",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401909765",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401917384",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    },
+    {
+      "event_id": "CBB:401926138",
+      "status": "PENDING",
+      "reason": "STATUS_SCHEDULED",
+      "products": []
+    }
+  ],
+  "finals": 0,
+  "expected": 102,
+  "complete": false,
+  "graded_margin_mae": null,
+  "graded_total_mae": null,
+  "graded_winner_brier": null
+}

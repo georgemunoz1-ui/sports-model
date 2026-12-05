@@ -13,12 +13,40 @@ on:
       - 'harness/recovery_jobs.py'
       - 'harness/ingest_lancebroz.py'
       - 'tests/test_standing_health_triage.py'
+      - 'tests/test_mlb_archive_successor.py'
+      - 'tests/test_historical_release_record.py'
+      - 'harness/release_gate.py'
       - '.github/workflows/standing-health-triage.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  software:
+    name: Software regression suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-consolidated.txt
+      - name: Run the full suite and recovery mutation checks
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/software"
+          python -m pytest tests -q | tee "$RUNNER_TEMP/software/tests.txt"
+          python harness/recovery_jobs.py --mutants | tee "$RUNNER_TEMP/software/recovery-mutants.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: software-regression-evidence
+          path: ${{ runner.temp }}/software/
   verify:
+    name: Source and release health
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -37,14 +65,8 @@ jobs:
           test ! -s "$RUNNER_TEMP/health-triage/status-before.txt"
           sha256sum requirements-consolidated.txt requirements-nfl-context.txt > "$RUNNER_TEMP/health-triage/requirements.sha256"
       - run: pip install -r requirements-consolidated.txt
-      - name: Software regressions
-        run: |
-          set -o pipefail
-          python -m pytest tests -q | tee "$RUNNER_TEMP/health-triage/tests.txt"
-          python harness/recovery_jobs.py --mutants > "$RUNNER_TEMP/health-triage/recovery-mutants.txt"
-          pip freeze --all > "$RUNNER_TEMP/health-triage/pip-freeze.txt"
-          python -VV > "$RUNNER_TEMP/health-triage/python.txt"
       - name: Mount and reconcile pinned MLB source
+        id: archive
         if: always()
         env:
           SPORTSMODEL_LANCEBROZ_ROOT: ${{ runner.temp }}/verified-pitch-archive
@@ -78,7 +100,7 @@ jobs:
           r={'created_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'commit':os.environ['GITHUB_SHA'],'workflow_run_id':os.environ['GITHUB_RUN_ID'],'official_release_eligible':False,'action_authority':'OFF','files':{f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir() if f.is_file()}}
           (p/'manifest.json').write_text(json.dumps(r,indent=2))
           print('TRIAGE_MANIFEST='+json.dumps(r))
-          for name in ['tests.txt','health-exit-code.txt','archive-verification.json']:
+          for name in ['health-exit-code.txt','archive-verification.json']:
               f=p/name
               if f.exists(): print('TRIAGE_FILE='+json.dumps({'name':name,'content':f.read_text()}))
           h=p/'health.log'
@@ -91,6 +113,7 @@ jobs:
           path: ${{ runner.temp }}/health-triage/
           retention-days: 90
       - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.archive.outcome == 'success' }}
         with:
           name: verified-published-pitch-window
           path: ${{ runner.temp }}/verified-pitch-archive/data/raw/2026/daily/

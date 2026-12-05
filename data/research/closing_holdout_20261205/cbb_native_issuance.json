@@ -1,0 +1,86 @@
+{
+  "schema": "sports.cbb.forward_native_issuance_receipt.v1",
+  "date": "2026-12-05",
+  "method": "Standalone market-blind CBB research capture, inference and independent offline replay. The production wrapper restricted its public daily output to the current Pacific day. All research clocks were observed before tip.",
+  "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+  "native_script_sha256": "72efa14a7b2832d92326af8c965861d3ad2bfe926d67fae267dc9f0fdb1de3ae",
+  "historical_training_end_season": 2025,
+  "history_finals_used": 29892,
+  "prior_slate_pacific": "2026-12-04",
+  "prior_slate_finals_used": 18,
+  "latest_consumed_start_utc": "2026-12-05T03:00:00+00:00",
+  "market_input": false,
+  "state_sha256": "a55dafbf064dd318adbc3fbc5049f71be20b5469340d969189214191e029e27f",
+  "parameter_and_error_bank": {
+    "bank_n": 5754,
+    "bank_sha256": "26b7574a220e4309076ccfb28532b88997f40aaf2c185f8f8fe5cfe147ea1da0",
+    "code_sha256": "72efa14a7b2832d92326af8c965861d3ad2bfe926d67fae267dc9f0fdb1de3ae",
+    "historical_inputs_sha256": "1c804c146bbf81ca14d7b170089b5881c0ec2e34b5e4a6f34238d6d7546095cd",
+    "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+    "parameters": {
+      "calibration_season_ending": 2025,
+      "first_history_season": 2022,
+      "margin_update": 0.08,
+      "min_prior_games": 5,
+      "offseason_retention": 0.5,
+      "total_update": 0.05
+    },
+    "priors": [
+      5.216410813748132,
+      142.30675100496572
+    ]
+  },
+  "native_limitations": [
+    "No lineup, player, transfer or injury adjustment.",
+    "No benchmark against authentic closing spreads/prices in this evaluation.",
+    "Recent roster changes only reflected through earlier team outcomes.",
+    "Paired final-score residual law conditioned on nonnegative scores and no final tie.",
+    "No historical prospective receipt and no odds consumed."
+  ],
+  "model_input_capture_at_utc": "2026-12-05T07:08:04.066997+00:00",
+  "forecast_cutoff": "2026-12-05T07:08:41.568696+00:00",
+  "native_written_at_utc": "2026-12-05T07:08:51.678931+00:00",
+  "panel_written_at_utc": "2026-12-05T07:09:43.875439+00:00",
+  "first_scheduled_start_utc": "2026-12-05T17:00:00+00:00",
+  "scheduled": 121,
+  "eligible": 102,
+  "eligibility_exclusions": {
+    "OUTSIDE_VERIFIED_D1_PAIR": 8,
+    "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED": 10,
+    "RECONCILIATION_HOLD:TIP_RECONCILIATION_REQUIRED": 1
+  },
+  "pct_schedule_covered": 84.29752066115702,
+  "reconciler_status": "REQUIRES_REVIEW",
+  "replay": {
+    "action_authority": false,
+    "card_sha256": "f25534c373628ac9dae51aaa9e548c6161290ba465d68c7c4d315de0c8ad51d3",
+    "forecasts_replayed": 102,
+    "frozen_rows": 121,
+    "heldout_rows_replayed": 5747,
+    "max_absolute_margin_or_total_cdf_error": 0.006028756476683994,
+    "paired_draws_replayed": 10200000,
+    "qualification": "DIAGNOSTIC_ONLY",
+    "simultaneous_dkw_99pct_tolerance": 0.007285752315441506,
+    "status": "PASS"
+  },
+  "panel_file": "cbb_pregame_panel.json.gz",
+  "panel_sha256": "761b985f7047e37d9207201b82cbe64f5b8d9d560a04484f8edb558f18884aaa",
+  "panel_size_bytes": 168250,
+  "total_location_artifact_sha256": "2ac6252441758bd9b9a10a628eb6c1f1930c2b23e76513d31fdc537783eb205f",
+  "normalized_native_laws_verified": 204,
+  "shifted_total_laws_verified": 102,
+  "evidence_archive": {
+    "filename": "December-05-2026-CBB-Pregame-Freeze-Evidence.zip",
+    "file_size_bytes": 30523634,
+    "sha256": "60fcceecfbe5f35a395ab52d00aecdf3a8ccbec4a0dde1382a8edba58108803d",
+    "member_hash_manifest": "SHA256SUMS.json",
+    "verified_members": 255,
+    "offline_instructions": "NATIVE_REPLAY.txt",
+    "offline_readback": "Extracted into a fresh directory. The pinned verifier replayed the archived forecast and the resulting receipt exactly matched the original on all fields."
+  },
+  "original_score_law_verification": "Check ZIP SHA, verify SHA-256 for each original member against its manifest, and follow NATIVE_REPLAY.txt using the pinned native commit. Correlate native_row_sha256 and unchanged signed margin and total PMFs with forecast/card.json. Panel and challenger creation clocks can be independently checked against the forward repository commit.",
+  "canonical_registration": false,
+  "action_authority": false,
+  "official_units": 0,
+  "status": "UNREGISTERED_RESEARCH"
+}

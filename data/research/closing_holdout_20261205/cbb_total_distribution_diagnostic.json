@@ -1,0 +1,194 @@
+{
+  "schema": "sports.cbb_total_calibration_review.v1",
+  "rows_sha256": "ef9846a01454f93fa5d7d447b40d16a7645cfa9090615445d3533315cacfc608",
+  "input_archive_sha256": "f6bb669edbd170796a6327cd813c5626ac02936bb978b1b2cb037edec51c4bf8",
+  "prior_score_receipt_sha256": "f87198fe7f11471f32f65ddae9762b8963ca0d0afbeb1f35dac53c5b0d2516b4",
+  "code_sha256": {
+    "cbb_totals_followup.py": "54a5e3978436e83ce45b05a6fb3fcd7e84a016fb2295c7d885a4d7294fd52c69",
+    "total_recalibration.py": "041225ef20e57359e1f6b641f0331c295682ca977a86a47d77852bc42252bd3f",
+    "discrete_calibration.py": "637ecf78c1746667ca022849398fa2b270e0f144269a21ae8a32bb67f2a1eec7",
+    "discrete_research.py": "4a68440a8a7d8bcc9b7ed7b617f9f5ff778fe62d4274840e52a37e48ba8f08eb"
+  },
+  "interpretation": "Exposed December 4 diagnostic; one Pacific slate.",
+  "final_status": "FINAL_PUBLIC_DIAGNOSTIC",
+  "action_authority": false,
+  "arms": {
+    "baseline": {
+      "n": 17,
+      "crps": 8.827998307060943,
+      "mean_minus_actual": 5.528773534974393,
+      "central_intervals": [
+        {
+          "nominal": 0.5,
+          "n": 17,
+          "hits": 9,
+          "below": 6,
+          "above": 2,
+          "observed": 0.5294117647058824,
+          "wilson95_assuming_independent_games": [
+            0.30963235060004424,
+            0.7383489355759056
+          ],
+          "mean_forecast_inclusive_mass": 0.5243407354679697,
+          "mean_width_points": 21.352941176470587
+        },
+        {
+          "nominal": 0.8,
+          "n": 17,
+          "hits": 14,
+          "below": 2,
+          "above": 1,
+          "observed": 0.8235294117647058,
+          "wilson95_assuming_independent_games": [
+            0.5897054143116588,
+            0.9380887336237901
+          ],
+          "mean_forecast_inclusive_mass": 0.8098388208686538,
+          "mean_width_points": 41.88235294117647
+        },
+        {
+          "nominal": 0.9,
+          "n": 17,
+          "hits": 15,
+          "below": 2,
+          "above": 0,
+          "observed": 0.8823529411764706,
+          "wilson95_assuming_independent_games": [
+            0.6566364940511413,
+            0.9671202262362075
+          ],
+          "mean_forecast_inclusive_mass": 0.9063780020710599,
+          "mean_width_points": 54.529411764705884
+        }
+      ],
+      "pit_cdf": [
+        {
+          "uniform_quantile": 0.1,
+          "observed_cumulative_fraction": 0.11764705882352941
+        },
+        {
+          "uniform_quantile": 0.2,
+          "observed_cumulative_fraction": 0.35294117647058826
+        },
+        {
+          "uniform_quantile": 0.30000000000000004,
+          "observed_cumulative_fraction": 0.4806722689075632
+        },
+        {
+          "uniform_quantile": 0.4,
+          "observed_cumulative_fraction": 0.6470588235294118
+        },
+        {
+          "uniform_quantile": 0.5,
+          "observed_cumulative_fraction": 0.6470588235294118
+        },
+        {
+          "uniform_quantile": 0.6000000000000001,
+          "observed_cumulative_fraction": 0.7058823529411765
+        },
+        {
+          "uniform_quantile": 0.7000000000000001,
+          "observed_cumulative_fraction": 0.7204646564508161
+        },
+        {
+          "uniform_quantile": 0.8,
+          "observed_cumulative_fraction": 0.9411764705882353
+        },
+        {
+          "uniform_quantile": 0.9,
+          "observed_cumulative_fraction": 0.9411764705882353
+        }
+      ]
+    },
+    "challenger": {
+      "n": 17,
+      "crps": 9.01210136405329,
+      "mean_minus_actual": 5.797268672393176,
+      "central_intervals": [
+        {
+          "nominal": 0.5,
+          "n": 17,
+          "hits": 7,
+          "below": 8,
+          "above": 2,
+          "observed": 0.4117647058823529,
+          "wilson95_assuming_independent_games": [
+            0.21611056790214817,
+            0.6399455735700021
+          ],
+          "mean_forecast_inclusive_mass": 0.521238247138944,
+          "mean_width_points": 17.58823529411765
+        },
+        {
+          "nominal": 0.8,
+          "n": 17,
+          "hits": 14,
+          "below": 2,
+          "above": 1,
+          "observed": 0.8235294117647058,
+          "wilson95_assuming_independent_games": [
+            0.5897054143116588,
+            0.9380887336237901
+          ],
+          "mean_forecast_inclusive_mass": 0.8119681854618414,
+          "mean_width_points": 35.1764705882353
+        },
+        {
+          "nominal": 0.9,
+          "n": 17,
+          "hits": 14,
+          "below": 2,
+          "above": 1,
+          "observed": 0.8235294117647058,
+          "wilson95_assuming_independent_games": [
+            0.5897054143116588,
+            0.9380887336237901
+          ],
+          "mean_forecast_inclusive_mass": 0.906669312630139,
+          "mean_width_points": 46.294117647058826
+        }
+      ],
+      "pit_cdf": [
+        {
+          "uniform_quantile": 0.1,
+          "observed_cumulative_fraction": 0.11807532434216533
+        },
+        {
+          "uniform_quantile": 0.2,
+          "observed_cumulative_fraction": 0.35294117647058826
+        },
+        {
+          "uniform_quantile": 0.30000000000000004,
+          "observed_cumulative_fraction": 0.6184853662867815
+        },
+        {
+          "uniform_quantile": 0.4,
+          "observed_cumulative_fraction": 0.6470588235294118
+        },
+        {
+          "uniform_quantile": 0.5,
+          "observed_cumulative_fraction": 0.6470588235294118
+        },
+        {
+          "uniform_quantile": 0.6000000000000001,
+          "observed_cumulative_fraction": 0.7058823529411765
+        },
+        {
+          "uniform_quantile": 0.7000000000000001,
+          "observed_cumulative_fraction": 0.7058823529411765
+        },
+        {
+          "uniform_quantile": 0.8,
+          "observed_cumulative_fraction": 0.8907769613712337
+        },
+        {
+          "uniform_quantile": 0.9,
+          "observed_cumulative_fraction": 0.9411764705882353
+        }
+      ]
+    }
+  },
+  "slate_clustered_intervals": null,
+  "cluster_interval_status": "ONE_SLATE",
+  "discrete_pit": "Uniformly distribute each realized outcome over its PIT tie interval."
+}

@@ -45,22 +45,47 @@ jobs:
           if [[ -n "${{ inputs.as_of_utc }}" ]]; then ARGS+=(--as-of-utc "${{ inputs.as_of_utc }}"); fi
           python scripts/generate_card_force.py "${ARGS[@]}" | tee output/console_card.md
       - name: Build supplemental research forecasts
+        id: forecast_review
         if: ${{ always() && hashFiles('output/card/diagnostic_card.json') != '' }}
         run: python scripts/review_frozen_card.py output/card/diagnostic_card.json output/card/forecast_review.json
-      - name: Publish numerical card
-        if: always()
+      - name: Verify visible favorites, spreads and totals against the frozen forecast
+        id: display
+        if: ${{ always() && steps.forecast_review.outcome == 'success' }}
         run: |
-          if [[ -f output/card/diagnostic_card.md ]]; then cat output/card/diagnostic_card.md >> "$GITHUB_STEP_SUMMARY"; fi
+          python scripts/verify_single_card_display.py output/card/diagnostic_card.json output/card/forecast_review.json output/card/verified-display
+          cp output/card/verified-display/board-summary.md output/card/diagnostic_card.md
+          cmp output/card/diagnostic_card.md output/card/verified-display/board-summary.md
+          cp output/card/verified-display/board-summary.md output/console_card.md
+          cmp output/console_card.md output/card/verified-display/board-summary.md
+
+      - name: Publish numerical card
+        if: ${{ always() && steps.display.outcome == 'success' }}
+        run: |
+          cat output/card/verified-display/board-summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload card artifacts
-        if: always()
+        if: ${{ always() && steps.display.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: diagnostic-card-${{ inputs.card_date }}-${{ inputs.league }}-${{ github.run_id }}
           path: |
             output/card/diagnostic_card.json
             output/card/diagnostic_card.csv
+            output/card/verified-display/
             output/card/diagnostic_card.md
             output/card/forecast_review.json
             output/console_card.md
           if-no-files-found: error
           retention-days: 90
+
+      - name: Retain source evidence when presentation checks fail
+        if: ${{ always() && steps.display.outcome != 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: emergency-card-source-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            output/card/diagnostic_card.json
+            output/card/diagnostic_card.csv
+            output/card/forecast_review.json
+            output/card/draws/
+          if-no-files-found: warn
+          retention-days: 7

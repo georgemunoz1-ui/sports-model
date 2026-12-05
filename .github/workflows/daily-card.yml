@@ -15,6 +15,16 @@ on:
     paths:
       - '.github/workflows/daily-card.yml'
       - 'scripts/daily_card_workflow.py'
+      - 'scripts/card_summary_evidence.py'
+      - 'scripts/card_favorites.py'
+      - 'scripts/card_market_directions.py'
+      - 'scripts/visible_card.py'
+      - 'scripts/verify_single_card_display.py'
+      - 'tests/test_card_favorites.py'
+      - 'tests/test_card_market_directions.py'
+      - 'tests/test_visible_card.py'
+      - 'tests/test_aggregate_display.py'
+      - 'tests/test_single_card_display.py'
       - 'pipelines/cards/forecast_review.py'
       - 'pipelines/cards/live_forecast.py'
       - 'pipelines/cards/cbb_pace_scoring.py'
@@ -86,6 +96,7 @@ jobs:
       - name: Offline contracts and native CLI smoke tests
         run: |
           python -m py_compile scripts/daily_card_workflow.py
+          python -m pytest -q tests/test_card_favorites.py tests/test_card_market_directions.py tests/test_visible_card.py tests/test_aggregate_display.py tests/test_single_card_display.py
           python -m unittest discover -s tests -p test_forecast_review.py -v
           python -m unittest discover -s tests -p 'test_daily_card_workflow.py' -v
           python -m unittest discover -s tests -p 'test_daily_cfb_scope.py' -v
@@ -573,6 +584,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install frozen-law scoring dependencies
+        run: python -m pip install -r requirements-nfl-context.txt
       - name: Download every evidence artifact for this attempt
         id: download
         continue-on-error: true
@@ -585,7 +598,13 @@ jobs:
         env:
           DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
         run: python scripts/daily_card_workflow.py finalize --date "$DATE" --inputs final_card --output aggregate
-      - if: always()
+      - name: Recheck rendered files against the downloaded forecast evidence
+        id: display
+        if: ${{ !cancelled() && hashFiles('aggregate/display-verification.json') != '' }}
+        run: |
+          python scripts/daily_card_workflow.py verify-display --date "$DATE" --inputs final_card --output aggregate
+          cat aggregate/board-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - if: ${{ !cancelled() && steps.display.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: daily-card-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}

@@ -374,6 +374,7 @@ def grade(source, pre_sha, checkout, work, opening):
             files["public-market.json"],
             "--output",
             work / "finals.json",
+            allow_review=True,
         )
         official = json.loads((work / "finals.json").read_bytes())
     closes.capture(source / "board.json", work / "closing")

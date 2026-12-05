@@ -1,0 +1,1917 @@
+{
+  "scope": "RETROSPECTIVE_SINGLE_BOOK_PUBLISHED_CLOSE",
+  "action_authority": false,
+  "final_status": "FINAL_PUBLIC_DIAGNOSTIC",
+  "multibook_verified": false,
+  "entry_source": "ESPN pregame capture, Draft Kings",
+  "close_source": "ESPN Core postgame retrieval, explicitly provider-labeled close",
+  "benchmark": "Multiplicative no-vig on both prices at the same line, conditional on decisive settlement.",
+  "test_date": "2026-12-04",
+  "holdout_slates": 1,
+  "cbb_inputs_sha256": "f6bb669edbd170796a6327cd813c5626ac02936bb978b1b2cb037edec51c4bf8",
+  "native_archive_sha256": "6ffbd6e1b203ccbb77d6bc6a0afc7cd6691b2b9a0f0622fc365efe086126d0fd",
+  "compressed_entry_scoreboard_sha256": "823c7718992dd0e939e8aa1215a68f65f2277213c784298a75ecef2c2c3930e8",
+  "raw_close_verification": {
+    "in_game_offerings_excluded": 15,
+    "events": 17,
+    "raw_responses": 34,
+    "paired_spreads": 17,
+    "paired_totals": 17,
+    "distinct_pregame_books": 1,
+    "coverage": "SECONDARY_PUBLISHER_LABELED_CLOSE"
+  },
+  "closing_operator_timestamp_available": false,
+  "market_settlement_rules": "Full-game including OT assumed for comparison. Operator contract rules unconfirmed.",
+  "close_capture_sha256": "c0219fc899aea7cd87d5624f52ab01e31a964decb4fbd8701f907b5e750aa2f3",
+  "calibrator_procedure_sha256": "e91297e471ea4777a539c0f12b20c6c4e7cf044b1d1d675c64f542bb9363bc91",
+  "calibration_slope_parameter": 0.25,
+  "products": {
+    "margin": {
+      "subject": "HOME",
+      "entry": {
+        "n": 17,
+        "pushes": 0,
+        "decisive_n": 17,
+        "side_outcomes": {
+          "loss": 7,
+          "win": 10
+        },
+        "scores": {
+          "raw": {
+            "brier": 0.2843549658251163,
+            "log_loss": 0.7648288549086475,
+            "preferred_correct": 9,
+            "abstentions": 0
+          },
+          "draftkings_no_vig": {
+            "brier": 0.2467738673082213,
+            "log_loss": 0.6866871613351656,
+            "preferred_correct": 11,
+            "abstentions": 0
+          },
+          "coin": {
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "preferred_correct": 0,
+            "abstentions": 17
+          },
+          "challenger": {
+            "brier": 0.2532500618924306,
+            "log_loss": 0.6996074265496601,
+            "preferred_correct": 9,
+            "abstentions": 0
+          }
+        }
+      },
+      "close": {
+        "n": 17,
+        "pushes": 0,
+        "decisive_n": 17,
+        "side_outcomes": {
+          "loss": 7,
+          "win": 10
+        },
+        "scores": {
+          "raw": {
+            "brier": 0.28540582244615326,
+            "log_loss": 0.7672786865133866,
+            "preferred_correct": 9,
+            "abstentions": 0
+          },
+          "draftkings_no_vig": {
+            "brier": 0.2465308972200694,
+            "log_loss": 0.6862047266161865,
+            "preferred_correct": 11,
+            "abstentions": 1
+          },
+          "coin": {
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "preferred_correct": 0,
+            "abstentions": 17
+          },
+          "challenger": {
+            "brier": 0.25338837724913577,
+            "log_loss": 0.6998794805493471,
+            "preferred_correct": 9,
+            "abstentions": 0
+          }
+        }
+      },
+      "movement": {
+        "line_changed": 6,
+        "settlement_changed": 0,
+        "raw_preference_changed": 0,
+        "draftkings_no_vig_preference_changed": 7,
+        "challenger_preference_changed": 0
+      },
+      "rows": [
+        {
+          "event_id": "CBB:401909569",
+          "home": "Duke Blue Devils",
+          "away": "Harvard Crimson",
+          "actual": 32,
+          "law_sha256": "83f4a845a68d5d78139e526173a2363bf7ff3cdebb4933fb21376917823357a5",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "493e3ba15c53251cbad35e79acd476e4b4dec71bc3a8b5d03211c5e234b77c4f",
+          "close_retrieved_utc": "2026-12-05T07:07:42.576249+00:00",
+          "entry": {
+            "line": -32.5,
+            "side_odds": -109,
+            "opposite_odds": -111,
+            "no_vig_decisive": 0.4978354041300489,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.21138069471111898,
+              "push": 0.0,
+              "loss": 0.7886193052888812
+            },
+            "challenger_wpl": {
+              "win": 0.41844605918660116,
+              "push": 0.0,
+              "loss": 0.581553940813399
+            },
+            "conditional_on_decisive": {
+              "raw": 0.21138069471111892,
+              "draftkings_no_vig": 0.4978354041300489,
+              "coin": 0.5,
+              "challenger": 0.41844605918660116
+            }
+          },
+          "close": {
+            "line": -32.5,
+            "side_odds": -105,
+            "opposite_odds": -115,
+            "no_vig_decisive": 0.4891657638136511,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.21138069471111898,
+              "push": 0.0,
+              "loss": 0.7886193052888812
+            },
+            "challenger_wpl": {
+              "win": 0.41844605918660116,
+              "push": 0.0,
+              "loss": 0.581553940813399
+            },
+            "conditional_on_decisive": {
+              "raw": 0.21138069471111892,
+              "draftkings_no_vig": 0.4891657638136511,
+              "coin": 0.5,
+              "challenger": 0.41844605918660116
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401909801",
+          "home": "Seton Hall Pirates",
+          "away": "Kansas State Wildcats",
+          "actual": 15,
+          "law_sha256": "1d179e9750b588bfd10e426f284f101265859b99de102667b5c23037bd44e7db",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "e10f8c4ca950e7514f4d232c39129c5fcb4ce3231e474e4dde2f443a43ff1ec5",
+          "close_retrieved_utc": "2026-12-05T07:07:42.665802+00:00",
+          "entry": {
+            "line": -7.5,
+            "side_odds": -107,
+            "opposite_odds": -113,
+            "no_vig_decisive": 0.4935039625828245,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.7721830985915497,
+              "push": 0.0,
+              "loss": 0.22781690140845068
+            },
+            "challenger_wpl": {
+              "win": 0.575705843894581,
+              "push": 0.0,
+              "loss": 0.4242941561054191
+            },
+            "conditional_on_decisive": {
+              "raw": 0.7721830985915493,
+              "draftkings_no_vig": 0.4935039625828245,
+              "coin": 0.5,
+              "challenger": 0.575705843894581
+            }
+          },
+          "close": {
+            "line": -6.5,
+            "side_odds": -112,
+            "opposite_odds": -108,
+            "no_vig_decisive": 0.5043297540699688,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.7957746478873242,
+              "push": 0.0,
+              "loss": 0.20422535211267603
+            },
+            "challenger_wpl": {
+              "win": 0.5841961092149204,
+              "push": 0.0,
+              "loss": 0.41580389078507973
+            },
+            "conditional_on_decisive": {
+              "raw": 0.795774647887324,
+              "draftkings_no_vig": 0.5043297540699688,
+              "coin": 0.5,
+              "challenger": 0.5841961092149204
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401911314",
+          "home": "Bryant Bulldogs",
+          "away": "Brown Bears",
+          "actual": -3,
+          "law_sha256": "7a6bba88063721b3cd1a84161aaed01297f0a98bba10bad313b97d89d78dec40",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "a805919d33f7befa3a9cd94d01b811b47783ba9db7f8e99576284e26e00cbb11",
+          "close_retrieved_utc": "2026-12-05T07:07:42.665457+00:00",
+          "entry": {
+            "line": -2.5,
+            "side_odds": -105,
+            "opposite_odds": -115,
+            "no_vig_decisive": 0.4891657638136511,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5829563958747963,
+              "push": 0.0,
+              "loss": 0.41704360412520347
+            },
+            "challenger_wpl": {
+              "win": 0.5209203795983897,
+              "push": 0.0,
+              "loss": 0.4790796204016104
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5829563958747964,
+              "draftkings_no_vig": 0.4891657638136511,
+              "coin": 0.5,
+              "challenger": 0.5209203795983897
+            }
+          },
+          "close": {
+            "line": -1.5,
+            "side_odds": -114,
+            "opposite_odds": -106,
+            "no_vig_decisive": 0.5086640097036909,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.6175140220734575,
+              "push": 0.0,
+              "loss": 0.3824859779265424
+            },
+            "challenger_wpl": {
+              "win": 0.5299023849775558,
+              "push": 0.0,
+              "loss": 0.47009761502244424
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6175140220734576,
+              "draftkings_no_vig": 0.5086640097036909,
+              "coin": 0.5,
+              "challenger": 0.5299023849775558
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401913532",
+          "home": "Illinois Fighting Illini",
+          "away": "UConn Huskies",
+          "actual": 22,
+          "law_sha256": "8b19659020de4d3a59bf8f6c11be9e3dc0d6e48ac31336aae21cdab809eb3ea5",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "82ac808ddd90ab22136251b8fe8d9f355db9b23c79078503d6b42903c4101f25",
+          "close_retrieved_utc": "2026-12-05T07:07:42.612536+00:00",
+          "entry": {
+            "line": -3.5,
+            "side_odds": -117,
+            "opposite_odds": -103,
+            "no_vig_decisive": 0.5151837230488916,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.7042052744119746,
+              "push": 0.0,
+              "loss": 0.29579472558802566
+            },
+            "challenger_wpl": {
+              "win": 0.5540013119296966,
+              "push": 0.0,
+              "loss": 0.4459986880703034
+            },
+            "conditional_on_decisive": {
+              "raw": 0.7042052744119744,
+              "draftkings_no_vig": 0.5151837230488916,
+              "coin": 0.5,
+              "challenger": 0.5540013119296966
+            }
+          },
+          "close": {
+            "line": -4.5,
+            "side_odds": -103,
+            "opposite_odds": -117,
+            "no_vig_decisive": 0.48481627695110846,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.6644689950106917,
+              "push": 0.0,
+              "loss": 0.33553100498930866
+            },
+            "challenger_wpl": {
+              "win": 0.5426010781771065,
+              "push": 0.0,
+              "loss": 0.45739892182289366
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6644689950106913,
+              "draftkings_no_vig": 0.48481627695110846,
+              "coin": 0.5,
+              "challenger": 0.5426010781771065
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401917557",
+          "home": "Loyola Marymount Lions",
+          "away": "Hawai'i Rainbow Warriors",
+          "actual": -5,
+          "law_sha256": "80afcd3e69c147cbfd3026d4470ed832082ff137839a19d573fb916524ad9db8",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "8b104305dbbfb1d5286e1f27078eb3b3b02ad9c3ea1e1c991c1bbd40229a1d42",
+          "close_retrieved_utc": "2026-12-05T07:07:57.104004+00:00",
+          "entry": {
+            "line": -2.5,
+            "side_odds": -116,
+            "opposite_odds": -104,
+            "no_vig_decisive": 0.5130072840790842,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.6699604743083003,
+              "push": 0.0,
+              "loss": 0.33003952569169964
+            },
+            "challenger_wpl": {
+              "win": 0.5441352254689055,
+              "push": 0.0,
+              "loss": 0.45586477453109453
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6699604743083003,
+              "draftkings_no_vig": 0.5130072840790842,
+              "coin": 0.5,
+              "challenger": 0.5441352254689055
+            }
+          },
+          "close": {
+            "line": -3.5,
+            "side_odds": -110,
+            "opposite_odds": -110,
+            "no_vig_decisive": 0.5,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.6342076895436578,
+              "push": 0.0,
+              "loss": 0.3657923104563421
+            },
+            "challenger_wpl": {
+              "win": 0.5343402753670333,
+              "push": 0.0,
+              "loss": 0.4656597246329666
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6342076895436579,
+              "draftkings_no_vig": 0.5,
+              "coin": 0.5,
+              "challenger": 0.5343402753670333
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401919763",
+          "home": "Fairleigh Dickinson Knights",
+          "away": "Lafayette Leopards",
+          "actual": 4,
+          "law_sha256": "e3d0f35f22367aad0b432bd08840b89ab09e03f8467d95f87dca3ffa89b00dc3",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "b18a376053aa07754908d811c0fdc0ebdae2ac9a56137dd82852a769836b32d2",
+          "close_retrieved_utc": "2026-12-05T07:07:50.364769+00:00",
+          "entry": {
+            "line": 1.5,
+            "side_odds": -120,
+            "opposite_odds": 100,
+            "no_vig_decisive": 0.5217391304347826,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.6268253109789078,
+              "push": 0.0,
+              "loss": 0.37317468902109246
+            },
+            "challenger_wpl": {
+              "win": 0.5323684963417812,
+              "push": 0.0,
+              "loss": 0.4676315036582189
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6268253109789077,
+              "draftkings_no_vig": 0.5217391304347826,
+              "coin": 0.5,
+              "challenger": 0.5323684963417812
+            }
+          },
+          "close": {
+            "line": 1.5,
+            "side_odds": -121,
+            "opposite_odds": 100,
+            "no_vig_decisive": 0.5226781857451405,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.6268253109789078,
+              "push": 0.0,
+              "loss": 0.37317468902109246
+            },
+            "challenger_wpl": {
+              "win": 0.5323684963417812,
+              "push": 0.0,
+              "loss": 0.4676315036582189
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6268253109789077,
+              "draftkings_no_vig": 0.5226781857451405,
+              "coin": 0.5,
+              "challenger": 0.5323684963417812
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401920281",
+          "home": "Canisius Golden Griffins",
+          "away": "Rider Broncs",
+          "actual": -11,
+          "law_sha256": "303235b4e65dbaa64a5320a47dc3b7fad6590c3c81d97bde0f3b0e1cb174f3e7",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "00c73d2756aaf0547b9c86baea2bba936f3262d36714841b8cbb34821c8c845c",
+          "close_retrieved_utc": "2026-12-05T07:07:50.299995+00:00",
+          "entry": {
+            "line": -2.5,
+            "side_odds": -107,
+            "opposite_odds": -113,
+            "no_vig_decisive": 0.4935039625828245,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.7065664698514944,
+              "push": 0.0,
+              "loss": 0.293433530148506
+            },
+            "challenger_wpl": {
+              "win": 0.5547030432301449,
+              "push": 0.0,
+              "loss": 0.4452969567698551
+            },
+            "conditional_on_decisive": {
+              "raw": 0.7065664698514941,
+              "draftkings_no_vig": 0.4935039625828245,
+              "coin": 0.5,
+              "challenger": 0.5547030432301449
+            }
+          },
+          "close": {
+            "line": -2.5,
+            "side_odds": -107,
+            "opposite_odds": -113,
+            "no_vig_decisive": 0.4935039625828245,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.7065664698514944,
+              "push": 0.0,
+              "loss": 0.293433530148506
+            },
+            "challenger_wpl": {
+              "win": 0.5547030432301449,
+              "push": 0.0,
+              "loss": 0.4452969567698551
+            },
+            "conditional_on_decisive": {
+              "raw": 0.7065664698514941,
+              "draftkings_no_vig": 0.4935039625828245,
+              "coin": 0.5,
+              "challenger": 0.5547030432301449
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401920416",
+          "home": "High Point Panthers",
+          "away": "Wagner Seahawks",
+          "actual": 33,
+          "law_sha256": "92b937fea5834a1ee48b2c6353f2a664887de2cdd8c3194ea4ad71cd5f3ef0d6",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "3a8c3b5a0457bd9519b60d8e9e5aa6dc89711d3dc1ca962fa30fd8e608342d4f",
+          "close_retrieved_utc": "2026-12-05T07:07:50.365746+00:00",
+          "entry": {
+            "line": -25.5,
+            "side_odds": -111,
+            "opposite_odds": -108,
+            "no_vig_decisive": 0.5032696834946377,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.32732049036777566,
+              "push": 0.0,
+              "loss": 0.6726795096322242
+            },
+            "challenger_wpl": {
+              "win": 0.4551006971683584,
+              "push": 0.0,
+              "loss": 0.5448993028316417
+            },
+            "conditional_on_decisive": {
+              "raw": 0.3273204903677757,
+              "draftkings_no_vig": 0.5032696834946377,
+              "coin": 0.5,
+              "challenger": 0.4551006971683584
+            }
+          },
+          "close": {
+            "line": -25.5,
+            "side_odds": -108,
+            "opposite_odds": -112,
+            "no_vig_decisive": 0.4956702459300312,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.32732049036777566,
+              "push": 0.0,
+              "loss": 0.6726795096322242
+            },
+            "challenger_wpl": {
+              "win": 0.4551006971683584,
+              "push": 0.0,
+              "loss": 0.5448993028316417
+            },
+            "conditional_on_decisive": {
+              "raw": 0.3273204903677757,
+              "draftkings_no_vig": 0.4956702459300312,
+              "coin": 0.5,
+              "challenger": 0.4551006971683584
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401920925",
+          "home": "Niagara Purple Eagles",
+          "away": "Mount St. Mary's Mountaineers",
+          "actual": 7,
+          "law_sha256": "b9b892eac5fc42d670677ddbf102659156d88eede1293c933318f59436c77ff1",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "1eee0e8fc18c8307ee36ae955da3b6458876b6a4a313b51431b7305084e821b9",
+          "close_retrieved_utc": "2026-12-05T07:07:42.667767+00:00",
+          "entry": {
+            "line": -2.5,
+            "side_odds": -103,
+            "opposite_odds": -117,
+            "no_vig_decisive": 0.48481627695110846,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.5807380738073811,
+              "push": 0.0,
+              "loss": 0.41926192619261926
+            },
+            "challenger_wpl": {
+              "win": 0.5203514991075124,
+              "push": 0.0,
+              "loss": 0.4796485008924875
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5807380738073809,
+              "draftkings_no_vig": 0.48481627695110846,
+              "coin": 0.5,
+              "challenger": 0.5203514991075124
+            }
+          },
+          "close": {
+            "line": -2.5,
+            "side_odds": -103,
+            "opposite_odds": -117,
+            "no_vig_decisive": 0.48481627695110846,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.5807380738073811,
+              "push": 0.0,
+              "loss": 0.41926192619261926
+            },
+            "challenger_wpl": {
+              "win": 0.5203514991075124,
+              "push": 0.0,
+              "loss": 0.4796485008924875
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5807380738073809,
+              "draftkings_no_vig": 0.48481627695110846,
+              "coin": 0.5,
+              "challenger": 0.5203514991075124
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401921099",
+          "home": "Rice Owls",
+          "away": "Sam Houston Bearkats",
+          "actual": 8,
+          "law_sha256": "d2e93099c768132e1ff5506a6add0fa7a712f3c388c5165966dc92b31a90d466",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "ba1ee2330281d89f79408e018553337b2ed44a8f3ef0a0aeaedd0399749ffa54",
+          "close_retrieved_utc": "2026-12-05T07:07:57.012276+00:00",
+          "entry": {
+            "line": 1.5,
+            "side_odds": -128,
+            "opposite_odds": 105,
+            "no_vig_decisive": 0.5350734094616639,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.6294691224268689,
+              "push": 0.0,
+              "loss": 0.37053087757313113
+            },
+            "challenger_wpl": {
+              "win": 0.5330728900066166,
+              "push": 0.0,
+              "loss": 0.46692710999338344
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6294691224268689,
+              "draftkings_no_vig": 0.5350734094616639,
+              "coin": 0.5,
+              "challenger": 0.5330728900066166
+            }
+          },
+          "close": {
+            "line": 1.5,
+            "side_odds": -123,
+            "opposite_odds": 102,
+            "no_vig_decisive": 0.5270012302210156,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.6294691224268689,
+              "push": 0.0,
+              "loss": 0.37053087757313113
+            },
+            "challenger_wpl": {
+              "win": 0.5330728900066166,
+              "push": 0.0,
+              "loss": 0.46692710999338344
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6294691224268689,
+              "draftkings_no_vig": 0.5270012302210156,
+              "coin": 0.5,
+              "challenger": 0.5330728900066166
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401921193",
+          "home": "Iona Gaels",
+          "away": "Quinnipiac Bobcats",
+          "actual": 4,
+          "law_sha256": "7fccebf74adb4a5eb66bf913a7604693941506b1b115cc08303d7b823fe3ad34",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "a726522089fa3f3daec5d5bebf7666af45fd77104107ab55eda9c0d991567593",
+          "close_retrieved_utc": "2026-12-05T07:07:50.268551+00:00",
+          "entry": {
+            "line": -3.5,
+            "side_odds": -112,
+            "opposite_odds": -108,
+            "no_vig_decisive": 0.5043297540699688,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.5066787003610109,
+              "push": 0.0,
+              "loss": 0.49332129963898913
+            },
+            "challenger_wpl": {
+              "win": 0.5016697681947068,
+              "push": 0.0,
+              "loss": 0.49833023180529323
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5066787003610109,
+              "draftkings_no_vig": 0.5043297540699688,
+              "coin": 0.5,
+              "challenger": 0.5016697681947068
+            }
+          },
+          "close": {
+            "line": -3.5,
+            "side_odds": -112,
+            "opposite_odds": -108,
+            "no_vig_decisive": 0.5043297540699688,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.5066787003610109,
+              "push": 0.0,
+              "loss": 0.49332129963898913
+            },
+            "challenger_wpl": {
+              "win": 0.5016697681947068,
+              "push": 0.0,
+              "loss": 0.49833023180529323
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5066787003610109,
+              "draftkings_no_vig": 0.5043297540699688,
+              "coin": 0.5,
+              "challenger": 0.5016697681947068
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401924706",
+          "home": "New Haven Chargers",
+          "away": "Columbia Lions",
+          "actual": -15,
+          "law_sha256": "520c6311bcc2ca0478b66f043c1d52ad2e832844d9f11d5a74e6b76391c9b842",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "9528829ada65ab33591f116c3236b284f9e148782c2eea23acc442de805326c5",
+          "close_retrieved_utc": "2026-12-05T07:07:42.708205+00:00",
+          "entry": {
+            "line": 8.5,
+            "side_odds": -115,
+            "opposite_odds": -105,
+            "no_vig_decisive": 0.5108342361863488,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.6985294117647054,
+              "push": 0.0,
+              "loss": 0.3014705882352941
+            },
+            "challenger_wpl": {
+              "win": 0.5523267525460431,
+              "push": 0.0,
+              "loss": 0.4476732474539569
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6985294117647057,
+              "draftkings_no_vig": 0.5108342361863488,
+              "coin": 0.5,
+              "challenger": 0.5523267525460431
+            }
+          },
+          "close": {
+            "line": 8.5,
+            "side_odds": -115,
+            "opposite_odds": -105,
+            "no_vig_decisive": 0.5108342361863488,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.6985294117647054,
+              "push": 0.0,
+              "loss": 0.3014705882352941
+            },
+            "challenger_wpl": {
+              "win": 0.5523267525460431,
+              "push": 0.0,
+              "loss": 0.4476732474539569
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6985294117647057,
+              "draftkings_no_vig": 0.5108342361863488,
+              "coin": 0.5,
+              "challenger": 0.5523267525460431
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401924765",
+          "home": "Fairfield Stags",
+          "away": "Manhattan Jaspers",
+          "actual": 11,
+          "law_sha256": "4afb228494dc058006959a036fb25eea228ea93ef0873939e4ef7d052b3a5a8a",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "be0e339ffd62772b1320caefdaced498a07619bf638b941d7f0be7b76461c54f",
+          "close_retrieved_utc": "2026-12-05T07:07:50.321620+00:00",
+          "entry": {
+            "line": -8.5,
+            "side_odds": -105,
+            "opposite_odds": -116,
+            "no_vig_decisive": 0.4881618596642272,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.5569777777777785,
+              "push": 0.0,
+              "loss": 0.4430222222222222
+            },
+            "challenger_wpl": {
+              "win": 0.5143026851344666,
+              "push": 0.0,
+              "loss": 0.48569731486553347
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5569777777777781,
+              "draftkings_no_vig": 0.4881618596642272,
+              "coin": 0.5,
+              "challenger": 0.5143026851344666
+            }
+          },
+          "close": {
+            "line": -7.5,
+            "side_odds": -115,
+            "opposite_odds": -105,
+            "no_vig_decisive": 0.5108342361863488,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.5909333333333341,
+              "push": 0.0,
+              "loss": 0.40906666666666663
+            },
+            "challenger_wpl": {
+              "win": 0.5229728807651646,
+              "push": 0.0,
+              "loss": 0.4770271192348354
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5909333333333336,
+              "draftkings_no_vig": 0.5108342361863488,
+              "coin": 0.5,
+              "challenger": 0.5229728807651646
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401924797",
+          "home": "Marist Red Foxes",
+          "away": "Sacred Heart Pioneers",
+          "actual": -9,
+          "law_sha256": "a73548b05f466d2e2e32d25d1199638cd4902795cc7577ef8d0fc76a42ab79a9",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "71aa8e421ee61c928b904b6256eb57a9993305a41c74f17ecc1e175c4daf6ca3",
+          "close_retrieved_utc": "2026-12-05T07:07:50.365248+00:00",
+          "entry": {
+            "line": -2.5,
+            "side_odds": -104,
+            "opposite_odds": -116,
+            "no_vig_decisive": 0.48699271592091564,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.7031193976335604,
+              "push": 0.0,
+              "loss": 0.2968806023664396
+            },
+            "challenger_wpl": {
+              "win": 0.553679616708475,
+              "push": 0.0,
+              "loss": 0.44632038329152496
+            },
+            "conditional_on_decisive": {
+              "raw": 0.7031193976335604,
+              "draftkings_no_vig": 0.48699271592091564,
+              "coin": 0.5,
+              "challenger": 0.553679616708475
+            }
+          },
+          "close": {
+            "line": -2.5,
+            "side_odds": -104,
+            "opposite_odds": -116,
+            "no_vig_decisive": 0.48699271592091564,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.7031193976335604,
+              "push": 0.0,
+              "loss": 0.2968806023664396
+            },
+            "challenger_wpl": {
+              "win": 0.553679616708475,
+              "push": 0.0,
+              "loss": 0.44632038329152496
+            },
+            "conditional_on_decisive": {
+              "raw": 0.7031193976335604,
+              "draftkings_no_vig": 0.48699271592091564,
+              "coin": 0.5,
+              "challenger": 0.553679616708475
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401924812",
+          "home": "Siena Saints",
+          "away": "Merrimack Warriors",
+          "actual": 3,
+          "law_sha256": "fa503ee25e269ffae3f4f04c2186a691703c79bbcebe30d3be03b0d5267d45e0",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "33d6ab52f2588febc2ca8824ed87b48a3ddb1a20eda9c7c2c9791af54d9683cc",
+          "close_retrieved_utc": "2026-12-05T07:07:57.068904+00:00",
+          "entry": {
+            "line": -4.5,
+            "side_odds": -105,
+            "opposite_odds": -115,
+            "no_vig_decisive": 0.4891657638136511,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5550359712230218,
+              "push": 0.0,
+              "loss": 0.4449640287769784
+            },
+            "challenger_wpl": {
+              "win": 0.5138114530613382,
+              "push": 0.0,
+              "loss": 0.48618854693866176
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5550359712230217,
+              "draftkings_no_vig": 0.4891657638136511,
+              "coin": 0.5,
+              "challenger": 0.5138114530613382
+            }
+          },
+          "close": {
+            "line": -4.5,
+            "side_odds": -106,
+            "opposite_odds": -115,
+            "no_vig_decisive": 0.4903184165232359,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5550359712230218,
+              "push": 0.0,
+              "loss": 0.4449640287769784
+            },
+            "challenger_wpl": {
+              "win": 0.5138114530613382,
+              "push": 0.0,
+              "loss": 0.48618854693866176
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5550359712230217,
+              "draftkings_no_vig": 0.4903184165232359,
+              "coin": 0.5,
+              "challenger": 0.5138114530613382
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401925832",
+          "home": "North Texas Mean Green",
+          "away": "Bradley Braves",
+          "actual": 27,
+          "law_sha256": "ec59963ce7505da5bf3e57312a581e57cdd37e18f72c1dc64cc754b3f2dc8207",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "48f3bd96d0066245837f701cb2e6ce78d0581f767a39c0abb6d136ef4a81d89e",
+          "close_retrieved_utc": "2026-12-05T07:07:57.112603+00:00",
+          "entry": {
+            "line": -8.5,
+            "side_odds": -111,
+            "opposite_odds": -109,
+            "no_vig_decisive": 0.5021645958699511,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.5020510076689855,
+              "push": 0.0,
+              "loss": 0.4979489923310148
+            },
+            "challenger_wpl": {
+              "win": 0.500512754613471,
+              "push": 0.0,
+              "loss": 0.499487245386529
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5020510076689854,
+              "draftkings_no_vig": 0.5021645958699511,
+              "coin": 0.5,
+              "challenger": 0.500512754613471
+            }
+          },
+          "close": {
+            "line": -8.5,
+            "side_odds": -111,
+            "opposite_odds": -109,
+            "no_vig_decisive": 0.5021645958699511,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.5020510076689855,
+              "push": 0.0,
+              "loss": 0.4979489923310148
+            },
+            "challenger_wpl": {
+              "win": 0.500512754613471,
+              "push": 0.0,
+              "loss": 0.499487245386529
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5020510076689854,
+              "draftkings_no_vig": 0.5021645958699511,
+              "coin": 0.5,
+              "challenger": 0.500512754613471
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401925899",
+          "home": "Norfolk State Spartans",
+          "away": "Florida A&M Rattlers",
+          "actual": 11,
+          "law_sha256": "300f18779991d2f73cff7cd06552180ae1c77768ddb059ffaff43f971d2380df",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "9fcc168b025ca3e08bbc08463a3b1ba2c4c41828e0384c687e9d34b7968d9639",
+          "close_retrieved_utc": "2026-12-05T07:07:57.112386+00:00",
+          "entry": {
+            "line": -7.5,
+            "side_odds": -106,
+            "opposite_odds": -115,
+            "no_vig_decisive": 0.4903184165232359,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.30773381294964036,
+              "push": 0.0,
+              "loss": 0.6922661870503598
+            },
+            "challenger_wpl": {
+              "win": 0.4495017958432586,
+              "push": 0.0,
+              "loss": 0.5504982041567414
+            },
+            "conditional_on_decisive": {
+              "raw": 0.3077338129496403,
+              "draftkings_no_vig": 0.4903184165232359,
+              "coin": 0.5,
+              "challenger": 0.4495017958432586
+            }
+          },
+          "close": {
+            "line": -8.5,
+            "side_odds": -112,
+            "opposite_odds": -108,
+            "no_vig_decisive": 0.5043297540699688,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.28147482014388486,
+              "push": 0.0,
+              "loss": 0.7185251798561152
+            },
+            "challenger_wpl": {
+              "win": 0.4416941049858224,
+              "push": 0.0,
+              "loss": 0.5583058950141776
+            },
+            "conditional_on_decisive": {
+              "raw": 0.28147482014388486,
+              "draftkings_no_vig": 0.5043297540699688,
+              "coin": 0.5,
+              "challenger": 0.4416941049858224
+            }
+          }
+        }
+      ],
+      "exclusions": []
+    },
+    "total": {
+      "subject": "OVER",
+      "entry": {
+        "n": 17,
+        "pushes": 0,
+        "decisive_n": 17,
+        "side_outcomes": {
+          "loss": 12,
+          "win": 5
+        },
+        "scores": {
+          "raw": {
+            "brier": 0.25657214124162403,
+            "log_loss": 0.7071805228143785,
+            "preferred_correct": 8,
+            "abstentions": 0
+          },
+          "draftkings_no_vig": {
+            "brier": 0.24927815250461774,
+            "log_loss": 0.6917035598818128,
+            "preferred_correct": 9,
+            "abstentions": 2
+          },
+          "coin": {
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "preferred_correct": 0,
+            "abstentions": 17
+          }
+        }
+      },
+      "close": {
+        "n": 17,
+        "pushes": 0,
+        "decisive_n": 17,
+        "side_outcomes": {
+          "loss": 12,
+          "win": 5
+        },
+        "scores": {
+          "raw": {
+            "brier": 0.2598356223336875,
+            "log_loss": 0.7137101097791579,
+            "preferred_correct": 6,
+            "abstentions": 0
+          },
+          "draftkings_no_vig": {
+            "brier": 0.24902473781751355,
+            "log_loss": 0.6911967535887381,
+            "preferred_correct": 9,
+            "abstentions": 3
+          },
+          "coin": {
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "preferred_correct": 0,
+            "abstentions": 17
+          }
+        }
+      },
+      "movement": {
+        "line_changed": 13,
+        "settlement_changed": 0,
+        "raw_preference_changed": 2,
+        "draftkings_no_vig_preference_changed": 6
+      },
+      "rows": [
+        {
+          "event_id": "CBB:401909569",
+          "home": "Duke Blue Devils",
+          "away": "Harvard Crimson",
+          "actual": 124,
+          "law_sha256": "45545990c0733f0829b49190dcfd2bc85e6b185425bbbcd77874ca47f9da9767",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "493e3ba15c53251cbad35e79acd476e4b4dec71bc3a8b5d03211c5e234b77c4f",
+          "close_retrieved_utc": "2026-12-05T07:07:42.576249+00:00",
+          "entry": {
+            "line": 140.5,
+            "side_odds": -116,
+            "opposite_odds": -105,
+            "no_vig_decisive": 0.5118381403357727,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.4328853203002272,
+              "push": 0.0,
+              "loss": 0.567114679699773
+            },
+            "conditional_on_decisive": {
+              "raw": 0.4328853203002271,
+              "draftkings_no_vig": 0.5118381403357727,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 141.5,
+            "side_odds": -110,
+            "opposite_odds": -110,
+            "no_vig_decisive": 0.5,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.4108919532204576,
+              "push": 0.0,
+              "loss": 0.5891080467795426
+            },
+            "conditional_on_decisive": {
+              "raw": 0.41089195322045746,
+              "draftkings_no_vig": 0.5,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401909801",
+          "home": "Seton Hall Pirates",
+          "away": "Kansas State Wildcats",
+          "actual": 129,
+          "law_sha256": "46c38e32fb3f654cd390eba5f261bf1a9e9246ba1a9cfba51f437a0d6f4a48f0",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "e10f8c4ca950e7514f4d232c39129c5fcb4ce3231e474e4dde2f443a43ff1ec5",
+          "close_retrieved_utc": "2026-12-05T07:07:42.665802+00:00",
+          "entry": {
+            "line": 145.5,
+            "side_odds": -109,
+            "opposite_odds": -111,
+            "no_vig_decisive": 0.4978354041300489,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.4915492957746486,
+              "push": 0.0,
+              "loss": 0.5084507042253522
+            },
+            "conditional_on_decisive": {
+              "raw": 0.4915492957746482,
+              "draftkings_no_vig": 0.4978354041300489,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 143.5,
+            "side_odds": -107,
+            "opposite_odds": -113,
+            "no_vig_decisive": 0.4935039625828245,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5387323943661977,
+              "push": 0.0,
+              "loss": 0.4612676056338029
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5387323943661974,
+              "draftkings_no_vig": 0.4935039625828245,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401911314",
+          "home": "Bryant Bulldogs",
+          "away": "Brown Bears",
+          "actual": 131,
+          "law_sha256": "26af072c16ca2a5a69d1f71edbe20b975cc4e861df053918071f91e61bcf9501",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "a805919d33f7befa3a9cd94d01b811b47783ba9db7f8e99576284e26e00cbb11",
+          "close_retrieved_utc": "2026-12-05T07:07:42.665457+00:00",
+          "entry": {
+            "line": 137.5,
+            "side_odds": -105,
+            "opposite_odds": -115,
+            "no_vig_decisive": 0.4891657638136511,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5158313732585486,
+              "push": 0.0,
+              "loss": 0.48416862674145117
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5158313732585487,
+              "draftkings_no_vig": 0.4891657638136511,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 136.5,
+            "side_odds": -115,
+            "opposite_odds": -105,
+            "no_vig_decisive": 0.5108342361863488,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.53935227067125,
+              "push": 0.0,
+              "loss": 0.46064772932874987
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5393522706712501,
+              "draftkings_no_vig": 0.5108342361863488,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401913532",
+          "home": "Illinois Fighting Illini",
+          "away": "UConn Huskies",
+          "actual": 158,
+          "law_sha256": "8454ac4a1ae1b612aae4b0439385fdd539fd46e6b3afa4ac22799970d61a24dc",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "82ac808ddd90ab22136251b8fe8d9f355db9b23c79078503d6b42903c4101f25",
+          "close_retrieved_utc": "2026-12-05T07:07:42.612536+00:00",
+          "entry": {
+            "line": 163.5,
+            "side_odds": -112,
+            "opposite_odds": -108,
+            "no_vig_decisive": 0.5043297540699688,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.3029223093371349,
+              "push": 0.0,
+              "loss": 0.6970776906628654
+            },
+            "conditional_on_decisive": {
+              "raw": 0.3029223093371348,
+              "draftkings_no_vig": 0.5043297540699688,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 161.5,
+            "side_odds": -110,
+            "opposite_odds": -110,
+            "no_vig_decisive": 0.5,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.34978617248752686,
+              "push": 0.0,
+              "loss": 0.6502138275124734
+            },
+            "conditional_on_decisive": {
+              "raw": 0.3497861724875268,
+              "draftkings_no_vig": 0.5,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401917557",
+          "home": "Loyola Marymount Lions",
+          "away": "Hawai'i Rainbow Warriors",
+          "actual": 117,
+          "law_sha256": "40d929971f6e902a487e4204f9e3f01b9be046a94848d8df9421188ca37fa916",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "8b104305dbbfb1d5286e1f27078eb3b3b02ad9c3ea1e1c991c1bbd40229a1d42",
+          "close_retrieved_utc": "2026-12-05T07:07:57.104004+00:00",
+          "entry": {
+            "line": 144.5,
+            "side_odds": -116,
+            "opposite_odds": -104,
+            "no_vig_decisive": 0.5130072840790842,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5321595400646786,
+              "push": 0.0,
+              "loss": 0.46784045993532153
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5321595400646786,
+              "draftkings_no_vig": 0.5130072840790842,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 144.5,
+            "side_odds": -116,
+            "opposite_odds": -104,
+            "no_vig_decisive": 0.5130072840790842,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5321595400646786,
+              "push": 0.0,
+              "loss": 0.46784045993532153
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5321595400646786,
+              "draftkings_no_vig": 0.5130072840790842,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401919763",
+          "home": "Fairleigh Dickinson Knights",
+          "away": "Lafayette Leopards",
+          "actual": 152,
+          "law_sha256": "aa1661d3d831ccabfc254dd733372777c3ba6a041f9d41fa824de7c465581eb3",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "b18a376053aa07754908d811c0fdc0ebdae2ac9a56137dd82852a769836b32d2",
+          "close_retrieved_utc": "2026-12-05T07:07:50.364769+00:00",
+          "entry": {
+            "line": 137.5,
+            "side_odds": -115,
+            "opposite_odds": -105,
+            "no_vig_decisive": 0.5108342361863488,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.5642689742202998,
+              "push": 0.0,
+              "loss": 0.4357310257797008
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5642689742202995,
+              "draftkings_no_vig": 0.5108342361863488,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 141.5,
+            "side_odds": -113,
+            "opposite_odds": -107,
+            "no_vig_decisive": 0.5064960374171755,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.4690823868757884,
+              "push": 0.0,
+              "loss": 0.5309176131242114
+            },
+            "conditional_on_decisive": {
+              "raw": 0.4690823868757885,
+              "draftkings_no_vig": 0.5064960374171755,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401920281",
+          "home": "Canisius Golden Griffins",
+          "away": "Rider Broncs",
+          "actual": 129,
+          "law_sha256": "a6181e968cdb7d2f8ae82ec84a0fdc4e63f4684c542fb2586f773a82d1004d38",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "00c73d2756aaf0547b9c86baea2bba936f3262d36714841b8cbb34821c8c845c",
+          "close_retrieved_utc": "2026-12-05T07:07:50.299995+00:00",
+          "entry": {
+            "line": 139.5,
+            "side_odds": -108,
+            "opposite_odds": -111,
+            "no_vig_decisive": 0.49673031650536237,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.46358919305779206,
+              "push": 0.0,
+              "loss": 0.5364108069422079
+            },
+            "conditional_on_decisive": {
+              "raw": 0.46358919305779206,
+              "draftkings_no_vig": 0.49673031650536237,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 140.5,
+            "side_odds": -107,
+            "opposite_odds": -113,
+            "no_vig_decisive": 0.4935039625828245,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.4403292181069958,
+              "push": 0.0,
+              "loss": 0.5596707818930041
+            },
+            "conditional_on_decisive": {
+              "raw": 0.4403292181069958,
+              "draftkings_no_vig": 0.4935039625828245,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401920416",
+          "home": "High Point Panthers",
+          "away": "Wagner Seahawks",
+          "actual": 125,
+          "law_sha256": "806071969e78c84ad5146bbf581060260d320dfae4e4b526d9ce880803b6deb5",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "3a8c3b5a0457bd9519b60d8e9e5aa6dc89711d3dc1ca962fa30fd8e608342d4f",
+          "close_retrieved_utc": "2026-12-05T07:07:50.365746+00:00",
+          "entry": {
+            "line": 137.5,
+            "side_odds": -111,
+            "opposite_odds": -109,
+            "no_vig_decisive": 0.5021645958699511,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5513134851138364,
+              "push": 0.0,
+              "loss": 0.4486865148861647
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5513134851138357,
+              "draftkings_no_vig": 0.5021645958699511,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 136.5,
+            "side_odds": -111,
+            "opposite_odds": -109,
+            "no_vig_decisive": 0.5021645958699511,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5777583187390554,
+              "push": 0.0,
+              "loss": 0.42224168126094574
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5777583187390547,
+              "draftkings_no_vig": 0.5021645958699511,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401920925",
+          "home": "Niagara Purple Eagles",
+          "away": "Mount St. Mary's Mountaineers",
+          "actual": 135,
+          "law_sha256": "ff986cda5e07d54a18bd3175df9b511e21aaee26e3410b44e000e7a0adf264f5",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "1eee0e8fc18c8307ee36ae955da3b6458876b6a4a313b51431b7305084e821b9",
+          "close_retrieved_utc": "2026-12-05T07:07:42.667767+00:00",
+          "entry": {
+            "line": 144.5,
+            "side_odds": -114,
+            "opposite_odds": -106,
+            "no_vig_decisive": 0.5086640097036909,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.42394239423942376,
+              "push": 0.0,
+              "loss": 0.5760576057605761
+            },
+            "conditional_on_decisive": {
+              "raw": 0.42394239423942387,
+              "draftkings_no_vig": 0.5086640097036909,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 145.5,
+            "side_odds": -114,
+            "opposite_odds": -106,
+            "no_vig_decisive": 0.5086640097036909,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.3989198919891987,
+              "push": 0.0,
+              "loss": 0.6010801080108011
+            },
+            "conditional_on_decisive": {
+              "raw": 0.3989198919891988,
+              "draftkings_no_vig": 0.5086640097036909,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401921099",
+          "home": "Rice Owls",
+          "away": "Sam Houston Bearkats",
+          "actual": 150,
+          "law_sha256": "9b095ac73a0f9783a8f3e790f22633e1a5bcda4a4eb3f03b7696f47972fcbd11",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "ba1ee2330281d89f79408e018553337b2ed44a8f3ef0a0aeaedd0399749ffa54",
+          "close_retrieved_utc": "2026-12-05T07:07:57.012276+00:00",
+          "entry": {
+            "line": 156.5,
+            "side_odds": -105,
+            "opposite_odds": -115,
+            "no_vig_decisive": 0.4891657638136511,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5314192849404118,
+              "push": 0.0,
+              "loss": 0.4685807150595883
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5314192849404118,
+              "draftkings_no_vig": 0.4891657638136511,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 157.5,
+            "side_odds": -107,
+            "opposite_odds": -113,
+            "no_vig_decisive": 0.4935039625828245,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5066811123149152,
+              "push": 0.0,
+              "loss": 0.49331888768508486
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5066811123149152,
+              "draftkings_no_vig": 0.4935039625828245,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401921193",
+          "home": "Iona Gaels",
+          "away": "Quinnipiac Bobcats",
+          "actual": 168,
+          "law_sha256": "1e0be8a8c66de769e40c7296778b10836c22cd735b0f20a7e7ff18544438ce14",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "a726522089fa3f3daec5d5bebf7666af45fd77104107ab55eda9c0d991567593",
+          "close_retrieved_utc": "2026-12-05T07:07:50.268551+00:00",
+          "entry": {
+            "line": 133.5,
+            "side_odds": -111,
+            "opposite_odds": -108,
+            "no_vig_decisive": 0.5032696834946377,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.644223826714802,
+              "push": 0.0,
+              "loss": 0.3557761732851985
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6442238267148017,
+              "draftkings_no_vig": 0.5032696834946377,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 134.5,
+            "side_odds": -110,
+            "opposite_odds": -110,
+            "no_vig_decisive": 0.5,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.6218411552346575,
+              "push": 0.0,
+              "loss": 0.3781588447653429
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6218411552346573,
+              "draftkings_no_vig": 0.5,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401924706",
+          "home": "New Haven Chargers",
+          "away": "Columbia Lions",
+          "actual": 143,
+          "law_sha256": "822507c1c73cf00604aa43f0dae877295e9beb875ce66fcf1612af7de7602c40",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "9528829ada65ab33591f116c3236b284f9e148782c2eea23acc442de805326c5",
+          "close_retrieved_utc": "2026-12-05T07:07:42.708205+00:00",
+          "entry": {
+            "line": 129.5,
+            "side_odds": -113,
+            "opposite_odds": -107,
+            "no_vig_decisive": 0.5064960374171755,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.6104734576757523,
+              "push": 0.0,
+              "loss": 0.38952654232424677
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6104734576757529,
+              "draftkings_no_vig": 0.5064960374171755,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 130.5,
+            "side_odds": -111,
+            "opposite_odds": -108,
+            "no_vig_decisive": 0.5032696834946377,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.5862625538020076,
+              "push": 0.0,
+              "loss": 0.4137374461979914
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5862625538020082,
+              "draftkings_no_vig": 0.5032696834946377,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401924765",
+          "home": "Fairfield Stags",
+          "away": "Manhattan Jaspers",
+          "actual": 151,
+          "law_sha256": "2462480434c72cbc039b82a0c17c85099673bb64031159c158fe10d4e3d8395a",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "be0e339ffd62772b1320caefdaced498a07619bf638b941d7f0be7b76461c54f",
+          "close_retrieved_utc": "2026-12-05T07:07:50.321620+00:00",
+          "entry": {
+            "line": 143.5,
+            "side_odds": -109,
+            "opposite_odds": -111,
+            "no_vig_decisive": 0.4978354041300489,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.47502222222222207,
+              "push": 0.0,
+              "loss": 0.5249777777777778
+            },
+            "conditional_on_decisive": {
+              "raw": 0.4750222222222222,
+              "draftkings_no_vig": 0.4978354041300489,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 143.5,
+            "side_odds": -109,
+            "opposite_odds": -111,
+            "no_vig_decisive": 0.4978354041300489,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.47502222222222207,
+              "push": 0.0,
+              "loss": 0.5249777777777778
+            },
+            "conditional_on_decisive": {
+              "raw": 0.4750222222222222,
+              "draftkings_no_vig": 0.4978354041300489,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401924797",
+          "home": "Marist Red Foxes",
+          "away": "Sacred Heart Pioneers",
+          "actual": 117,
+          "law_sha256": "40f29848fd467688ef01c01be0abd422a7aa39105c8e71768e5db206a0540a7f",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "71aa8e421ee61c928b904b6256eb57a9993305a41c74f17ecc1e175c4daf6ca3",
+          "close_retrieved_utc": "2026-12-05T07:07:50.365248+00:00",
+          "entry": {
+            "line": 142.5,
+            "side_odds": -108,
+            "opposite_odds": -111,
+            "no_vig_decisive": 0.49673031650536237,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5654356400143418,
+              "push": 0.0,
+              "loss": 0.43456435998565796
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5654356400143419,
+              "draftkings_no_vig": 0.49673031650536237,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 142.5,
+            "side_odds": -108,
+            "opposite_odds": -111,
+            "no_vig_decisive": 0.49673031650536237,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5654356400143418,
+              "push": 0.0,
+              "loss": 0.43456435998565796
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5654356400143419,
+              "draftkings_no_vig": 0.49673031650536237,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401924812",
+          "home": "Siena Saints",
+          "away": "Merrimack Warriors",
+          "actual": 153,
+          "law_sha256": "e28967519af5a19134956f9b7443203ec36db3a70677f9a750bfdaca4ffca5cb",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "33d6ab52f2588febc2ca8824ed87b48a3ddb1a20eda9c7c2c9791af54d9683cc",
+          "close_retrieved_utc": "2026-12-05T07:07:57.068904+00:00",
+          "entry": {
+            "line": 151.5,
+            "side_odds": -112,
+            "opposite_odds": -108,
+            "no_vig_decisive": 0.5043297540699688,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.310071942446043,
+              "push": 0.0,
+              "loss": 0.6899280575539568
+            },
+            "conditional_on_decisive": {
+              "raw": 0.3100719424460431,
+              "draftkings_no_vig": 0.5043297540699688,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 151.5,
+            "side_odds": -113,
+            "opposite_odds": -107,
+            "no_vig_decisive": 0.5064960374171755,
+            "side_outcome": "win",
+            "raw_wpl": {
+              "win": 0.310071942446043,
+              "push": 0.0,
+              "loss": 0.6899280575539568
+            },
+            "conditional_on_decisive": {
+              "raw": 0.3100719424460431,
+              "draftkings_no_vig": 0.5064960374171755,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401925832",
+          "home": "North Texas Mean Green",
+          "away": "Bradley Braves",
+          "actual": 125,
+          "law_sha256": "07c2beb2b5ae27c5429368d2bd0babfb85786884ce9ed3e8196c36771dfa4104",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "48f3bd96d0066245837f701cb2e6ce78d0581f767a39c0abb6d136ef4a81d89e",
+          "close_retrieved_utc": "2026-12-05T07:07:57.112603+00:00",
+          "entry": {
+            "line": 131.5,
+            "side_odds": -110,
+            "opposite_odds": -110,
+            "no_vig_decisive": 0.5,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5796326021045128,
+              "push": 0.0,
+              "loss": 0.42036739789548777
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5796326021045125,
+              "draftkings_no_vig": 0.5,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 133.5,
+            "side_odds": -104,
+            "opposite_odds": -116,
+            "no_vig_decisive": 0.48699271592091564,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.5298733725700026,
+              "push": 0.0,
+              "loss": 0.4701266274299982
+            },
+            "conditional_on_decisive": {
+              "raw": 0.5298733725700021,
+              "draftkings_no_vig": 0.48699271592091564,
+              "coin": 0.5
+            }
+          }
+        },
+        {
+          "event_id": "CBB:401925899",
+          "home": "Norfolk State Spartans",
+          "away": "Florida A&M Rattlers",
+          "actual": 129,
+          "law_sha256": "d25f4c9f2b0d89ec0876e08b0f309767f4fa4596d8ec42b4dc408d6384b489b5",
+          "entry_source_sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+          "entry_retrieved_utc": "2026-12-04T20:54:41.140604+00:00",
+          "close_source_sha256": "9fcc168b025ca3e08bbc08463a3b1ba2c4c41828e0384c687e9d34b7968d9639",
+          "close_retrieved_utc": "2026-12-05T07:07:57.112386+00:00",
+          "entry": {
+            "line": 136.5,
+            "side_odds": -110,
+            "opposite_odds": -110,
+            "no_vig_decisive": 0.5,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.6597122302158278,
+              "push": 0.0,
+              "loss": 0.34028776978417263
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6597122302158275,
+              "draftkings_no_vig": 0.5,
+              "coin": 0.5
+            }
+          },
+          "close": {
+            "line": 138.5,
+            "side_odds": -109,
+            "opposite_odds": -111,
+            "no_vig_decisive": 0.4978354041300489,
+            "side_outcome": "loss",
+            "raw_wpl": {
+              "win": 0.6082733812949646,
+              "push": 0.0,
+              "loss": 0.39172661870503594
+            },
+            "conditional_on_decisive": {
+              "raw": 0.6082733812949643,
+              "draftkings_no_vig": 0.4978354041300489,
+              "coin": 0.5
+            }
+          }
+        }
+      ],
+      "exclusions": []
+    }
+  }
+}

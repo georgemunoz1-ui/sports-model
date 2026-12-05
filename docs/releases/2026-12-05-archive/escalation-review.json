@@ -1,0 +1,74 @@
+{
+  "checked_at_utc": "2026-12-05T08:32:31.668665+00:00",
+  "source_commit": "72d9489bfabcb74b1e1552c8d41ada932e60e951",
+  "run_url": "https://github.com/georgemunoz1-ui/sports-model/actions/runs/47498896233",
+  "tests": "20 passed in 1.56s",
+  "mutants": "mutation suite: 11/11 killed",
+  "orig_decision": "BLOCKED",
+  "inputs": {
+    "data/registry/recovery_jobs.json": "41e169d346c5f76314c762de4d61e14cb60048578f6ab09067a5b123106e14a1",
+    "docs/releases/2026-09-16-health-escalation/binding-audit.json": "37aeb942b785c548760c5ae0ba332a7ee48583fe3e70c9a08e2482919e42c600",
+    "docs/releases/official_release_blocker_register.json": "1e8ee5a7a634d96ef582cdad0b9f06f5c51169d00b6d39c89b546da4b3c07e1b",
+    "data/acquisition/2026-09-03_update.json": "15a06fa465ee6882cbffd0896a7378d763e8f8e23677543e2ec36f6d9d6ff7de",
+    "data/releases/2026-09-03_release.json": "d1f8ff727bb8eb3744a06240ca11de3692860a5ab47f46c74413f7c20e201414"
+  },
+  "reviewed": {
+    "REL-RECOVERY-001": {
+      "owner": "repository maintainer (Codex)",
+      "last_action": "Verified all 11 recovery mutation cases and the hosted four-job overdue report.",
+      "next_action": "Reconcile the underlying recovery-job phases and retain a separate resolution for each open job."
+    },
+    "REL-HISTORICAL-001": {
+      "owner": "release maintainer (Codex)",
+      "last_action": "Replayed the September 3 manifest against its source. It reproduces BLOCKED with zero contract and artifact defects.",
+      "next_action": "Keep September 3 evidence immutable; define a separate current-profile check and prove dependencies before replacing any current-health coupling."
+    },
+    "RJ-005-WNBA-FEATURE-PIPELINE": {
+      "owner": "wnba_features maintainer (Codex)",
+      "last_action": "Checked the recorded availability obligation against the retained six-slot inventory. Its historical team/date mapping is still absent.",
+      "next_action": "Resolve the six-slot historical team/date obligation mapping from source-bound incident/slate records; only then credit independently retained official availability sections."
+    },
+    "RJ-006-NFL-MODEL-RESTORATION": {
+      "owner": "model_registry maintainer (Codex)",
+      "last_action": "Checked the named original run directory on this revision and the retained inventory. The run directory and original invalidation evidence are missing.",
+      "next_action": "Locate original data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2 and invalidation record in owner backup; verify exact source pins before assigning units."
+    },
+    "RJ-007-DATELESS-JOIN-REMEDIATION": {
+      "owner": "harness maintainer (Codex)",
+      "last_action": "Replayed the date and duplicate refusal regressions and inspected the six outstanding migration components in the recovery registry.",
+      "next_action": "Test duplicate/date/outcome refusal; enumerate canonical IDs for historical migration sidecars without changing frozen boards."
+    },
+    "RJ-005-AVAILABILITY-01": {
+      "owner": "wnba_features maintainer (Codex)",
+      "last_action": "Checked the recorded availability obligation against the retained six-slot inventory. Its historical team/date mapping is still absent.",
+      "next_action": "Recover the historical mapping for slot 1; bind its team, date and event, then hash the matching official report or document a justified reclassification."
+    },
+    "RJ-005-AVAILABILITY-02": {
+      "owner": "wnba_features maintainer (Codex)",
+      "last_action": "Checked the recorded availability obligation against the retained six-slot inventory. Its historical team/date mapping is still absent.",
+      "next_action": "Recover the historical mapping for slot 2; bind its team, date and event, then hash the matching official report or document a justified reclassification."
+    },
+    "RJ-005-AVAILABILITY-03": {
+      "owner": "wnba_features maintainer (Codex)",
+      "last_action": "Checked the recorded availability obligation against the retained six-slot inventory. Its historical team/date mapping is still absent.",
+      "next_action": "Recover the historical mapping for slot 3; bind its team, date and event, then hash the matching official report or document a justified reclassification."
+    },
+    "RJ-005-AVAILABILITY-04": {
+      "owner": "wnba_features maintainer (Codex)",
+      "last_action": "Checked the recorded availability obligation against the retained six-slot inventory. Its historical team/date mapping is still absent.",
+      "next_action": "Recover the historical mapping for slot 4; bind its team, date and event, then hash the matching official report or document a justified reclassification."
+    },
+    "RJ-005-AVAILABILITY-05": {
+      "owner": "wnba_features maintainer (Codex)",
+      "last_action": "Checked the recorded availability obligation against the retained six-slot inventory. Its historical team/date mapping is still absent.",
+      "next_action": "Recover the historical mapping for slot 5; bind its team, date and event, then hash the matching official report or document a justified reclassification."
+    },
+    "RJ-005-AVAILABILITY-06": {
+      "owner": "wnba_features maintainer (Codex)",
+      "last_action": "Checked the recorded availability obligation against the retained six-slot inventory. Its historical team/date mapping is still absent.",
+      "next_action": "Recover the historical mapping for slot 6; bind its team, date and event, then hash the matching official report or document a justified reclassification."
+    }
+  },
+  "official_units": 0,
+  "release_override": false
+}

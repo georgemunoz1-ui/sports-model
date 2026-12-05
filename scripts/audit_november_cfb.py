@@ -18,7 +18,7 @@ RECOVERY14 = "November-14-Recovery-models.zip"
 NATIVE28 = "Sports betting/daily-card-2026-11-28-46132853175-1.zip"
 
 
-def audit(sources, season, fbs_schedule, output):
+def audit(sources, season, fbs_schedule, recovery_schedule, output):
     import pandas as pd
 
     output.mkdir(exist_ok=True, parents=True)
@@ -51,6 +51,18 @@ def audit(sources, season, fbs_schedule, output):
     rec21 = archive("November-21-Missing-Forecast-Recheck-Final.zip", "assessment.json")
     assert rec21["original_card_sha256"] == manifest[ORIGINAL21]
     rec14 = archive(RECOVERY14, "current-cfb/diagnostic_card.json")
+    package14 = archive(RECOVERY14, "packages/cfb/package.json")
+    attested = next(
+        x
+        for x in package14["source_fetches"]
+        if x["source"].endswith("/cfb_schedules_2026.parquet")
+    )
+    if sha256(recovery_schedule.read_bytes()).hexdigest() != attested["sha256"]:
+        raise ValueError("Wrong pregame November 14 source bytes")
+    vintage = pd.read_parquet(recovery_schedule)
+    original_starts = dict(
+        zip(vintage.game_id.astype(str), vintage.start_date, strict=True)
+    )
     native28 = archive(NATIVE28, "native/cfb/diagnostic_card.json")
     output_rows = []
     summary = {}
@@ -99,6 +111,7 @@ def audit(sources, season, fbs_schedule, output):
             issued = clock(card["generated_at_utc"]) if r else None
             start = clock(e["kickoff"])
             on_time = bool(r and issued < start and issued < clock(r["start_time_utc"]))
+            source_start = original_starts.get(eid) if day == "2026-11-14" else None
             if r:
                 reason = "RETAINED_NATIVE_SIMULATION"
             elif e["division"] != "FBS/FBS":
@@ -111,6 +124,11 @@ def audit(sources, season, fbs_schedule, output):
                 )
             elif day == "2026-11-14" and start <= clock(rec14["generated_at_utc"]):
                 reason = "KICKOFF_PASSED_BY_RECOVERY"
+            elif (
+                source_start
+                and clock(source_start) <= clock(package14["captured_at_utc"]) < start
+            ):
+                reason = "STALE_SOURCE_KICKOFF_EXCLUDED_BEFORE_ACTUAL_START"
             else:
                 reason = "ABSENT_FROM_RECOVERED_PACKAGE_CAUSE_UNRESOLVED"
             rows.append(
@@ -131,6 +149,7 @@ def audit(sources, season, fbs_schedule, output):
                     else "NOT_LISTED",
                     archive_disposition=reason,
                     native_forecast_found=bool(r),
+                    recovery_source_start_utc=source_start or "",
                     original_issued_utc=issued.isoformat() if issued else "",
                     original_kickoff_utc=r["start_time_utc"] if r else "",
                     before_own_kickoff=on_time,
@@ -161,6 +180,7 @@ def audit(sources, season, fbs_schedule, output):
         w.writeheader()
         w.writerows(output_rows)
     manifest["normalized-season.json"] = sha256(normalized).hexdigest()
+    manifest["November-14-cfbfastR-parquet"] = attested["sha256"]
     manifest[fbs_schedule.name] = sha256(fbs_schedule.read_bytes()).hexdigest()
     (output / "summary.json").write_text(
         json.dumps(
@@ -177,6 +197,7 @@ if __name__ == "__main__":
     p.add_argument("--archives", type=Path, required=True)
     p.add_argument("--season", type=Path, required=True)
     p.add_argument("--fbs-schedule", type=Path, required=True)
+    p.add_argument("--recovery-schedule", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
-    audit(a.archives, a.season, a.fbs_schedule, a.output)
+    audit(a.archives, a.season, a.fbs_schedule, a.recovery_schedule, a.output)

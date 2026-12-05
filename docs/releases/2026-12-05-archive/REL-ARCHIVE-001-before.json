@@ -1,0 +1,87 @@
+{
+  "issue_id": "REL-ARCHIVE-001",
+  "specific": "Pinned upstream snapshot restored at the configured local source and in clean CI: all 58 published July-August objects verify. August 31 and schedule-level/historical completeness remain unproven.",
+  "status": "FIX-IN-PROGRESS",
+  "owner": "data-platform maintainer (Codex)",
+  "why_unresolved": "Availability failure fixed; remaining original-history and schedule-coverage closure conditions are not yet satisfied. No historical receipt was fabricated.",
+  "next_action": "Reconcile the 58-file candidate against authoritative required-game coverage, inventory August 31 gap, and bind a separately versioned prospective archive profile.",
+  "due_at_utc": "2026-09-17T04:26:41.997358+00:00",
+  "closure_criteria": [
+    "Pinned binary window recovered and all object hashes verify",
+    "Required schedule coverage and historical claim scope documented",
+    "Production runtime configured to the verified mount and source_health passes"
+  ],
+  "evidence": [
+    {
+      "path": "harness/ingest_lancebroz.py",
+      "sha256": "f2e43cf64c597adc30909d1ac11ff3b6644c7a0600a4e85a3e914618b0a8d616"
+    },
+    {
+      "path": "docs/releases/2026-09-16-health-triage/archive-candidate.json",
+      "sha256": "36f7b43d254a0407358a9036ad7761680ec7264d72d5d93985f79682e5d0757f"
+    },
+    {
+      "path": "docs/releases/2026-09-16-health-triage/remote-health-summary.json",
+      "sha256": "02431e0726344a02ad65dab42a36dd60aae0cfcf7765e50299e58da6586d02c9"
+    },
+    {
+      "path": "docs/releases/2026-09-16-health-triage/remote-archive-verification.json",
+      "sha256": "a784424f19ef9b623c50f7c875d955b61f22f5fe4259bb7cf2ea7e7919af37f7"
+    },
+    {
+      "path": "docs/releases/2026-09-16-health-triage/local-archive-verification.json",
+      "sha256": "6c17319219405b5e4a0195070e71a8aa0f46e3d2c3c23829a47df33499451da9"
+    }
+  ],
+  "dependency_assessment": "Global health dependency retained; official_pregame_v1 is a requested profile name, not an implemented verified dependency graph.",
+  "release_profile": "official_pregame_v1 (not implemented/verified)",
+  "release_blocking": true,
+  "opened_at_utc": null,
+  "opened_at_basis": "First-ever record not established; do not infer from deadline",
+  "last_verified_at_utc": "2026-09-16T04:33:34.386036+00:00",
+  "last_material_change_at_utc": "2026-09-16T04:33:34.386036+00:00",
+  "last_touched_at_utc": "2026-09-16T04:26:41.997358+00:00",
+  "previous_record_sha256": "d7f0725689d00c11fe79be22d19d78cbf002dd43dab8b9cb350391ae05524e61",
+  "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
+  "residual_claim": {
+    "fixed": "Only the executed action/evidence described in this card",
+    "not_established": "Official release eligibility, historical registration or forecasting superiority",
+    "remaining": "Mandatory health and current-event gates remain",
+    "next_evidence": [
+      "Pinned binary window recovered and all object hashes verify",
+      "Required schedule coverage and historical claim scope documented",
+      "Production runtime configured to the verified mount and source_health passes"
+    ]
+  },
+  "escalation_path": "Repository maintainer decision: after third consecutive blocked session require explicit dated risk acceptance or evidenced descope; otherwise OVERDUE-ESCALATED, never automatic clearance.",
+  "physical_action_evidence": "remote-archive-verification.json plus local-archive-verification.json: identical 58 Git blobs/SHA-256; zero remote parser schema failures.",
+  "record_sha256": "5dedaf1317101a0d16d04cb6a37b49e21065f0aa608b1755c5cde03941394aec",
+  "severity": "release_blocking",
+  "reproduce": {
+    "clean_checkout": true,
+    "commands": [
+      "git clone https://github.com/georgemunoz1-ui/sports-model.git && cd sports-model",
+      "git checkout e13b9d767f6448413c7fb7a724db4fb47b410486",
+      "python3 -m pip install -r requirements-consolidated.txt",
+      "python3 -m pytest tests -q",
+      "python3 scripts/standing_health_triage.py"
+    ],
+    "expected_result": {
+      "tests": "342 passed in clean Python 3.12 CI",
+      "triage_validation_errors": [],
+      "official_release_eligible": false
+    },
+    "scope": "Reproduces governance/contract checks, not unrecovered historical raw inputs",
+    "external_requirements": [
+      "Authorized repository read access",
+      "Archive verification additionally requires declared upstream snapshot and workflow runner"
+    ]
+  },
+  "verification": {
+    "kind": "CLEAN_REMOTE_CI",
+    "commit": "e13b9d767f6448413c7fb7a724db4fb47b410486",
+    "workflow_run_id": 35055900817,
+    "scope": "Software/triage contracts and archive candidate; not unperformed historical recovery",
+    "url": "https://github.com/georgemunoz1-ui/sports-model/actions/runs/35055900817"
+  }
+}

@@ -18,8 +18,8 @@
       "specific": "Pinned upstream snapshot restored at the configured local source and in clean CI: all 58 published July-August objects verify. August 31 and schedule-level/historical completeness remain unproven.",
       "status": "FIX-IN-PROGRESS",
       "owner": "data-platform maintainer (Codex)",
-      "why_unresolved": "Availability failure fixed; remaining original-history and schedule-coverage closure conditions are not yet satisfied. No historical receipt was fabricated.",
-      "next_action": "Reconcile the 58-file candidate against authoritative required-game coverage, inventory August 31 gap, and bind a separately versioned prospective archive profile.",
+      "why_unresolved": "This recovery proves published objects and game-ID coverage. Production deployment, original historical availability and per-pitch completeness are unverified.",
+      "next_action": "Verify the pinned archive hydration on the hosted health workflow and retain the deployed run identity.",
       "due_at_utc": "2026-09-17T04:26:41.997358+00:00",
       "closure_criteria": [
         "Pinned binary window recovered and all object hashes verify",
@@ -46,6 +46,18 @@
         {
           "path": "docs/releases/2026-09-16-health-triage/local-archive-verification.json",
           "sha256": "6c17319219405b5e4a0195070e71a8aa0f46e3d2c3c23829a47df33499451da9"
+        },
+        {
+          "path": "docs/releases/2026-12-05-archive/current-coverage.json",
+          "sha256": "2b33eaab2a22e7f2a1c29383aa94fe5efd446de2388b27ba962cb7627b41af9e"
+        },
+        {
+          "path": "docs/releases/2026-12-05-archive/september-candidate-coverage.json",
+          "sha256": "a4e3c82dee48bf1195e5a56d291cc09cfa3e1abd6b1af870535a113f2ca2d44e"
+        },
+        {
+          "path": "docs/releases/2026-12-05-archive/mlb-schedule.json.gz",
+          "sha256": "c0f08900f6289c389dd6f7adcd450706bf37f733e31db20aa5f9f1fcea6217c5"
         }
       ],
       "dependency_assessment": "Global health dependency retained; official_pregame_v1 is a requested profile name, not an implemented verified dependency graph.",
@@ -53,10 +65,10 @@
       "release_blocking": true,
       "opened_at_utc": null,
       "opened_at_basis": "First-ever record not established; do not infer from deadline",
-      "last_verified_at_utc": "2026-09-16T04:33:34.386036+00:00",
-      "last_material_change_at_utc": "2026-09-16T04:33:34.386036+00:00",
-      "last_touched_at_utc": "2026-09-16T04:26:41.997358+00:00",
-      "previous_record_sha256": "d7f0725689d00c11fe79be22d19d78cbf002dd43dab8b9cb350391ae05524e61",
+      "last_verified_at_utc": "2026-12-05T08:15:50.721179+00:00",
+      "last_material_change_at_utc": "2026-12-05T08:15:50.721179+00:00",
+      "last_touched_at_utc": "2026-12-05T08:15:50.721179+00:00",
+      "previous_record_sha256": "5dedaf1317101a0d16d04cb6a37b49e21065f0aa608b1755c5cde03941394aec",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -69,8 +81,7 @@
         ]
       },
       "escalation_path": "Repository maintainer decision: after third consecutive blocked session require explicit dated risk acceptance or evidenced descope; otherwise OVERDUE-ESCALATED, never automatic clearance.",
-      "physical_action_evidence": "remote-archive-verification.json plus local-archive-verification.json: identical 58 Git blobs/SHA-256; zero remote parser schema failures.",
-      "record_sha256": "5dedaf1317101a0d16d04cb6a37b49e21065f0aa608b1755c5cde03941394aec",
+      "physical_action_evidence": "The pinned December Git tree was mounted and independently rehydrated. All 788 official July–August regular-season game IDs appear in 59 files. Seven games span file-date differences. The historical September candidate missed 12 games.",
       "severity": "release_blocking",
       "reproduce": {
         "clean_checkout": true,
@@ -98,7 +109,8 @@
         "workflow_run_id": 35055900817,
         "scope": "Software/triage contracts and archive candidate; not unperformed historical recovery",
         "url": "https://github.com/georgemunoz1-ui/sports-model/actions/runs/35055900817"
-      }
+      },
+      "record_sha256": "f9d7e148b68bed2e34a489f89380d26aedfeae8648ccd98d8f6f4259fd8cd26e"
     },
     {
       "issue_id": "REL-RECOVERY-001",
@@ -273,10 +285,10 @@
     {
       "issue_id": "RJ-001-PROVENANCE",
       "specific": "Provenance phase is 123/123, but the distinct official-score verification phase remains 0/126.",
-      "status": "ACCEPTED-RISK",
+      "status": "FIX-IN-PROGRESS",
       "owner": "acquisition maintainer (Codex)",
-      "why_unresolved": "Score-bearing source bindings were not completed; pitch events without final scores cannot substitute.",
-      "next_action": "Inventory the 126 score-verification IDs against current Tier-1 bindings and retain a missing-ID manifest before acquiring finals.",
+      "why_unresolved": "Two July 29 Atlanta–New York legacy rows need independent game-number provenance. The August 7 Angels–Marlins result has a one-run conflict. Append-only source-backed corrections require review before changing the canonical result set.",
+      "next_action": "Review the 4–3 official score and bind both doubleheader legs with independent game-number evidence. The sidecar contains every legacy ID and outcome.",
       "due_at_utc": "2026-09-17T04:26:41.997358+00:00",
       "closure_criteria": [
         "Versioned 126-row canonical event inventory reconciles to the declared score-verification cohort.",
@@ -299,6 +311,18 @@
         {
           "path": "docs/releases/2026-09-16-health-escalation/binding-audit.json",
           "sha256": "37aeb942b785c548760c5ae0ba332a7ee48583fe3e70c9a08e2482919e42c600"
+        },
+        {
+          "path": "docs/releases/2026-12-05-archive/provisional-scores.json",
+          "sha256": "3daca930eabf9a7d307a5739089a0af4f03a679c94a8a722b2c4ca97cd6ff114"
+        },
+        {
+          "path": "docs/releases/2026-12-05-archive/mlb-schedule.json.gz",
+          "sha256": "c0f08900f6289c389dd6f7adcd450706bf37f733e31db20aa5f9f1fcea6217c5"
+        },
+        {
+          "path": "docs/releases/2026-12-05-archive/mlb-teams.json.gz",
+          "sha256": "653e473e89330c633bc5985c70e7da4e73af1c5fd3bd41b121a56ccca825fd31"
         }
       ],
       "dependency_assessment": "Global health dependency retained; official_pregame_v1 is a requested profile name, not an implemented verified dependency graph.",
@@ -306,10 +330,10 @@
       "release_blocking": true,
       "opened_at_utc": "2026-08-25T02:45:00Z",
       "opened_at_basis": "First retained history entry; not proof of earlier first occurrence",
-      "last_verified_at_utc": "2026-09-16T07:26:12.501234+00:00",
-      "last_material_change_at_utc": "2026-08-26T19:15:00Z",
-      "last_touched_at_utc": "2026-09-16T07:26:12.501234+00:00",
-      "previous_record_sha256": "c843c7596258d308fd4728c2c1472a4f8cb4747938305f27015420a432ab2f75",
+      "last_verified_at_utc": "2026-12-05T08:15:50.721179+00:00",
+      "last_material_change_at_utc": "2026-12-05T08:15:50.721179+00:00",
+      "last_touched_at_utc": "2026-12-05T08:15:50.721179+00:00",
+      "previous_record_sha256": "d2f074a34b6d9603bb723868384d85c54fa711c72df7cc430071dd05b562e9d3",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -340,7 +364,6 @@
       "review_at_utc": "2026-09-17T04:26:41.997358+00:00",
       "rationale": "This session prioritizes demonstrable reporter/archive/evaluation fixes. Score recovery is deferred one day with official clearance still blocked.",
       "decision_authority": "Maintainer under explicit user triage authority; no gate waiver",
-      "record_sha256": "d2f074a34b6d9603bb723868384d85c54fa711c72df7cc430071dd05b562e9d3",
       "severity": "P0_RELEASE_BLOCKER",
       "reproduce": {
         "clean_checkout": true,
@@ -382,7 +405,9 @@
         "rationale": "Continue the dated score-inventory task; retain existing time-limited risk acceptance and release block.",
         "release_override": false
       },
-      "revision_verification": "Current escalation/card revision requires its own test receipt; prior verification field refers only to the cited earlier commit."
+      "revision_verification": "Current escalation/card revision requires its own test receipt; prior verification field refers only to the cited earlier commit.",
+      "physical_action_evidence": "Audited the 126 original tier-2/3 provisional IDs against official MLB final scores from the retained schedule. Confirmed 123, identified one score correction, and isolated two ambiguous doubleheader identities.",
+      "record_sha256": "11c33871540980b3b0225d5cfd76fb2b40fca18a32472dbb4fec745f46bf44bb"
     },
     {
       "issue_id": "RJ-002-OOF-REPLAY",
@@ -1406,7 +1431,7 @@
       "record_sha256": "cf2153d31d084a92d4638e2878ad9326c680192170b656aa856fe00d8226f755"
     }
   ],
-  "revision_note": "Explicit P0 escalation for both aged issues; six WNBA ordinal slots exposed without fabricated team/date binding. Material-change clocks unchanged. No recovery units or release gates closed.",
+  "revision_note": "December 5 MLB archive and provisional-score evidence. Historical decisions, original deadlines, and wagering blocks are retained.",
   "obligation_groups": [
     {
       "parent_issue_id": "RJ-005-WNBA-FEATURE-PIPELINE",
@@ -1414,7 +1439,7 @@
       "component": "OFFICIAL_INJURY_AVAILABILITY"
     }
   ],
-  "updated_at_utc": "2026-09-16T07:26:12.501234+00:00",
+  "updated_at_utc": "2026-12-05T08:15:50.721179+00:00",
   "trend_baseline": {
     "week_of": "2026-09-15",
     "aged_items": 2,

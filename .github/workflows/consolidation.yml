@@ -39,7 +39,13 @@ jobs:
               raise SystemExit('LOCAL_REMOTE_CALIBRATION_ACCEPTANCE_MISMATCH')
           print('LOCAL_REMOTE_CALIBRATION_ACCEPTANCE_MATCH')
           PYCODE
+      - name: Mount the pinned MLB health dependency
+        run: bash scripts/restore_mlb_pitch_archive.sh "$RUNNER_TEMP/verified-pitch-archive"
       - name: Record health independently from software acceptance
+        if: always()
+        env:
+          SPORTSMODEL_LANCEBROZ_ROOT: ${{ runner.temp }}/verified-pitch-archive
+          SPORTSMODEL_LANCEBROZ_COMMIT: ca4a5216f58cd9c28eee478f2d85c3966c98a963
         run: |
           set +e
           python harness/healthcheck.py > /tmp/healthcheck.txt 2>&1

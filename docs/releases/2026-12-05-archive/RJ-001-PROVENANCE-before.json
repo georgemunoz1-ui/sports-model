@@ -1,0 +1,114 @@
+{
+  "issue_id": "RJ-001-PROVENANCE",
+  "specific": "Provenance phase is 123/123, but the distinct official-score verification phase remains 0/126.",
+  "status": "ACCEPTED-RISK",
+  "owner": "acquisition maintainer (Codex)",
+  "why_unresolved": "Score-bearing source bindings were not completed; pitch events without final scores cannot substitute.",
+  "next_action": "Inventory the 126 score-verification IDs against current Tier-1 bindings and retain a missing-ID manifest before acquiring finals.",
+  "due_at_utc": "2026-09-17T04:26:41.997358+00:00",
+  "closure_criteria": [
+    "Versioned 126-row canonical event inventory reconciles to the declared score-verification cohort.",
+    "Each required final score binds to retained authoritative source bytes, event identity, retrieval time and SHA-256; disagreements are resolved or explicitly excluded under approved scope.",
+    "Score-verification phase closure is independently reproduced; original source-acquisition completion alone cannot close it."
+  ],
+  "evidence": [
+    {
+      "path": "data/registry/recovery_jobs.json",
+      "sha256": "41e169d346c5f76314c762de4d61e14cb60048578f6ab09067a5b123106e14a1"
+    },
+    {
+      "path": "harness/recovery_jobs.py",
+      "sha256": "2282e960f8afdfcdd0ae6b6d1132b55a5db9b8cacf7f7ad606e34138abacce36"
+    },
+    {
+      "path": "docs/releases/2026-09-16-health-triage/remote-health-summary.json",
+      "sha256": "02431e0726344a02ad65dab42a36dd60aae0cfcf7765e50299e58da6586d02c9"
+    },
+    {
+      "path": "docs/releases/2026-09-16-health-escalation/binding-audit.json",
+      "sha256": "37aeb942b785c548760c5ae0ba332a7ee48583fe3e70c9a08e2482919e42c600"
+    }
+  ],
+  "dependency_assessment": "Global health dependency retained; official_pregame_v1 is a requested profile name, not an implemented verified dependency graph.",
+  "release_profile": "official_pregame_v1 (not implemented/verified)",
+  "release_blocking": true,
+  "opened_at_utc": "2026-08-25T02:45:00Z",
+  "opened_at_basis": "First retained history entry; not proof of earlier first occurrence",
+  "last_verified_at_utc": "2026-09-16T07:26:12.501234+00:00",
+  "last_material_change_at_utc": "2026-08-26T19:15:00Z",
+  "last_touched_at_utc": "2026-09-16T07:26:12.501234+00:00",
+  "previous_record_sha256": "c843c7596258d308fd4728c2c1472a4f8cb4747938305f27015420a432ab2f75",
+  "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
+  "residual_claim": {
+    "fixed": "Only the executed action/evidence described in this card",
+    "not_established": "Official release eligibility, historical registration or forecasting superiority",
+    "remaining": "Mandatory health and current-event gates remain",
+    "next_evidence": [
+      "Declared component evidence retained with hashes",
+      "Component regression/closure checks pass; no merely renamed progress"
+    ]
+  },
+  "escalation_path": "Repository maintainer decision: after third consecutive blocked session require explicit dated risk acceptance or evidenced descope; otherwise OVERDUE-ESCALATED, never automatic clearance.",
+  "original_deadline_utc": "2026-09-01T00:00:00Z",
+  "legacy_progress": "123/123",
+  "phases": {
+    "RJ-001A_PROVENANCE_ACQUISITION": {
+      "note": "all provisional-set units bound; whole-file 1,948/1,957 after the OAK/ARI variant fold; 9 refusals in two named categories, reconciliation gate sums (88570751 superseded by the regenerated accounting)",
+      "progress": "123/123",
+      "status": "COMPLETE"
+    },
+    "RJ-001B_SCORE_VERIFICATION": {
+      "note": "tier upgrades for the 126 provisional rows need a score-bearing artifact; pitch events carry no runs column (derivation judged infeasible)",
+      "progress": "0/126",
+      "status": "RUNNING"
+    },
+    "RJ-001_INCIDENT": "OPEN"
+  },
+  "legacy_overdue_before_repair": true,
+  "review_at_utc": "2026-09-17T04:26:41.997358+00:00",
+  "rationale": "This session prioritizes demonstrable reporter/archive/evaluation fixes. Score recovery is deferred one day with official clearance still blocked.",
+  "decision_authority": "Maintainer under explicit user triage authority; no gate waiver",
+  "record_sha256": "d2f074a34b6d9603bb723868384d85c54fa711c72df7cc430071dd05b562e9d3",
+  "severity": "P0_RELEASE_BLOCKER",
+  "reproduce": {
+    "clean_checkout": true,
+    "commands": [
+      "git clone https://github.com/georgemunoz1-ui/sports-model.git && cd sports-model",
+      "git checkout e13b9d767f6448413c7fb7a724db4fb47b410486",
+      "python3 -m pip install -r requirements-consolidated.txt",
+      "python3 -m pytest tests -q",
+      "python3 scripts/standing_health_triage.py"
+    ],
+    "expected_result": {
+      "tests": "342 passed in clean Python 3.12 CI",
+      "triage_validation_errors": [],
+      "official_release_eligible": false
+    },
+    "scope": "Reproduces governance/contract checks, not unrecovered historical raw inputs",
+    "external_requirements": [
+      "Authorized repository read access",
+      "Archive verification additionally requires declared upstream snapshot and workflow runner"
+    ]
+  },
+  "verification": {
+    "kind": "CLEAN_REMOTE_CI",
+    "commit": "e13b9d767f6448413c7fb7a724db4fb47b410486",
+    "workflow_run_id": 35055900817,
+    "scope": "Software/triage contracts and archive candidate; not unperformed historical recovery",
+    "url": "https://github.com/georgemunoz1-ui/sports-model/actions/runs/35055900817"
+  },
+  "escalation": {
+    "recorded_at_utc": "2026-09-16T07:26:12.501234+00:00",
+    "owner_confirmed": "acquisition maintainer (Codex)",
+    "escalation_owner": "release maintainer (Codex)",
+    "blocker": "Score-bearing source bindings were not completed; pitch events without final scores cannot substitute.",
+    "last_completed_action": "2026-08-26: provenance acquisition reached 123/123; separate score phase remains 0/126.",
+    "last_completed_action_evidence": "data/registry/recovery_jobs.json",
+    "next_action": "Inventory the 126 score-verification IDs against current Tier-1 bindings and retain a missing-ID manifest before acquiring finals.",
+    "next_action_at_utc": "2026-09-17T04:26:41.997358+00:00",
+    "decision": "CONTINUE_REMEDIATION",
+    "rationale": "Continue the dated score-inventory task; retain existing time-limited risk acceptance and release block.",
+    "release_override": false
+  },
+  "revision_verification": "Current escalation/card revision requires its own test receipt; prior verification field refers only to the cited earlier commit."
+}

@@ -1,5 +1,6 @@
 import gzip
 import json
+import math
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,7 +14,23 @@ import score_dec04_public_books as replay
 
 def test_public_replay_counts_common_prices_once_and_keeps_forecasts_out_of_the_market():
     result = replay.compare(replay.ARCHIVE)
-    assert result == json.loads((STUDY / "dec04_public_book_scores.json").read_text())
+    expected = json.loads((STUDY / "dec04_public_book_scores.json").read_text())
+    # Numerical optimizers on different runner CPUs can round the fitted
+    # slopes and profile endpoints a few ULPs apart. Keep the rest exact.
+    for arm in ("raw", "challenger"):
+        def calibration(source):
+            return source["cross_publisher"]["margin"]["price_matched_diagnostics"]["arms"][arm]["home_calibration"]
+
+        actual_fit, expected_fit = calibration(result), calibration(expected)
+        for key in ("slope", "profile_likelihood_95"):
+            saved = expected_fit[key]
+            if key == "slope":
+                assert abs(actual_fit[key] - saved) <= 8 * math.ulp(saved)
+            else:
+                for observed, reference in zip(actual_fit[key], saved, strict=True):
+                    assert abs(observed - reference) <= 8 * math.ulp(reference)
+            expected_fit[key] = actual_fit[key]
+    assert result == expected
     assert result["action_authority"] is False and result["operator_close_verified"] is False
     spreads = result["cross_publisher"]["margin"]["price_matched_scores"]
     totals = result["cross_publisher"]["total"]["price_matched_scores"]

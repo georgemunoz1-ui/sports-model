@@ -22,6 +22,23 @@ python data/research/closing_holdout_20261205/verify_espn_closes.py
 python data/research/closing_holdout_20261205/score_dec04_draftkings.py --output /tmp/dec04-closing-scores.json
 ```
 
+### Public multi-book observations
+
+BetSharp and LineSmart each published opposite prices by book. Across the 17-game cohort, both archives showed the same signed line and the same two prices for **both DraftKings and FanDuel** on 11 spreads and seven totals. Each game contributes once to a market comparison. The table shows the median of the two books’ individually normalized probabilities.
+
+| Corroborated market | Decisive games | Model Brier | Book Brier | Model log loss | Book log loss |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spread, ATS challenger | 11 | 0.25630 | 0.24551 | 0.70576 | 0.68417 |
+| Total, original model | 7 | 0.25616 | 0.25250 | 0.70739 | 0.69814 |
+
+BetSharp’s matched board updates were two to eight minutes before the scheduled start. LineSmart’s matched book columns were recorded 15 minutes before tip. These are publisher observation times. The operators’ last executable prices and original ticket terms remain unverified. ESPN's published DraftKings close agreed on the line and both prices in nine of the 11 corroborated spreads and all seven totals. Games without two eligible books at the same point are listed in the results. The two publications may share upstream odds data.
+
+The replay checks the retained numerical tables, source identity, team orientation and tip against the pregame record. The evidence records the digest and retrieval time of each of 34 original HTTPS responses. The archived table fragments support offline replay. The publishers’ pages may change after retrieval. [Event-level quotes and scores](dec04_public_book_scores.json) · [Archived source tables](dec04_public_book_tables.json.gz).
+
+```sh
+python data/research/closing_holdout_20261205/score_dec04_public_books.py --output /tmp/dec04-public-book-scores.json
+```
+
 ## December 5–18 prospective window
 
 The [protocol](protocol.json) fixes eligibility, exact-line selection, uncertainty and research thresholds. The ATS fit used 47 earlier games. A separate one-point downward translation of the total distribution was fitted on 66 development games through December 4. The December 4 totals result above belongs to the earlier challenger.
@@ -30,7 +47,7 @@ The [December 5 issuance receipt](cbb_native_issuance.json) covers 102 of 121 sc
 
 The [opening grade](dec05_score.json) records coverage at issuance. The close adapter requires an entitled SportsGameOdds credential to acquire paired bookmaker closes. Later retrievals produce separate captures. At least two books must offer both sides of the same numeric line for a matched market comparison. Verified final scores alone suffice to evaluate the parent and shifted total distributions. Later slates require their own pretip panel. The December 5 receipt supplies no grades for the remaining dates.
 
-To reproduce the opening window report, use a new output path. The command also accepts additional dated grade receipts as positional arguments, one version per date.
+The [updated opening window report](dec05_window_at_open_v2.json) includes the spread and over/under closing-price comparisons. Both use conditional probabilities on the same decisive games across all four forecasts, with pushes counted separately. To reproduce it, use a new output path. The command also accepts additional dated grade receipts as positional arguments, one version per date.
 
 ```sh
 python -m research.cbb_holdout_summary data/research/closing_holdout_20261205/dec05_score.json --output /tmp/cbb-forward-summary.json

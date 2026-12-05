@@ -70,6 +70,8 @@ def test_actual_opening_and_empty_age_without_imputing_outcomes():
     assert result["counts"]["eligible"] == 102
     assert result["window_complete"] is False
     assert result["ats"]["n"] == result["totals_all_verified"]["n"] == 0
+    assert result["closing_total_contracts"]["n_matched_contracts"] == 0
+    assert result["closing_total_contracts"]["scores"]["challenger"]["brier"] is None
     assert result["ats"]["high_bin_status"] == "NO_ASSESSED_HIGH_CONFIDENCE_BINS"
     assert result["screen"]["totals_crps_all_upper_below_zero"] is None
 
@@ -91,6 +93,33 @@ def test_paired_deltas_count_matched_markets_pushes_and_full_totals_independentl
     assert result["screen"]["ats_brier_vs_neutral_upper_below_minus_0_005"] is None
     assert result["screen"]["totals_crps_all_upper_below_zero"] is None
     assert sum(result["totals_all_verified"]["arms"]["raw"]["pit_decile_fraction"]) == pytest.approx(1)
+
+
+def test_closing_total_scores_use_the_same_decisive_games_for_every_arm():
+    reports = [day_report(d) for d in range(5, 9)]
+    cases = [("loss", 0.4, 0.5), ("win", 0.7, 0.6), ("push", 0.6, 0.5), ("win", None, 0.6)]
+    for report, (outcome, p, market_p) in zip(reports, cases):
+        over = next(r for r in report["contracts"] if r["market"] == "total")
+        over.update(outcome=outcome, challenger={"p_decisive": p}, market_benchmark={"p_decisive": market_p})
+        report["counts"]["total_decisive"] = int(outcome != "push")
+    result = summarize(reports)
+    scores = result["closing_total_contracts"]
+    assert scores["side"] == "over" and scores["n_matched_contracts"] == 4
+    assert scores["side_outcomes"] == {"win": 2, "push": 1, "loss": 1}
+    assert scores["n_matched_decisive_contracts"] == 3 and scores["n_undefined_conditional"] == 1
+    assert scores["n"] == scores["slates"] == 2
+    assert scores["scores"]["challenger"]["brier"] == pytest.approx((0.4**2 + 0.3**2) / 2)
+    assert scores["scores"]["challenger"]["log_loss"] == pytest.approx(-np.mean(np.log([0.6, 0.7])))
+    expected = {
+        "brier": np.mean([0.4**2 - 0.5**2, 0.3**2 - 0.4**2]),
+        "log_loss": np.mean(np.log([0.5 / 0.6, 0.6 / 0.7])),
+    }
+    for metric, value in expected.items():
+        delta = scores["challenger_minus"]["market_benchmark"][metric]
+        assert delta["mean"] == pytest.approx(value)
+        assert delta["slate_bootstrap_95"][0] <= value <= delta["slate_bootstrap_95"][1]
+    assert result["totals_all_verified"]["n"] == 12
+    assert result["totals_at_matched_total_close"]["n"] == 4
 
 
 def test_once_complete_uncertainty_stays_scoped_and_never_grants_release():

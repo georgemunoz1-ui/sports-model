@@ -127,9 +127,12 @@ def clustered_slope(p, y, days, fit):
     return [float(slope - half), float(slope + half)]
 
 
-def ats_summary(dated_contracts):
+def closing_contract_summary(dated_contracts, market):
+    side = {"spread": "home", "total": "over"}[market]
+    outcomes = Counter(r["outcome"] for _, r in dated_contracts)
     paired_contracts = [
-        (day, r) for day, r in dated_contracts if all(r[arm]["p_decisive"] is not None for arm in ARMS)
+        (day, r) for day, r in dated_contracts
+        if r["outcome"] != "push" and all(r[arm]["p_decisive"] is not None for arm in ARMS)
     ]
     rows = [r for _, r in paired_contracts]
     days = np.array([d for d, _ in paired_contracts])
@@ -161,6 +164,22 @@ def ats_summary(dated_contracts):
                 differences[arm][metric] = dict(
                     mean=None, slate_bootstrap_95=None, reason="ZERO_OBSERVED_PROBABILITY"
                 )
+    decisive = outcomes["win"] + outcomes["loss"]
+    result = dict(
+        market=market,
+        side=side,
+        side_outcomes={key: outcomes[key] for key in ("win", "push", "loss")},
+        n=len(y),
+        n_matched_contracts=len(dated_contracts),
+        n_matched_decisive_contracts=decisive,
+        n_undefined_conditional=decisive - len(y),
+        slates=len(set(days)),
+        scores=arms,
+        challenger_minus=differences,
+    )
+    if market == "total":
+        return result
+
     calibration = {}
     for arm in ("raw", "challenger"):
         p = probs[arm]
@@ -206,17 +225,12 @@ def ats_summary(dated_contracts):
         }
     high_bins = calibration["challenger"]["preferred_side_bins"][1:]
     assessed = [b for b in high_bins if b["assessed_within_10pp"] is not None]
-    return dict(
-        n=len(y),
-        n_matched_decisive_contracts=len(dated_contracts),
-        n_undefined_conditional=len(dated_contracts) - len(y),
-        slates=len(set(days)),
-        scores=arms,
-        challenger_minus=differences,
+    result.update(
         calibration=calibration,
         assessed_high_bins=len(assessed),
         high_bin_status="NO_ASSESSED_HIGH_CONFIDENCE_BINS" if not assessed else "SEE_INDIVIDUAL_BINS",
     )
+    return result
 
 
 def totals_summary(dated_rows):
@@ -265,7 +279,8 @@ def summarize(reports, *, now=None):
     first, last = (date.fromisoformat(protocol[k]) for k in ("first_slate", "last_slate"))
     window = [(first + timedelta(days=i)).isoformat() for i in range((last - first).days + 1)]
     date_status, counts, seen = {}, Counter(), set()
-    ats, totals = [], []
+    contracts = {"spread": [], "total": []}
+    totals = []
     for report in sorted(reports, key=lambda d: d["date"]):
         observed = validate_day(report, pins, window)
         day = report["date"]
@@ -275,12 +290,9 @@ def summarize(reports, *, now=None):
         date_status[day] = report["status"]
         counts.update({k: report["counts"][k] for k in COUNTS})
         totals.extend((day, row) for row in report["totals"])
-        ats.extend(
-            (day, row)
-            for row in report["contracts"]
-            if row["market"] == "spread" and row["outcome"] != "push"
-        )
-    ats_result = ats_summary(ats)
+        for row in report["contracts"]:
+            contracts[row["market"]].append((day, row))
+    ats_result = closing_contract_summary(contracts["spread"], "spread")
     total_result = totals_summary(totals)
     matched_total = totals_summary([(day, r) for day, r in totals if r["matched_close"]])
     pacific = ZoneInfo(protocol["timezone"])
@@ -347,6 +359,7 @@ def summarize(reports, *, now=None):
         "status": "FIXED_WINDOW_DESCRIPTIVE" if not complete else "FIXED_WINDOW_RESEARCH_REVIEW",
         "uncertainty": "Event-weighted paired differences from 10,000 whole-Pacific-slate bootstrap draws. Few slates give imprecise limits. Bin hit-rate exact intervals assume independent games.",
         "ats": ats_result,
+        "closing_total_contracts": closing_contract_summary(contracts["total"], "total"),
         "totals_all_verified": total_result,
         "totals_at_matched_total_close": matched_total,
         "screen": screen,

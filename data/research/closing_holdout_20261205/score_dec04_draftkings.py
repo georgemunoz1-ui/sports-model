@@ -64,7 +64,7 @@ def selection(p):
     return "tie" if abs(p - 0.5) < 1e-12 else "side" if p > 0.5 else "opposite"
 
 
-def score_stage(law, quote, slope):
+def score_stage(law, quote, slope, benchmark="draftkings_no_vig"):
     product = law["product"]
     model = dict(law, league="cbb")
     mass = score_contract(model, dict(side=SIDES[product][0], line=quote["line"], settlement=LAW))
@@ -73,7 +73,7 @@ def score_stage(law, quote, slope):
     outcome = "win" if difference > 0 else "loss" if difference < 0 else "push"
     estimates = {
         "raw": p["win"] / (p["win"] + p["loss"]),
-        "draftkings_no_vig": quote["no_vig_decisive"],
+        benchmark: quote["no_vig_decisive"],
         "coin": 0.5,
     }
     result = {**quote, "side_outcome": outcome, "raw_wpl": p}

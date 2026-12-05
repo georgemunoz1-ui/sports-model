@@ -1,0 +1,2271 @@
+{
+  "schema": "sports.cbb_public_book_comparison.v1",
+  "status": "RETROSPECTIVE_PUBLIC_LAST_OBSERVATION",
+  "official_units": 0,
+  "n_target_games": 17,
+  "operator_close_verified": false,
+  "action_authority": false,
+  "test_date": "2026-12-04",
+  "final_status": "FINAL_PUBLIC_DIAGNOSTIC",
+  "book_allowlist": [
+    "draftkings",
+    "fanduel",
+    "betmgm",
+    "caesars",
+    "pinnacle",
+    "circa",
+    "novig"
+  ],
+  "settlement_scope": "Full-game markets, assumed to include overtime. Operator ticket terms unavailable.",
+  "clocks": {
+    "betsharp": "Board-wide update, Eastern time on the game date",
+    "linesmart": "Last recorded prestart update for the named book column, Eastern time"
+  },
+  "inputs_sha256": {
+    "public_tables": "c8ffe2ce0f70c3ef03f42de87e1aea716adb055f536898dd12118c7f82d57f92",
+    "native_forecasts": "f6bb669edbd170796a6327cd813c5626ac02936bb978b1b2cb037edec51c4bf8"
+  },
+  "publishers": {
+    "betsharp": {
+      "margin": {
+        "n": 11,
+        "pushes": 0,
+        "decisive_n": 11,
+        "side_outcomes": {
+          "loss": 4,
+          "win": 7
+        },
+        "scores": {
+          "raw": {
+            "brier": 0.29492228806782983,
+            "log_loss": 0.7887910249311878,
+            "preferred_correct": 6,
+            "abstentions": 0
+          },
+          "published_books_no_vig": {
+            "brier": 0.24551075011242926,
+            "log_loss": 0.6841660872483739,
+            "preferred_correct": 6,
+            "abstentions": 2
+          },
+          "coin": {
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "preferred_correct": 0,
+            "abstentions": 11
+          },
+          "challenger": {
+            "brier": 0.2563010844501967,
+            "log_loss": 0.7057602986787388,
+            "preferred_correct": 6,
+            "abstentions": 0
+          }
+        },
+        "rows": [
+          {
+            "event_id": "CBB:401909569",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-harvard-crimson-at-duke-blue-devils",
+            "source_sha256": "eeb82348e208f09ea3cf5a965b9d12c674101884c207862525513be33c82b704",
+            "law_sha256": "83f4a845a68d5d78139e526173a2363bf7ff3cdebb4933fb21376917823357a5",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -32.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": -32.5,
+                  "side_odds": -105,
+                  "opposite_odds": -115,
+                  "no_vig_decisive": 0.4891657638136511
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": -32.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.49458288190682553,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.21138069471111898,
+                "push": 0.0,
+                "loss": 0.7886193052888812
+              },
+              "challenger_wpl": {
+                "win": 0.41844605918660116,
+                "push": 0.0,
+                "loss": 0.581553940813399
+              },
+              "conditional_on_decisive": {
+                "raw": 0.21138069471111892,
+                "published_books_no_vig": 0.49458288190682553,
+                "coin": 0.5,
+                "challenger": 0.41844605918660116
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401911314",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-brown-bears-at-bryant-bulldogs",
+            "source_sha256": "79ebb6ed9cb1476bafef2655242f149a212855a98057ffa0e427d244bc58a53e",
+            "law_sha256": "7a6bba88063721b3cd1a84161aaed01297f0a98bba10bad313b97d89d78dec40",
+            "start": "2026-12-04T23:00:00+00:00",
+            "close": {
+              "line": -2.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T22:58:00+00:00",
+                  "line": -2.5,
+                  "side_odds": -104,
+                  "opposite_odds": -116,
+                  "no_vig_decisive": 0.48699271592091564
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T22:58:00+00:00",
+                  "line": -2.5,
+                  "side_odds": -106,
+                  "opposite_odds": -114,
+                  "no_vig_decisive": 0.49133599029630914
+                }
+              ],
+              "no_vig_decisive": 0.4891643531086124,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.5829563958747963,
+                "push": 0.0,
+                "loss": 0.41704360412520347
+              },
+              "challenger_wpl": {
+                "win": 0.5209203795983897,
+                "push": 0.0,
+                "loss": 0.4790796204016104
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5829563958747964,
+                "published_books_no_vig": 0.4891643531086124,
+                "coin": 0.5,
+                "challenger": 0.5209203795983897
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401913532",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-uconn-huskies-at-illinois-fighting-illini",
+            "source_sha256": "f03b0444e855ae26062b54e7677eba8d61fd17dd32535060355599c1fb5f98ac",
+            "law_sha256": "8b19659020de4d3a59bf8f6c11be9e3dc0d6e48ac31336aae21cdab809eb3ea5",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -4.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": -4.5,
+                  "side_odds": -108,
+                  "opposite_odds": -112,
+                  "no_vig_decisive": 0.4956702459300312
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": -4.5,
+                  "side_odds": -112,
+                  "opposite_odds": -108,
+                  "no_vig_decisive": 0.5043297540699688
+                }
+              ],
+              "no_vig_decisive": 0.5,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.6644689950106917,
+                "push": 0.0,
+                "loss": 0.33553100498930866
+              },
+              "challenger_wpl": {
+                "win": 0.5426010781771065,
+                "push": 0.0,
+                "loss": 0.45739892182289366
+              },
+              "conditional_on_decisive": {
+                "raw": 0.6644689950106913,
+                "published_books_no_vig": 0.5,
+                "coin": 0.5,
+                "challenger": 0.5426010781771065
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401920416",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-wagner-seahawks-at-high-point-panthers",
+            "source_sha256": "c1aba82b89e18c1737088384a1190d7ab41a9430c19ee7ebe72036a2b5fdb5c9",
+            "law_sha256": "92b937fea5834a1ee48b2c6353f2a664887de2cdd8c3194ea4ad71cd5f3ef0d6",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -25.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": -25.5,
+                  "side_odds": -108,
+                  "opposite_odds": -112,
+                  "no_vig_decisive": 0.4956702459300312
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": -25.5,
+                  "side_odds": -108,
+                  "opposite_odds": -112,
+                  "no_vig_decisive": 0.4956702459300312
+                }
+              ],
+              "no_vig_decisive": 0.4956702459300312,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.32732049036777566,
+                "push": 0.0,
+                "loss": 0.6726795096322242
+              },
+              "challenger_wpl": {
+                "win": 0.4551006971683584,
+                "push": 0.0,
+                "loss": 0.5448993028316417
+              },
+              "conditional_on_decisive": {
+                "raw": 0.3273204903677757,
+                "published_books_no_vig": 0.4956702459300312,
+                "coin": 0.5,
+                "challenger": 0.4551006971683584
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401921099",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-sam-houston-bearkats-at-rice-owls",
+            "source_sha256": "638c25e526d894f2e1c0a2f3bc967f7e51798af499c9eb9e0c32a415ab3b0a60",
+            "law_sha256": "d2e93099c768132e1ff5506a6add0fa7a712f3c388c5165966dc92b31a90d466",
+            "start": "2026-12-05T01:00:00+00:00",
+            "close": {
+              "line": 1.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-05T00:58:00+00:00",
+                  "line": 1.5,
+                  "side_odds": -123,
+                  "opposite_odds": 102,
+                  "no_vig_decisive": 0.5270012302210156
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-05T00:58:00+00:00",
+                  "line": 1.5,
+                  "side_odds": -114,
+                  "opposite_odds": -106,
+                  "no_vig_decisive": 0.5086640097036909
+                }
+              ],
+              "no_vig_decisive": 0.5178326199623533,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.6294691224268689,
+                "push": 0.0,
+                "loss": 0.37053087757313113
+              },
+              "challenger_wpl": {
+                "win": 0.5330728900066166,
+                "push": 0.0,
+                "loss": 0.46692710999338344
+              },
+              "conditional_on_decisive": {
+                "raw": 0.6294691224268689,
+                "published_books_no_vig": 0.5178326199623533,
+                "coin": 0.5,
+                "challenger": 0.5330728900066166
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401921193",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-quinnipiac-bobcats-at-iona-gaels",
+            "source_sha256": "232a2b879e63b9164ef75f80d36004b79bb38d2514dc46c5908d36a9745f598b",
+            "law_sha256": "7fccebf74adb4a5eb66bf913a7604693941506b1b115cc08303d7b823fe3ad34",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -3.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": -3.5,
+                  "side_odds": -112,
+                  "opposite_odds": -108,
+                  "no_vig_decisive": 0.5043297540699688
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": -3.5,
+                  "side_odds": -115,
+                  "opposite_odds": -105,
+                  "no_vig_decisive": 0.5108342361863488
+                }
+              ],
+              "no_vig_decisive": 0.5075819951281588,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.5066787003610109,
+                "push": 0.0,
+                "loss": 0.49332129963898913
+              },
+              "challenger_wpl": {
+                "win": 0.5016697681947068,
+                "push": 0.0,
+                "loss": 0.49833023180529323
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5066787003610109,
+                "published_books_no_vig": 0.5075819951281588,
+                "coin": 0.5,
+                "challenger": 0.5016697681947068
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401924706",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-columbia-lions-at-new-haven-chargers",
+            "source_sha256": "b4cd6577c5d3860b92cc9b9a0557b2921ea7822cf012e6b356ebbefc10675630",
+            "law_sha256": "520c6311bcc2ca0478b66f043c1d52ad2e832844d9f11d5a74e6b76391c9b842",
+            "start": "2026-12-04T23:00:00+00:00",
+            "close": {
+              "line": 8.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T22:52:00+00:00",
+                  "line": 8.5,
+                  "side_odds": -115,
+                  "opposite_odds": -105,
+                  "no_vig_decisive": 0.5108342361863488
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T22:52:00+00:00",
+                  "line": 8.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.5054171180931744,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.6985294117647054,
+                "push": 0.0,
+                "loss": 0.3014705882352941
+              },
+              "challenger_wpl": {
+                "win": 0.5523267525460431,
+                "push": 0.0,
+                "loss": 0.4476732474539569
+              },
+              "conditional_on_decisive": {
+                "raw": 0.6985294117647057,
+                "published_books_no_vig": 0.5054171180931744,
+                "coin": 0.5,
+                "challenger": 0.5523267525460431
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401924765",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-manhattan-jaspers-at-fairfield-stags",
+            "source_sha256": "8b0032e86de6588551ae13197310fb05a13dc1382f4e17692fe98e3bbc731c4c",
+            "law_sha256": "4afb228494dc058006959a036fb25eea228ea93ef0873939e4ef7d052b3a5a8a",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -7.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": -7.5,
+                  "side_odds": -115,
+                  "opposite_odds": -105,
+                  "no_vig_decisive": 0.5108342361863488
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": -7.5,
+                  "side_odds": -120,
+                  "opposite_odds": -102,
+                  "no_vig_decisive": 0.519280205655527
+                }
+              ],
+              "no_vig_decisive": 0.5150572209209379,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.5909333333333341,
+                "push": 0.0,
+                "loss": 0.40906666666666663
+              },
+              "challenger_wpl": {
+                "win": 0.5229728807651646,
+                "push": 0.0,
+                "loss": 0.4770271192348354
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5909333333333336,
+                "published_books_no_vig": 0.5150572209209379,
+                "coin": 0.5,
+                "challenger": 0.5229728807651646
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401924797",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-sacred-heart-pioneers-at-marist-red-foxes",
+            "source_sha256": "ae09ab3df15d0c7f16a84816ad5efdf1691f70996725389741b80a1230210f15",
+            "law_sha256": "a73548b05f466d2e2e32d25d1199638cd4902795cc7577ef8d0fc76a42ab79a9",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -2.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:56:00+00:00",
+                  "line": -2.5,
+                  "side_odds": -104,
+                  "opposite_odds": -116,
+                  "no_vig_decisive": 0.48699271592091564
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:56:00+00:00",
+                  "line": -2.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.4934963579604578,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.7031193976335604,
+                "push": 0.0,
+                "loss": 0.2968806023664396
+              },
+              "challenger_wpl": {
+                "win": 0.553679616708475,
+                "push": 0.0,
+                "loss": 0.44632038329152496
+              },
+              "conditional_on_decisive": {
+                "raw": 0.7031193976335604,
+                "published_books_no_vig": 0.4934963579604578,
+                "coin": 0.5,
+                "challenger": 0.553679616708475
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401925832",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-bradley-braves-at-north-texas-mean-green",
+            "source_sha256": "3c8a57b47855f570149da2d2f0b18e0a85c438b08d8f12fbffcdb654321cf55a",
+            "law_sha256": "ec59963ce7505da5bf3e57312a581e57cdd37e18f72c1dc64cc754b3f2dc8207",
+            "start": "2026-12-05T01:00:00+00:00",
+            "close": {
+              "line": -8.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-05T00:52:00+00:00",
+                  "line": -8.5,
+                  "side_odds": -111,
+                  "opposite_odds": -109,
+                  "no_vig_decisive": 0.5021645958699511
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-05T00:52:00+00:00",
+                  "line": -8.5,
+                  "side_odds": -106,
+                  "opposite_odds": -114,
+                  "no_vig_decisive": 0.49133599029630914
+                }
+              ],
+              "no_vig_decisive": 0.4967502930831301,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.5020510076689855,
+                "push": 0.0,
+                "loss": 0.4979489923310148
+              },
+              "challenger_wpl": {
+                "win": 0.500512754613471,
+                "push": 0.0,
+                "loss": 0.499487245386529
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5020510076689854,
+                "published_books_no_vig": 0.4967502930831301,
+                "coin": 0.5,
+                "challenger": 0.500512754613471
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401925899",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-florida-a-m-rattlers-at-norfolk-state-spartans",
+            "source_sha256": "bf5e66bfff196315fc2c86cadae260ea52c43c79bc2d551f3b92a88007e07f78",
+            "law_sha256": "300f18779991d2f73cff7cd06552180ae1c77768ddb059ffaff43f971d2380df",
+            "start": "2026-12-05T01:30:00+00:00",
+            "close": {
+              "line": -8.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-05T01:26:00+00:00",
+                  "line": -8.5,
+                  "side_odds": -112,
+                  "opposite_odds": -108,
+                  "no_vig_decisive": 0.5043297540699688
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-05T01:26:00+00:00",
+                  "line": -8.5,
+                  "side_odds": -108,
+                  "opposite_odds": -112,
+                  "no_vig_decisive": 0.4956702459300312
+                }
+              ],
+              "no_vig_decisive": 0.5,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.28147482014388486,
+                "push": 0.0,
+                "loss": 0.7185251798561152
+              },
+              "challenger_wpl": {
+                "win": 0.4416941049858224,
+                "push": 0.0,
+                "loss": 0.5583058950141776
+              },
+              "conditional_on_decisive": {
+                "raw": 0.28147482014388486,
+                "published_books_no_vig": 0.5,
+                "coin": 0.5,
+                "challenger": 0.4416941049858224
+              }
+            }
+          }
+        ],
+        "excluded_no_common_line": [
+          "CBB:401909801",
+          "CBB:401917557",
+          "CBB:401919763",
+          "CBB:401920281",
+          "CBB:401920925",
+          "CBB:401924812"
+        ]
+      },
+      "total": {
+        "n": 9,
+        "pushes": 0,
+        "decisive_n": 9,
+        "side_outcomes": {
+          "loss": 6,
+          "win": 3
+        },
+        "scores": {
+          "raw": {
+            "brier": 0.26891822163619994,
+            "log_loss": 0.7326264757010296,
+            "preferred_correct": 3,
+            "abstentions": 0
+          },
+          "published_books_no_vig": {
+            "brier": 0.2520011134912838,
+            "log_loss": 0.6971496672043651,
+            "preferred_correct": 2,
+            "abstentions": 1
+          },
+          "coin": {
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "preferred_correct": 0,
+            "abstentions": 9
+          }
+        },
+        "rows": [
+          {
+            "event_id": "CBB:401913532",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-uconn-huskies-at-illinois-fighting-illini",
+            "source_sha256": "f03b0444e855ae26062b54e7677eba8d61fd17dd32535060355599c1fb5f98ac",
+            "law_sha256": "8454ac4a1ae1b612aae4b0439385fdd539fd46e6b3afa4ac22799970d61a24dc",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 161.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": 161.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": 161.5,
+                  "side_odds": -115,
+                  "opposite_odds": -105,
+                  "no_vig_decisive": 0.5108342361863488
+                }
+              ],
+              "no_vig_decisive": 0.5054171180931744,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.34978617248752686,
+                "push": 0.0,
+                "loss": 0.6502138275124734
+              },
+              "conditional_on_decisive": {
+                "raw": 0.3497861724875268,
+                "published_books_no_vig": 0.5054171180931744,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401917557",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-hawai-i-rainbow-warriors-at-loyola-marymount-lions",
+            "source_sha256": "65531710b02c13d62140d8c4245da8122336cba10b1e5cce46ee7c39543682f4",
+            "law_sha256": "40d929971f6e902a487e4204f9e3f01b9be046a94848d8df9421188ca37fa916",
+            "start": "2026-12-05T03:00:00+00:00",
+            "close": {
+              "line": 144.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-05T02:58:00+00:00",
+                  "line": 144.5,
+                  "side_odds": -116,
+                  "opposite_odds": -104,
+                  "no_vig_decisive": 0.5130072840790842
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-05T02:58:00+00:00",
+                  "line": 144.5,
+                  "side_odds": -112,
+                  "opposite_odds": -108,
+                  "no_vig_decisive": 0.5043297540699688
+                }
+              ],
+              "no_vig_decisive": 0.5086685190745266,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.5321595400646786,
+                "push": 0.0,
+                "loss": 0.46784045993532153
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5321595400646786,
+                "published_books_no_vig": 0.5086685190745266,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401920416",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-wagner-seahawks-at-high-point-panthers",
+            "source_sha256": "c1aba82b89e18c1737088384a1190d7ab41a9430c19ee7ebe72036a2b5fdb5c9",
+            "law_sha256": "806071969e78c84ad5146bbf581060260d320dfae4e4b526d9ce880803b6deb5",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 136.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": 136.5,
+                  "side_odds": -111,
+                  "opposite_odds": -109,
+                  "no_vig_decisive": 0.5021645958699511
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": 136.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.5010822979349756,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.5777583187390554,
+                "push": 0.0,
+                "loss": 0.42224168126094574
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5777583187390547,
+                "published_books_no_vig": 0.5010822979349756,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401920925",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-mount-st-mary-s-mountaineers-at-niagara-purple-eagles",
+            "source_sha256": "0724d09e09a129e81f51cc34d269cdfe7fceb7ce9eb1de0ac298376b6f033963",
+            "law_sha256": "ff986cda5e07d54a18bd3175df9b511e21aaee26e3410b44e000e7a0adf264f5",
+            "start": "2026-12-04T23:30:00+00:00",
+            "close": {
+              "line": 145.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:22:00+00:00",
+                  "line": 145.5,
+                  "side_odds": -114,
+                  "opposite_odds": -106,
+                  "no_vig_decisive": 0.5086640097036909
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:22:00+00:00",
+                  "line": 145.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.5043320048518454,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.3989198919891987,
+                "push": 0.0,
+                "loss": 0.6010801080108011
+              },
+              "conditional_on_decisive": {
+                "raw": 0.3989198919891988,
+                "published_books_no_vig": 0.5043320048518454,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401921193",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-quinnipiac-bobcats-at-iona-gaels",
+            "source_sha256": "232a2b879e63b9164ef75f80d36004b79bb38d2514dc46c5908d36a9745f598b",
+            "law_sha256": "1e0be8a8c66de769e40c7296778b10836c22cd735b0f20a7e7ff18544438ce14",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 134.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": 134.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": 134.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.5,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.6218411552346575,
+                "push": 0.0,
+                "loss": 0.3781588447653429
+              },
+              "conditional_on_decisive": {
+                "raw": 0.6218411552346573,
+                "published_books_no_vig": 0.5,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401924765",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-manhattan-jaspers-at-fairfield-stags",
+            "source_sha256": "8b0032e86de6588551ae13197310fb05a13dc1382f4e17692fe98e3bbc731c4c",
+            "law_sha256": "2462480434c72cbc039b82a0c17c85099673bb64031159c158fe10d4e3d8395a",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 143.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": 143.5,
+                  "side_odds": -109,
+                  "opposite_odds": -111,
+                  "no_vig_decisive": 0.4978354041300489
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": 143.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.49891770206502445,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.47502222222222207,
+                "push": 0.0,
+                "loss": 0.5249777777777778
+              },
+              "conditional_on_decisive": {
+                "raw": 0.4750222222222222,
+                "published_books_no_vig": 0.49891770206502445,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401924797",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-sacred-heart-pioneers-at-marist-red-foxes",
+            "source_sha256": "ae09ab3df15d0c7f16a84816ad5efdf1691f70996725389741b80a1230210f15",
+            "law_sha256": "40f29848fd467688ef01c01be0abd422a7aa39105c8e71768e5db206a0540a7f",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 142.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:56:00+00:00",
+                  "line": 142.5,
+                  "side_odds": -108,
+                  "opposite_odds": -111,
+                  "no_vig_decisive": 0.49673031650536237
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:56:00+00:00",
+                  "line": 142.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.4983651582526812,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.5654356400143418,
+                "push": 0.0,
+                "loss": 0.43456435998565796
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5654356400143419,
+                "published_books_no_vig": 0.4983651582526812,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401924812",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-merrimack-warriors-at-siena-saints",
+            "source_sha256": "741a2571a5a94bffbb96d0737a0490ee895092fd97a81c31e8f61ea9f3f9ae3b",
+            "law_sha256": "e28967519af5a19134956f9b7443203ec36db3a70677f9a750bfdaca4ffca5cb",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 151.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": 151.5,
+                  "side_odds": -113,
+                  "opposite_odds": -107,
+                  "no_vig_decisive": 0.5064960374171755
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:58:00+00:00",
+                  "line": 151.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.5032480187085877,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.310071942446043,
+                "push": 0.0,
+                "loss": 0.6899280575539568
+              },
+              "conditional_on_decisive": {
+                "raw": 0.3100719424460431,
+                "published_books_no_vig": 0.5032480187085877,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401925832",
+            "source_url": "https://betsharp.com/ncaab/game/2026-12-04-bradley-braves-at-north-texas-mean-green",
+            "source_sha256": "3c8a57b47855f570149da2d2f0b18e0a85c438b08d8f12fbffcdb654321cf55a",
+            "law_sha256": "07c2beb2b5ae27c5429368d2bd0babfb85786884ce9ed3e8196c36771dfa4104",
+            "start": "2026-12-05T01:00:00+00:00",
+            "close": {
+              "line": 132.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-05T00:52:00+00:00",
+                  "line": 132.5,
+                  "side_odds": -108,
+                  "opposite_odds": -112,
+                  "no_vig_decisive": 0.4956702459300312
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-05T00:52:00+00:00",
+                  "line": 132.5,
+                  "side_odds": -114,
+                  "opposite_odds": -106,
+                  "no_vig_decisive": 0.5086640097036909
+                }
+              ],
+              "no_vig_decisive": 0.502167127816861,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.5544854645978247,
+                "push": 0.0,
+                "loss": 0.44551453540217584
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5544854645978244,
+                "published_books_no_vig": 0.502167127816861,
+                "coin": 0.5
+              }
+            }
+          }
+        ],
+        "excluded_no_common_line": [
+          "CBB:401909569",
+          "CBB:401909801",
+          "CBB:401911314",
+          "CBB:401919763",
+          "CBB:401920281",
+          "CBB:401921099",
+          "CBB:401924706",
+          "CBB:401925899"
+        ]
+      }
+    },
+    "linesmart": {
+      "margin": {
+        "n": 14,
+        "pushes": 0,
+        "decisive_n": 14,
+        "side_outcomes": {
+          "loss": 6,
+          "win": 8
+        },
+        "scores": {
+          "raw": {
+            "brier": 0.29933611592442877,
+            "log_loss": 0.798546759645292,
+            "preferred_correct": 7,
+            "abstentions": 0
+          },
+          "published_books_no_vig": {
+            "brier": 0.2454390779434617,
+            "log_loss": 0.6840229057208996,
+            "preferred_correct": 8,
+            "abstentions": 2
+          },
+          "coin": {
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "preferred_correct": 0,
+            "abstentions": 14
+          },
+          "challenger": {
+            "brier": 0.2578349162593999,
+            "log_loss": 0.70885395193095,
+            "preferred_correct": 7,
+            "abstentions": 0
+          }
+        },
+        "rows": [
+          {
+            "event_id": "CBB:401909569",
+            "source_url": "https://linesmart.app/ncaab/games/harvard-crimson-at-duke-blue-devils-2026-12-04/",
+            "source_sha256": "721804db651bfa3babf8a4f36a0d218b43bf44f2979ed967788f76dc40faa499",
+            "law_sha256": "83f4a845a68d5d78139e526173a2363bf7ff3cdebb4933fb21376917823357a5",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -32.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -32.5,
+                  "side_odds": -105,
+                  "opposite_odds": -115,
+                  "no_vig_decisive": 0.4891657638136511
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -32.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.49458288190682553,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.21138069471111898,
+                "push": 0.0,
+                "loss": 0.7886193052888812
+              },
+              "challenger_wpl": {
+                "win": 0.41844605918660116,
+                "push": 0.0,
+                "loss": 0.581553940813399
+              },
+              "conditional_on_decisive": {
+                "raw": 0.21138069471111892,
+                "published_books_no_vig": 0.49458288190682553,
+                "coin": 0.5,
+                "challenger": 0.41844605918660116
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401911314",
+            "source_url": "https://linesmart.app/ncaab/games/brown-bears-at-bryant-bulldogs-2026-12-04/",
+            "source_sha256": "43e604e425e020a9caae5601bd411600e1ee2d40d515ee30576c7a220eb74948",
+            "law_sha256": "7a6bba88063721b3cd1a84161aaed01297f0a98bba10bad313b97d89d78dec40",
+            "start": "2026-12-04T23:00:00+00:00",
+            "close": {
+              "line": -2.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T22:45:00+00:00",
+                  "line": -2.5,
+                  "side_odds": -104,
+                  "opposite_odds": -116,
+                  "no_vig_decisive": 0.48699271592091564
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T22:45:00+00:00",
+                  "line": -2.5,
+                  "side_odds": -106,
+                  "opposite_odds": -114,
+                  "no_vig_decisive": 0.49133599029630914
+                }
+              ],
+              "no_vig_decisive": 0.4891643531086124,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.5829563958747963,
+                "push": 0.0,
+                "loss": 0.41704360412520347
+              },
+              "challenger_wpl": {
+                "win": 0.5209203795983897,
+                "push": 0.0,
+                "loss": 0.4790796204016104
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5829563958747964,
+                "published_books_no_vig": 0.4891643531086124,
+                "coin": 0.5,
+                "challenger": 0.5209203795983897
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401913532",
+            "source_url": "https://linesmart.app/ncaab/games/uconn-huskies-at-illinois-fighting-illini-2026-12-04/",
+            "source_sha256": "4ff5c7ecd87c7eb0ea450f2c892b94a60a381dbd72cb454c29148e2bce900180",
+            "law_sha256": "8b19659020de4d3a59bf8f6c11be9e3dc0d6e48ac31336aae21cdab809eb3ea5",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -4.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -4.5,
+                  "side_odds": -108,
+                  "opposite_odds": -112,
+                  "no_vig_decisive": 0.4956702459300312
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -4.5,
+                  "side_odds": -112,
+                  "opposite_odds": -108,
+                  "no_vig_decisive": 0.5043297540699688
+                }
+              ],
+              "no_vig_decisive": 0.5,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.6644689950106917,
+                "push": 0.0,
+                "loss": 0.33553100498930866
+              },
+              "challenger_wpl": {
+                "win": 0.5426010781771065,
+                "push": 0.0,
+                "loss": 0.45739892182289366
+              },
+              "conditional_on_decisive": {
+                "raw": 0.6644689950106913,
+                "published_books_no_vig": 0.5,
+                "coin": 0.5,
+                "challenger": 0.5426010781771065
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401919763",
+            "source_url": "https://linesmart.app/ncaab/games/lafayette-leopards-at-fairleigh-dickinson-knights-2026-12-04/",
+            "source_sha256": "7223acba2cfc26b64e6c7f7ffe94a78d24ae556a220ac75e998682f5065f89f0",
+            "law_sha256": "e3d0f35f22367aad0b432bd08840b89ab09e03f8467d95f87dca3ffa89b00dc3",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 1.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 1.5,
+                  "side_odds": -120,
+                  "opposite_odds": 100,
+                  "no_vig_decisive": 0.5217391304347826
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 1.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.5108695652173914,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.6268253109789078,
+                "push": 0.0,
+                "loss": 0.37317468902109246
+              },
+              "challenger_wpl": {
+                "win": 0.5323684963417812,
+                "push": 0.0,
+                "loss": 0.4676315036582189
+              },
+              "conditional_on_decisive": {
+                "raw": 0.6268253109789077,
+                "published_books_no_vig": 0.5108695652173914,
+                "coin": 0.5,
+                "challenger": 0.5323684963417812
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401920281",
+            "source_url": "https://linesmart.app/ncaab/games/rider-broncs-at-canisius-golden-griffins-2026-12-04/",
+            "source_sha256": "e0b32dfa56c4eb4cf2ccfab745de91fb34e3b4e8281aedc575f126e4dcc24011",
+            "law_sha256": "303235b4e65dbaa64a5320a47dc3b7fad6590c3c81d97bde0f3b0e1cb174f3e7",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -2.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -2.5,
+                  "side_odds": -107,
+                  "opposite_odds": -113,
+                  "no_vig_decisive": 0.4935039625828245
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -2.5,
+                  "side_odds": -120,
+                  "opposite_odds": -102,
+                  "no_vig_decisive": 0.519280205655527
+                }
+              ],
+              "no_vig_decisive": 0.5063920841191758,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.7065664698514944,
+                "push": 0.0,
+                "loss": 0.293433530148506
+              },
+              "challenger_wpl": {
+                "win": 0.5547030432301449,
+                "push": 0.0,
+                "loss": 0.4452969567698551
+              },
+              "conditional_on_decisive": {
+                "raw": 0.7065664698514941,
+                "published_books_no_vig": 0.5063920841191758,
+                "coin": 0.5,
+                "challenger": 0.5547030432301449
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401920416",
+            "source_url": "https://linesmart.app/ncaab/games/wagner-seahawks-at-high-point-panthers-2026-12-04/",
+            "source_sha256": "a3121040f8a448d2f50f602c1e5ead863f0aa2bd06c4861e636c3c1d4a51a3b7",
+            "law_sha256": "92b937fea5834a1ee48b2c6353f2a664887de2cdd8c3194ea4ad71cd5f3ef0d6",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -25.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -25.5,
+                  "side_odds": -108,
+                  "opposite_odds": -112,
+                  "no_vig_decisive": 0.4956702459300312
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -25.5,
+                  "side_odds": -108,
+                  "opposite_odds": -112,
+                  "no_vig_decisive": 0.4956702459300312
+                }
+              ],
+              "no_vig_decisive": 0.4956702459300312,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.32732049036777566,
+                "push": 0.0,
+                "loss": 0.6726795096322242
+              },
+              "challenger_wpl": {
+                "win": 0.4551006971683584,
+                "push": 0.0,
+                "loss": 0.5448993028316417
+              },
+              "conditional_on_decisive": {
+                "raw": 0.3273204903677757,
+                "published_books_no_vig": 0.4956702459300312,
+                "coin": 0.5,
+                "challenger": 0.4551006971683584
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401921099",
+            "source_url": "https://linesmart.app/ncaab/games/sam-houston-bearkats-at-rice-owls-2026-12-04/",
+            "source_sha256": "b45cbbd4f5b88d259264c06da6638f3971e19b9c2edd06597248e7f3ed9a9562",
+            "law_sha256": "d2e93099c768132e1ff5506a6add0fa7a712f3c388c5165966dc92b31a90d466",
+            "start": "2026-12-05T01:00:00+00:00",
+            "close": {
+              "line": 1.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-05T00:45:00+00:00",
+                  "line": 1.5,
+                  "side_odds": -123,
+                  "opposite_odds": 102,
+                  "no_vig_decisive": 0.5270012302210156
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-05T00:45:00+00:00",
+                  "line": 1.5,
+                  "side_odds": -114,
+                  "opposite_odds": -106,
+                  "no_vig_decisive": 0.5086640097036909
+                }
+              ],
+              "no_vig_decisive": 0.5178326199623533,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.6294691224268689,
+                "push": 0.0,
+                "loss": 0.37053087757313113
+              },
+              "challenger_wpl": {
+                "win": 0.5330728900066166,
+                "push": 0.0,
+                "loss": 0.46692710999338344
+              },
+              "conditional_on_decisive": {
+                "raw": 0.6294691224268689,
+                "published_books_no_vig": 0.5178326199623533,
+                "coin": 0.5,
+                "challenger": 0.5330728900066166
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401921193",
+            "source_url": "https://linesmart.app/ncaab/games/quinnipiac-bobcats-at-iona-gaels-2026-12-04/",
+            "source_sha256": "872c4960ba8bd083a18a5ed21463e9592e61b306cf4ec304b5a20f829b556cc5",
+            "law_sha256": "7fccebf74adb4a5eb66bf913a7604693941506b1b115cc08303d7b823fe3ad34",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -3.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -3.5,
+                  "side_odds": -112,
+                  "opposite_odds": -108,
+                  "no_vig_decisive": 0.5043297540699688
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -3.5,
+                  "side_odds": -115,
+                  "opposite_odds": -105,
+                  "no_vig_decisive": 0.5108342361863488
+                }
+              ],
+              "no_vig_decisive": 0.5075819951281588,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.5066787003610109,
+                "push": 0.0,
+                "loss": 0.49332129963898913
+              },
+              "challenger_wpl": {
+                "win": 0.5016697681947068,
+                "push": 0.0,
+                "loss": 0.49833023180529323
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5066787003610109,
+                "published_books_no_vig": 0.5075819951281588,
+                "coin": 0.5,
+                "challenger": 0.5016697681947068
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401924706",
+            "source_url": "https://linesmart.app/ncaab/games/columbia-lions-at-new-haven-chargers-2026-12-04/",
+            "source_sha256": "98937954f43ed8ef2b7eb51de0cf59596cf084e0de1eda42b04df059e86f9217",
+            "law_sha256": "520c6311bcc2ca0478b66f043c1d52ad2e832844d9f11d5a74e6b76391c9b842",
+            "start": "2026-12-04T23:00:00+00:00",
+            "close": {
+              "line": 8.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T22:45:00+00:00",
+                  "line": 8.5,
+                  "side_odds": -115,
+                  "opposite_odds": -105,
+                  "no_vig_decisive": 0.5108342361863488
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T22:45:00+00:00",
+                  "line": 8.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.5054171180931744,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.6985294117647054,
+                "push": 0.0,
+                "loss": 0.3014705882352941
+              },
+              "challenger_wpl": {
+                "win": 0.5523267525460431,
+                "push": 0.0,
+                "loss": 0.4476732474539569
+              },
+              "conditional_on_decisive": {
+                "raw": 0.6985294117647057,
+                "published_books_no_vig": 0.5054171180931744,
+                "coin": 0.5,
+                "challenger": 0.5523267525460431
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401924765",
+            "source_url": "https://linesmart.app/ncaab/games/manhattan-jaspers-at-fairfield-stags-2026-12-04/",
+            "source_sha256": "380fe72ca6393c9485e37694fcec2c54c0fa117e0e390babe12948c5d756723e",
+            "law_sha256": "4afb228494dc058006959a036fb25eea228ea93ef0873939e4ef7d052b3a5a8a",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -7.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -7.5,
+                  "side_odds": -115,
+                  "opposite_odds": -105,
+                  "no_vig_decisive": 0.5108342361863488
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -7.5,
+                  "side_odds": -120,
+                  "opposite_odds": -102,
+                  "no_vig_decisive": 0.519280205655527
+                }
+              ],
+              "no_vig_decisive": 0.5150572209209379,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.5909333333333341,
+                "push": 0.0,
+                "loss": 0.40906666666666663
+              },
+              "challenger_wpl": {
+                "win": 0.5229728807651646,
+                "push": 0.0,
+                "loss": 0.4770271192348354
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5909333333333336,
+                "published_books_no_vig": 0.5150572209209379,
+                "coin": 0.5,
+                "challenger": 0.5229728807651646
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401924797",
+            "source_url": "https://linesmart.app/ncaab/games/sacred-heart-pioneers-at-marist-red-foxes-2026-12-04/",
+            "source_sha256": "68319dd472ed355ebf4c2b63e073de5b695afa8a81ddf813c09df6c6ddd7b1fd",
+            "law_sha256": "a73548b05f466d2e2e32d25d1199638cd4902795cc7577ef8d0fc76a42ab79a9",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -2.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -2.5,
+                  "side_odds": -104,
+                  "opposite_odds": -116,
+                  "no_vig_decisive": 0.48699271592091564
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -2.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.4934963579604578,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.7031193976335604,
+                "push": 0.0,
+                "loss": 0.2968806023664396
+              },
+              "challenger_wpl": {
+                "win": 0.553679616708475,
+                "push": 0.0,
+                "loss": 0.44632038329152496
+              },
+              "conditional_on_decisive": {
+                "raw": 0.7031193976335604,
+                "published_books_no_vig": 0.4934963579604578,
+                "coin": 0.5,
+                "challenger": 0.553679616708475
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401924812",
+            "source_url": "https://linesmart.app/ncaab/games/merrimack-warriors-at-siena-saints-2026-12-04/",
+            "source_sha256": "e89314d90d37a8d422814842ce3115e84774c3f7c98160fd430fb2b370c7d9c6",
+            "law_sha256": "fa503ee25e269ffae3f4f04c2186a691703c79bbcebe30d3be03b0d5267d45e0",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": -4.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -4.5,
+                  "side_odds": -106,
+                  "opposite_odds": -115,
+                  "no_vig_decisive": 0.4903184165232359
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": -4.5,
+                  "side_odds": -105,
+                  "opposite_odds": -115,
+                  "no_vig_decisive": 0.4891657638136511
+                }
+              ],
+              "no_vig_decisive": 0.4897420901684435,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.5550359712230218,
+                "push": 0.0,
+                "loss": 0.4449640287769784
+              },
+              "challenger_wpl": {
+                "win": 0.5138114530613382,
+                "push": 0.0,
+                "loss": 0.48618854693866176
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5550359712230217,
+                "published_books_no_vig": 0.4897420901684435,
+                "coin": 0.5,
+                "challenger": 0.5138114530613382
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401925832",
+            "source_url": "https://linesmart.app/ncaab/games/bradley-braves-at-north-texas-mean-green-2026-12-04/",
+            "source_sha256": "b98b97d0a6f683feb130019484d235b513770c5a50d1e0ea549b622bdcdd3842",
+            "law_sha256": "ec59963ce7505da5bf3e57312a581e57cdd37e18f72c1dc64cc754b3f2dc8207",
+            "start": "2026-12-05T01:00:00+00:00",
+            "close": {
+              "line": -8.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-05T00:45:00+00:00",
+                  "line": -8.5,
+                  "side_odds": -111,
+                  "opposite_odds": -109,
+                  "no_vig_decisive": 0.5021645958699511
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-05T00:45:00+00:00",
+                  "line": -8.5,
+                  "side_odds": -106,
+                  "opposite_odds": -114,
+                  "no_vig_decisive": 0.49133599029630914
+                }
+              ],
+              "no_vig_decisive": 0.4967502930831301,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.5020510076689855,
+                "push": 0.0,
+                "loss": 0.4979489923310148
+              },
+              "challenger_wpl": {
+                "win": 0.500512754613471,
+                "push": 0.0,
+                "loss": 0.499487245386529
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5020510076689854,
+                "published_books_no_vig": 0.4967502930831301,
+                "coin": 0.5,
+                "challenger": 0.500512754613471
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401925899",
+            "source_url": "https://linesmart.app/ncaab/games/florida-a-m-rattlers-at-norfolk-state-spartans-2026-12-04/",
+            "source_sha256": "3de49d7fe8dda5b9ef7f9be438489ca3752aaf91399deebcfee5cf3706f1460f",
+            "law_sha256": "300f18779991d2f73cff7cd06552180ae1c77768ddb059ffaff43f971d2380df",
+            "start": "2026-12-05T01:30:00+00:00",
+            "close": {
+              "line": -8.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-05T01:15:00+00:00",
+                  "line": -8.5,
+                  "side_odds": -112,
+                  "opposite_odds": -108,
+                  "no_vig_decisive": 0.5043297540699688
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-05T01:15:00+00:00",
+                  "line": -8.5,
+                  "side_odds": -108,
+                  "opposite_odds": -112,
+                  "no_vig_decisive": 0.4956702459300312
+                }
+              ],
+              "no_vig_decisive": 0.5,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.28147482014388486,
+                "push": 0.0,
+                "loss": 0.7185251798561152
+              },
+              "challenger_wpl": {
+                "win": 0.4416941049858224,
+                "push": 0.0,
+                "loss": 0.5583058950141776
+              },
+              "conditional_on_decisive": {
+                "raw": 0.28147482014388486,
+                "published_books_no_vig": 0.5,
+                "coin": 0.5,
+                "challenger": 0.4416941049858224
+              }
+            }
+          }
+        ],
+        "excluded_no_common_line": [
+          "CBB:401909801",
+          "CBB:401917557",
+          "CBB:401920925"
+        ]
+      },
+      "total": {
+        "n": 11,
+        "pushes": 0,
+        "decisive_n": 11,
+        "side_outcomes": {
+          "loss": 7,
+          "win": 4
+        },
+        "scores": {
+          "raw": {
+            "brier": 0.26100130161276,
+            "log_loss": 0.7164029167398902,
+            "preferred_correct": 4,
+            "abstentions": 0
+          },
+          "published_books_no_vig": {
+            "brier": 0.2532816854320741,
+            "log_loss": 0.699711229873081,
+            "preferred_correct": 2,
+            "abstentions": 1
+          },
+          "coin": {
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "preferred_correct": 0,
+            "abstentions": 11
+          }
+        },
+        "rows": [
+          {
+            "event_id": "CBB:401909801",
+            "source_url": "https://linesmart.app/ncaab/games/kansas-state-wildcats-at-seton-hall-pirates-2026-12-04/",
+            "source_sha256": "a8d0f9a3a69cad57c135c4df932a7734f57dde04588ee48a040f3b909029138c",
+            "law_sha256": "46c38e32fb3f654cd390eba5f261bf1a9e9246ba1a9cfba51f437a0d6f4a48f0",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 143.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 143.5,
+                  "side_odds": -107,
+                  "opposite_odds": -113,
+                  "no_vig_decisive": 0.4935039625828245
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 143.5,
+                  "side_odds": -115,
+                  "opposite_odds": -105,
+                  "no_vig_decisive": 0.5108342361863488
+                }
+              ],
+              "no_vig_decisive": 0.5021690993845866,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.5387323943661977,
+                "push": 0.0,
+                "loss": 0.4612676056338029
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5387323943661974,
+                "published_books_no_vig": 0.5021690993845866,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401911314",
+            "source_url": "https://linesmart.app/ncaab/games/brown-bears-at-bryant-bulldogs-2026-12-04/",
+            "source_sha256": "43e604e425e020a9caae5601bd411600e1ee2d40d515ee30576c7a220eb74948",
+            "law_sha256": "26af072c16ca2a5a69d1f71edbe20b975cc4e861df053918071f91e61bcf9501",
+            "start": "2026-12-04T23:00:00+00:00",
+            "close": {
+              "line": 136.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T22:45:00+00:00",
+                  "line": 136.5,
+                  "side_odds": -115,
+                  "opposite_odds": -105,
+                  "no_vig_decisive": 0.5108342361863488
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T22:45:00+00:00",
+                  "line": 136.5,
+                  "side_odds": -115,
+                  "opposite_odds": -105,
+                  "no_vig_decisive": 0.5108342361863488
+                }
+              ],
+              "no_vig_decisive": 0.5108342361863488,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.53935227067125,
+                "push": 0.0,
+                "loss": 0.46064772932874987
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5393522706712501,
+                "published_books_no_vig": 0.5108342361863488,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401913532",
+            "source_url": "https://linesmart.app/ncaab/games/uconn-huskies-at-illinois-fighting-illini-2026-12-04/",
+            "source_sha256": "4ff5c7ecd87c7eb0ea450f2c892b94a60a381dbd72cb454c29148e2bce900180",
+            "law_sha256": "8454ac4a1ae1b612aae4b0439385fdd539fd46e6b3afa4ac22799970d61a24dc",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 161.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 161.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 161.5,
+                  "side_odds": -115,
+                  "opposite_odds": -105,
+                  "no_vig_decisive": 0.5108342361863488
+                }
+              ],
+              "no_vig_decisive": 0.5054171180931744,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.34978617248752686,
+                "push": 0.0,
+                "loss": 0.6502138275124734
+              },
+              "conditional_on_decisive": {
+                "raw": 0.3497861724875268,
+                "published_books_no_vig": 0.5054171180931744,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401917557",
+            "source_url": "https://linesmart.app/ncaab/games/hawai-i-rainbow-warriors-at-loyola-marymount-lions-2026-12-04/",
+            "source_sha256": "9516d00c63122f5aa4e8cb7687135d38aa450050bb5a19e0f54a40577e2751a0",
+            "law_sha256": "40d929971f6e902a487e4204f9e3f01b9be046a94848d8df9421188ca37fa916",
+            "start": "2026-12-05T03:00:00+00:00",
+            "close": {
+              "line": 144.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-05T02:45:00+00:00",
+                  "line": 144.5,
+                  "side_odds": -116,
+                  "opposite_odds": -104,
+                  "no_vig_decisive": 0.5130072840790842
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-05T02:45:00+00:00",
+                  "line": 144.5,
+                  "side_odds": -112,
+                  "opposite_odds": -108,
+                  "no_vig_decisive": 0.5043297540699688
+                }
+              ],
+              "no_vig_decisive": 0.5086685190745266,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.5321595400646786,
+                "push": 0.0,
+                "loss": 0.46784045993532153
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5321595400646786,
+                "published_books_no_vig": 0.5086685190745266,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401919763",
+            "source_url": "https://linesmart.app/ncaab/games/lafayette-leopards-at-fairleigh-dickinson-knights-2026-12-04/",
+            "source_sha256": "7223acba2cfc26b64e6c7f7ffe94a78d24ae556a220ac75e998682f5065f89f0",
+            "law_sha256": "aa1661d3d831ccabfc254dd733372777c3ba6a041f9d41fa824de7c465581eb3",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 141.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 141.5,
+                  "side_odds": -113,
+                  "opposite_odds": -107,
+                  "no_vig_decisive": 0.5064960374171755
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 141.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.5032480187085877,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.4690823868757884,
+                "push": 0.0,
+                "loss": 0.5309176131242114
+              },
+              "conditional_on_decisive": {
+                "raw": 0.4690823868757885,
+                "published_books_no_vig": 0.5032480187085877,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401920281",
+            "source_url": "https://linesmart.app/ncaab/games/rider-broncs-at-canisius-golden-griffins-2026-12-04/",
+            "source_sha256": "e0b32dfa56c4eb4cf2ccfab745de91fb34e3b4e8281aedc575f126e4dcc24011",
+            "law_sha256": "a6181e968cdb7d2f8ae82ec84a0fdc4e63f4684c542fb2586f773a82d1004d38",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 139.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 139.5,
+                  "side_odds": -113,
+                  "opposite_odds": -107,
+                  "no_vig_decisive": 0.5064960374171755
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 139.5,
+                  "side_odds": -115,
+                  "opposite_odds": -105,
+                  "no_vig_decisive": 0.5108342361863488
+                }
+              ],
+              "no_vig_decisive": 0.5086651368017622,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.46358919305779206,
+                "push": 0.0,
+                "loss": 0.5364108069422079
+              },
+              "conditional_on_decisive": {
+                "raw": 0.46358919305779206,
+                "published_books_no_vig": 0.5086651368017622,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401920416",
+            "source_url": "https://linesmart.app/ncaab/games/wagner-seahawks-at-high-point-panthers-2026-12-04/",
+            "source_sha256": "a3121040f8a448d2f50f602c1e5ead863f0aa2bd06c4861e636c3c1d4a51a3b7",
+            "law_sha256": "806071969e78c84ad5146bbf581060260d320dfae4e4b526d9ce880803b6deb5",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 136.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 136.5,
+                  "side_odds": -111,
+                  "opposite_odds": -109,
+                  "no_vig_decisive": 0.5021645958699511
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 136.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.5010822979349756,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.5777583187390554,
+                "push": 0.0,
+                "loss": 0.42224168126094574
+              },
+              "conditional_on_decisive": {
+                "raw": 0.5777583187390547,
+                "published_books_no_vig": 0.5010822979349756,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401920925",
+            "source_url": "https://linesmart.app/ncaab/games/mount-st-mary-s-mountaineers-at-niagara-purple-eagles-2026-12-04/",
+            "source_sha256": "785412c3d9a8edacfb0e4650927106cc470fa8d12d01d5e52f37d8822fcd8baa",
+            "law_sha256": "ff986cda5e07d54a18bd3175df9b511e21aaee26e3410b44e000e7a0adf264f5",
+            "start": "2026-12-04T23:30:00+00:00",
+            "close": {
+              "line": 145.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:15:00+00:00",
+                  "line": 145.5,
+                  "side_odds": -114,
+                  "opposite_odds": -106,
+                  "no_vig_decisive": 0.5086640097036909
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:15:00+00:00",
+                  "line": 145.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.5043320048518454,
+              "side_outcome": "loss",
+              "raw_wpl": {
+                "win": 0.3989198919891987,
+                "push": 0.0,
+                "loss": 0.6010801080108011
+              },
+              "conditional_on_decisive": {
+                "raw": 0.3989198919891988,
+                "published_books_no_vig": 0.5043320048518454,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401921193",
+            "source_url": "https://linesmart.app/ncaab/games/quinnipiac-bobcats-at-iona-gaels-2026-12-04/",
+            "source_sha256": "872c4960ba8bd083a18a5ed21463e9592e61b306cf4ec304b5a20f829b556cc5",
+            "law_sha256": "1e0be8a8c66de769e40c7296778b10836c22cd735b0f20a7e7ff18544438ce14",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 134.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 134.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 134.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.5,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.6218411552346575,
+                "push": 0.0,
+                "loss": 0.3781588447653429
+              },
+              "conditional_on_decisive": {
+                "raw": 0.6218411552346573,
+                "published_books_no_vig": 0.5,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401924765",
+            "source_url": "https://linesmart.app/ncaab/games/manhattan-jaspers-at-fairfield-stags-2026-12-04/",
+            "source_sha256": "380fe72ca6393c9485e37694fcec2c54c0fa117e0e390babe12948c5d756723e",
+            "law_sha256": "2462480434c72cbc039b82a0c17c85099673bb64031159c158fe10d4e3d8395a",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 143.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 143.5,
+                  "side_odds": -109,
+                  "opposite_odds": -111,
+                  "no_vig_decisive": 0.4978354041300489
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 143.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.49891770206502445,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.47502222222222207,
+                "push": 0.0,
+                "loss": 0.5249777777777778
+              },
+              "conditional_on_decisive": {
+                "raw": 0.4750222222222222,
+                "published_books_no_vig": 0.49891770206502445,
+                "coin": 0.5
+              }
+            }
+          },
+          {
+            "event_id": "CBB:401924812",
+            "source_url": "https://linesmart.app/ncaab/games/merrimack-warriors-at-siena-saints-2026-12-04/",
+            "source_sha256": "e89314d90d37a8d422814842ce3115e84774c3f7c98160fd430fb2b370c7d9c6",
+            "law_sha256": "e28967519af5a19134956f9b7443203ec36db3a70677f9a750bfdaca4ffca5cb",
+            "start": "2026-12-05T00:00:00+00:00",
+            "close": {
+              "line": 151.5,
+              "books": [
+                {
+                  "book": "draftkings",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 151.5,
+                  "side_odds": -113,
+                  "opposite_odds": -107,
+                  "no_vig_decisive": 0.5064960374171755
+                },
+                {
+                  "book": "fanduel",
+                  "recorded_utc": "2026-12-04T23:45:00+00:00",
+                  "line": 151.5,
+                  "side_odds": -110,
+                  "opposite_odds": -110,
+                  "no_vig_decisive": 0.5
+                }
+              ],
+              "no_vig_decisive": 0.5032480187085877,
+              "side_outcome": "win",
+              "raw_wpl": {
+                "win": 0.310071942446043,
+                "push": 0.0,
+                "loss": 0.6899280575539568
+              },
+              "conditional_on_decisive": {
+                "raw": 0.3100719424460431,
+                "published_books_no_vig": 0.5032480187085877,
+                "coin": 0.5
+              }
+            }
+          }
+        ],
+        "excluded_no_common_line": [
+          "CBB:401909569",
+          "CBB:401921099",
+          "CBB:401924706",
+          "CBB:401924797",
+          "CBB:401925832",
+          "CBB:401925899"
+        ]
+      }
+    }
+  },
+  "cross_publisher": {
+    "margin": {
+      "matched_both_sources": 11,
+      "same_selected_line": 11,
+      "two_books_same_line_and_both_prices": 11,
+      "matched_espn_published_draftkings_close": 9,
+      "espn_draftkings_matched_event_ids": [
+        "CBB:401909569",
+        "CBB:401920416",
+        "CBB:401921099",
+        "CBB:401921193",
+        "CBB:401924706",
+        "CBB:401924765",
+        "CBB:401924797",
+        "CBB:401925832",
+        "CBB:401925899"
+      ],
+      "price_matched_event_ids": [
+        "CBB:401909569",
+        "CBB:401911314",
+        "CBB:401913532",
+        "CBB:401920416",
+        "CBB:401921099",
+        "CBB:401921193",
+        "CBB:401924706",
+        "CBB:401924765",
+        "CBB:401924797",
+        "CBB:401925832",
+        "CBB:401925899"
+      ],
+      "price_matched_scores": {
+        "n": 11,
+        "pushes": 0,
+        "decisive_n": 11,
+        "side_outcomes": {
+          "loss": 4,
+          "win": 7
+        },
+        "scores": {
+          "raw": {
+            "brier": 0.29492228806782983,
+            "log_loss": 0.7887910249311878,
+            "preferred_correct": 6,
+            "abstentions": 0
+          },
+          "published_books_no_vig": {
+            "brier": 0.24551075011242926,
+            "log_loss": 0.6841660872483739,
+            "preferred_correct": 6,
+            "abstentions": 2
+          },
+          "coin": {
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "preferred_correct": 0,
+            "abstentions": 11
+          },
+          "challenger": {
+            "brier": 0.2563010844501967,
+            "log_loss": 0.7057602986787388,
+            "preferred_correct": 6,
+            "abstentions": 0
+          }
+        }
+      }
+    },
+    "total": {
+      "matched_both_sources": 7,
+      "same_selected_line": 7,
+      "two_books_same_line_and_both_prices": 7,
+      "matched_espn_published_draftkings_close": 7,
+      "espn_draftkings_matched_event_ids": [
+        "CBB:401913532",
+        "CBB:401917557",
+        "CBB:401920416",
+        "CBB:401920925",
+        "CBB:401921193",
+        "CBB:401924765",
+        "CBB:401924812"
+      ],
+      "price_matched_event_ids": [
+        "CBB:401913532",
+        "CBB:401917557",
+        "CBB:401920416",
+        "CBB:401920925",
+        "CBB:401921193",
+        "CBB:401924765",
+        "CBB:401924812"
+      ],
+      "price_matched_scores": {
+        "n": 7,
+        "pushes": 0,
+        "decisive_n": 7,
+        "side_outcomes": {
+          "loss": 4,
+          "win": 3
+        },
+        "scores": {
+          "raw": {
+            "brier": 0.25615605732530083,
+            "log_loss": 0.7073859506961266,
+            "preferred_correct": 3,
+            "abstentions": 0
+          },
+          "published_books_no_vig": {
+            "brier": 0.25249576660021406,
+            "log_loss": 0.6981390453819071,
+            "preferred_correct": 1,
+            "abstentions": 1
+          },
+          "coin": {
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "preferred_correct": 0,
+            "abstentions": 7
+          }
+        }
+      }
+    }
+  }
+}

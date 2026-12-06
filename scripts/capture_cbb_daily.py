@@ -98,6 +98,8 @@ REVIEWED_NCAA_ALIASES = {
     "2453": ("North Ala.", "north-ala"),
     "502": ("Calumet Col.", "calumet-col"),
     "124721": ("Life (GA)", "life-ga"),
+    "2710": ("Western Ill.", "western-ill"),
+    "292": ("UTRGV", "utrgv"),
 }
 TIP_TOLERANCE_SECONDS = 60
 

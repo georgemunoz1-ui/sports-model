@@ -1,0 +1,219 @@
+{
+  "capture_manifest_sha256": "a04fd6390f10f0b950668cae9fabcddfcfd103a114ec689ab746aaf4ea4c104e",
+  "coverage_sha256": "0d31453c0ca940bea14427044827eddfd3896a4bfab44d204ed3a586942afbfd",
+  "espn_source": {
+    "file": "raw/1fe7cecab3bea24732daf98026b8f0948df89feb5bac40b704bc63272db6605e.json",
+    "retrieved_at_utc": "2026-12-03T16:09:57.714935Z",
+    "sha256": "1fe7cecab3bea24732daf98026b8f0948df89feb5bac40b704bc63272db6605e",
+    "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261203&limit=1000&groups=50"
+  },
+  "ncaa_source": {
+    "file": "raw/49db702857eac3ae4c282ab5418ee273db29c3cf959160602887f826dd9ee1c2.json",
+    "retrieved_at_utc": "2026-12-03T16:10:07.705111Z",
+    "sha256": "49db702857eac3ae4c282ab5418ee273db29c3cf959160602887f826dd9ee1c2",
+    "url": "https://sdataprod.ncaa.com/?extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%224bcb5e6432fa9da365c0c19af01b1f9015cc7eb5c21e7af2dba308784a166df7%22%7D%7D&variables=%7B%22sportCode%22%3A%22MBB%22%2C%22division%22%3A1%2C%22seasonYear%22%3A2026%2C%22contestDate%22%3A%222026%2F12%2F03%22%7D"
+  },
+  "rows": [
+    {
+      "alias": [
+        "Western Ill.",
+        "western-ill"
+      ],
+      "athletics_schedule": "https://iuhoosiers.com/news/2026/12/2/mens-basketball-indiana-basketball-game-notes-game-10-vs-western-illinois",
+      "espn_event": {
+        "competitions": [
+          {
+            "competitors": [
+              {
+                "homeAway": "home",
+                "id": "84",
+                "score": "0",
+                "team": {
+                  "abbreviation": "IU",
+                  "displayName": "Indiana Hoosiers",
+                  "id": "84",
+                  "location": "Indiana",
+                  "shortDisplayName": "Indiana"
+                }
+              },
+              {
+                "homeAway": "away",
+                "id": "2710",
+                "score": "0",
+                "team": {
+                  "abbreviation": "WIU",
+                  "displayName": "Western Illinois Leathernecks",
+                  "id": "2710",
+                  "location": "Western Illinois",
+                  "shortDisplayName": "W Illinois"
+                }
+              }
+            ],
+            "date": "2026-12-03T23:00Z",
+            "id": "401916292",
+            "neutralSite": false,
+            "status": {
+              "clock": 0.0,
+              "displayClock": "0:00",
+              "period": 0,
+              "type": {
+                "completed": false,
+                "description": "Scheduled",
+                "detail": "Thu, December 3rd at 6:00 PM EST",
+                "id": "1",
+                "name": "STATUS_SCHEDULED",
+                "shortDetail": "12/3 - 6:00 PM EST",
+                "state": "pre"
+              }
+            },
+            "venue": {
+              "address": {
+                "city": "Bloomington",
+                "state": "IN"
+              },
+              "fullName": "Simon Skjodt Assembly Hall",
+              "id": "2092",
+              "indoor": true
+            }
+          }
+        ],
+        "date": "2026-12-03T23:00Z",
+        "id": "401916292",
+        "season": {
+          "slug": "regular-season",
+          "type": 2,
+          "year": 2027
+        }
+      },
+      "event_id": "CBB:401916292",
+      "ncaa_contest": {
+        "contestId": 6652737,
+        "gameState": "P",
+        "hasStartTime": true,
+        "sportUrl": "basketball-men",
+        "startTimeEpoch": 1796338800,
+        "tba": false,
+        "teams": [
+          {
+            "isHome": true,
+            "name6Char": "IND",
+            "name8Char": "",
+            "nameShort": "Indiana",
+            "score": null,
+            "seoname": "indiana"
+          },
+          {
+            "isHome": false,
+            "name6Char": "W ILL",
+            "name8Char": "",
+            "nameShort": "Western Ill.",
+            "score": null,
+            "seoname": "western-ill"
+          }
+        ]
+      },
+      "team_id": "2710"
+    },
+    {
+      "alias": [
+        "UTRGV",
+        "utrgv"
+      ],
+      "athletics_schedule": "https://goutrgv.com/sports/mens-basketball/schedule/2026-27?grid=true",
+      "espn_event": {
+        "competitions": [
+          {
+            "competitors": [
+              {
+                "homeAway": "home",
+                "id": "2447",
+                "score": "0",
+                "team": {
+                  "abbreviation": "NICH",
+                  "displayName": "Nicholls Colonels",
+                  "id": "2447",
+                  "location": "Nicholls",
+                  "shortDisplayName": "Nicholls"
+                }
+              },
+              {
+                "homeAway": "away",
+                "id": "292",
+                "score": "0",
+                "team": {
+                  "abbreviation": "RGV",
+                  "displayName": "UT Rio Grande Valley Vaqueros",
+                  "id": "292",
+                  "location": "UT Rio Grande Valley",
+                  "shortDisplayName": "UT Rio Grande"
+                }
+              }
+            ],
+            "date": "2026-12-04T01:00Z",
+            "id": "401925068",
+            "neutralSite": false,
+            "status": {
+              "clock": 0.0,
+              "displayClock": "0:00",
+              "period": 0,
+              "type": {
+                "completed": false,
+                "description": "Scheduled",
+                "detail": "Thu, December 3rd at 8:00 PM EST",
+                "id": "1",
+                "name": "STATUS_SCHEDULED",
+                "shortDetail": "12/3 - 8:00 PM EST",
+                "state": "pre"
+              }
+            },
+            "venue": {
+              "address": {
+                "city": "Thibodaux",
+                "state": "LA"
+              },
+              "fullName": "David R. Stopher Gymnasium",
+              "id": "2067",
+              "indoor": true
+            }
+          }
+        ],
+        "date": "2026-12-04T01:00Z",
+        "id": "401925068",
+        "season": {
+          "slug": "regular-season",
+          "type": 2,
+          "year": 2027
+        }
+      },
+      "event_id": "CBB:401925068",
+      "ncaa_contest": {
+        "contestId": 6655861,
+        "gameState": "P",
+        "hasStartTime": true,
+        "sportUrl": "basketball-men",
+        "startTimeEpoch": 1796346000,
+        "tba": false,
+        "teams": [
+          {
+            "isHome": true,
+            "name6Char": "NICHST",
+            "name8Char": "",
+            "nameShort": "Nicholls",
+            "score": null,
+            "seoname": "nicholls-st"
+          },
+          {
+            "isHome": false,
+            "name6Char": "UTRGV",
+            "name8Char": "",
+            "nameShort": "UTRGV",
+            "score": null,
+            "seoname": "utrgv"
+          }
+        ]
+      },
+      "team_id": "292"
+    }
+  ],
+  "source_scope": "Original pregame team, role, tip and status field projections. Hashes refer to complete raw scoreboards, not these projections."
+}

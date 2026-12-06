@@ -1,0 +1,1852 @@
+{
+  "design": "Retrospective descriptive reconstruction",
+  "source_parquets": {
+    "schedule": [
+      "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/22d7a88aa146b9e7a0c72d289ef2a8cdbe28d863/mbb/schedules/parquet/mbb_schedule_2027.parquet",
+      "42d26b1e0aaea90595a96a71a2f6d7f690ebf91a9ebd3cf909ece58f0c3c79d2"
+    ],
+    "boxes": [
+      "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/22d7a88aa146b9e7a0c72d289ef2a8cdbe28d863/mbb/team_box/parquet/team_box_2027.parquet",
+      "bc15f99d4fd4f54c343050ae38995ec9e18ed959d04701c9013545193f5c8a92"
+    ]
+  },
+  "forecast_archive_sha256": "f6bb669edbd170796a6327cd813c5626ac02936bb978b1b2cb037edec51c4bf8",
+  "settlement": "FULL_GAME_INCLUDING_OVERTIME",
+  "trailing_five": {
+    "2026-11-23": {
+      "n": 27,
+      "forecast_bias": 3.3906061447284483,
+      "overtime_games": 3,
+      "overtime_points": 54,
+      "regulation_score_bias": 5.390606144728448,
+      "mean_crps_change": {
+        "-1": -0.11823840489809054,
+        "-6": -0.14384011735066257
+      },
+      "matched_regulation_games": 10,
+      "matched_mean": {
+        "bias": 1.641191672524758,
+        "native_minus_reference": -3.775113640731695,
+        "pace_points": 2.9208483333438413,
+        "efficiency_points": 2.495456979912615,
+        "actual_possessions": 69.38,
+        "reference_possessions": 70.91323055555556
+      }
+    },
+    "2026-12-03": {
+      "n": 22,
+      "forecast_bias": -5.373612584650928,
+      "overtime_games": 1,
+      "overtime_points": 22,
+      "regulation_score_bias": -4.373612584650928,
+      "mean_crps_change": {
+        "-1": 0.2198368846008749,
+        "-6": 1.8737287950900332
+      },
+      "matched_regulation_games": 19,
+      "matched_mean": {
+        "bias": -5.048072447228275,
+        "native_minus_reference": -0.6518518382957224,
+        "pace_points": -1.2449932113552353,
+        "efficiency_points": -3.151227397577315,
+        "actual_possessions": 69.79671052631579,
+        "reference_possessions": 69.15412280701754
+      }
+    },
+    "2026-12-04": {
+      "n": 17,
+      "forecast_bias": 5.528773534974388,
+      "overtime_games": 1,
+      "overtime_points": 36,
+      "regulation_score_bias": 7.6464205937979175,
+      "mean_crps_change": {
+        "-1": -0.19012323450759844,
+        "-6": -0.5963304921929912
+      },
+      "matched_regulation_games": 16,
+      "matched_mean": {
+        "bias": 7.635490653473465,
+        "native_minus_reference": -0.9033353907136927,
+        "pace_points": -0.4012699222790907,
+        "efficiency_points": 8.940095966466249,
+        "actual_possessions": 68.3890625,
+        "reference_possessions": 68.1324779040404
+      }
+    },
+    "pooled": {
+      "n": 66,
+      "forecast_bias": 1.0199399869683679,
+      "overtime_games": 5,
+      "overtime_points": 112,
+      "regulation_score_bias": 2.7169096839380646,
+      "mean_crps_change": {
+        "-1": -0.02406243117664198,
+        "-6": 0.41213230236715137
+      },
+      "matched_regulation_games": 45,
+      "matched_mean": {
+        "bias": 0.948142015188573,
+        "native_minus_reference": -1.4353263908078835,
+        "pace_points": -0.01926014308392243,
+        "efficiency_points": 2.402728549080381,
+        "actual_possessions": 69.20361111111112,
+        "reference_possessions": 69.18178411896746
+      }
+    }
+  },
+  "trailing_three_sensitivity": {
+    "2026-11-23": {
+      "n": 27,
+      "forecast_bias": 3.3906061447284483,
+      "overtime_games": 3,
+      "overtime_points": 54,
+      "regulation_score_bias": 5.390606144728448,
+      "mean_crps_change": {
+        "-1": -0.11823840489809054,
+        "-6": -0.14384011735066257
+      },
+      "matched_regulation_games": 24,
+      "matched_mean": {
+        "bias": 3.6187297782034933,
+        "native_minus_reference": -1.6435509594279243,
+        "pace_points": 1.4835005714794325,
+        "efficiency_points": 3.7787801661519866,
+        "actual_possessions": 69.1234375,
+        "reference_possessions": 69.8357349537037
+      }
+    },
+    "2026-12-03": {
+      "n": 22,
+      "forecast_bias": -5.373612584650928,
+      "overtime_games": 1,
+      "overtime_points": 22,
+      "regulation_score_bias": -4.373612584650928,
+      "mean_crps_change": {
+        "-1": 0.2198368846008749,
+        "-6": 1.8737287950900332
+      },
+      "matched_regulation_games": 21,
+      "matched_mean": {
+        "bias": -5.596210883772092,
+        "native_minus_reference": 0.4415071243604416,
+        "pace_points": -3.7630027923234515,
+        "efficiency_points": -2.274715215809081,
+        "actual_possessions": 70.49940476190476,
+        "reference_possessions": 68.75639830848164
+      }
+    },
+    "2026-12-04": {
+      "n": 17,
+      "forecast_bias": 5.528773534974388,
+      "overtime_games": 1,
+      "overtime_points": 36,
+      "regulation_score_bias": 7.6464205937979175,
+      "mean_crps_change": {
+        "-1": -0.19012323450759844,
+        "-6": -0.5963304921929912
+      },
+      "matched_regulation_games": 16,
+      "matched_mean": {
+        "bias": 7.635490653473465,
+        "native_minus_reference": -0.8791497575786611,
+        "pace_points": -0.8726361155404805,
+        "efficiency_points": 9.387276526592611,
+        "actual_possessions": 68.3890625,
+        "reference_possessions": 67.91587752525253
+      }
+    },
+    "pooled": {
+      "n": 66,
+      "forecast_bias": 1.0199399869683679,
+      "overtime_games": 5,
+      "overtime_points": 112,
+      "regulation_score_bias": 2.7169096839380646,
+      "mean_crps_change": {
+        "-1": -0.02406243117664198,
+        "-6": 0.41213230236715137
+      },
+      "matched_regulation_games": 61,
+      "matched_mean": {
+        "bias": 1.4999497798892678,
+        "native_minus_reference": -0.725245402228844,
+        "pace_points": -0.9406757831464555,
+        "efficiency_points": 3.16587096526457,
+        "actual_possessions": 69.40450819672131,
+        "reference_possessions": 68.96059088149252
+      }
+    }
+  },
+  "events": [
+    {
+      "event_id": "CBB:401921700",
+      "date": "2026-11-23",
+      "observed": 127,
+      "forecast_mean": 137.94673167208379,
+      "bias": 10.946731672083786,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.4669555796316359,
+      "delta_crps_-6": -2.1534850126399423,
+      "actual_possessions": 63.8125,
+      "reference_possessions": 68.3875,
+      "reference_history_ids": [
+        [
+          401925771,
+          401925772,
+          401925773,
+          401925774,
+          401925775
+        ],
+        [
+          401926112,
+          401927386,
+          401925755,
+          401927387,
+          401927388
+        ]
+      ],
+      "native_minus_reference": -12.147584550809484,
+      "pace_points": 9.573114571343064,
+      "efficiency_points": 13.521201651550221
+    },
+    {
+      "event_id": "CBB:401927397",
+      "date": "2026-11-23",
+      "observed": 136,
+      "forecast_mean": 139.63345323741004,
+      "bias": 3.6334532374100377,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.12589928057553948,
+      "delta_crps_-6": -0.02661870503597117
+    },
+    {
+      "event_id": "CBB:401921209",
+      "date": "2026-11-23",
+      "observed": 153,
+      "forecast_mean": 147.55357142857144,
+      "bias": -5.446428571428555,
+      "periods": 3,
+      "ot_points": 27,
+      "delta_crps_-1": 0.31240981240981247,
+      "delta_crps_-6": 2.549062049062049
+    },
+    {
+      "event_id": "CBB:401924266",
+      "date": "2026-11-23",
+      "observed": 154,
+      "forecast_mean": 151.76690391459073,
+      "bias": -2.2330960854092723,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.1626334519572954,
+      "delta_crps_-6": 1.688256227758007
+    },
+    {
+      "event_id": "CBB:401921701",
+      "date": "2026-11-23",
+      "observed": 129,
+      "forecast_mean": 146.5409924487594,
+      "bias": 17.540992448759397,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.7029845379359942,
+      "delta_crps_-6": -3.7727436174038114
+    },
+    {
+      "event_id": "CBB:401928830",
+      "date": "2026-11-23",
+      "observed": 130,
+      "forecast_mean": 149.17749774977497,
+      "bias": 19.17749774977497,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.7458145814581459,
+      "delta_crps_-6": -4.070207020702071
+    },
+    {
+      "event_id": "CBB:401921658",
+      "date": "2026-11-23",
+      "observed": 135,
+      "forecast_mean": 151.81257884303486,
+      "bias": 16.812578843034856,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.6828257343665524,
+      "delta_crps_-6": -3.6060551450711866
+    },
+    {
+      "event_id": "CBB:401918076",
+      "date": "2026-11-23",
+      "observed": 144,
+      "forecast_mean": 144.04847942754918,
+      "bias": 0.04847942754918222,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.042218246869409656,
+      "delta_crps_-6": 1.0075134168157422
+    },
+    {
+      "event_id": "CBB:401921177",
+      "date": "2026-11-23",
+      "observed": 169,
+      "forecast_mean": 160.97585585585585,
+      "bias": -8.024144144144145,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.43423423423423435,
+      "delta_crps_-6": 3.176936936936937,
+      "actual_possessions": 75.5125,
+      "reference_possessions": 71.82125,
+      "reference_history_ids": [
+        [
+          401921174,
+          401921175,
+          401920961,
+          401917181,
+          401921176
+        ],
+        [
+          401925894,
+          401918452,
+          401918453,
+          401911018,
+          401918455
+        ]
+      ],
+      "native_minus_reference": 1.4633933578182905,
+      "pace_points": -8.229650698950321,
+      "efficiency_points": -1.2578868030121
+    },
+    {
+      "event_id": "CBB:401919006",
+      "date": "2026-11-23",
+      "observed": 136,
+      "forecast_mean": 148.90669298403012,
+      "bias": 12.906692984030116,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.5618158980800287,
+      "delta_crps_-6": -2.695137268975417,
+      "actual_possessions": 65.2125,
+      "reference_possessions": 67.66855555555556,
+      "reference_history_ids": [
+        [
+          401910994,
+          401925819,
+          401929180,
+          401925896,
+          401926782
+        ],
+        [
+          401919001,
+          401919002,
+          401919003,
+          401919004,
+          401919005
+        ]
+      ],
+      "native_minus_reference": -0.032447101922258526,
+      "pace_points": 5.263940259540061,
+      "efficiency_points": 7.675199826412317
+    },
+    {
+      "event_id": "CBB:401921708",
+      "date": "2026-11-23",
+      "observed": 160,
+      "forecast_mean": 154.53146228101542,
+      "bias": -5.468537718984578,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.31104755094744385,
+      "delta_crps_-6": 2.5509474436896675
+    },
+    {
+      "event_id": "CBB:401920752",
+      "date": "2026-11-23",
+      "observed": 134,
+      "forecast_mean": 136.98454981353223,
+      "bias": 2.984549813532226,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.09749600426212042,
+      "delta_crps_-6": 0.15627774817971937,
+      "actual_possessions": 65.73750000000001,
+      "reference_possessions": 67.81125,
+      "reference_history_ids": [
+        [
+          401916314,
+          401911011,
+          401920750,
+          401920751,
+          401918455
+        ],
+        [
+          401920410,
+          401909553,
+          401920064,
+          401909504,
+          401921176
+        ]
+      ],
+      "native_minus_reference": -0.6693595347536245,
+      "pace_points": 4.218388202403625,
+      "efficiency_points": -0.5644788541177557
+    },
+    {
+      "event_id": "CBB:401917919",
+      "date": "2026-11-23",
+      "observed": 146,
+      "forecast_mean": 155.41890922138498,
+      "bias": 9.418909221384979,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.41011840688912815,
+      "delta_crps_-6": -1.7330462863293865,
+      "actual_possessions": 73.8375,
+      "reference_possessions": 74.63375,
+      "reference_history_ids": [
+        [
+          401920343,
+          401922219,
+          401921720,
+          401922220,
+          401922222
+        ],
+        [
+          401917913,
+          401917914,
+          401917916,
+          401917917,
+          401917918
+        ]
+      ],
+      "native_minus_reference": 1.375538869722135,
+      "pace_points": 1.6089448754093625,
+      "efficiency_points": 6.434425476253473
+    },
+    {
+      "event_id": "CBB:401919761",
+      "date": "2026-11-23",
+      "observed": 95,
+      "forecast_mean": 140.5995366244876,
+      "bias": 45.5995366244876,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.9960791302798074,
+      "delta_crps_-6": -5.961147745499911,
+      "actual_possessions": 59.05,
+      "reference_possessions": 66.92125,
+      "reference_history_ids": [
+        [
+          401924646,
+          401911196,
+          401921191,
+          401921087,
+          401921007
+        ],
+        [
+          401913525,
+          401902276,
+          401919759,
+          401906804,
+          401919760
+        ]
+      ],
+      "native_minus_reference": -2.731743001890692,
+      "pace_points": 14.760940679178193,
+      "efficiency_points": 33.57033894720008
+    },
+    {
+      "event_id": "CBB:401921029",
+      "date": "2026-11-23",
+      "observed": 163,
+      "forecast_mean": 160.28035201149427,
+      "bias": -2.719647988505727,
+      "periods": 3,
+      "ot_points": 17,
+      "delta_crps_-1": 0.1795977011494254,
+      "delta_crps_-6": 1.8092672413793103
+    },
+    {
+      "event_id": "CBB:401921157",
+      "date": "2026-11-23",
+      "observed": 122,
+      "forecast_mean": 147.574110850334,
+      "bias": 25.574110850333994,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.8794006138292111,
+      "delta_crps_-6": -5.0153457302762225
+    },
+    {
+      "event_id": "CBB:401919032",
+      "date": "2026-11-23",
+      "observed": 164,
+      "forecast_mean": 141.71994342291373,
+      "bias": -22.28005657708627,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.8288543140028288,
+      "delta_crps_-6": 5.178925035360679,
+      "actual_possessions": 69.1,
+      "reference_possessions": 70.96124999999999,
+      "reference_history_ids": [
+        [
+          401919028,
+          401919029,
+          401917951,
+          401911232,
+          401919031
+        ],
+        [
+          401925096,
+          401925097,
+          401909696,
+          401921097,
+          401925099
+        ]
+      ],
+      "native_minus_reference": -4.106312630723551,
+      "pace_points": 4.121165259057087,
+      "efficiency_points": -22.294909205419813
+    },
+    {
+      "event_id": "CBB:401909788",
+      "date": "2026-11-23",
+      "observed": 151,
+      "forecast_mean": 150.3303009097271,
+      "bias": -0.6696990902728999,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.08327501749475154,
+      "delta_crps_-6": 1.2298810356892933
+    },
+    {
+      "event_id": "CBB:401913102",
+      "date": "2026-11-23",
+      "observed": 130,
+      "forecast_mean": 147.74626600284498,
+      "bias": 17.746266002844976,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.7130156472261735,
+      "delta_crps_-6": -3.811166429587484,
+      "actual_possessions": 74.8625,
+      "reference_possessions": 71.89,
+      "reference_history_ids": [
+        [
+          401913099,
+          401913100,
+          401913101,
+          401906782,
+          401912710
+        ],
+        [
+          401920679,
+          401920062,
+          401924857,
+          401909729,
+          401924736
+        ]
+      ],
+      "native_minus_reference": -3.168642168605629,
+      "pace_points": -5.700905022015811,
+      "efficiency_points": 26.615813193466415
+    },
+    {
+      "event_id": "CBB:401913530",
+      "date": "2026-11-23",
+      "observed": 216,
+      "forecast_mean": 163.22587948450015,
+      "bias": -52.774120515499845,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.9937304075235107,
+      "delta_crps_-6": 5.965865552072449,
+      "actual_possessions": 81.525,
+      "reference_possessions": 77.59375,
+      "reference_history_ids": [
+        [
+          401913526,
+          401913527,
+          401913528,
+          401909566,
+          401913529
+        ],
+        [
+          401925707,
+          401925708,
+          401921038,
+          401920974,
+          401925709
+        ]
+      ],
+      "native_minus_reference": -9.762753317090244,
+      "pace_points": -9.590104596629748,
+      "efficiency_points": -33.42126260177984
+    },
+    {
+      "event_id": "CBB:401921208",
+      "date": "2026-11-23",
+      "observed": 149,
+      "forecast_mean": 148.8936590623316,
+      "bias": -0.10634093766839214,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.05658343811747803,
+      "delta_crps_-6": 1.0716723549488056
+    },
+    {
+      "event_id": "CBB:401909536",
+      "date": "2026-11-23",
+      "observed": 138,
+      "forecast_mean": 150.86292779071854,
+      "bias": 12.862927790718544,
+      "periods": 3,
+      "ot_points": 10,
+      "delta_crps_-1": -0.5620856477333814,
+      "delta_crps_-6": -2.692707400107507
+    },
+    {
+      "event_id": "CBB:401921663",
+      "date": "2026-11-23",
+      "observed": 139,
+      "forecast_mean": 138.88755164361416,
+      "bias": -0.1124483563858405,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.053350098796479256,
+      "delta_crps_-6": 1.0612538171366985,
+      "actual_possessions": 65.15,
+      "reference_possessions": 71.44375,
+      "reference_history_ids": [
+        [
+          401917517,
+          401917521,
+          401917528,
+          401917533,
+          401917542
+        ],
+        [
+          401911229,
+          401911230,
+          401911231,
+          401911232,
+          401911233
+        ]
+      ],
+      "native_minus_reference": -7.971226329061892,
+      "pace_points": 13.182649804102901,
+      "efficiency_points": -5.323871831426848
+    },
+    {
+      "event_id": "CBB:401926183",
+      "date": "2026-11-23",
+      "observed": 151,
+      "forecast_mean": 153.18799567411685,
+      "bias": 2.1879956741168485,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.058038932948810386,
+      "delta_crps_-6": 0.37454938716654657
+    },
+    {
+      "event_id": "CBB:401918057",
+      "date": "2026-11-23",
+      "observed": 150,
+      "forecast_mean": 146.475870602793,
+      "bias": -3.524129397206991,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.2214954923104119,
+      "delta_crps_-6": 2.035707972423546
+    },
+    {
+      "event_id": "CBB:401920721",
+      "date": "2026-11-23",
+      "observed": 143,
+      "forecast_mean": 155.5412992621919,
+      "bias": 12.541299262191899,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.5439985603743028,
+      "delta_crps_-6": -2.5949253194169515
+    },
+    {
+      "event_id": "CBB:401921664",
+      "date": "2026-11-23",
+      "observed": 167,
+      "forecast_mean": 151.9229936880072,
+      "bias": -15.07700631199279,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.674661857529306,
+      "delta_crps_-6": 4.392786293958522
+    },
+    {
+      "event_id": "CBB:401920696",
+      "date": "2026-12-03",
+      "observed": 151,
+      "forecast_mean": 138.9743267504488,
+      "bias": -12.025673249551204,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.5859964093357273,
+      "delta_crps_-6": 3.9587073608617596,
+      "actual_possessions": 59.5625,
+      "reference_possessions": 64.625,
+      "reference_history_ids": [
+        [
+          401911310,
+          401920695,
+          401924810,
+          401920775,
+          401924823
+        ],
+        [
+          401920065,
+          401924736,
+          401924737,
+          401924738,
+          401920849
+        ]
+      ],
+      "native_minus_reference": -7.88112874868321,
+      "pace_points": 12.169179267113574,
+      "efficiency_points": -16.313723767981582
+    },
+    {
+      "event_id": "CBB:401911281",
+      "date": "2026-12-03",
+      "observed": 119,
+      "forecast_mean": 146.5932386261464,
+      "bias": 27.593238626146388,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.9079302283761912,
+      "delta_crps_-6": -5.213450818198166,
+      "actual_possessions": 64.975,
+      "reference_possessions": 67.31861111111111,
+      "reference_history_ids": [
+        [
+          401919783,
+          401919784,
+          401919786,
+          401919787,
+          401919788
+        ],
+        [
+          401911276,
+          401911277,
+          401911278,
+          401911279,
+          401911280
+        ]
+      ],
+      "native_minus_reference": 1.0502024531118366,
+      "pace_points": 4.679578064771733,
+      "efficiency_points": 21.863458108262826
+    },
+    {
+      "event_id": "CBB:401920203",
+      "date": "2026-12-03",
+      "observed": 148,
+      "forecast_mean": 142.96025910364145,
+      "bias": -5.039740896358552,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.29306722689075637,
+      "delta_crps_-6": 2.444327731092437,
+      "actual_possessions": 66.2125,
+      "reference_possessions": 67.46708333333333,
+      "reference_history_ids": [
+        [
+          401920202,
+          401917536,
+          401909536,
+          401921712,
+          401921713
+        ],
+        [
+          401925631,
+          401918993,
+          401925632,
+          401909517,
+          401921777
+        ]
+      ],
+      "native_minus_reference": 4.445439175292336,
+      "pace_points": 2.690014906436128,
+      "efficiency_points": -12.175194978086997
+    },
+    {
+      "event_id": "CBB:401921143",
+      "date": "2026-12-03",
+      "observed": 148,
+      "forecast_mean": 147.30095169689352,
+      "bias": -0.6990483031064798,
+      "periods": 3,
+      "ot_points": 22,
+      "delta_crps_-1": 0.080984018674807,
+      "delta_crps_-6": 1.2210450709283538
+    },
+    {
+      "event_id": "CBB:401922225",
+      "date": "2026-12-03",
+      "observed": 145,
+      "forecast_mean": 158.89255453398226,
+      "bias": 13.892554533982263,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.5950964485307375,
+      "delta_crps_-6": -2.9597980890571476,
+      "actual_possessions": 73.975,
+      "reference_possessions": 71.50500000000001,
+      "reference_history_ids": [
+        [
+          401921720,
+          401922220,
+          401922222,
+          401917919,
+          401922224
+        ],
+        [
+          401927363,
+          401926064,
+          401925942,
+          401929406,
+          401925881
+        ]
+      ],
+      "native_minus_reference": 7.03732969724075,
+      "pace_points": -5.043520726485105,
+      "efficiency_points": 11.898745563226637
+    },
+    {
+      "event_id": "CBB:401919206",
+      "date": "2026-12-03",
+      "observed": 145,
+      "forecast_mean": 145.93056057866187,
+      "bias": 0.9305605786618685,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.0036166365280289256,
+      "delta_crps_-6": 0.7649186256781193,
+      "actual_possessions": 62.0625,
+      "reference_possessions": 65.23291666666667,
+      "reference_history_ids": [
+        [
+          401927386,
+          401922251,
+          401909698,
+          401921008,
+          401928808
+        ],
+        [
+          401920915,
+          401909526,
+          401911022,
+          401920916,
+          401920917
+        ]
+      ],
+      "native_minus_reference": 0.05285517267151363,
+      "pace_points": 7.248545200243608,
+      "efficiency_points": -6.370839794253252
+    },
+    {
+      "event_id": "CBB:401911526",
+      "date": "2026-12-03",
+      "observed": 193,
+      "forecast_mean": 146.8928571428571,
+      "bias": -46.10714285714289,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.9848484848484849,
+      "delta_crps_-6": 5.933261183261182,
+      "actual_possessions": 73.61250000000001,
+      "reference_possessions": 66.72055555555556,
+      "reference_history_ids": [
+        [
+          401920136,
+          401929176,
+          401925829,
+          401927367,
+          401925831
+        ],
+        [
+          401911521,
+          401911522,
+          401911523,
+          401911524,
+          401911525
+        ]
+      ],
+      "native_minus_reference": 4.140985748225148,
+      "pace_points": -16.40760364127482,
+      "efficiency_points": -33.840524964093206
+    },
+    {
+      "event_id": "CBB:401913417",
+      "date": "2026-12-03",
+      "observed": 150,
+      "forecast_mean": 147.26509045316138,
+      "bias": -2.7349095468386224,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.1843095110155831,
+      "delta_crps_-6": 1.8230342109976716,
+      "actual_possessions": 68.0375,
+      "reference_possessions": 69.82875,
+      "reference_history_ids": [
+        [
+          401925889,
+          401921742,
+          401920819,
+          401920547,
+          401917549
+        ],
+        [
+          401922261,
+          401920123,
+          401911456,
+          401920137,
+          401922264
+        ]
+      ],
+      "native_minus_reference": -0.9116518398367361,
+      "pace_points": 3.875072452493671,
+      "efficiency_points": -5.698330159495556
+    },
+    {
+      "event_id": "CBB:401913419",
+      "date": "2026-12-03",
+      "observed": 142,
+      "forecast_mean": 143.5557959257256,
+      "bias": 1.5557959257255902,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.02433747971876693,
+      "delta_crps_-6": 0.587705065801334,
+      "actual_possessions": 61.8375,
+      "reference_possessions": 66.28875000000001,
+      "reference_history_ids": [
+        [
+          401924895,
+          401909740,
+          401921803,
+          401920125,
+          401920139
+        ],
+        [
+          401922029,
+          401921062,
+          401922031,
+          401909798,
+          401921735
+        ]
+      ],
+      "native_minus_reference": -2.4867830382584657,
+      "pace_points": 10.014130428957799,
+      "efficiency_points": -5.971551464973732
+    },
+    {
+      "event_id": "CBB:401919207",
+      "date": "2026-12-03",
+      "observed": 153,
+      "forecast_mean": 150.76119402985077,
+      "bias": -2.2388059701492296,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.1645387520230174,
+      "delta_crps_-6": 1.7068872504945152,
+      "actual_possessions": 64.875,
+      "reference_possessions": 66.99736111111112,
+      "reference_history_ids": [
+        [
+          401926868,
+          401919049,
+          401920846,
+          401906774,
+          401926869
+        ],
+        [
+          401928828,
+          401926117,
+          401928830,
+          401927398,
+          401928831
+        ]
+      ],
+      "native_minus_reference": 5.525705462194793,
+      "pace_points": 4.803073771930645,
+      "efficiency_points": -12.567585204274687
+    },
+    {
+      "event_id": "CBB:401920955",
+      "date": "2026-12-03",
+      "observed": 153,
+      "forecast_mean": 148.22566051393412,
+      "bias": -4.774339486065884,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.2826637712631198,
+      "delta_crps_-6": 2.3637350705754616,
+      "actual_possessions": 67.9625,
+      "reference_possessions": 69.9675,
+      "reference_history_ids": [
+        [
+          401920953,
+          401916124,
+          401920570,
+          401921207,
+          401920954
+        ],
+        [
+          401929004,
+          401909567,
+          401928796,
+          401922264,
+          401927383
+        ]
+      ],
+      "native_minus_reference": -2.8774886903225934,
+      "pace_points": 4.421887742447012,
+      "efficiency_points": -6.31873853819031
+    },
+    {
+      "event_id": "CBB:401928391",
+      "date": "2026-12-03",
+      "observed": 152,
+      "forecast_mean": 145.71834992887628,
+      "bias": -6.281650071123721,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.3499288762446656,
+      "delta_crps_-6": 2.7599573257467998,
+      "actual_possessions": 73.5,
+      "reference_possessions": 71.23069444444444,
+      "reference_history_ids": [
+        [
+          401921180,
+          401922239,
+          401925774,
+          401925782,
+          401926815
+        ],
+        [
+          401906865,
+          401921804,
+          401928388,
+          401925050,
+          401928390
+        ]
+      ],
+      "native_minus_reference": 0.9355777959425211,
+      "pace_points": -4.652776309301447,
+      "efficiency_points": -2.5644515577648117
+    },
+    {
+      "event_id": "CBB:401928626",
+      "date": "2026-12-03",
+      "observed": 158,
+      "forecast_mean": 158.6042780748663,
+      "bias": 0.6042780748663006,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.014616755793226383,
+      "delta_crps_-6": 0.8499108734402854
+    },
+    {
+      "event_id": "CBB:401913418",
+      "date": "2026-12-03",
+      "observed": 156,
+      "forecast_mean": 152.74837545126354,
+      "bias": -3.2516245487364586,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.20685920577617328,
+      "delta_crps_-6": 1.9501805054151629,
+      "actual_possessions": 66.0625,
+      "reference_possessions": 70.72,
+      "reference_history_ids": [
+        [
+          401909728,
+          401906867,
+          401929445,
+          401928358,
+          401924268
+        ],
+        [
+          401922021,
+          401911335,
+          401917528,
+          401922022,
+          401922023
+        ]
+      ],
+      "native_minus_reference": -4.283851251586384,
+      "pace_points": 10.670049575450916,
+      "efficiency_points": -9.637822872600998
+    },
+    {
+      "event_id": "CBB:401913420",
+      "date": "2026-12-03",
+      "observed": 159,
+      "forecast_mean": 158.24613448399856,
+      "bias": -0.75386551600144,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.0848615605897159,
+      "delta_crps_-6": 1.2315713772024455,
+      "actual_possessions": 78.5875,
+      "reference_possessions": 71.17,
+      "reference_history_ids": [
+        [
+          401925940,
+          401918055,
+          401925941,
+          401925942,
+          401917550
+        ],
+        [
+          401921699,
+          401925949,
+          401925950,
+          401920299,
+          401920160
+        ]
+      ],
+      "native_minus_reference": -2.483460170739818,
+      "pace_points": -15.879429315477555,
+      "efficiency_points": 17.609023970215933
+    },
+    {
+      "event_id": "CBB:401917378",
+      "date": "2026-12-03",
+      "observed": 139,
+      "forecast_mean": 147.93046120843763,
+      "bias": 8.930461208437634,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.3821952091526636,
+      "delta_crps_-6": -1.5884876653557383,
+      "actual_possessions": 65.2375,
+      "reference_possessions": 69.17125,
+      "reference_history_ids": [
+        [
+          401920135,
+          401920136,
+          401920137,
+          401920138,
+          401920139
+        ],
+        [
+          401928352,
+          401911454,
+          401928354,
+          401926184,
+          401926756
+        ]
+      ],
+      "native_minus_reference": -0.17219261600948244,
+      "pace_points": 8.40205272907177,
+      "efficiency_points": 0.7006010953753395
+    },
+    {
+      "event_id": "CBB:401913416",
+      "date": "2026-12-03",
+      "observed": 157,
+      "forecast_mean": 149.4412026329835,
+      "bias": -7.558797367016496,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.4090019569471625,
+      "delta_crps_-6": 3.072762853584771,
+      "actual_possessions": 74.175,
+      "reference_possessions": 72.77,
+      "reference_history_ids": [
+        [
+          401921063,
+          401917532,
+          401920159,
+          401925917,
+          401920954
+        ],
+        [
+          401920718,
+          401920720,
+          401920721,
+          401917545,
+          401920722
+        ]
+      ],
+      "native_minus_reference": -4.403521299397823,
+      "pace_points": -2.9720941597318187,
+      "efficiency_points": -0.18318190788684371
+    },
+    {
+      "event_id": "CBB:401917374",
+      "date": "2026-12-03",
+      "observed": 178,
+      "forecast_mean": 155.78866986325698,
+      "bias": -22.211330136743015,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.8263185935002662,
+      "delta_crps_-6": 5.1664002841413605
+    },
+    {
+      "event_id": "CBB:401917375",
+      "date": "2026-12-03",
+      "observed": 148,
+      "forecast_mean": 150.30474649406685,
+      "bias": 2.3047464940668476,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.06364617044228697,
+      "delta_crps_-6": 0.35562747213232654,
+      "actual_possessions": 68.5625,
+      "reference_possessions": 68.8275,
+      "reference_history_ids": [
+        [
+          401917523,
+          401924265,
+          401924266,
+          401924267,
+          401924268
+        ],
+        [
+          401911455,
+          401916125,
+          401921206,
+          401921208,
+          401920436
+        ]
+      ],
+      "native_minus_reference": -0.40594234201199697,
+      "pace_points": 0.5761499490611014,
+      "efficiency_points": 2.1345388870177455
+    },
+    {
+      "event_id": "CBB:401917376",
+      "date": "2026-12-03",
+      "observed": 165,
+      "forecast_mean": 143.1313920454546,
+      "bias": -21.86860795454541,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.820667613636364,
+      "delta_crps_-6": 5.142045454545456,
+      "actual_possessions": 80.65,
+      "reference_possessions": 71.10444444444445,
+      "reference_history_ids": [
+        [
+          401911470,
+          401921729,
+          401917538,
+          401917540,
+          401917548
+        ],
+        [
+          401926227,
+          401911471,
+          401926777,
+          401917535,
+          401925917
+        ]
+      ],
+      "native_minus_reference": 0.258461115645531,
+      "pace_points": -19.354645830710673,
+      "efficiency_points": -2.772423239480268
+    },
+    {
+      "event_id": "CBB:401917379",
+      "date": "2026-12-03",
+      "observed": 188,
+      "forecast_mean": 164.22371967654985,
+      "bias": -23.776280323450152,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.8497753818508532,
+      "delta_crps_-6": 5.299910152740341,
+      "actual_possessions": 87.0625,
+      "reference_possessions": 74.22708333333334,
+      "reference_history_ids": [
+        [
+          401919028,
+          401909797,
+          401920297,
+          401920298,
+          401920299
+        ],
+        [
+          401909739,
+          401911346,
+          401920123,
+          401920124,
+          401920125
+        ]
+      ],
+      "native_minus_reference": 1.7869509309664693,
+      "pace_points": -27.90255472123507,
+      "efficiency_points": 2.339323466818457
+    },
+    {
+      "event_id": "CBB:401917377",
+      "date": "2026-12-03",
+      "observed": 160,
+      "forecast_mean": 145.29070392262224,
+      "bias": -14.709296077377758,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.6675622425219417,
+      "delta_crps_-6": 4.351782195951998,
+      "actual_possessions": 69.1875,
+      "reference_possessions": 68.75583333333333,
+      "reference_history_ids": [
+        [
+          401920372,
+          401920373,
+          401917542,
+          401921664,
+          401917551
+        ],
+        [
+          401919734,
+          401920345,
+          401917533,
+          401917539,
+          401917541
+        ]
+      ],
+      "native_minus_reference": -11.712672482063113,
+      "pace_points": -0.9919803995109381,
+      "efficiency_points": -2.004643195803685
+    },
+    {
+      "event_id": "CBB:401911314",
+      "date": "2026-12-04",
+      "observed": 131,
+      "forecast_mean": 138.67939207526686,
+      "bias": 7.679392075266861,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.32838791387732946,
+      "delta_crps_-6": -1.2238103853808575,
+      "actual_possessions": 65.4375,
+      "reference_possessions": 67.36597222222221,
+      "reference_history_ids": [
+        [
+          401909533,
+          401923270,
+          401911020,
+          401923271,
+          401921192
+        ],
+        [
+          401911308,
+          401911309,
+          401911310,
+          401911312,
+          401911313
+        ]
+      ],
+      "native_minus_reference": -2.682211257872325,
+      "pace_points": 3.95367930719663,
+      "efficiency_points": 6.40792402594257
+    },
+    {
+      "event_id": "CBB:401924706",
+      "date": "2026-12-04",
+      "observed": 143,
+      "forecast_mean": 134.45893113342893,
+      "bias": -8.541068866571067,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.4540889526542324,
+      "delta_crps_-6": 3.291965566714492,
+      "actual_possessions": 64.6,
+      "reference_possessions": 66.76069444444444,
+      "reference_history_ids": [
+        [
+          401912228,
+          401917175,
+          401923312,
+          401929035,
+          401927343
+        ],
+        [
+          401920735,
+          401923402,
+          401924705,
+          401922224,
+          401920683
+        ]
+      ],
+      "native_minus_reference": 4.834722654548472,
+      "pace_points": 4.489109466016424,
+      "efficiency_points": -17.864900987135954
+    },
+    {
+      "event_id": "CBB:401920925",
+      "date": "2026-12-04",
+      "observed": 135,
+      "forecast_mean": 141.91305130513055,
+      "bias": 6.913051305130551,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.2885688568856885,
+      "delta_crps_-6": -0.9904590459045906,
+      "actual_possessions": 68.3875,
+      "reference_possessions": 68.93249999999999,
+      "reference_history_ids": [
+        [
+          401909774,
+          401924844,
+          401924845,
+          401919787,
+          401923306
+        ],
+        [
+          401920379,
+          401920921,
+          401920922,
+          401920923,
+          401920924
+        ]
+      ],
+      "native_minus_reference": -4.270098675143828,
+      "pace_points": 1.1158100855531448,
+      "efficiency_points": 10.06733989472124
+    },
+    {
+      "event_id": "CBB:401909569",
+      "date": "2026-12-04",
+      "observed": 124,
+      "forecast_mean": 138.31069994763482,
+      "bias": 14.310699947634816,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.6079595042764881,
+      "delta_crps_-6": -3.0476522953395015,
+      "actual_possessions": 70.67500000000001,
+      "reference_possessions": 67.5225,
+      "reference_history_ids": [
+        [
+          401909565,
+          401909566,
+          401909567,
+          401909568,
+          401906775
+        ],
+        [
+          401909555,
+          401920357,
+          401920358,
+          401911202,
+          401920359
+        ]
+      ],
+      "native_minus_reference": -2.28783574928363,
+      "pace_points": -6.047688644546577,
+      "efficiency_points": 22.64622434146502
+    },
+    {
+      "event_id": "CBB:401909801",
+      "date": "2026-12-04",
+      "observed": 129,
+      "forecast_mean": 145.6211267605634,
+      "bias": 16.621126760563413,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.6799295774647887,
+      "delta_crps_-6": -3.582394366197183,
+      "actual_possessions": 66.975,
+      "reference_possessions": 71.86083333333333,
+      "reference_history_ids": [
+        [
+          401906760,
+          401920888,
+          401921691,
+          401920889,
+          401920890
+        ],
+        [
+          401909798,
+          401909799,
+          401909800,
+          401920539,
+          401920541
+        ]
+      ],
+      "native_minus_reference": -8.072504934311468,
+      "pace_points": 9.930113165881068,
+      "efficiency_points": 14.76351852899381
+    },
+    {
+      "event_id": "CBB:401913532",
+      "date": "2026-12-04",
+      "observed": 158,
+      "forecast_mean": 155.86867426942266,
+      "bias": -2.1313257305773448,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.15894511760513186,
+      "delta_crps_-6": 1.6582323592302213,
+      "actual_possessions": 70.975,
+      "reference_possessions": 71.86625,
+      "reference_history_ids": [
+        [
+          401913528,
+          401909566,
+          401913529,
+          401913530,
+          401913531
+        ],
+        [
+          401920686,
+          401916316,
+          401909742,
+          401909568,
+          401920687
+        ]
+      ],
+      "native_minus_reference": -11.292561481979305,
+      "pace_points": 2.028547686089618,
+      "efficiency_points": 7.132688065312353
+    },
+    {
+      "event_id": "CBB:401919763",
+      "date": "2026-12-04",
+      "observed": 152,
+      "forecast_mean": 140.69298720028846,
+      "bias": -11.307012799711543,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.563007030827474,
+      "delta_crps_-6": 3.836307914187849,
+      "actual_possessions": 69.3625,
+      "reference_possessions": 66.29583333333333,
+      "reference_history_ids": [
+        [
+          401919759,
+          401906804,
+          401919760,
+          401919761,
+          401911280
+        ],
+        [
+          401911277,
+          401909719,
+          401924845,
+          401923305,
+          401919788
+        ]
+      ],
+      "native_minus_reference": 1.5471084181835408,
+      "pace_points": -6.578381712683058,
+      "efficiency_points": -6.27573950521203
+    },
+    {
+      "event_id": "CBB:401920281",
+      "date": "2026-12-04",
+      "observed": 129,
+      "forecast_mean": 138.51601359813918,
+      "bias": 9.516013598139182,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.4106280193236713,
+      "delta_crps_-6": -1.7631061012703522,
+      "actual_possessions": 61.025,
+      "reference_possessions": 65.2775,
+      "reference_history_ids": [
+        [
+          401911017,
+          401919827,
+          401923322,
+          401929023,
+          401920280
+        ],
+        [
+          401921722,
+          401921222,
+          401921266,
+          401912232,
+          401920687
+        ]
+      ],
+      "native_minus_reference": 1.246037424988998,
+      "pace_points": 8.965877250996531,
+      "efficiency_points": -0.6959010778463428
+    },
+    {
+      "event_id": "CBB:401920416",
+      "date": "2026-12-04",
+      "observed": 125,
+      "forecast_mean": 140.16760070052536,
+      "bias": 15.167600700525355,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.6406304728546413,
+      "delta_crps_-6": -3.26094570928196,
+      "actual_possessions": 68.75,
+      "reference_possessions": 66.995,
+      "reference_history_ids": [
+        [
+          401911251,
+          401920413,
+          401920414,
+          401920415,
+          401920078
+        ],
+        [
+          401921719,
+          401920686,
+          401920194,
+          401916299,
+          401909528
+        ]
+      ],
+      "native_minus_reference": 3.0896934357147074,
+      "pace_points": -3.3908999313023065,
+      "efficiency_points": 15.468807196112952
+    },
+    {
+      "event_id": "CBB:401921193",
+      "date": "2026-12-04",
+      "observed": 168,
+      "forecast_mean": 139.82129963898916,
+      "bias": -28.17870036101084,
+      "periods": 4,
+      "ot_points": 36,
+      "delta_crps_-1": 0.9075812274368231,
+      "delta_crps_-6": 5.5664259927797834
+    },
+    {
+      "event_id": "CBB:401924765",
+      "date": "2026-12-04",
+      "observed": 151,
+      "forecast_mean": 142.9861333333333,
+      "bias": -8.0138666666667,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.4318222222222221,
+      "delta_crps_-6": 3.173333333333333,
+      "actual_possessions": 75.425,
+      "reference_possessions": 68.2125,
+      "reference_history_ids": [
+        [
+          401920895,
+          401920867,
+          401919809,
+          401921224,
+          401924764
+        ],
+        [
+          401911198,
+          401921723,
+          401920868,
+          401924779,
+          401924780
+        ]
+      ],
+      "native_minus_reference": 2.748939472006697,
+      "pace_points": -14.633714452278257,
+      "efficiency_points": 3.8709083136048514
+    },
+    {
+      "event_id": "CBB:401924797",
+      "date": "2026-12-04",
+      "observed": 117,
+      "forecast_mean": 145.67676586590176,
+      "bias": 28.676765865901757,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.9204015776263894,
+      "delta_crps_-6": -5.312298314808177,
+      "actual_possessions": 65.8125,
+      "reference_possessions": 65.64666666666666,
+      "reference_history_ids": [
+        [
+          401921687,
+          401924796,
+          401912230,
+          401923271,
+          401920077
+        ],
+        [
+          401921685,
+          401924876,
+          401909535,
+          401924877,
+          401920869
+        ]
+      ],
+      "native_minus_reference": 2.496380196237368,
+      "pace_points": -0.3282549799438711,
+      "efficiency_points": 26.50864064960826
+    },
+    {
+      "event_id": "CBB:401924812",
+      "date": "2026-12-04",
+      "observed": 153,
+      "forecast_mean": 144.11330935251797,
+      "bias": -8.886690647482027,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": 0.4672661870503596,
+      "delta_crps_-6": 3.358992805755394,
+      "actual_possessions": 75.35,
+      "reference_possessions": 66.8875,
+      "reference_history_ids": [
+        [
+          401911308,
+          401920682,
+          401924884,
+          401920695,
+          401920890
+        ],
+        [
+          401906772,
+          401923401,
+          401924810,
+          401924811,
+          401920776
+        ]
+      ],
+      "native_minus_reference": -6.9860221939524365,
+      "pace_points": -18.150079028672838,
+      "efficiency_points": 16.249410575143255
+    },
+    {
+      "event_id": "CBB:401921099",
+      "date": "2026-12-04",
+      "observed": 150,
+      "forecast_mean": 158.27934272300467,
+      "bias": 8.279342723004675,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.3643914770675335,
+      "delta_crps_-6": -1.442036836403033,
+      "actual_possessions": 66.0875,
+      "reference_possessions": 73.72784090909092,
+      "reference_history_ids": [
+        [
+          401921097,
+          401925013,
+          401928859,
+          401928845,
+          401921098
+        ],
+        [
+          401928794,
+          401913528,
+          401924922,
+          401928795,
+          401928796
+        ]
+      ],
+      "native_minus_reference": -2.1715223431041863,
+      "pace_points": 16.984390016464655,
+      "efficiency_points": -6.533524950355816
+    },
+    {
+      "event_id": "CBB:401925832",
+      "date": "2026-12-04",
+      "observed": 125,
+      "forecast_mean": 135.2179418583913,
+      "bias": 10.217941858391299,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.4364187622614589,
+      "delta_crps_-6": -1.9764579989299094,
+      "actual_possessions": 64.675,
+      "reference_possessions": 64.5425,
+      "reference_history_ids": [
+        [
+          401925827,
+          401925828,
+          401925829,
+          401929172,
+          401925830
+        ],
+        [
+          401925631,
+          401920074,
+          401927357,
+          401917537,
+          401919736
+        ]
+      ],
+      "native_minus_reference": 3.8909908613242123,
+      "pace_points": -0.26284532927521226,
+      "efficiency_points": 6.589796326342298
+    },
+    {
+      "event_id": "CBB:401925899",
+      "date": "2026-12-04",
+      "observed": 129,
+      "forecast_mean": 143.38165467625902,
+      "bias": 14.381654676259018,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.6111510791366908,
+      "delta_crps_-6": -3.0665467625899283,
+      "actual_possessions": 74.875,
+      "reference_possessions": 69.26875,
+      "reference_history_ids": [
+        [
+          401920308,
+          401925897,
+          401918960,
+          401925898,
+          401917553
+        ],
+        [
+          401921005,
+          401929419,
+          401929420,
+          401929421,
+          401926789
+        ]
+      ],
+      "native_minus_reference": 1.334341091544502,
+      "pace_points": -10.577707008824744,
+      "efficiency_points": 23.625020593539265
+    },
+    {
+      "event_id": "CBB:401917557",
+      "date": "2026-12-04",
+      "observed": 117,
+      "forecast_mean": 146.2842256557672,
+      "bias": 29.284225655767187,
+      "periods": 2,
+      "ot_points": 0,
+      "delta_crps_-1": -0.9263384836507367,
+      "delta_crps_-6": -5.35716852317643,
+      "actual_possessions": 65.8125,
+      "reference_possessions": 68.95680555555556,
+      "reference_history_ids": [
+        [
+          401917531,
+          401917539,
+          401917540,
+          401917545,
+          401917551
+        ],
+        [
+          401929002,
+          401929003,
+          401929004,
+          401929005,
+          401917555
+        ]
+      ],
+      "native_minus_reference": 2.121176829679598,
+      "pace_points": 6.081725352863343,
+      "efficiency_points": 21.08132347322425
+    }
+  ]
+}

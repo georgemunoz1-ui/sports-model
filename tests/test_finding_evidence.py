@@ -86,3 +86,27 @@ def test_verified_delivery_binds_merge_configuration_run_and_receipt(tmp_path):
     packet["delivery"]["merge_commit"] = "b" * 40
     with pytest.raises(ValueError, match="MERGE_RECEIPT_BINDING"):
         validate_packet(packet, root=tmp_path)
+
+
+def test_historical_finding_keeps_current_receipt_log_and_packet_binding(tmp_path):
+    import shutil
+    from research.verify_archived_findings import verify
+
+    live, archive = tmp_path / "live", tmp_path / "archive"
+    live.mkdir()
+    packet = fixture(live)
+    receipt = packet["acceptance_test"]["execution_receipt"]
+    packet["evidence"] = [receipt]
+    (live / "packet.json").write_text(json.dumps([packet]))
+    shutil.copytree(live, archive)
+    (live / "source.py").write_text("# a later implementation")
+    assert verify("packet.json", live, archive)[0]["packet_valid"]
+    (live / "run.txt").write_text("changed current log")
+    with pytest.raises(ValueError, match="HASH_MISMATCH:run.txt"):
+        verify("packet.json", live, archive)
+    (archive / "source.py").write_text("changed historical source")
+    with pytest.raises(ValueError, match="HASH_MISMATCH:source.py"):
+        verify("packet.json", live, archive)
+    (live / "packet.json").write_text("[]")
+    with pytest.raises(ValueError, match="HISTORICAL_PACKET_CHANGED"):
+        verify("packet.json", live, archive)

@@ -437,6 +437,8 @@ def paired_postgame(rows_a, rows_b, label_a="CHAMPION", label_b="CHALLENGER"):
     per = []
     for g in common:
         a, b = by_a[g], by_b[g]
+        if "@" in str(g) and (not a.get("slate_date") or not b.get("slate_date")):
+            raise ValueError("DATE_REQUIRED_FOR_MATCHUP_ID:" + str(g))
         if a.get("slate_date") and b.get("slate_date") and a["slate_date"] != b["slate_date"]:
             raise ValueError("EVALUATION_DATE_CONFLICT:" + str(g))
         if int(a["home_win"]) != int(b["home_win"]):

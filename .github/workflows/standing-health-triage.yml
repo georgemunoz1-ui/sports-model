@@ -6,15 +6,47 @@ on:
     branches: [main]
     paths:
       - 'scripts/standing_health_triage.py'
+      - 'scripts/restore_mlb_pitch_archive.sh'
+      - 'scripts/verify_mlb_archive_window.py'
+      - 'scripts/audit_mlb_provisional_scores.py'
+      - 'docs/releases/2026-12-05-archive/**'
       - 'harness/recovery_jobs.py'
       - 'harness/ingest_lancebroz.py'
       - 'tests/test_standing_health_triage.py'
+      - 'tests/test_mlb_archive_successor.py'
+      - 'tests/test_historical_release_record.py'
+      - 'harness/release_gate.py'
       - '.github/workflows/standing-health-triage.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  software:
+    name: Software regression suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-consolidated.txt
+      - name: Run the full suite and recovery mutation checks
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/software"
+          python -m pytest tests -q | tee "$RUNNER_TEMP/software/tests.txt"
+          python harness/recovery_jobs.py --mutants | tee "$RUNNER_TEMP/software/recovery-mutants.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: software-regression-evidence
+          path: ${{ runner.temp }}/software/
   verify:
+    name: Source and release health
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -33,52 +65,25 @@ jobs:
           test ! -s "$RUNNER_TEMP/health-triage/status-before.txt"
           sha256sum requirements-consolidated.txt requirements-nfl-context.txt > "$RUNNER_TEMP/health-triage/requirements.sha256"
       - run: pip install -r requirements-consolidated.txt
-      - name: Regression checks and governance evidence
-        run: |
-          set -o pipefail
-          python -m pytest tests -q | tee "$RUNNER_TEMP/health-triage/tests.txt"
-          python harness/recovery_jobs.py --mutants > "$RUNNER_TEMP/health-triage/recovery-mutants.txt"
-          python scripts/standing_health_triage.py > "$RUNNER_TEMP/health-triage/triage.json"
-          pip freeze --all > "$RUNNER_TEMP/health-triage/pip-freeze.txt"
-          python -VV > "$RUNNER_TEMP/health-triage/python.txt"
-      - name: Recover explicitly named candidate snapshot
-        uses: actions/checkout@v4
-        with:
-          repository: lancebroz/mlb-pitcher-data
-          ref: d49271818de98ee3b582dce134bb724861dda859
-          path: recovered-pitch-archive
-          sparse-checkout: data/raw/2026/daily
-          persist-credentials: false
-      - name: Verify restored bytes and parser schema
-        env:
-          SPORTSMODEL_LANCEBROZ_ROOT: ${{ github.workspace }}/recovered-pitch-archive
-          SPORTSMODEL_LANCEBROZ_COMMIT: d49271818de98ee3b582dce134bb724861dda859
-        run: |
-          python - <<'PY'
-          import os,json,pathlib,datetime
-          import pandas as pd
-          from harness import ingest_lancebroz as m
-          r=m.source_health()
-          r['retrieved_at_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat()
-          r['source_kind']='EXPLICIT_RECOVERY_CANDIDATE_NOT_ORIGINAL_HISTORICAL_RECEIPT'
-          r['required_columns']=['game_pk','game_date','top_bottom','pitcher_id','at_bat_number','events']
-          r['parser_problems']=[]
-          for obj in r['objects']:
-              try:
-                  frame=pd.read_parquet(pathlib.Path(m.SRC)/obj['path'],columns=r['required_columns'])
-                  _, rejects=m.derive_day(frame)
-                  obj['rows']=len(frame); obj['parser_rejects']=dict(rejects)
-              except Exception as e: r['parser_problems'].append({'path':obj['path'],'error':str(e)})
-          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'health-triage/archive-verification.json'
-          p.write_text(json.dumps(r,indent=2))
-          print('ARCHIVE_VERIFICATION='+json.dumps({k:v for k,v in r.items() if k!='objects'}))
-          assert r['ok'] and not r['parser_problems']
-          PY
-      - name: Record unchanged mandatory health failures
+      - name: Mount and reconcile pinned MLB source
+        id: archive
         if: always()
         env:
-          SPORTSMODEL_LANCEBROZ_ROOT: ${{ github.workspace }}/recovered-pitch-archive
-          SPORTSMODEL_LANCEBROZ_COMMIT: d49271818de98ee3b582dce134bb724861dda859
+          SPORTSMODEL_LANCEBROZ_ROOT: ${{ runner.temp }}/verified-pitch-archive
+          SPORTSMODEL_LANCEBROZ_COMMIT: ca4a5216f58cd9c28eee478f2d85c3966c98a963
+        run: |
+          bash scripts/restore_mlb_pitch_archive.sh "$SPORTSMODEL_LANCEBROZ_ROOT"
+          python scripts/verify_mlb_archive_window.py --output "$RUNNER_TEMP/health-triage/archive-verification.json"
+          python -m scripts.audit_mlb_provisional_scores > "$RUNNER_TEMP/health-triage/provisional-scores.json"
+          cmp "$RUNNER_TEMP/health-triage/provisional-scores.json" docs/releases/2026-12-05-archive/provisional-scores.json
+      - name: Verify standing governance evidence
+        if: always()
+        run: python scripts/standing_health_triage.py > "$RUNNER_TEMP/health-triage/triage.json"
+      - name: Record mandatory health results
+        if: always()
+        env:
+          SPORTSMODEL_LANCEBROZ_ROOT: ${{ runner.temp }}/verified-pitch-archive
+          SPORTSMODEL_LANCEBROZ_COMMIT: ca4a5216f58cd9c28eee478f2d85c3966c98a963
         run: |
           set +e
           python harness/healthcheck.py > "$RUNNER_TEMP/health-triage/health.log" 2>&1
@@ -95,7 +100,7 @@ jobs:
           r={'created_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'commit':os.environ['GITHUB_SHA'],'workflow_run_id':os.environ['GITHUB_RUN_ID'],'official_release_eligible':False,'action_authority':'OFF','files':{f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir() if f.is_file()}}
           (p/'manifest.json').write_text(json.dumps(r,indent=2))
           print('TRIAGE_MANIFEST='+json.dumps(r))
-          for name in ['tests.txt','health-exit-code.txt','archive-verification.json']:
+          for name in ['health-exit-code.txt','archive-verification.json']:
               f=p/name
               if f.exists(): print('TRIAGE_FILE='+json.dumps({'name':name,'content':f.read_text()}))
           h=p/'health.log'
@@ -108,7 +113,8 @@ jobs:
           path: ${{ runner.temp }}/health-triage/
           retention-days: 90
       - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.archive.outcome == 'success' }}
         with:
-          name: pinned-pitch-recovery-candidate
-          path: recovered-pitch-archive/data/raw/2026/daily/
+          name: verified-published-pitch-window
+          path: ${{ runner.temp }}/verified-pitch-archive/data/raw/2026/daily/
           retention-days: 90

@@ -1,0 +1,158 @@
+{
+  "archives": {
+    "nov23": {
+      "name": "Early-CBB-Forecast-Freeze-2026-11-23-Evidence.zip",
+      "sha256": "6d058576a581dd16da93a03bffc34f824b32bacca755f54313600c2d26b12474",
+      "used_member_hashes": {
+        "MANIFEST.json": "1f4261efe7a0bf88136e36bdc287b95e296dd790afa1c4726c8578c4388df6ad",
+        "native-parent/card.json": "9d5441670f8aab3fff965c30d52647b38204050c3c185c7a34c22126874caf8b",
+        "model-inputs/manifest.json": "d57e4f6ce927fe4947dec66f7df091f4feb41bf9478194a6255c007f41dd34f3",
+        "model-inputs/20261123.json": "9893da37bbd2889ca1d67e3583b884c1aad9cf417e565533fa2052e166dedd99"
+      }
+    },
+    "dec03": {
+      "name": "Native-CBB-Forecasts-and-Replay-2026-12-03.zip",
+      "sha256": "dfd5908ed89a7645371ce893d94bff2f92c03c4afb85d1335a675046baad20ca",
+      "used_member_hashes": {
+        "MANIFEST-SHA256.json": "eb0c0f656174d02d43f85ee0429057df4e383adeea128dc555e27e0c1731a738",
+        "route-cbb-retry/native/card.json": "82fec3570945b0a343936e8f767015ab270f2dc4bcaed0940b4fb60579d3eca3",
+        "route-cbb-retry/forecast_review.json": "5e55590a346829eae4207e3ed4ef035dafb60e5d388c842eed2c2faad5dfb732",
+        "route-cbb/inputs/manifest.json": "91f2d0e9d1c4b0f80ad7d261e6be42ea7f658be9fcceb0623ac9387ee1414742",
+        "route-cbb/inputs/mbb_schedule_2027.parquet": "b8f27b9dbcc985ff66a7c79a54364734a73434bfe4294470accc25863e0e3e62",
+        "route-cbb/reconciliation/raw/1fe7cecab3bea24732daf98026b8f0948df89feb5bac40b704bc63272db6605e.json": "1fe7cecab3bea24732daf98026b8f0948df89feb5bac40b704bc63272db6605e"
+      }
+    },
+    "dec03_results": {
+      "name": "Postgame-Evidence-2026-12-03.zip",
+      "sha256": "0b49c46dfcb17b303d3ff989a28b2fa225ec13344c34f068298fcb0cac0343fb",
+      "used_member_hashes": {
+        "SHA256SUMS.json": "647badf620116cf37d9aab36444ff17865d3635bf3382fc4ea0d81fb6c675a6c",
+        "original-reviews/cbb.json": "5e55590a346829eae4207e3ed4ef035dafb60e5d388c842eed2c2faad5dfb732",
+        "grades/cbb-finals.json": "fb37f4559c99901fe5fbdaaaa22e8c29538f356c964e65d09088aac25d7da498",
+        "CBB-independent/coverage.json": "9ab4a7cb68a63d5b0cc4564c67d08a589d5e62565849e765024b3b925f42ec62",
+        "CBB-independent/raw/e64301a7671c3520c28439c06ffaf287c0999bd335e94ec816426738b6505ffa.json": "e64301a7671c3520c28439c06ffaf287c0999bd335e94ec816426738b6505ffa"
+      }
+    },
+    "dec04": {
+      "name": "cbb-native-dec04.zip",
+      "sha256": "6ffbd6e1b203ccbb77d6bc6a0afc7cd6691b2b9a0f0622fc365efe086126d0fd",
+      "used_member_hashes": {
+        "stage_manifest.json": "2a8601a6950d253ea20f706e0e59b19f3e69673a52978b62f9a9153a24433374",
+        "native/card.json": "3e63bfe0508bcb57e1d19886dd1df312fc7ee29ded65f006753fa7b09d3e7d5c",
+        "forecast_review.json": "848b230978a6976af645809a4881df7b40f0a0925ad545274c3746fc91875205",
+        "reconciliation/raw/928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d.json": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d"
+      },
+      "github_artifact_id": 15888008179
+    },
+    "dec04_results": {
+      "name": "December-04-2026-End-of-Night-Review.zip",
+      "sha256": "5c35fa8347c7299ae14fddc8fa9c52ef5051f4fb77abe8c7f1e4ea8e7857fdd5",
+      "used_member_hashes": {
+        "SHA256SUMS.json": "894fa0b87c02a98737904aa856aaf099f9060e81da26d3d1b88ae5ad10f167d5",
+        "request_snapshot/final_scores.csv": "e4cc3b5251bcbd43aab0c1b25afe3cb6ada4d06118e07653c9dc91d8073e8ebf",
+        "request_snapshot/review_receipt.json": "ba0d093ab505c2799e893b34694e9675661ed2f82cdc986f685ee69c52cec996"
+      }
+    }
+  },
+  "counts": {
+    "nov23": {
+      "scheduled": 47,
+      "native_forecast": 35,
+      "final_matched": 27,
+      "exact_spread": 25,
+      "changed_start": 4,
+      "changed_orientation": 4,
+      "spread_missing": 2
+    },
+    "dec03": {
+      "scheduled": 29,
+      "native_forecast": 22,
+      "final_matched": 22,
+      "exact_spread": 22
+    },
+    "dec04": {
+      "scheduled": 21,
+      "native_forecast": 17,
+      "final_matched": 17,
+      "exact_spread": 17
+    }
+  },
+  "fit_cutoff": "2026-12-04T18:00:00Z",
+  "artifacts": {
+    "ats_input.json": "5faa02a98cf738c5aaaa5b54cbb85eb0c95664a6e79117f25a2d65bce216e9ba",
+    "margin_evaluation.json": "b50e1d1d18d24718e8e2a563b584c7a05ccdb7b4382c5b73091f84e6204466a7",
+    "margin_training.json": "d29bcfcdb482b526cd8348964149403fd922e47ee177499d67b694aa513adeca",
+    "total_evaluation.json": "478cba7236dfd5eb7fd366dbe681aefc08e8fb87e11953cab7e4c54e396cc7ef",
+    "total_training.json": "3ba412855c72a9ef18c322c1d808d536b7cd59e206e77a1b22be4f7c57e7f3ab"
+  },
+  "schema": "sports.research.cbb_dec04_archived_replay.v1",
+  "derived_input_sha256": "f6bb669edbd170796a6327cd813c5626ac02936bb978b1b2cb037edec51c4bf8",
+  "reproduction": "python data/research/score_recalibration_20261204/replay_cbb.py --input data/research/score_recalibration_20261204/cbb_replay_inputs.json.gz --output-dir /tmp/cbb-dec04-new-replay",
+  "native_parent": {
+    "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+    "nov23_code_sha256": "342cc016897d73d0830179684bf02b1c0f91b9f29b0806570e021f7ce397dbb6",
+    "dec03_and_dec04_code_sha256": "72efa14a7b2832d92326af8c965861d3ad2bfe926d67fae267dc9f0fdb1de3ae",
+    "residual_bank_sha256": "26b7574a220e4309076ccfb28532b88997f40aaf2c185f8f8fe5cfe147ea1da0",
+    "scoring_law_comparison": "Source diff adds prematch schedule-input reconciliation and issuance eligibility. Numerical score functions, model ID, priors, parameters and residual bank agree. Eligibility was stricter in December. All input cards declare market_input=false."
+  },
+  "method": {
+    "forecasts": "Native unregistered pregame parent probability laws. No local fallback PMFs. Date-specific card hashes, writer and cutoff clocks retained. Distribution hashes are SHA-256 of compact, key-sorted support/masses JSON.",
+    "lines": "One DraftKings home spread per eligible fixture via ESPN. Classify mass at home margin plus signed spread >0 / ==0 / <0. Raw pregame quote retrieval times retained. Provider change clocks and Novig quotes unavailable. The API field named close on Nov 23 was sampled pre-tip.",
+    "nov23": "Use exactly matched event id, home/away team IDs, tip and completed STATUS_FINAL in the Dec 3 hoopR/ESPN snapshot, captured 2026-12-03T16:11:25.516651Z. Secondary results. Exclude four changed starts, four changed orientations and two missing spread quotes.",
+    "dec03": "Mapped original native contract probabilities agree with the margin PMF recount within 1e-9. Use ESPN/NCAA-reconciled final points and the actual result observation clock.",
+    "dec04": "Use only request_snapshot/final_scores.csv FINAL_PUBLIC_DIAGNOSTIC. Result availability set to review request clock at 2026-12-05T06:11:00Z. Overtime status was not independently reconciled.",
+    "qualification": "Retrospective diagnostic with one holdout slate. No prospective grade, units, personnel effect, Novig return or default changes can be inferred."
+  },
+  "ats": {
+    "training_n": 47,
+    "holdout_n": 17,
+    "temperature_slope": 0.25,
+    "fit_input_sha256": "b22d95cc2c429bf74c56a34015a6f6cc4dc97865e082819bffeff14af4ff4e67",
+    "holdout_input_sha256": "2ce87c56329f335174864e3aa30c684f3a45e33ed5d818b40c32907291d37654",
+    "status": "HOLD",
+    "reasons": [
+      "official_finals",
+      "holdout_size",
+      "brier_below_quarter",
+      "log_loss_below_0.693",
+      "slope_in_range",
+      "overconfidence_within_10pp"
+    ],
+    "final_status_counts": {
+      "holdout": {
+        "diagnostic": 17
+      },
+      "train": {
+        "diagnostic": 25,
+        "official": 22
+      }
+    },
+    "result_metrics": {
+      "raw": {
+        "brier_decisive": 0.2843549658251164,
+        "log_loss_decisive": 0.7648288549086475,
+        "calibration_slope": -0.33412713787328086,
+        "n_push": 0
+      },
+      "challenger": {
+        "brier_decisive": 0.2532500618924306,
+        "log_loss_decisive": 0.69960742654966,
+        "calibration_slope": -1.3365085091260234,
+        "n_push": 0
+      }
+    },
+    "application_check": {
+      "probability_triples_equal": 17,
+      "probabilities_compared": 51,
+      "existed_at_forecast_cutoff": 0,
+      "existed_at_quote_decision": 0,
+      "created_at_utc": "2026-12-05T06:42:46.496187+00:00",
+      "procedure_sha256": "e91297e471ea4777a539c0f12b20c6c4e7cf044b1d1d675c64f542bb9363bc91",
+      "replay_semantics": "Writer clocks and artifact hashes are specific to each execution. Procedure hash and predictions reproduce under identical code."
+    }
+  },
+  "pmf_reports": {
+    "total": "cbb_total.json",
+    "margin": "cbb_margin.json"
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "action_authority": false,
+  "adapter_exclusions": [],
+  "config": {
+    "objective": "unconditional_win",
+    "require_quality_receipt": true,
+    "schema": "research-selector-config-v1",
+    "threshold": 0.5
+  },
+  "created_at_utc": "2026-12-01T02:10:30.619440Z",
+  "decision_counts": {
+    "BLOCKED": 1
+  },
+  "decisions": [
+    {
+      "action_authority": false,
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED",
+        "MISSING_VALIDATION_REGISTRY",
+        "NHL_EMBARGO_REST_CONSTRUCTION_SELECTION_SUSPENDED"
+      ],
+      "confidence_band": null,
+      "confidence_band_status": "NO_QUALIFIED_BAND_DEFINITION",
+      "decision_at_utc": "2026-12-01T02:10:30.619440Z",
+      "decision_class": "BLOCKED",
+      "decision_id": "4c7495b83d940d40d82af018610bc06654e99db2c211675af20fde7b711e556a",
+      "decisive_probability": 0.5660502502822444,
+      "estimated_value": null,
+      "estimated_value_basis": "net_units_per_unit_staked",
+      "execution_mode": "UNREGISTERED_RESEARCH",
+      "forecast_id": "35ede35cc7ca5eb39ba4d2b7ccbb60338b72784c1d6dd3155f647eb246e1e32e",
+      "noncomparable_component_ids": [],
+      "objective": "unconditional_win",
+      "official_release": false,
+      "price_break_even": null,
+      "price_diagnostics_id": "38063e26c15659eb8f7d918d7a2d923f406ac4fa684fae57906bc718fa0949e9",
+      "price_quote": null,
+      "price_reasons": [],
+      "price_status": "MISSING_PRICE",
+      "procedure_id": "1cff08ed1fa696ece15bb0e3624f64c068d53cef8ffedcb003c0f2abf40e45b6",
+      "prospective_registration_verified": false,
+      "publication_allowed": false,
+      "quality_receipt_id": "37787406a3375a989baf3f6a3d678ee519485fe9db8c5121a5a90c9325a30ae6",
+      "raw_probabilities": {
+        "loss": 0.4339497497177556,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.5660502502822444
+      },
+      "raw_probability": 0.5660502502822444,
+      "raw_probability_basis": "unconditional_win",
+      "replay_at_utc": null,
+      "research_mode": "SHADOW",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ],
+      "same_target_components": [],
+      "schema": "research-selection-v2",
+      "selection_decision": "NO_PICK",
+      "selection_probability": null,
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "selector_spec_id": "26ed7372c5b8ada01d5b4e482a758d5389b20ec19c3c1edde61344fca6c8878f",
+      "target": {
+        "event_id": "NHL:401892830",
+        "league": "nhl",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "home",
+        "starts_at_utc": "2026-12-01T02:30:00+00:00"
+      },
+      "target_id": "fe2bcbcf0d2b4421c1f49db5b509bccc39ee0191e7ce9aaf0c13451c19fff6ef",
+      "threshold": 0.5,
+      "validation": {
+        "eligible": false,
+        "evidence_id": null,
+        "protocol_id": null,
+        "reasons": [
+          "MISSING_VALIDATION_REGISTRY"
+        ],
+        "record_id": null,
+        "reviewer_id": null
+      },
+      "wagering_status": "OFF"
+    }
+  ],
+  "event_count": 1,
+  "evidence_scope": "SHADOW",
+  "execution_mode": "UNREGISTERED_RESEARCH",
+  "forecasts": [
+    {
+      "forecast_created_at_utc": "2026-12-01T02:10:30.016718Z",
+      "forecast_cutoff_utc": "2026-12-01T02:10:29.193806+00:00",
+      "forecast_id": "35ede35cc7ca5eb39ba4d2b7ccbb60338b72784c1d6dd3155f647eb246e1e32e",
+      "input_snapshot_sha256": "c2ba051bc0f0ff0eec3671397bb3c1abd2f9ddd69345c87513eb58a880c340e5",
+      "probabilities": {
+        "loss": 0.4339497497177556,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.5660502502822444
+      },
+      "probability_basis": "unconditional_win",
+      "procedure_id": "1cff08ed1fa696ece15bb0e3624f64c068d53cef8ffedcb003c0f2abf40e45b6",
+      "schema": "research-forecast-v1",
+      "target": {
+        "event_id": "NHL:401892830",
+        "league": "nhl",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "home",
+        "starts_at_utc": "2026-12-01T02:30:00+00:00"
+      }
+    }
+  ],
+  "objects": {
+    "00297740c698c53f519631610eeb31377817d9f842fc3e5eae86013cb0a4b1b6": {
+      "constructor_code_sha256": {
+        "models/current/baseline.py": "cc338abccfcc4c107069cc5b64b0e6e6485d77ea3ba27dd703f7a1c4055fb875"
+      },
+      "feature_configuration": {
+        "prior": 3.1077227310574522
+      },
+      "feature_contract": {
+        "away_against": "CONSUMED_SCALAR",
+        "away_cold": "CONSUMED_SCALAR",
+        "away_for": "CONSUMED_SCALAR",
+        "away_rest": "CONSUMED_SCALAR",
+        "home_against": "CONSUMED_SCALAR",
+        "home_cold": "CONSUMED_SCALAR",
+        "home_for": "CONSUMED_SCALAR",
+        "home_rest": "CONSUMED_SCALAR",
+        "neutral": "CONSUMED_SCALAR"
+      },
+      "league": "nhl",
+      "model_id": "nhl.initial_causal_score.research.v1",
+      "ordered_feature_names": [
+        "home_for",
+        "home_against",
+        "away_for",
+        "away_against",
+        "home_rest",
+        "away_rest",
+        "home_cold",
+        "away_cold",
+        "neutral"
+      ],
+      "schema": "sports.observed_feature_procedure.v1",
+      "validation_status": "NOT_ASSESSED"
+    },
+    "1cff08ed1fa696ece15bb0e3624f64c068d53cef8ffedcb003c0f2abf40e45b6": {
+      "definition": {
+        "calibration_id": "e57c7e8f93495499354b32f1cfdbbd4522f737f5246baa2ec657945be5fb69d6",
+        "feature_semantics_id": "00297740c698c53f519631610eeb31377817d9f842fc3e5eae86013cb0a4b1b6",
+        "model_id": "nhl.initial_causal_score.research.v1",
+        "model_state_id": "fa5f01a05a7c7c27f2c3f932050f4598c3cd1a5708923fac074d5e51a0ba217d",
+        "stochastic_procedure": {
+          "draw_count": 100000,
+          "engine": "BERNOULLI_WINNER_DIAGNOSTIC",
+          "numpy_version": "2.3.5",
+          "semantic_runtime_sha256": "a7f6541d1415523092e9e6364407100ceb9165de1493e833c93d21f88e65f756",
+          "semantics": "market_blind_numeric.v2"
+        }
+      },
+      "lineage_status": "OBSERVED_EXECUTION_NOT_REGISTERED",
+      "schema": "executed-forecast-procedure-v1",
+      "validation_status": "NOT_ASSESSED"
+    },
+    "9a4e7ba7f8256cc413270fd593ca110f145425cbb512778e138f8c10b05296d2": {
+      "archival_model_state_config_hash": "6158a1b5081757f6cd51c54061400b20ced8f3abe26a85260138304e01ec0887",
+      "calibration_procedure_id": "e57c7e8f93495499354b32f1cfdbbd4522f737f5246baa2ec657945be5fb69d6",
+      "code_hashes": null,
+      "declared_forecast_procedure_identity": "nhl.initial_causal_score.research.v1:market_blind_numeric.v2",
+      "distribution_model_id": null,
+      "explicit_forecast_procedure_id": null,
+      "feature_procedure_id": "00297740c698c53f519631610eeb31377817d9f842fc3e5eae86013cb0a4b1b6",
+      "identity_semantics": "market_blind_numeric.v2",
+      "lineage_status": "OBSERVATION_ONLY_NOT_REGISTERED_OR_QUALIFIED",
+      "model_artifact_sha256": "fa5f01a05a7c7c27f2c3f932050f4598c3cd1a5708923fac074d5e51a0ba217d",
+      "model_id": "nhl.initial_causal_score.research.v1",
+      "numeric_feature_snapshot_sha256": "c2ba051bc0f0ff0eec3671397bb3c1abd2f9ddd69345c87513eb58a880c340e5",
+      "observed_execution_procedure_id": "1cff08ed1fa696ece15bb0e3624f64c068d53cef8ffedcb003c0f2abf40e45b6",
+      "schema": "observed-forecast-procedure-binding-v1"
+    },
+    "e57c7e8f93495499354b32f1cfdbbd4522f737f5246baa2ec657945be5fb69d6": {
+      "league": "nhl",
+      "model_id": "nhl.initial_causal_score.research.v1",
+      "observed_prediction_code_sha256": {
+        "models/current/baseline.py": "cc338abccfcc4c107069cc5b64b0e6e6485d77ea3ba27dd703f7a1c4055fb875",
+        "models/current/common.py": "63c0da2a4c620fb086d08e22268fe3875515c1807aec128f5e092f73eeafd5ff",
+        "models/current/linear.py": "e10b15e6ed20fd410f5d87afbf01eb191768a459ffcb106dd64cbacef797e4a2"
+      },
+      "retained_numeric_operations": "SELECTED_HEAD_OR_SIMULATION_TRANSFORM_UNCHANGED",
+      "schema": "sports.observed_calibration_procedure.v1",
+      "stage": "NONE_NO_SEPARATE_FITTED_POSTHOC_CALIBRATOR_IN_SELECTED_PATH",
+      "validation_status": "NOT_ASSESSED"
+    },
+    "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d": {
+      "config": {
+        "objective": "unconditional_win",
+        "require_quality_receipt": true,
+        "schema": "research-selector-config-v1",
+        "threshold": 0.5
+      },
+      "selector_spec_id": "26ed7372c5b8ada01d5b4e482a758d5389b20ec19c3c1edde61344fca6c8878f"
+    }
+  },
+  "opportunity_count": 1,
+  "population": [
+    {
+      "decision_id": "4c7495b83d940d40d82af018610bc06654e99db2c211675af20fde7b711e556a",
+      "event_id": "NHL:401892830",
+      "slate_id": "2026-11-30",
+      "target_id": "fe2bcbcf0d2b4421c1f49db5b509bccc39ee0191e7ce9aaf0c13451c19fff6ef"
+    }
+  ],
+  "procedure_bindings": [
+    {
+      "calibration_procedure_id": "e57c7e8f93495499354b32f1cfdbbd4522f737f5246baa2ec657945be5fb69d6",
+      "distribution_sha256": null,
+      "feature_procedure_id": "00297740c698c53f519631610eeb31377817d9f842fc3e5eae86013cb0a4b1b6",
+      "fitted_state_id": "fa5f01a05a7c7c27f2c3f932050f4598c3cd1a5708923fac074d5e51a0ba217d",
+      "forecast_id": "35ede35cc7ca5eb39ba4d2b7ccbb60338b72784c1d6dd3155f647eb246e1e32e",
+      "forecast_procedure_id": "1cff08ed1fa696ece15bb0e3624f64c068d53cef8ffedcb003c0f2abf40e45b6",
+      "identity_registration_status": "OBSERVED_NOT_REGISTERED",
+      "procedure_binding_id": "9a4e7ba7f8256cc413270fd593ca110f145425cbb512778e138f8c10b05296d2",
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "source_row_sha256": "a629b46c8b1d3e88cabc0a9fa330ed247cd5a1d1e590410a6911a2d64b61f5d7"
+    }
+  ],
+  "prospective_registration_verified": false,
+  "publication_allowed": false,
+  "quality_receipts": [
+    {
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED",
+        "NHL_EMBARGO_REST_CONSTRUCTION_SELECTION_SUSPENDED"
+      ],
+      "created_at_utc": "2026-12-01T02:10:30.619440Z",
+      "forecast_id": "35ede35cc7ca5eb39ba4d2b7ccbb60338b72784c1d6dd3155f647eb246e1e32e",
+      "input_snapshot_sha256": "c2ba051bc0f0ff0eec3671397bb3c1abd2f9ddd69345c87513eb58a880c340e5",
+      "receipt_id": "37787406a3375a989baf3f6a3d678ee519485fe9db8c5121a5a90c9325a30ae6",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ]
+    }
+  ],
+  "schema": "automatic-research-selection-sidecar-v1",
+  "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+  "sidecar_id": "3ef81580f6a5813f5e6911067b7ad69350ffcf96b2840c9dc7b72b7e5d8d1e5b",
+  "source_card": {
+    "created_at_utc": "2026-12-01T02:10:30.016718Z",
+    "path": "/home/runner/work/sports-model/sports-model/artifact/card/diagnostic_card.json",
+    "sha256": "ba39943c84966679521697170552f438e1460fdec53565fad1622dae58190b07"
+  },
+  "unsupported_products": "Products without exact source contract probabilities are not invented.",
+  "wagering_status": "OFF"
+}

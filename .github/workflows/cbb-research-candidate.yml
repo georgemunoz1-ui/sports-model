@@ -1,0 +1,56 @@
+name: CBB research release candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/releases/2026-12-05-cbb-rc/**'
+      - 'scripts/*cbb*'
+      - 'scripts/current_recovery.py'
+      - 'scripts/migrate_historical_results.py'
+      - 'harness/healthcheck.py'
+      - '.github/workflows/cbb-research-candidate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/releases/2026-12-05-cbb-rc/candidate.json'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-consolidated.txt
+      - name: Rebuild and check both historical ledgers
+        run: |
+          p="$RUNNER_TEMP/result-successor.json"
+          python -m scripts.migrate_historical_results --output "$p"
+          python -m scripts.migrate_historical_results --output "$p"
+          cmp "$p" docs/releases/2026-12-05-cbb-rc/result-successor.json
+      - name: Replay the frozen collection candidate
+        run: python harness/healthcheck.py --profile cbb-collection
+  tag:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Record the validated main revision
+        run: |
+          set -euo pipefail
+          tag=rc-cbb-research-20261205
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            test "$(git rev-list -1 "$tag")" = "$GITHUB_SHA"
+          else
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "refs/tags/$tag"
+          fi

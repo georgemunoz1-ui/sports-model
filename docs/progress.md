@@ -5023,26 +5023,86 @@ required before merge. All predictive limitations remain; authority OFF.
 See docs/REMAINING_PR_REPAIR_20261024.md and current execution receipts.
 
 
-## 2026-11-27 — reporting support successor and preservation repair
+## 2026-11-29 — daily execution infrastructure repair and live acceptance
 
-The initial PR130 gate passed behavioral tests but changed the protected NFL
-runtime and invalidated historical evidence. Restored the original runtime
-exactly; added an opt-in successor runtime and CLI instead. All 671 historical
-acceptance source hashes match, protected source/state/journal checks pass, and
-the unchanged finding-evidence validator passes. Contextual-arm admission
-precedes prediction; unsupported siblings remain explicit refusals. Selected QB
-parameters/defaults and frozen daily dispatch remain unchanged. New execution
-and numeric procedure identities bind successor/gate bytes. Whole-run staging
-retains partial failures and permits retry without rewriting existing artifacts.
+Owner requested urgent completion after local GitHub DNS/network failure and absent standing daily-card scheduling. Executed a fresh GitHub-hosted five-league review run, 46257235969, request commit 5bee238bfdc4a2db40ed419b99bc5abf2e629157, after eight successful exact-parent workflows at 0d9eae7957ab6c8b6e4f517014afebf0f1dae557. No local-network retry or historical backdating was used.
 
-Local suite: 2,253 tests passed, including 29 reporting-support tests; separate
-research discovery: 131 passed (overlapping coverage, not additive evidence).
-Actual retained September fixture: 100,000 winner draws independently replayed
-exactly, no prospective registration. Global health remains RED: 4 failures and
-9 warnings; current-data readiness STALE_SNAPSHOT. Exact-head hosted CI remains
-required. New opt-in path is not deployment or enhanced/live-mode acceptance.
-Personnel comparison retains REUSED_RETROSPECTIVE_NOT_PIT_OR_CONFIRMATORY;
-general player-level redesign remains blocked on data capabilities. Current
-source acquisition and identity audit are separate from historical PIT proof.
-No fit, promotion or action change. See
-docs/research/nfl_report_support_20261127/integration_receipt.json and README.
+Downloaded and verified the final aggregate (artifact 15309366911, archive SHA-256 4336369deeecafb68a83547eab6435a47e9137c347868940e83fcfcec19bae85): 72 board rows, 59 verified pregame forecasts (37 CBB, 10 NBA, 2 NHL, 10 NFL), 13 explicit CBB holds/exclusions, 5.9 million retained paired/winner simulations. Native NHL collector bytes and its empty lock remain preserved; the real artifact roundtrip and full manifest now pass. Partial native exit-two results retain independently valid rows while preserving the partial status.
+
+NFL consumed a new Week11 descendant through 163 completed games from the preserved reviewed seed 72faec9a724ccb04fa3eb90d953a0b884874dc81fb73b9abc0d4ea5548b7ab67 and pinned native checkout 4b6422951165834aa2216a332fc5a4849222ca20. Actual state 12898bcd231d85e63e6618b4901fa6c70d8d9c76349717ae08f0d447ce4838e6; card SHA-256 94557b67c41136601ccc85a31c621723d9daba3e3500ffca57514361f1118e18. All ten state-consumption traces and 1,000,000 winner draws verified before kickoff. Native reduced-context/unconfirmed-QB limitations, missing injury/weather capture and unavailable score/margin/total outputs remain explicit. Original seed, old forecasts, fitted coefficients, selected defaults and numerical sources are unchanged.
+
+The original live aggregate remains PARTIAL_OR_BLOCKED for CBB and the unresolved empty CFB census; no old receipt is relabeled. A separate reviewed CBB successor, 7efcddbba8d7b5fcc410cb6c4120be1fce44c522, adds only two exact team aliases, with native replay/refusal tests; full 50-event captured-source replay changes only those two joins. Five neutral-site identity holds, one conflicting tip and five outside-D1-pair entries remain. New forecasts require fresh capture under the successor.
+
+A separate empty-CFB helper validates the original current-run raw artifact manifests, exact source bytes, fresh clocks and actual empty native card. The retained full-season source has 897 unique rows (770 FBS pairs, 127 mixed), zero current-Pacific-date rows and no ambiguous key/TBD fields. It returns only NO_SCHEDULED_EVENTS_IN_FBS_SOURCE_SCOPE; ESPN corroboration remains scope-limited (53 versus 25 prior-day observations), and independent full-slate certification stays false. Exact original Parquet bytes are retained as a TEST_ONLY hosted-parser fixture. This no-op receives zero canonical forecast credit.
+
+Prepared reviewed main deployment: daily 12:17 UTC cron, fresh source acquisition and per-league execution, pinned NFL recovery, explicit CBB routing, independently retained health transcript with full Git history, and unchanged canonical writer invoked only on scheduled/manual default-branch runs. Canonical persistence uses ordinary Git push and independent remote byte readback; branch acceptance never registers. The one-time request trigger and PR-opening live path are removed. Final deployment-head CI and the fresh default-branch registration receipt remain required before claiming those paths exercised. Seven-day Actions retention is not verified external archive durability. Repository-wide release/qualification debt remains separate. Action OFF, NO_PICK, zero units.
+
+## 2026-12-04 — exact-line ATS and distribution calibration replay
+
+The December 4 review's 271 contract grades were checked against the recorded final scores and signed lines. The original snapshot has 31 public finals. A successor includes a community-reported score for North Dakota State at New Mexico. All 32 published decisions were PASS. The grading path now records result provenance, separately scores pushes and displays direction ties. The historical quote reader now requires an observable capture before the pregame cutoff and tip. A closing-window benchmark preserves book count and price comparability across lines.
+
+The market-blind CBB ATS challenger used 47 prior exact DraftKings lines from November 23 and December 3. On 17 December 4 games the decisive Brier score went from 0.28435 to 0.25325 and log loss from 0.76483 to 0.69961. Both exceeded the neutral benchmark. All test finals were public diagnostics. The retrospective application reproduced all 17 win/push/loss triples. The historical inputs did not establish a tradable Novig close or return.
+
+The CBB distribution challenger used 49 earlier games. Held-out total CRPS rose from 8.8280 to 9.0121 and margin CRPS from 6.0943 to 6.1012. Total coverage fell from 15/17 to 14/17. A separate reconstructed regular-season replay using 2024–25 for calibration and 2025–26 for evaluation raised total CRPS from 10.7783 to 10.7823 on 1,230 NBA games, and from 1.28625 to 1.28727 on 1,312 NHL games. Both paired weekly bootstrap intervals include zero. The external winner comparison found 22 CBB/NHL games with insufficient market-input provenance or decision-time evidence to evaluate blend weights.
+
+Reproduction files and source hashes are in [the calibration replay folder](../data/research/score_recalibration_20261204/). Run `python data/research/score_recalibration_20261204/replay_cbb.py --output-dir /tmp/dec04-cbb-replay` with a new output directory. Run `python scripts/run_total_recalibration.py --study-dir data/research/distribution_replay_20261007/nba` for the reconstructed NBA holdout and use the sibling `nhl` directory for hockey. Calibrators remain available for opt-in research. No default changes or wagering authority were earned.
+
+## 2026-12-04 Pacific — CBB closing-line review and prospective holdout
+
+The December 4 CBB ATS challenger scored 0.25325 Brier and 0.69961 log loss on 17 original lines, both above the constant 50% benchmark. Nine of 17 preferred sides covered, all at less than 60% predicted confidence. A replay at ESPN's published DraftKings closes produced 0.25339 Brier for the challenger and 0.24653 for the same-book no-vig prices. The source checks verified 17 closing spreads and 17 closing totals. Independently matched multi-book closes remain unacquired.
+
+A December 5–18 research protocol and the December 5 native pregame panel were frozen before the first tip. Independent replay verified 102 of 121 scheduled games and 10.2 million paired draws. The day grader and fixed-window evaluator report coverage separately for verified finals and same-line multi-book prices. The translated totals challenger uses a one-point downward shift fixed on 66 earlier games. The opening receipt has zero grades. See the [study files and reproduction commands](../data/research/closing_holdout_20261205/README.md). HOLD, 0 official units.
+
+### December 4 closing-price and clock follow-up
+
+The historical quote readers now require timezone-qualified source, capture, decision and start clocks. A 15:30 capture without a zone could previously pass a 19:00 UTC decision even though that wall time in Pacific was after tip. The December 4 input clocks already had offsets. All 51 original ATS probability components replayed.
+
+Two public archives supplied timestamped book prices across the 17-game holdout. BetSharp and LineSmart agreed on both prices for DraftKings and FanDuel at the exact point on 11 spreads and seven totals. The ATS challenger and the two-book no-vig consensus scored 0.25630 and 0.24551 Brier respectively on those 11 spreads. The original totals model and consensus scored 0.25616 and 0.25250 on seven totals. These are recorded pretip snapshots with retrospective retrieval. Operator close clocks and authenticated multi-book settlement remain unresolved. The December 5–18 scorer now aggregates binary closing-total scores and separate push counts alongside total-distribution CRPS. [Evidence and reproduction](../data/research/closing_holdout_20261205/README.md).
+
+## 2026-12-05 — CBB totals attribution and expanded calibration
+
+Replayed 66 development forecasts against historical finals and compared regulation scoring pace and efficiency to preceding Division I box scores. Bound 102 December 5 pretip DraftKings spreads to the existing frozen panel. Fixed a six-week calibration window with separate 500-game requirements for captured public spreads and authenticated multi-book closes. Research receipts, run commands and event-level results are in [the study](../data/research/cbb_calibration_extension_20261205/README.md). HOLD remains in force with zero official units.
+
+## 2026-12-05 — MLB archive and score verification
+
+Reconciled the successor archive's 59 published daily files to 788 official games. The earlier candidate missed 12. Replayed the original 126 provisional score units, confirmed 123, and retained one score conflict plus two unresolved doubleheader IDs. Source hashes, per-game exceptions and reproducible commands are in [the recovery evidence](releases/2026-12-05-archive/README.md). Production release and live allocation remain blocked.
+
+## 2026-12-05 — CBB collection release candidate and historical identity migration
+
+Rebuilt the August result cohorts against provider game IDs and wrote the corrected MLB successor ledger. The research health profile replays the frozen daily CBB artifacts and fails on an unknown recovery dependency. The historical WNBA availability and NFL lineage records have explicit quarantines. See the [release candidate and replay instructions](releases/2026-12-05-cbb-rc/README.md). Wagering remains off.
+
+## 2026-12-05 — Verified simulation display and price vintages (review branch)
+
+Added the shared draw-evidence gate, empirical score-range and settlement views, separate cutoff/closing scoreboards, and provider/native identity gap checks. Read the [card contract](VERIFIED_SIMULATION_CARDS.md) for supported encodings and exclusions. Replaying the December 5 CBB/NBA/NHL/CFB stage artifacts yielded 50 verified CBB score panels, 12 point-only rows and 71 rows with no verified forecast. Retrieval-only prices did not qualify for a cutoff line. This was offline readback, not new issuance or production deployment.
+
+## 2026-12-05 — Shared cross-sport winner evaluation (review branch)
+
+Replaced the rolling research job's primary per-sport summaries with one event/model table and a shared paired Brier estimator. The same table preserves unavailable markets, pushes, identity holds and duplicated views. The primary authenticated same-cutoff cohort and the explicitly selected historical price snapshot use separate admission columns; the historical estimate never fills the primary result. See [the contract and replay command](CROSS_SPORT_EVALUATION.md). This is descriptive research, with no change to card generation, model selection, release eligibility or wagering authority.
+
+## 2026-12-05 — Closing sources and shared weekly price baseline (review branch)
+
+Added [the cross-sport closing price scorecard](CROSS_SPORT_PRICE_BASELINE.md) and reviewed openly accessible historical benchmarks. NFL unfrozen OOF versus untimed nflverse prices, NBA reused OOS versus multi-book consensus and NBA point errors against reported book closes each have their own matched denominators in one dataset. These cohorts do not meet the same-book entry/close admission gate. Pricing features and any later closes stay out of frozen model inputs.
+
+## 2026-12-05 — Paired Brier uncertainty and reading a frozen card (review branch)
+
+Added a slate-clustered interval for the exact 2,338 matched NBA/CFB winner comparisons. The native-minus-published-consensus difference is +0.01408 (descriptive 95% interval +0.00901 to +0.01914). The separate [denominator audit](CROSS_SPORT_PRICE_BASELINE.md) distinguishes NFL tied winners from arithmetic equality at the spread or total; no operator refund or prospective CLV follows. The [reader playbook](CARD_READER_PLAYBOOK.md) uses the actual North Dakota at UTEP freeze to show why a verified score range can coexist with an unverified cutoff price and NO_PICK. The existing rolling-review CI includes the paired-contrast contract tests; release and action authority are unchanged.
+
+## 2026-12-06 — Clarified source provenance and scorecard denominators
+
+The [closing-source notes](../data/research/closing_benchmark_sources_20261205/README.md) distinguish public samples, paid historical APIs, published consensus and last-observed pregame proxies. The [scorecard](CROSS_SPORT_PRICE_BASELINE.md) now states what the zero authenticated CLV pairs mean, why the clustered interval supports only a descriptive matched-control comparison, and why 815 decisive NFL winners and 797 non-equalities at the spread are different populations. RinkMath’s external event membership was not verified. No forecasts, scores, enrollment rules or action authority changed.
+The weekly CSVs now separate `push_recorded` from unknown `push_verified`. Each export includes a source-notes file with the replay counts and both CSV hashes; the summary binds the notes by hash.
+
+## 2026-12-06 - NFL reporting-support research successor (PR #130 integration review)
+
+This records the integration of the opt-in NFL reporting-support runner with
+the current repository. The November 27 branch evidence remains at commit
+`dbee3b688e72489fd655c82f33794c46fc7819e9` and in the
+[retained integration receipt](research/nfl_report_support_20261127/integration_receipt.json).
+That receipt's September fixture and test counts describe the earlier replay;
+they are not observations of a December game or of daily production.
+
+The [successor procedure](research/nfl_report_support_20261127/README.md)
+records which contextual arms have support for the reporting inputs and
+retains explicit refusals for the others. It requires explicit invocation.
+The existing runtime, model defaults, production schedule, grading and archive
+rules, release gates, and action authority are unchanged.

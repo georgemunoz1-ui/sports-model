@@ -1,0 +1,74 @@
+{
+  "schema": "sports.score_cdf_challenger.v1",
+  "league": "nba",
+  "model_id": "nba.total.empirical.research.ec9c0599f7ae758b",
+  "evaluation_final_status": "legacy_archive",
+  "product": "total",
+  "cohort": "ARCHIVED_FIXED_PARENT",
+  "source_format": "DISCRETE_RESEARCH_REPLAY",
+  "settlement": "FULL_GAME_OT",
+  "baseline": {
+    "games": 1230,
+    "crps": 10.77832945905461,
+    "mean_minus_actual": -1.072048715648488,
+    "mae": 15.15728733225975,
+    "coverage90": 0.8902439024390244,
+    "mean_width90": 60.09024390243903,
+    "pit_decile_fractions": [
+      0.1061559752401739,
+      0.07945904657059764,
+      0.08884501776249325,
+      0.12239020336075125,
+      0.0799233782758661,
+      0.12007495384893747,
+      0.09654125958595729,
+      0.07764712661664211,
+      0.10079225819488018,
+      0.1281707805437008
+    ],
+    "pit_total_variation_from_uniform": 0.07758417118844359
+  },
+  "training_games": 1230,
+  "evaluation_sha256": "e9855264ebf855709976067522172a03a3afd67f667a1f82969bb35e32f00455",
+  "earliest_test_cutoff": "2025-10-21T22:30:00+00:00",
+  "code_sha256": "041225ef20e57359e1f6b641f0331c295682ca977a86a47d77852bc42252bd3f",
+  "status": "DIAGNOSTIC",
+  "action_authority": false,
+  "challenger": {
+    "games": 1230,
+    "crps": 10.782296935738925,
+    "mean_minus_actual": 0.8222991032502025,
+    "mae": 15.183041183312774,
+    "coverage90": 0.8910569105691057,
+    "mean_width90": 60.513821138211384,
+    "pit_decile_fractions": [
+      0.11803957913993213,
+      0.08842387646226442,
+      0.1167751525353885,
+      0.10600230857735503,
+      0.08763439262573645,
+      0.12604578300998875,
+      0.08534571719247322,
+      0.07073873745650347,
+      0.09641929810180827,
+      0.10457515489854968
+    ],
+    "pit_total_variation_from_uniform": 0.07143797816121414
+  },
+  "training_final_status_counts": {
+    "legacy_archive": 1230
+  },
+  "training_sha256": "9ce5fab0010209859d0461aec392fac68243e2d8555b5e3860756405ffe77d70",
+  "last_training_result_available": "2025-04-15T19:30:00+00:00",
+  "fit_status": "EVALUATED_ON_LATER_GAMES",
+  "intercept": -0.1812160879907854,
+  "log_slope": -0.006839548278726836,
+  "crps_delta": 0.0039674766842802455,
+  "holdout_weeks": 26,
+  "crps_delta_week_bootstrap_95": [
+    -0.08259889671688625,
+    0.09256592012595881
+  ],
+  "evidence_basis": "RECONSTRUCTED_FIXED_PARENT_HISTORY_SIMULATED_TIMESTAMPS",
+  "release_decision": "RESEARCH_ONLY_NO_DEFAULT_CHANGE"
+}

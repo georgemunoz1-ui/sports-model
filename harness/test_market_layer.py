@@ -130,6 +130,7 @@ def _hist(**kw):
                 home_team="New York Mets", away_team="Houston Astros", sportsbook="circa",
                 market_type="spread", outcome="Houston Astros -1.5", point=-1.5,
                 american_price=-110, source="moneyline_api")
+    kw.setdefault("timestamp_captured", kw["snapshot_time_utc"])
     return market_history.make_history_record(**{**base, **kw})
 
 

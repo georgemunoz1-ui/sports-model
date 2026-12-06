@@ -1,0 +1,136 @@
+{
+  "by_season": {
+    "1999": {
+      "away_wins": 100,
+      "home_wins": 148,
+      "ties": 0
+    },
+    "2000": {
+      "away_wins": 110,
+      "home_wins": 138,
+      "ties": 0
+    },
+    "2001": {
+      "away_wins": 112,
+      "home_wins": 136,
+      "ties": 0
+    },
+    "2002": {
+      "away_wins": 107,
+      "home_wins": 148,
+      "ties": 1
+    },
+    "2003": {
+      "away_wins": 99,
+      "home_wins": 157,
+      "ties": 0
+    },
+    "2004": {
+      "away_wins": 111,
+      "home_wins": 145,
+      "ties": 0
+    },
+    "2005": {
+      "away_wins": 105,
+      "home_wins": 151,
+      "ties": 0
+    },
+    "2006": {
+      "away_wins": 120,
+      "home_wins": 136,
+      "ties": 0
+    },
+    "2007": {
+      "away_wins": 109,
+      "home_wins": 147,
+      "ties": 0
+    },
+    "2008": {
+      "away_wins": 109,
+      "home_wins": 146,
+      "ties": 1
+    },
+    "2009": {
+      "away_wins": 110,
+      "home_wins": 146,
+      "ties": 0
+    },
+    "2010": {
+      "away_wins": 113,
+      "home_wins": 143,
+      "ties": 0
+    },
+    "2011": {
+      "away_wins": 111,
+      "home_wins": 145,
+      "ties": 0
+    },
+    "2012": {
+      "away_wins": 109,
+      "home_wins": 146,
+      "ties": 1
+    },
+    "2013": {
+      "away_wins": 102,
+      "home_wins": 153,
+      "ties": 1
+    },
+    "2014": {
+      "away_wins": 110,
+      "home_wins": 145,
+      "ties": 1
+    },
+    "2015": {
+      "away_wins": 118,
+      "home_wins": 138,
+      "ties": 0
+    },
+    "2016": {
+      "away_wins": 107,
+      "home_wins": 147,
+      "ties": 2
+    },
+    "2017": {
+      "away_wins": 111,
+      "home_wins": 145,
+      "ties": 0
+    },
+    "2018": {
+      "away_wins": 101,
+      "home_wins": 153,
+      "ties": 2
+    },
+    "2019": {
+      "away_wins": 123,
+      "home_wins": 132,
+      "ties": 1
+    },
+    "2020": {
+      "away_wins": 128,
+      "home_wins": 127,
+      "ties": 1
+    },
+    "2021": {
+      "away_wins": 131,
+      "home_wins": 140,
+      "ties": 1
+    },
+    "2022": {
+      "away_wins": 118,
+      "home_wins": 151,
+      "ties": 2
+    }
+  },
+  "decisive_games": 6137,
+  "observed_away_wins": 2674,
+  "observed_home_wins": 3463,
+  "p_home": 0.5642822225843246,
+  "policy": "EMPIRICAL_HOME_RATE_ON_DECISIVE_REGULAR_SEASON_FINALS",
+  "schema": "nfl.train_only_home_prior.v1",
+  "source_asset_id": 839914520,
+  "source_release_sha256": "8d0fe5ab87db075105d42a1edb9f871bb47d761dfaa695c022cacb0266617698",
+  "ties": 14,
+  "train_id_scores_sha256": "44436202144cb06a657b43d407bced949b2511c6cb28a4c585c1df825b134886",
+  "train_max": 2022,
+  "train_min": 1999
+}

@@ -1,0 +1,1594 @@
+{
+  "actionable": false,
+  "artifact_type": "diagnostic_force_card_v1",
+  "as_of_utc": "2026-12-05T20:33:27.508031+00:00",
+  "authority": "SHADOW_ONLY",
+  "card_date": "2026-12-05",
+  "coverage_breach_event_ids": [],
+  "forecast_count": 3,
+  "forecasts": [
+    {
+      "action_authority": false,
+      "action_status": "SHADOW_ONLY",
+      "analytic_p": 0.7705680793408644,
+      "analytic_sim_abs_gap_pp": 0.023807934086439442,
+      "analytic_sim_divergence": "NONE",
+      "analytic_sim_gap_pp": 0.023807934086439442,
+      "away_team": "Texas",
+      "base_home_probability": null,
+      "base_qb_comparison_status": null,
+      "base_qb_gap_pp": null,
+      "base_qb_pick_flip": null,
+      "calibration_procedure_id": "51f8c0272e73a6b07139fdd2f358ee98da47f5075eea79eec34c1961f65c1319",
+      "coverage_label": "CURRENT_RESEARCH; INDEPENDENT_MARGIN_TOTAL_HEADS_NOT_JOINT_SCORE_EXPECTATIONS",
+      "data_quality": "PINNED_HISTORY_PLUS_CURRENT_FBS_SCHEDULE_FINALS",
+      "diagnostics": {
+        "default_selection": {
+          "action_authority": false,
+          "default_model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+          "evidence": [
+            {
+              "path": "data/cfb/model/CFB_V1_OOF_EVALUATION.json",
+              "sha256": "1102479918c41f8c408e8b6106812e67840f3a71f3953a72ad4061f9889df5aa"
+            },
+            {
+              "path": "data/cfb/model/CFB_V2_LIFECYCLE_2026-08-28.json",
+              "sha256": "f02b92c219d21995dfc5fca7ffcaca1b83475a64988390cf0b896f859cfced9f"
+            },
+            {
+              "path": "harness/cfb_v1_port.py",
+              "sha256": "5f3454c780cebf32a2ba193cf9537dc1fb1b5d5d405ad54482f7c7ce1488926a"
+            }
+          ],
+          "league": "cfb",
+          "metrics": {
+            "auc": 0.792199,
+            "brier": 0.182233,
+            "calibration_intercept": -0.0335,
+            "calibration_slope": 0.9559,
+            "ece": 0.014195,
+            "logloss": 0.539141,
+            "n": 10818
+          },
+          "official_release": false,
+          "policy_sha256": "dfef8b94709ad5a1d47d4f652c67ab18813f51c232fc6ea50f2e864dd139b8e9",
+          "profile": "cfb:winner",
+          "reason": "Pooled chronological evaluation passes; season openers have a separate selected profile. V2 remains a challenger.",
+          "runner": "harness/cfb_v1_port.py",
+          "scope": "FBS_VS_FBS_WEEK2_PLUS",
+          "selection_status": "BASELINE_VALIDATED_DEFAULT",
+          "target": "winner"
+        },
+        "home_margin": 12.162209228464489,
+        "home_win": 0.7705680793408644,
+        "identity_provenance": {
+          "action_authority": false,
+          "identity_components": {
+            "calibration": {
+              "league": "cfb",
+              "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+              "observed_prediction_code_sha256": {
+                "models/current/cfb.py": "20628f3463589cae551b325e68fa7125aef8f9cd075e7b19b0a1c76b9f411b5a",
+                "models/current/common.py": "63c0da2a4c620fb086d08e22268fe3875515c1807aec128f5e092f73eeafd5ff",
+                "models/current/linear.py": "e10b15e6ed20fd410f5d87afbf01eb191768a459ffcb106dd64cbacef797e4a2"
+              },
+              "procedure_id": "51f8c0272e73a6b07139fdd2f358ee98da47f5075eea79eec34c1961f65c1319",
+              "retained_numeric_operations": "SELECTED_HEAD_OR_SIMULATION_TRANSFORM_UNCHANGED",
+              "schema": "sports.observed_calibration_procedure.v1",
+              "stage": "NONE_NO_SEPARATE_FITTED_POSTHOC_CALIBRATOR_IN_SELECTED_PATH",
+              "validation_status": "NOT_ASSESSED"
+            },
+            "feature": {
+              "constructor_code_sha256": {
+                "models/current/cfb.py": "20628f3463589cae551b325e68fa7125aef8f9cd075e7b19b0a1c76b9f411b5a"
+              },
+              "feature_configuration": {
+                "hfa": 55.0,
+                "regress": 0.75
+              },
+              "feature_contract": {
+                "away_ewma_margin": "CONSUMED_SCALAR",
+                "away_ewma_points_against": "CONSUMED_SCALAR",
+                "away_ewma_points_for": "CONSUMED_SCALAR",
+                "conference_game": "CONSUMED_SCALAR",
+                "elo_diff_with_home_advantage": "CONSUMED_SCALAR",
+                "home_ewma_margin": "CONSUMED_SCALAR",
+                "home_ewma_points_against": "CONSUMED_SCALAR",
+                "home_ewma_points_for": "CONSUMED_SCALAR",
+                "neutral_site": "CONSUMED_SCALAR",
+                "rest_days_diff": "CONSUMED_SCALAR"
+              },
+              "league": "cfb",
+              "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+              "ordered_feature_names": [
+                "elo_diff_with_home_advantage",
+                "home_ewma_points_for",
+                "home_ewma_points_against",
+                "away_ewma_points_for",
+                "away_ewma_points_against",
+                "home_ewma_margin",
+                "away_ewma_margin",
+                "rest_days_diff",
+                "neutral_site",
+                "conference_game"
+              ],
+              "procedure_id": "daf51daa2f3f655c20748e92cf739e1d3ee8accbf1e4b2126d2707666ed9ec02",
+              "schema": "sports.observed_feature_procedure.v1",
+              "validation_status": "NOT_ASSESSED"
+            }
+          },
+          "interpretation": "Full provenance retained separately; none of these archive hashes seeds v2.",
+          "legacy_draw_directory": "/home/runner/work/sports-model/sports-model/artifact/card/draws/CFB_401869545",
+          "legacy_input_snapshot_hash": "2014da7b7d9ef47b602b8c52eb37ef9472595f8bd4aab30b6232e5661e26e788",
+          "legacy_model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063",
+          "legacy_package_sha256": "1619d052761241d17c3418f6fdbd1f0f8618421e2e64050f0dab573e41c02a6e",
+          "legacy_parent_forecast_sha256": "72ec45975d6c683e68d89cf9c059c5201516ae42ba400e5bb27fba532aa0cd6c",
+          "legacy_parent_identity": null,
+          "predictive_validation": "NOT_ASSESSED"
+        },
+        "model_lineage": {
+          "current_feature_replay_events": 4,
+          "current_finals_assimilated": 891,
+          "exact_historical_replay": true,
+          "historical_feature_rows_replayed": 36901,
+          "training_rows": 18236
+        },
+        "package_sha256": "e6715420e624014cf530975bb7a8056a12bd8970c31fc1ac158f5fc2560dc849",
+        "total": null
+      },
+      "dose": 0.0,
+      "event_id": "CFB:401869545",
+      "feature_procedure_id": "daf51daa2f3f655c20748e92cf739e1d3ee8accbf1e4b2126d2707666ed9ec02",
+      "forecast_procedure_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow:market_blind_numeric.v2",
+      "forecast_status": "FORECAST_GENERATED",
+      "forecast_tier": "REDUCED",
+      "grading": {
+        "action_authority": false,
+        "actual_result": null,
+        "analytic_p_home": 0.7705680793408644,
+        "awaiting_outcome": false,
+        "brier_analytic": null,
+        "brier_normal_margin_candidate": null,
+        "brier_sim": null,
+        "calibration_bin_analytic": "0.7-0.8",
+        "calibration_bin_sim": "0.7-0.8",
+        "eligibility_reason": "PIT_STATUS_PIT_ORDERED",
+        "eligible_for_prospective_grading": false,
+        "graded_at_utc": null,
+        "home_won": null,
+        "log_loss_analytic": null,
+        "log_loss_sim": null,
+        "market_features_used": null,
+        "market_independence_status": "NOT_CERTIFIED_BY_REPORTING_FLAGS",
+        "normal_margin_candidate_p_home": null,
+        "schema_version": "forecast_grading_v1",
+        "stochastic_sim_p_home": 0.77033
+      },
+      "home_team": "Georgia",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "2014da7b7d9ef47b602b8c52eb37ef9472595f8bd4aab30b6232e5661e26e788",
+      "margin_std": null,
+      "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+      "model_input_snapshot": {
+        "away_ewma_margin": 17.227352436054936,
+        "away_ewma_points_against": 9.935645532511266,
+        "away_ewma_points_for": 27.162997968566202,
+        "conference_game": 0.0,
+        "elo_diff_with_home_advantage": 89.18671404830957,
+        "home_ewma_margin": 40.57713623119408,
+        "home_ewma_points_against": 7.051749591713919,
+        "home_ewma_points_for": 47.628885822908,
+        "neutral_site": 1.0,
+        "rest_days_diff": 0
+      },
+      "model_p": 0.7705680793408644,
+      "model_p_candidate_normal_margin": null,
+      "model_p_candidate_status": null,
+      "model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063",
+      "model_winner": "Georgia",
+      "numerical_identity": {
+        "calibration_procedure_id": "51f8c0272e73a6b07139fdd2f358ee98da47f5075eea79eec34c1961f65c1319",
+        "cutoff_utc": "2026-12-05T20:33:27.508031+00:00",
+        "draw_count": 100000,
+        "engine": "BERNOULLI_WINNER_DIAGNOSTIC",
+        "event_id": "CFB:401869545",
+        "feature_procedure_id": "daf51daa2f3f655c20748e92cf739e1d3ee8accbf1e4b2126d2707666ed9ec02",
+        "feature_sha256": "2014da7b7d9ef47b602b8c52eb37ef9472595f8bd4aab30b6232e5661e26e788",
+        "fitted_state_sha256": "6c57b8236bdb0573e4afd0ea399736726908d1db2610abdea6a2901ce392302a",
+        "identity_sha256": "1c111efb7e1671631ed3f7c04d4574a5127c10c2104c2557902d42101a8a6531",
+        "league": "cfb",
+        "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+        "numpy_version": "2.3.5",
+        "schema": "sports.numeric_stochastic_identity.v2",
+        "semantic_runtime_sha256": "a7f6541d1415523092e9e6364407100ceb9165de1493e833c93d21f88e65f756",
+        "semantics": "market_blind_numeric.v2",
+        "start_time_utc": "2026-12-05T21:00:00+00:00"
+      },
+      "probability_estimator": "ANALYTIC_AND_SIMULATION",
+      "projected_away_points": null,
+      "projected_away_runs": null,
+      "projected_home_points": null,
+      "projected_home_runs": null,
+      "projected_margin": 12.162209228464489,
+      "projected_total": null,
+      "provenance": {
+        "source_fetches": [
+          {
+            "fetched_at_utc": "2026-12-05T20:32:35.985813+00:00",
+            "sha256": "8724a79408ed01cb9467194d657033d927dc73d1c9938259f75254ddb7e8fe14",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2001.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.028334+00:00",
+            "sha256": "c8a1b97ca677f6369cf2128c16bea5a1cec329f4af420fea669d692e7ca116b4",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2002.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.009835+00:00",
+            "sha256": "50d62aceea41999412bf7ba139f2579559330586a9e19ae9a1e4f9adda1141a3",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2003.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.002272+00:00",
+            "sha256": "db119a13a2b372085a2a1e6271ead324477c63d707e143d5a4b6256961f4c13b",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2004.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.073678+00:00",
+            "sha256": "0343de3e75b5b04c0efe4c0b86d061e5497b0536b38dd96d459949f25ee8c26b",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2005.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.002949+00:00",
+            "sha256": "a0d1604278fd5667c1dab35653d1c36dc316a3f3799573100206d94df8ee6e2b",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2006.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.201137+00:00",
+            "sha256": "40ab95f62372b37bed8bf79b128a4dfe535dd9da82a90b52296ecd4dd2ac3461",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2007.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.156274+00:00",
+            "sha256": "dee6c6d2e6fb49ca06b9e9dadaec66b1bd1098e19824b135439d6834463cc8a6",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2008.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.177968+00:00",
+            "sha256": "9656bfc975cef85e04155eff543bda66b3038b6988333af7bd71388edb9382d0",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2009.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.191487+00:00",
+            "sha256": "393e46e2431ba97fc3c27ad8d48625f38ce882f986c7894f02c2fb65472dd6f2",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2010.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.236097+00:00",
+            "sha256": "ce67fd75eb1467f0ec4919127a2846f4a21cc94ace987f8c72e3bf84079d6411",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2011.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.246125+00:00",
+            "sha256": "556c54131da097e6395956e08462194871109999c3a989f4575a763639543a76",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2012.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.317435+00:00",
+            "sha256": "b02281dd35040a5b57af4af24466e95c78219c9f38ba23cdd3d5093d0ca9b73d",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2013.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.353565+00:00",
+            "sha256": "375fd3add14e66bdb7e83bb158fc6637c1f90c8938cac477f65a8b7348018aba",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2014.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.429858+00:00",
+            "sha256": "b2d7f8295ad2683107d3ff8d5756cf37a8d7b5b67ab7b5083c5cd440eed98019",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2015.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.372569+00:00",
+            "sha256": "77c1e6f0f19164644cfacea6aa32b866e11bc8b72aae8259e14692ce369547d3",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2016.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.466430+00:00",
+            "sha256": "6662313b163fbe2bfe4187422051c415934ebddddffd2c24d5b4301d3eafe621",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2017.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.403924+00:00",
+            "sha256": "384c53865c1e12cab7115e1ea9646f622bd07182668d0815d4763bb15bb5242a",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2018.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.501736+00:00",
+            "sha256": "7ab3e13313ad8c6d37b8f6f64859107eded64992c281e934b463bacd1076ff7f",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2019.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.534358+00:00",
+            "sha256": "b5f1f74681f0eb275d3b3a4335a1ed21b35edf548713aee5721cebb53c369c11",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2020.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.566372+00:00",
+            "sha256": "8b2d1306c92de0c12930e30156af35c3ae4441e97a4ac5226eac60765fb97585",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2021.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.603637+00:00",
+            "sha256": "b9dcbee1e823edf54c811941190e4b678e6774d86156396888c3ee38e0dc9034",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2022.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.659708+00:00",
+            "sha256": "6bf45f7ade2353fc6f511162eb9fe67f999d2fc7eb0bfaca660554a9c84c5246",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2023.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.659386+00:00",
+            "sha256": "c6b9b210c0771155c5805657747814a0d9197a4f236c286c4cc56964bbf86bbf",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2024.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.689034+00:00",
+            "sha256": "7c172a3bdc48dc1965606ba594ea856c70193d5f84ef58138f0b774f878eba29",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2025.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.684417+00:00",
+            "sha256": "f8b6e4e590e21553ae9ec98bbf6c124ea256b1b0da0b956d72c3466567fa150c",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/schedules/parquet/cfb_schedules_2026.parquet"
+          }
+        ]
+      },
+      "qb_home_probability": null,
+      "roster_coverage": {
+        "action_authority": false,
+        "bundle_sha256": null,
+        "coverage_sha256": "f60a193ab0dc3e8b70ac29bb6a04a17be651e31226e3a1a025e5869ea8d12e04",
+        "cutoff_utc": "2026-12-05T20:33:27.508031+00:00",
+        "event_id": "CFB:401869545",
+        "existing_parent_personnel_evidence": null,
+        "existing_parent_scope": "TEAM_HISTORY_ONLY",
+        "forecast_binding": {
+          "forecast_identity": null,
+          "input_snapshot_hash": "2014da7b7d9ef47b602b8c52eb37ef9472595f8bd4aab30b6232e5661e26e788",
+          "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+          "model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063"
+        },
+        "reasons": [
+          "ROSTER_BUNDLE_NOT_SUPPLIED",
+          "FULL_ROSTER_IMPACT_TRANSFORM_NOT_FITTED"
+        ],
+        "roster_aware_forecast_eligible": false,
+        "roster_inputs_numerically_used": false,
+        "schema": "sports.roster_coverage.v1",
+        "sport": "cfb",
+        "status": "ACQUIRE_REQUIRED",
+        "teams": {},
+        "unmet_model_requirements": [
+          "starting_qb",
+          "depth_chart",
+          "transfer_identity",
+          "position_group_snaps",
+          "replacement_impact"
+        ]
+      },
+      "selection_hash": "dfef8b94709ad5a1d47d4f652c67ab18813f51c232fc6ea50f2e864dd139b8e9",
+      "sim_p": 0.77033,
+      "simulation": {
+        "binary": {
+          "count": 100000,
+          "home_win_probability": 0.77033,
+          "mc_standard_error_pp": 0.13296349666047286,
+          "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+          "seed": 16705643392784171307,
+          "sha256": "e545e24520d833363091cc3ba4b4ac45dca0695db0648d2ff37d19b646fb3bdb"
+        },
+        "draw_directory": "/home/runner/work/sports-model/sports-model/artifact/card/draws/CFB_401869545.semantic-v2",
+        "draw_sha256": {
+          "winner_draws": "e545e24520d833363091cc3ba4b4ac45dca0695db0648d2ff37d19b646fb3bdb"
+        },
+        "joint_scores": null
+      },
+      "spread_or_runline": "UNSUPPORTED_BY_TIER",
+      "start_time_utc": "2026-12-05T21:00:00+00:00",
+      "stochastic_sim_p": 0.77033,
+      "total_market": "UNSUPPORTED_BY_TIER",
+      "total_std": null,
+      "warnings": [
+        "TOTAL_HEAD_NOT_FITTED_FOR_SELECTED_CFB_ARM",
+        "CURRENT_FCS_INTERNAL_SCHEDULE_COVERAGE_UNVERIFIED",
+        "FBS_VS_FBS_ONLY",
+        "NO_CURRENT_QB_OR_PERSONNEL_TRANSFORM_IN_SELECTED_ARM",
+        "NO_WAGERING_AUTHORITY",
+        "VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION",
+        "ROSTER:ACQUIRE_REQUIRED",
+        "FULL_ROSTER_IMPACTS_NOT_APPLIED"
+      ]
+    },
+    {
+      "action_authority": false,
+      "action_status": "SHADOW_ONLY",
+      "analytic_p": 0.8775838928608084,
+      "analytic_sim_abs_gap_pp": 0.14638928608083912,
+      "analytic_sim_divergence": "NONE",
+      "analytic_sim_gap_pp": 0.14638928608083912,
+      "away_team": "UCLA",
+      "base_home_probability": null,
+      "base_qb_comparison_status": null,
+      "base_qb_gap_pp": null,
+      "base_qb_pick_flip": null,
+      "calibration_procedure_id": "51f8c0272e73a6b07139fdd2f358ee98da47f5075eea79eec34c1961f65c1319",
+      "coverage_label": "CURRENT_RESEARCH; INDEPENDENT_MARGIN_TOTAL_HEADS_NOT_JOINT_SCORE_EXPECTATIONS",
+      "data_quality": "PINNED_HISTORY_PLUS_CURRENT_FBS_SCHEDULE_FINALS",
+      "diagnostics": {
+        "default_selection": {
+          "action_authority": false,
+          "default_model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+          "evidence": [
+            {
+              "path": "data/cfb/model/CFB_V1_OOF_EVALUATION.json",
+              "sha256": "1102479918c41f8c408e8b6106812e67840f3a71f3953a72ad4061f9889df5aa"
+            },
+            {
+              "path": "data/cfb/model/CFB_V2_LIFECYCLE_2026-08-28.json",
+              "sha256": "f02b92c219d21995dfc5fca7ffcaca1b83475a64988390cf0b896f859cfced9f"
+            },
+            {
+              "path": "harness/cfb_v1_port.py",
+              "sha256": "5f3454c780cebf32a2ba193cf9537dc1fb1b5d5d405ad54482f7c7ce1488926a"
+            }
+          ],
+          "league": "cfb",
+          "metrics": {
+            "auc": 0.792199,
+            "brier": 0.182233,
+            "calibration_intercept": -0.0335,
+            "calibration_slope": 0.9559,
+            "ece": 0.014195,
+            "logloss": 0.539141,
+            "n": 10818
+          },
+          "official_release": false,
+          "policy_sha256": "dfef8b94709ad5a1d47d4f652c67ab18813f51c232fc6ea50f2e864dd139b8e9",
+          "profile": "cfb:winner",
+          "reason": "Pooled chronological evaluation passes; season openers have a separate selected profile. V2 remains a challenger.",
+          "runner": "harness/cfb_v1_port.py",
+          "scope": "FBS_VS_FBS_WEEK2_PLUS",
+          "selection_status": "BASELINE_VALIDATED_DEFAULT",
+          "target": "winner"
+        },
+        "home_margin": 19.397879501411545,
+        "home_win": 0.8775838928608084,
+        "identity_provenance": {
+          "action_authority": false,
+          "identity_components": {
+            "calibration": {
+              "league": "cfb",
+              "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+              "observed_prediction_code_sha256": {
+                "models/current/cfb.py": "20628f3463589cae551b325e68fa7125aef8f9cd075e7b19b0a1c76b9f411b5a",
+                "models/current/common.py": "63c0da2a4c620fb086d08e22268fe3875515c1807aec128f5e092f73eeafd5ff",
+                "models/current/linear.py": "e10b15e6ed20fd410f5d87afbf01eb191768a459ffcb106dd64cbacef797e4a2"
+              },
+              "procedure_id": "51f8c0272e73a6b07139fdd2f358ee98da47f5075eea79eec34c1961f65c1319",
+              "retained_numeric_operations": "SELECTED_HEAD_OR_SIMULATION_TRANSFORM_UNCHANGED",
+              "schema": "sports.observed_calibration_procedure.v1",
+              "stage": "NONE_NO_SEPARATE_FITTED_POSTHOC_CALIBRATOR_IN_SELECTED_PATH",
+              "validation_status": "NOT_ASSESSED"
+            },
+            "feature": {
+              "constructor_code_sha256": {
+                "models/current/cfb.py": "20628f3463589cae551b325e68fa7125aef8f9cd075e7b19b0a1c76b9f411b5a"
+              },
+              "feature_configuration": {
+                "hfa": 55.0,
+                "regress": 0.75
+              },
+              "feature_contract": {
+                "away_ewma_margin": "CONSUMED_SCALAR",
+                "away_ewma_points_against": "CONSUMED_SCALAR",
+                "away_ewma_points_for": "CONSUMED_SCALAR",
+                "conference_game": "CONSUMED_SCALAR",
+                "elo_diff_with_home_advantage": "CONSUMED_SCALAR",
+                "home_ewma_margin": "CONSUMED_SCALAR",
+                "home_ewma_points_against": "CONSUMED_SCALAR",
+                "home_ewma_points_for": "CONSUMED_SCALAR",
+                "neutral_site": "CONSUMED_SCALAR",
+                "rest_days_diff": "CONSUMED_SCALAR"
+              },
+              "league": "cfb",
+              "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+              "ordered_feature_names": [
+                "elo_diff_with_home_advantage",
+                "home_ewma_points_for",
+                "home_ewma_points_against",
+                "away_ewma_points_for",
+                "away_ewma_points_against",
+                "home_ewma_margin",
+                "away_ewma_margin",
+                "rest_days_diff",
+                "neutral_site",
+                "conference_game"
+              ],
+              "procedure_id": "daf51daa2f3f655c20748e92cf739e1d3ee8accbf1e4b2126d2707666ed9ec02",
+              "schema": "sports.observed_feature_procedure.v1",
+              "validation_status": "NOT_ASSESSED"
+            }
+          },
+          "interpretation": "Full provenance retained separately; none of these archive hashes seeds v2.",
+          "legacy_draw_directory": "/home/runner/work/sports-model/sports-model/artifact/card/draws/CFB_401869534",
+          "legacy_input_snapshot_hash": "6295712652499c9a4e5fedf054bba0acb2f2371617ffa70d7bfa07e59e92d22a",
+          "legacy_model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063",
+          "legacy_package_sha256": "1619d052761241d17c3418f6fdbd1f0f8618421e2e64050f0dab573e41c02a6e",
+          "legacy_parent_forecast_sha256": "1218335f423091be101b2c37536d8a8ba43245a2af3ab37783df8748587d1444",
+          "legacy_parent_identity": null,
+          "predictive_validation": "NOT_ASSESSED"
+        },
+        "model_lineage": {
+          "current_feature_replay_events": 4,
+          "current_finals_assimilated": 891,
+          "exact_historical_replay": true,
+          "historical_feature_rows_replayed": 36901,
+          "training_rows": 18236
+        },
+        "package_sha256": "e6715420e624014cf530975bb7a8056a12bd8970c31fc1ac158f5fc2560dc849",
+        "total": null
+      },
+      "dose": 0.0,
+      "event_id": "CFB:401869534",
+      "feature_procedure_id": "daf51daa2f3f655c20748e92cf739e1d3ee8accbf1e4b2126d2707666ed9ec02",
+      "forecast_procedure_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow:market_blind_numeric.v2",
+      "forecast_status": "FORECAST_GENERATED",
+      "forecast_tier": "REDUCED",
+      "grading": {
+        "action_authority": false,
+        "actual_result": null,
+        "analytic_p_home": 0.8775838928608084,
+        "awaiting_outcome": false,
+        "brier_analytic": null,
+        "brier_normal_margin_candidate": null,
+        "brier_sim": null,
+        "calibration_bin_analytic": "0.8-0.9",
+        "calibration_bin_sim": "0.8-0.9",
+        "eligibility_reason": "PIT_STATUS_PIT_ORDERED",
+        "eligible_for_prospective_grading": false,
+        "graded_at_utc": null,
+        "home_won": null,
+        "log_loss_analytic": null,
+        "log_loss_sim": null,
+        "market_features_used": null,
+        "market_independence_status": "NOT_CERTIFIED_BY_REPORTING_FLAGS",
+        "normal_margin_candidate_p_home": null,
+        "schema_version": "forecast_grading_v1",
+        "stochastic_sim_p_home": 0.87612
+      },
+      "home_team": "Indiana",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "6295712652499c9a4e5fedf054bba0acb2f2371617ffa70d7bfa07e59e92d22a",
+      "margin_std": null,
+      "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+      "model_input_snapshot": {
+        "away_ewma_margin": -9.52898254196337,
+        "away_ewma_points_against": 26.986468561501106,
+        "away_ewma_points_for": 17.457486019537733,
+        "conference_game": 0.0,
+        "elo_diff_with_home_advantage": 251.38296981880922,
+        "home_ewma_margin": 13.776923667016977,
+        "home_ewma_points_against": 16.934409980738387,
+        "home_ewma_points_for": 30.711333647755367,
+        "neutral_site": 1.0,
+        "rest_days_diff": 0
+      },
+      "model_p": 0.8775838928608084,
+      "model_p_candidate_normal_margin": null,
+      "model_p_candidate_status": null,
+      "model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063",
+      "model_winner": "Indiana",
+      "numerical_identity": {
+        "calibration_procedure_id": "51f8c0272e73a6b07139fdd2f358ee98da47f5075eea79eec34c1961f65c1319",
+        "cutoff_utc": "2026-12-05T20:33:27.508031+00:00",
+        "draw_count": 100000,
+        "engine": "BERNOULLI_WINNER_DIAGNOSTIC",
+        "event_id": "CFB:401869534",
+        "feature_procedure_id": "daf51daa2f3f655c20748e92cf739e1d3ee8accbf1e4b2126d2707666ed9ec02",
+        "feature_sha256": "6295712652499c9a4e5fedf054bba0acb2f2371617ffa70d7bfa07e59e92d22a",
+        "fitted_state_sha256": "6c57b8236bdb0573e4afd0ea399736726908d1db2610abdea6a2901ce392302a",
+        "identity_sha256": "ab80e7155f9031bbcb7c8ae1a4f88dd27eb7120802c449c47825df3ae498d772",
+        "league": "cfb",
+        "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+        "numpy_version": "2.3.5",
+        "schema": "sports.numeric_stochastic_identity.v2",
+        "semantic_runtime_sha256": "a7f6541d1415523092e9e6364407100ceb9165de1493e833c93d21f88e65f756",
+        "semantics": "market_blind_numeric.v2",
+        "start_time_utc": "2026-12-06T01:00:00+00:00"
+      },
+      "probability_estimator": "ANALYTIC_AND_SIMULATION",
+      "projected_away_points": null,
+      "projected_away_runs": null,
+      "projected_home_points": null,
+      "projected_home_runs": null,
+      "projected_margin": 19.397879501411545,
+      "projected_total": null,
+      "provenance": {
+        "source_fetches": [
+          {
+            "fetched_at_utc": "2026-12-05T20:32:35.985813+00:00",
+            "sha256": "8724a79408ed01cb9467194d657033d927dc73d1c9938259f75254ddb7e8fe14",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2001.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.028334+00:00",
+            "sha256": "c8a1b97ca677f6369cf2128c16bea5a1cec329f4af420fea669d692e7ca116b4",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2002.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.009835+00:00",
+            "sha256": "50d62aceea41999412bf7ba139f2579559330586a9e19ae9a1e4f9adda1141a3",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2003.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.002272+00:00",
+            "sha256": "db119a13a2b372085a2a1e6271ead324477c63d707e143d5a4b6256961f4c13b",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2004.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.073678+00:00",
+            "sha256": "0343de3e75b5b04c0efe4c0b86d061e5497b0536b38dd96d459949f25ee8c26b",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2005.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.002949+00:00",
+            "sha256": "a0d1604278fd5667c1dab35653d1c36dc316a3f3799573100206d94df8ee6e2b",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2006.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.201137+00:00",
+            "sha256": "40ab95f62372b37bed8bf79b128a4dfe535dd9da82a90b52296ecd4dd2ac3461",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2007.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.156274+00:00",
+            "sha256": "dee6c6d2e6fb49ca06b9e9dadaec66b1bd1098e19824b135439d6834463cc8a6",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2008.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.177968+00:00",
+            "sha256": "9656bfc975cef85e04155eff543bda66b3038b6988333af7bd71388edb9382d0",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2009.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.191487+00:00",
+            "sha256": "393e46e2431ba97fc3c27ad8d48625f38ce882f986c7894f02c2fb65472dd6f2",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2010.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.236097+00:00",
+            "sha256": "ce67fd75eb1467f0ec4919127a2846f4a21cc94ace987f8c72e3bf84079d6411",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2011.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.246125+00:00",
+            "sha256": "556c54131da097e6395956e08462194871109999c3a989f4575a763639543a76",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2012.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.317435+00:00",
+            "sha256": "b02281dd35040a5b57af4af24466e95c78219c9f38ba23cdd3d5093d0ca9b73d",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2013.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.353565+00:00",
+            "sha256": "375fd3add14e66bdb7e83bb158fc6637c1f90c8938cac477f65a8b7348018aba",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2014.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.429858+00:00",
+            "sha256": "b2d7f8295ad2683107d3ff8d5756cf37a8d7b5b67ab7b5083c5cd440eed98019",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2015.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.372569+00:00",
+            "sha256": "77c1e6f0f19164644cfacea6aa32b866e11bc8b72aae8259e14692ce369547d3",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2016.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.466430+00:00",
+            "sha256": "6662313b163fbe2bfe4187422051c415934ebddddffd2c24d5b4301d3eafe621",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2017.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.403924+00:00",
+            "sha256": "384c53865c1e12cab7115e1ea9646f622bd07182668d0815d4763bb15bb5242a",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2018.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.501736+00:00",
+            "sha256": "7ab3e13313ad8c6d37b8f6f64859107eded64992c281e934b463bacd1076ff7f",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2019.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.534358+00:00",
+            "sha256": "b5f1f74681f0eb275d3b3a4335a1ed21b35edf548713aee5721cebb53c369c11",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2020.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.566372+00:00",
+            "sha256": "8b2d1306c92de0c12930e30156af35c3ae4441e97a4ac5226eac60765fb97585",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2021.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.603637+00:00",
+            "sha256": "b9dcbee1e823edf54c811941190e4b678e6774d86156396888c3ee38e0dc9034",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2022.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.659708+00:00",
+            "sha256": "6bf45f7ade2353fc6f511162eb9fe67f999d2fc7eb0bfaca660554a9c84c5246",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2023.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.659386+00:00",
+            "sha256": "c6b9b210c0771155c5805657747814a0d9197a4f236c286c4cc56964bbf86bbf",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2024.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.689034+00:00",
+            "sha256": "7c172a3bdc48dc1965606ba594ea856c70193d5f84ef58138f0b774f878eba29",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2025.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.684417+00:00",
+            "sha256": "f8b6e4e590e21553ae9ec98bbf6c124ea256b1b0da0b956d72c3466567fa150c",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/schedules/parquet/cfb_schedules_2026.parquet"
+          }
+        ]
+      },
+      "qb_home_probability": null,
+      "roster_coverage": {
+        "action_authority": false,
+        "bundle_sha256": null,
+        "coverage_sha256": "70f3fcd8472d008c3bc239a93f8b2f7a0f2c6a31b2fd8b163383202951c35369",
+        "cutoff_utc": "2026-12-05T20:33:27.508031+00:00",
+        "event_id": "CFB:401869534",
+        "existing_parent_personnel_evidence": null,
+        "existing_parent_scope": "TEAM_HISTORY_ONLY",
+        "forecast_binding": {
+          "forecast_identity": null,
+          "input_snapshot_hash": "6295712652499c9a4e5fedf054bba0acb2f2371617ffa70d7bfa07e59e92d22a",
+          "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+          "model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063"
+        },
+        "reasons": [
+          "ROSTER_BUNDLE_NOT_SUPPLIED",
+          "FULL_ROSTER_IMPACT_TRANSFORM_NOT_FITTED"
+        ],
+        "roster_aware_forecast_eligible": false,
+        "roster_inputs_numerically_used": false,
+        "schema": "sports.roster_coverage.v1",
+        "sport": "cfb",
+        "status": "ACQUIRE_REQUIRED",
+        "teams": {},
+        "unmet_model_requirements": [
+          "starting_qb",
+          "depth_chart",
+          "transfer_identity",
+          "position_group_snaps",
+          "replacement_impact"
+        ]
+      },
+      "selection_hash": "dfef8b94709ad5a1d47d4f652c67ab18813f51c232fc6ea50f2e864dd139b8e9",
+      "sim_p": 0.87612,
+      "simulation": {
+        "binary": {
+          "count": 100000,
+          "home_win_probability": 0.87612,
+          "mc_standard_error_pp": 0.10364863908999364,
+          "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+          "seed": 13404854163244558860,
+          "sha256": "35531059f99ed62dd4c53276a5769e8f15dd608bccf22b1fa1045c365c8c8318"
+        },
+        "draw_directory": "/home/runner/work/sports-model/sports-model/artifact/card/draws/CFB_401869534.semantic-v2",
+        "draw_sha256": {
+          "winner_draws": "35531059f99ed62dd4c53276a5769e8f15dd608bccf22b1fa1045c365c8c8318"
+        },
+        "joint_scores": null
+      },
+      "spread_or_runline": "UNSUPPORTED_BY_TIER",
+      "start_time_utc": "2026-12-06T01:00:00+00:00",
+      "stochastic_sim_p": 0.87612,
+      "total_market": "UNSUPPORTED_BY_TIER",
+      "total_std": null,
+      "warnings": [
+        "TOTAL_HEAD_NOT_FITTED_FOR_SELECTED_CFB_ARM",
+        "CURRENT_FCS_INTERNAL_SCHEDULE_COVERAGE_UNVERIFIED",
+        "FBS_VS_FBS_ONLY",
+        "NO_CURRENT_QB_OR_PERSONNEL_TRANSFORM_IN_SELECTED_ARM",
+        "NO_WAGERING_AUTHORITY",
+        "VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION",
+        "ROSTER:ACQUIRE_REQUIRED",
+        "FULL_ROSTER_IMPACTS_NOT_APPLIED"
+      ]
+    },
+    {
+      "action_authority": false,
+      "action_status": "SHADOW_ONLY",
+      "analytic_p": 0.7318720330743457,
+      "analytic_sim_abs_gap_pp": 0.256203307434566,
+      "analytic_sim_divergence": "NONE",
+      "analytic_sim_gap_pp": 0.256203307434566,
+      "away_team": "North Texas",
+      "base_home_probability": null,
+      "base_qb_comparison_status": null,
+      "base_qb_gap_pp": null,
+      "base_qb_pick_flip": null,
+      "calibration_procedure_id": "51f8c0272e73a6b07139fdd2f358ee98da47f5075eea79eec34c1961f65c1319",
+      "coverage_label": "CURRENT_RESEARCH; INDEPENDENT_MARGIN_TOTAL_HEADS_NOT_JOINT_SCORE_EXPECTATIONS",
+      "data_quality": "PINNED_HISTORY_PLUS_CURRENT_FBS_SCHEDULE_FINALS",
+      "diagnostics": {
+        "default_selection": {
+          "action_authority": false,
+          "default_model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+          "evidence": [
+            {
+              "path": "data/cfb/model/CFB_V1_OOF_EVALUATION.json",
+              "sha256": "1102479918c41f8c408e8b6106812e67840f3a71f3953a72ad4061f9889df5aa"
+            },
+            {
+              "path": "data/cfb/model/CFB_V2_LIFECYCLE_2026-08-28.json",
+              "sha256": "f02b92c219d21995dfc5fca7ffcaca1b83475a64988390cf0b896f859cfced9f"
+            },
+            {
+              "path": "harness/cfb_v1_port.py",
+              "sha256": "5f3454c780cebf32a2ba193cf9537dc1fb1b5d5d405ad54482f7c7ce1488926a"
+            }
+          ],
+          "league": "cfb",
+          "metrics": {
+            "auc": 0.792199,
+            "brier": 0.182233,
+            "calibration_intercept": -0.0335,
+            "calibration_slope": 0.9559,
+            "ece": 0.014195,
+            "logloss": 0.539141,
+            "n": 10818
+          },
+          "official_release": false,
+          "policy_sha256": "dfef8b94709ad5a1d47d4f652c67ab18813f51c232fc6ea50f2e864dd139b8e9",
+          "profile": "cfb:winner",
+          "reason": "Pooled chronological evaluation passes; season openers have a separate selected profile. V2 remains a challenger.",
+          "runner": "harness/cfb_v1_port.py",
+          "scope": "FBS_VS_FBS_WEEK2_PLUS",
+          "selection_status": "BASELINE_VALIDATED_DEFAULT",
+          "target": "winner"
+        },
+        "home_margin": 9.868381337759761,
+        "home_win": 0.7318720330743457,
+        "identity_provenance": {
+          "action_authority": false,
+          "identity_components": {
+            "calibration": {
+              "league": "cfb",
+              "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+              "observed_prediction_code_sha256": {
+                "models/current/cfb.py": "20628f3463589cae551b325e68fa7125aef8f9cd075e7b19b0a1c76b9f411b5a",
+                "models/current/common.py": "63c0da2a4c620fb086d08e22268fe3875515c1807aec128f5e092f73eeafd5ff",
+                "models/current/linear.py": "e10b15e6ed20fd410f5d87afbf01eb191768a459ffcb106dd64cbacef797e4a2"
+              },
+              "procedure_id": "51f8c0272e73a6b07139fdd2f358ee98da47f5075eea79eec34c1961f65c1319",
+              "retained_numeric_operations": "SELECTED_HEAD_OR_SIMULATION_TRANSFORM_UNCHANGED",
+              "schema": "sports.observed_calibration_procedure.v1",
+              "stage": "NONE_NO_SEPARATE_FITTED_POSTHOC_CALIBRATOR_IN_SELECTED_PATH",
+              "validation_status": "NOT_ASSESSED"
+            },
+            "feature": {
+              "constructor_code_sha256": {
+                "models/current/cfb.py": "20628f3463589cae551b325e68fa7125aef8f9cd075e7b19b0a1c76b9f411b5a"
+              },
+              "feature_configuration": {
+                "hfa": 55.0,
+                "regress": 0.75
+              },
+              "feature_contract": {
+                "away_ewma_margin": "CONSUMED_SCALAR",
+                "away_ewma_points_against": "CONSUMED_SCALAR",
+                "away_ewma_points_for": "CONSUMED_SCALAR",
+                "conference_game": "CONSUMED_SCALAR",
+                "elo_diff_with_home_advantage": "CONSUMED_SCALAR",
+                "home_ewma_margin": "CONSUMED_SCALAR",
+                "home_ewma_points_against": "CONSUMED_SCALAR",
+                "home_ewma_points_for": "CONSUMED_SCALAR",
+                "neutral_site": "CONSUMED_SCALAR",
+                "rest_days_diff": "CONSUMED_SCALAR"
+              },
+              "league": "cfb",
+              "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+              "ordered_feature_names": [
+                "elo_diff_with_home_advantage",
+                "home_ewma_points_for",
+                "home_ewma_points_against",
+                "away_ewma_points_for",
+                "away_ewma_points_against",
+                "home_ewma_margin",
+                "away_ewma_margin",
+                "rest_days_diff",
+                "neutral_site",
+                "conference_game"
+              ],
+              "procedure_id": "daf51daa2f3f655c20748e92cf739e1d3ee8accbf1e4b2126d2707666ed9ec02",
+              "schema": "sports.observed_feature_procedure.v1",
+              "validation_status": "NOT_ASSESSED"
+            }
+          },
+          "interpretation": "Full provenance retained separately; none of these archive hashes seeds v2.",
+          "legacy_draw_directory": "/home/runner/work/sports-model/sports-model/artifact/card/draws/CFB_401869532",
+          "legacy_input_snapshot_hash": "025158c6f5da7fdf4e0d01c17db00ba9d772808530736cabf7c39359ed8f0df7",
+          "legacy_model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063",
+          "legacy_package_sha256": "1619d052761241d17c3418f6fdbd1f0f8618421e2e64050f0dab573e41c02a6e",
+          "legacy_parent_forecast_sha256": "434b294bce4d44c6a38aa56745897c94657bfde8315ef8b1a0992c96beaa590d",
+          "legacy_parent_identity": null,
+          "predictive_validation": "NOT_ASSESSED"
+        },
+        "model_lineage": {
+          "current_feature_replay_events": 4,
+          "current_finals_assimilated": 891,
+          "exact_historical_replay": true,
+          "historical_feature_rows_replayed": 36901,
+          "training_rows": 18236
+        },
+        "package_sha256": "e6715420e624014cf530975bb7a8056a12bd8970c31fc1ac158f5fc2560dc849",
+        "total": null
+      },
+      "dose": 0.0,
+      "event_id": "CFB:401869532",
+      "feature_procedure_id": "daf51daa2f3f655c20748e92cf739e1d3ee8accbf1e4b2126d2707666ed9ec02",
+      "forecast_procedure_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow:market_blind_numeric.v2",
+      "forecast_status": "FORECAST_GENERATED",
+      "forecast_tier": "REDUCED",
+      "grading": {
+        "action_authority": false,
+        "actual_result": null,
+        "analytic_p_home": 0.7318720330743457,
+        "awaiting_outcome": false,
+        "brier_analytic": null,
+        "brier_normal_margin_candidate": null,
+        "brier_sim": null,
+        "calibration_bin_analytic": "0.7-0.8",
+        "calibration_bin_sim": "0.7-0.8",
+        "eligibility_reason": "PIT_STATUS_PIT_ORDERED",
+        "eligible_for_prospective_grading": false,
+        "graded_at_utc": null,
+        "home_won": null,
+        "log_loss_analytic": null,
+        "log_loss_sim": null,
+        "market_features_used": null,
+        "market_independence_status": "NOT_CERTIFIED_BY_REPORTING_FLAGS",
+        "normal_margin_candidate_p_home": null,
+        "schema_version": "forecast_grading_v1",
+        "stochastic_sim_p_home": 0.72931
+      },
+      "home_team": "UTSA",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "025158c6f5da7fdf4e0d01c17db00ba9d772808530736cabf7c39359ed8f0df7",
+      "margin_std": null,
+      "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+      "model_input_snapshot": {
+        "away_ewma_margin": 6.569585887100954,
+        "away_ewma_points_against": 21.424138771772427,
+        "away_ewma_points_for": 27.993724658873383,
+        "conference_game": 0.0,
+        "elo_diff_with_home_advantage": 132.31039335161336,
+        "home_ewma_margin": 4.501677302626456,
+        "home_ewma_points_against": 23.57632557132629,
+        "home_ewma_points_for": 28.078002873952748,
+        "neutral_site": 0.0,
+        "rest_days_diff": 1
+      },
+      "model_p": 0.7318720330743457,
+      "model_p_candidate_normal_margin": null,
+      "model_p_candidate_status": null,
+      "model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063",
+      "model_winner": "UTSA",
+      "numerical_identity": {
+        "calibration_procedure_id": "51f8c0272e73a6b07139fdd2f358ee98da47f5075eea79eec34c1961f65c1319",
+        "cutoff_utc": "2026-12-05T20:33:27.508031+00:00",
+        "draw_count": 100000,
+        "engine": "BERNOULLI_WINNER_DIAGNOSTIC",
+        "event_id": "CFB:401869532",
+        "feature_procedure_id": "daf51daa2f3f655c20748e92cf739e1d3ee8accbf1e4b2126d2707666ed9ec02",
+        "feature_sha256": "025158c6f5da7fdf4e0d01c17db00ba9d772808530736cabf7c39359ed8f0df7",
+        "fitted_state_sha256": "6c57b8236bdb0573e4afd0ea399736726908d1db2610abdea6a2901ce392302a",
+        "identity_sha256": "67222538fe2c59d4e1428f9481ffc234f9849d678428c3863a08208b07fe36b5",
+        "league": "cfb",
+        "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+        "numpy_version": "2.3.5",
+        "schema": "sports.numeric_stochastic_identity.v2",
+        "semantic_runtime_sha256": "a7f6541d1415523092e9e6364407100ceb9165de1493e833c93d21f88e65f756",
+        "semantics": "market_blind_numeric.v2",
+        "start_time_utc": "2026-12-06T01:00:00+00:00"
+      },
+      "probability_estimator": "ANALYTIC_AND_SIMULATION",
+      "projected_away_points": null,
+      "projected_away_runs": null,
+      "projected_home_points": null,
+      "projected_home_runs": null,
+      "projected_margin": 9.868381337759761,
+      "projected_total": null,
+      "provenance": {
+        "source_fetches": [
+          {
+            "fetched_at_utc": "2026-12-05T20:32:35.985813+00:00",
+            "sha256": "8724a79408ed01cb9467194d657033d927dc73d1c9938259f75254ddb7e8fe14",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2001.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.028334+00:00",
+            "sha256": "c8a1b97ca677f6369cf2128c16bea5a1cec329f4af420fea669d692e7ca116b4",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2002.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.009835+00:00",
+            "sha256": "50d62aceea41999412bf7ba139f2579559330586a9e19ae9a1e4f9adda1141a3",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2003.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.002272+00:00",
+            "sha256": "db119a13a2b372085a2a1e6271ead324477c63d707e143d5a4b6256961f4c13b",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2004.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.073678+00:00",
+            "sha256": "0343de3e75b5b04c0efe4c0b86d061e5497b0536b38dd96d459949f25ee8c26b",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2005.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.002949+00:00",
+            "sha256": "a0d1604278fd5667c1dab35653d1c36dc316a3f3799573100206d94df8ee6e2b",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2006.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.201137+00:00",
+            "sha256": "40ab95f62372b37bed8bf79b128a4dfe535dd9da82a90b52296ecd4dd2ac3461",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2007.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.156274+00:00",
+            "sha256": "dee6c6d2e6fb49ca06b9e9dadaec66b1bd1098e19824b135439d6834463cc8a6",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2008.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.177968+00:00",
+            "sha256": "9656bfc975cef85e04155eff543bda66b3038b6988333af7bd71388edb9382d0",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2009.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.191487+00:00",
+            "sha256": "393e46e2431ba97fc3c27ad8d48625f38ce882f986c7894f02c2fb65472dd6f2",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2010.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.236097+00:00",
+            "sha256": "ce67fd75eb1467f0ec4919127a2846f4a21cc94ace987f8c72e3bf84079d6411",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2011.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.246125+00:00",
+            "sha256": "556c54131da097e6395956e08462194871109999c3a989f4575a763639543a76",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2012.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.317435+00:00",
+            "sha256": "b02281dd35040a5b57af4af24466e95c78219c9f38ba23cdd3d5093d0ca9b73d",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2013.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.353565+00:00",
+            "sha256": "375fd3add14e66bdb7e83bb158fc6637c1f90c8938cac477f65a8b7348018aba",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2014.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.429858+00:00",
+            "sha256": "b2d7f8295ad2683107d3ff8d5756cf37a8d7b5b67ab7b5083c5cd440eed98019",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2015.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.372569+00:00",
+            "sha256": "77c1e6f0f19164644cfacea6aa32b866e11bc8b72aae8259e14692ce369547d3",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2016.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.466430+00:00",
+            "sha256": "6662313b163fbe2bfe4187422051c415934ebddddffd2c24d5b4301d3eafe621",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2017.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.403924+00:00",
+            "sha256": "384c53865c1e12cab7115e1ea9646f622bd07182668d0815d4763bb15bb5242a",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2018.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.501736+00:00",
+            "sha256": "7ab3e13313ad8c6d37b8f6f64859107eded64992c281e934b463bacd1076ff7f",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2019.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.534358+00:00",
+            "sha256": "b5f1f74681f0eb275d3b3a4335a1ed21b35edf548713aee5721cebb53c369c11",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2020.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.566372+00:00",
+            "sha256": "8b2d1306c92de0c12930e30156af35c3ae4441e97a4ac5226eac60765fb97585",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2021.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.603637+00:00",
+            "sha256": "b9dcbee1e823edf54c811941190e4b678e6774d86156396888c3ee38e0dc9034",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2022.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.659708+00:00",
+            "sha256": "6bf45f7ade2353fc6f511162eb9fe67f999d2fc7eb0bfaca660554a9c84c5246",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2023.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.659386+00:00",
+            "sha256": "c6b9b210c0771155c5805657747814a0d9197a4f236c286c4cc56964bbf86bbf",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2024.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.689034+00:00",
+            "sha256": "7c172a3bdc48dc1965606ba594ea856c70193d5f84ef58138f0b774f878eba29",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2025.parquet"
+          },
+          {
+            "fetched_at_utc": "2026-12-05T20:32:36.684417+00:00",
+            "sha256": "f8b6e4e590e21553ae9ec98bbf6c124ea256b1b0da0b956d72c3466567fa150c",
+            "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/schedules/parquet/cfb_schedules_2026.parquet"
+          }
+        ]
+      },
+      "qb_home_probability": null,
+      "roster_coverage": {
+        "action_authority": false,
+        "bundle_sha256": null,
+        "coverage_sha256": "8a6c9d0bf2c6a4bf7a346e2db233725d6b1e6e9c68c4319f2382d7968e30b543",
+        "cutoff_utc": "2026-12-05T20:33:27.508031+00:00",
+        "event_id": "CFB:401869532",
+        "existing_parent_personnel_evidence": null,
+        "existing_parent_scope": "TEAM_HISTORY_ONLY",
+        "forecast_binding": {
+          "forecast_identity": null,
+          "input_snapshot_hash": "025158c6f5da7fdf4e0d01c17db00ba9d772808530736cabf7c39359ed8f0df7",
+          "model_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+          "model_state_config_hash": "d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063"
+        },
+        "reasons": [
+          "ROSTER_BUNDLE_NOT_SUPPLIED",
+          "FULL_ROSTER_IMPACT_TRANSFORM_NOT_FITTED"
+        ],
+        "roster_aware_forecast_eligible": false,
+        "roster_inputs_numerically_used": false,
+        "schema": "sports.roster_coverage.v1",
+        "sport": "cfb",
+        "status": "ACQUIRE_REQUIRED",
+        "teams": {},
+        "unmet_model_requirements": [
+          "starting_qb",
+          "depth_chart",
+          "transfer_identity",
+          "position_group_snaps",
+          "replacement_impact"
+        ]
+      },
+      "selection_hash": "dfef8b94709ad5a1d47d4f652c67ab18813f51c232fc6ea50f2e864dd139b8e9",
+      "sim_p": 0.72931,
+      "simulation": {
+        "binary": {
+          "count": 100000,
+          "home_win_probability": 0.72931,
+          "mc_standard_error_pp": 0.14008403202291458,
+          "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+          "seed": 14718040987607832768,
+          "sha256": "17fd24d8e832b62f9ee8aabe238be4686e6ae1ebf314d4ad925d8af0c200afb1"
+        },
+        "draw_directory": "/home/runner/work/sports-model/sports-model/artifact/card/draws/CFB_401869532.semantic-v2",
+        "draw_sha256": {
+          "winner_draws": "17fd24d8e832b62f9ee8aabe238be4686e6ae1ebf314d4ad925d8af0c200afb1"
+        },
+        "joint_scores": null
+      },
+      "spread_or_runline": "UNSUPPORTED_BY_TIER",
+      "start_time_utc": "2026-12-06T01:00:00+00:00",
+      "stochastic_sim_p": 0.72931,
+      "total_market": "UNSUPPORTED_BY_TIER",
+      "total_std": null,
+      "warnings": [
+        "TOTAL_HEAD_NOT_FITTED_FOR_SELECTED_CFB_ARM",
+        "CURRENT_FCS_INTERNAL_SCHEDULE_COVERAGE_UNVERIFIED",
+        "FBS_VS_FBS_ONLY",
+        "NO_CURRENT_QB_OR_PERSONNEL_TRANSFORM_IN_SELECTED_ARM",
+        "NO_WAGERING_AUTHORITY",
+        "VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION",
+        "ROSTER:ACQUIRE_REQUIRED",
+        "FULL_ROSTER_IMPACTS_NOT_APPLIED"
+      ]
+    }
+  ],
+  "generated_at_utc": "2026-12-05T20:33:28.201676Z",
+  "grading_policy": {
+    "action_authority": false,
+    "eligible_forecast_count": 0,
+    "market_independence_status": "SEE_DISCLOSURE_AND_RUNTIME_PERTURBATION_AUDIT",
+    "market_overlay_enabled": false,
+    "market_overlay_scope": "NO_COMPARISON_LAYER_ATTACHED_BY_SHARED_RUNNER",
+    "registration_rule": "DIAGNOSTIC_ONLY; separate verified writer registration required",
+    "schema_version": "mlb_probability_calibration_v1"
+  },
+  "incidents": [],
+  "league": "CFB",
+  "pit_provenance": {
+    "action_authority": false,
+    "actual_data_vintage_utc": "2026-12-05T20:32:36.689034Z",
+    "adapter_source": null,
+    "data_vintage_basis": "RETAINED_SOURCES_AND_FROZEN_TRANSFORM",
+    "generated_at_utc": "2026-12-05T20:33:28.201676Z",
+    "max_source_timestamp_utc": "2026-12-05T20:32:36.689034Z",
+    "min_source_timestamp_utc": "2026-12-05T20:32:35.985813Z",
+    "pit_alignment_threshold_seconds": 0,
+    "pit_delta_seconds": -51,
+    "pit_gate": "WARN",
+    "pit_mode": "CURRENT_SOURCE_BOUND_RESEARCH",
+    "pit_reason": "FETCH_ORDER_ONLY_SOURCE_PROVENANCE_UNVERIFIED",
+    "pit_reconstruction_supported": false,
+    "pit_status": "PIT_ORDERED",
+    "pit_threshold_seconds": 3600,
+    "requested_as_of_utc": "2026-12-05T20:33:27.508031+00:00",
+    "source_attestation": {
+      "action_authority": false,
+      "certified_calibration_eligible": false,
+      "historical_pit_validity_proven": false,
+      "market_overlay_enabled": false,
+      "model_input_usage_proven": false,
+      "provider_authenticity_proven": false,
+      "reports": [
+        {
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860"
+        }
+      ],
+      "schema": "sports.source_retention_attestation.v1",
+      "sources": [
+        {
+          "byte_count": 45220,
+          "fetched_at_utc": "2026-12-05T20:32:35.985813+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "8724a79408ed01cb9467194d657033d927dc73d1c9938259f75254ddb7e8fe14",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2001.parquet"
+        },
+        {
+          "byte_count": 47803,
+          "fetched_at_utc": "2026-12-05T20:32:36.028334+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "c8a1b97ca677f6369cf2128c16bea5a1cec329f4af420fea669d692e7ca116b4",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2002.parquet"
+        },
+        {
+          "byte_count": 48549,
+          "fetched_at_utc": "2026-12-05T20:32:36.009835+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "50d62aceea41999412bf7ba139f2579559330586a9e19ae9a1e4f9adda1141a3",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2003.parquet"
+        },
+        {
+          "byte_count": 43886,
+          "fetched_at_utc": "2026-12-05T20:32:36.002272+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "db119a13a2b372085a2a1e6271ead324477c63d707e143d5a4b6256961f4c13b",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2004.parquet"
+        },
+        {
+          "byte_count": 43744,
+          "fetched_at_utc": "2026-12-05T20:32:36.073678+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "0343de3e75b5b04c0efe4c0b86d061e5497b0536b38dd96d459949f25ee8c26b",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2005.parquet"
+        },
+        {
+          "byte_count": 48400,
+          "fetched_at_utc": "2026-12-05T20:32:36.002949+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "a0d1604278fd5667c1dab35653d1c36dc316a3f3799573100206d94df8ee6e2b",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2006.parquet"
+        },
+        {
+          "byte_count": 49820,
+          "fetched_at_utc": "2026-12-05T20:32:36.201137+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "40ab95f62372b37bed8bf79b128a4dfe535dd9da82a90b52296ecd4dd2ac3461",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2007.parquet"
+        },
+        {
+          "byte_count": 49440,
+          "fetched_at_utc": "2026-12-05T20:32:36.156274+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "dee6c6d2e6fb49ca06b9e9dadaec66b1bd1098e19824b135439d6834463cc8a6",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2008.parquet"
+        },
+        {
+          "byte_count": 45303,
+          "fetched_at_utc": "2026-12-05T20:32:36.177968+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "9656bfc975cef85e04155eff543bda66b3038b6988333af7bd71388edb9382d0",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2009.parquet"
+        },
+        {
+          "byte_count": 72424,
+          "fetched_at_utc": "2026-12-05T20:32:36.191487+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "393e46e2431ba97fc3c27ad8d48625f38ce882f986c7894f02c2fb65472dd6f2",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2010.parquet"
+        },
+        {
+          "byte_count": 73290,
+          "fetched_at_utc": "2026-12-05T20:32:36.236097+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "ce67fd75eb1467f0ec4919127a2846f4a21cc94ace987f8c72e3bf84079d6411",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2011.parquet"
+        },
+        {
+          "byte_count": 78404,
+          "fetched_at_utc": "2026-12-05T20:32:36.246125+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "556c54131da097e6395956e08462194871109999c3a989f4575a763639543a76",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2012.parquet"
+        },
+        {
+          "byte_count": 80072,
+          "fetched_at_utc": "2026-12-05T20:32:36.317435+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "b02281dd35040a5b57af4af24466e95c78219c9f38ba23cdd3d5093d0ca9b73d",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2013.parquet"
+        },
+        {
+          "byte_count": 94966,
+          "fetched_at_utc": "2026-12-05T20:32:36.353565+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "375fd3add14e66bdb7e83bb158fc6637c1f90c8938cac477f65a8b7348018aba",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2014.parquet"
+        },
+        {
+          "byte_count": 93922,
+          "fetched_at_utc": "2026-12-05T20:32:36.429858+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "b2d7f8295ad2683107d3ff8d5756cf37a8d7b5b67ab7b5083c5cd440eed98019",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2015.parquet"
+        },
+        {
+          "byte_count": 103432,
+          "fetched_at_utc": "2026-12-05T20:32:36.372569+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "77c1e6f0f19164644cfacea6aa32b866e11bc8b72aae8259e14692ce369547d3",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2016.parquet"
+        },
+        {
+          "byte_count": 105727,
+          "fetched_at_utc": "2026-12-05T20:32:36.466430+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "6662313b163fbe2bfe4187422051c415934ebddddffd2c24d5b4301d3eafe621",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2017.parquet"
+        },
+        {
+          "byte_count": 107218,
+          "fetched_at_utc": "2026-12-05T20:32:36.403924+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "384c53865c1e12cab7115e1ea9646f622bd07182668d0815d4763bb15bb5242a",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2018.parquet"
+        },
+        {
+          "byte_count": 108775,
+          "fetched_at_utc": "2026-12-05T20:32:36.501736+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "7ab3e13313ad8c6d37b8f6f64859107eded64992c281e934b463bacd1076ff7f",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2019.parquet"
+        },
+        {
+          "byte_count": 63376,
+          "fetched_at_utc": "2026-12-05T20:32:36.534358+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "b5f1f74681f0eb275d3b3a4335a1ed21b35edf548713aee5721cebb53c369c11",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2020.parquet"
+        },
+        {
+          "byte_count": 119714,
+          "fetched_at_utc": "2026-12-05T20:32:36.566372+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "8b2d1306c92de0c12930e30156af35c3ae4441e97a4ac5226eac60765fb97585",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2021.parquet"
+        },
+        {
+          "byte_count": 175367,
+          "fetched_at_utc": "2026-12-05T20:32:36.603637+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "b9dcbee1e823edf54c811941190e4b678e6774d86156396888c3ee38e0dc9034",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2022.parquet"
+        },
+        {
+          "byte_count": 181534,
+          "fetched_at_utc": "2026-12-05T20:32:36.659708+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "6bf45f7ade2353fc6f511162eb9fe67f999d2fc7eb0bfaca660554a9c84c5246",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2023.parquet"
+        },
+        {
+          "byte_count": 191897,
+          "fetched_at_utc": "2026-12-05T20:32:36.659386+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "c6b9b210c0771155c5805657747814a0d9197a4f236c286c4cc56964bbf86bbf",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2024.parquet"
+        },
+        {
+          "byte_count": 174631,
+          "fetched_at_utc": "2026-12-05T20:32:36.689034+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "7c172a3bdc48dc1965606ba594ea856c70193d5f84ef58138f0b774f878eba29",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2025.parquet"
+        },
+        {
+          "byte_count": 70952,
+          "fetched_at_utc": "2026-12-05T20:32:36.684417+00:00",
+          "report_sha256": "a0c7b3eafdd55208bd46e2abbdeecbd36bdb7ab48287953382fa83e565093860",
+          "sha256": "f8b6e4e590e21553ae9ec98bbf6c124ea256b1b0da0b956d72c3466567fa150c",
+          "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/schedules/parquet/cfb_schedules_2026.parquet"
+        }
+      ],
+      "status": "RAW_BYTES_AND_RECEIPTS_VERIFIED"
+    },
+    "source_fetches": [
+      {
+        "fetched_at_utc": "2026-12-05T20:32:35.985813+00:00",
+        "sha256": "8724a79408ed01cb9467194d657033d927dc73d1c9938259f75254ddb7e8fe14",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2001.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.028334+00:00",
+        "sha256": "c8a1b97ca677f6369cf2128c16bea5a1cec329f4af420fea669d692e7ca116b4",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2002.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.009835+00:00",
+        "sha256": "50d62aceea41999412bf7ba139f2579559330586a9e19ae9a1e4f9adda1141a3",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2003.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.002272+00:00",
+        "sha256": "db119a13a2b372085a2a1e6271ead324477c63d707e143d5a4b6256961f4c13b",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2004.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.073678+00:00",
+        "sha256": "0343de3e75b5b04c0efe4c0b86d061e5497b0536b38dd96d459949f25ee8c26b",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2005.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.002949+00:00",
+        "sha256": "a0d1604278fd5667c1dab35653d1c36dc316a3f3799573100206d94df8ee6e2b",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2006.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.201137+00:00",
+        "sha256": "40ab95f62372b37bed8bf79b128a4dfe535dd9da82a90b52296ecd4dd2ac3461",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2007.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.156274+00:00",
+        "sha256": "dee6c6d2e6fb49ca06b9e9dadaec66b1bd1098e19824b135439d6834463cc8a6",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2008.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.177968+00:00",
+        "sha256": "9656bfc975cef85e04155eff543bda66b3038b6988333af7bd71388edb9382d0",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2009.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.191487+00:00",
+        "sha256": "393e46e2431ba97fc3c27ad8d48625f38ce882f986c7894f02c2fb65472dd6f2",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2010.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.236097+00:00",
+        "sha256": "ce67fd75eb1467f0ec4919127a2846f4a21cc94ace987f8c72e3bf84079d6411",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2011.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.246125+00:00",
+        "sha256": "556c54131da097e6395956e08462194871109999c3a989f4575a763639543a76",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2012.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.317435+00:00",
+        "sha256": "b02281dd35040a5b57af4af24466e95c78219c9f38ba23cdd3d5093d0ca9b73d",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2013.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.353565+00:00",
+        "sha256": "375fd3add14e66bdb7e83bb158fc6637c1f90c8938cac477f65a8b7348018aba",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2014.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.429858+00:00",
+        "sha256": "b2d7f8295ad2683107d3ff8d5756cf37a8d7b5b67ab7b5083c5cd440eed98019",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2015.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.372569+00:00",
+        "sha256": "77c1e6f0f19164644cfacea6aa32b866e11bc8b72aae8259e14692ce369547d3",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2016.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.466430+00:00",
+        "sha256": "6662313b163fbe2bfe4187422051c415934ebddddffd2c24d5b4301d3eafe621",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2017.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.403924+00:00",
+        "sha256": "384c53865c1e12cab7115e1ea9646f622bd07182668d0815d4763bb15bb5242a",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2018.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.501736+00:00",
+        "sha256": "7ab3e13313ad8c6d37b8f6f64859107eded64992c281e934b463bacd1076ff7f",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2019.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.534358+00:00",
+        "sha256": "b5f1f74681f0eb275d3b3a4335a1ed21b35edf548713aee5721cebb53c369c11",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2020.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.566372+00:00",
+        "sha256": "8b2d1306c92de0c12930e30156af35c3ae4441e97a4ac5226eac60765fb97585",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2021.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.603637+00:00",
+        "sha256": "b9dcbee1e823edf54c811941190e4b678e6774d86156396888c3ee38e0dc9034",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2022.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.659708+00:00",
+        "sha256": "6bf45f7ade2353fc6f511162eb9fe67f999d2fc7eb0bfaca660554a9c84c5246",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2023.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.659386+00:00",
+        "sha256": "c6b9b210c0771155c5805657747814a0d9197a4f236c286c4cc56964bbf86bbf",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2024.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.689034+00:00",
+        "sha256": "7c172a3bdc48dc1965606ba594ea856c70193d5f84ef58138f0b774f878eba29",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/schedules/parquet/cfb_schedules_2025.parquet"
+      },
+      {
+        "fetched_at_utc": "2026-12-05T20:32:36.684417+00:00",
+        "sha256": "f8b6e4e590e21553ae9ec98bbf6c124ea256b1b0da0b956d72c3466567fa150c",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/schedules/parquet/cfb_schedules_2026.parquet"
+      }
+    ]
+  },
+  "pregame_coverage": 1.0,
+  "requested_as_of_utc": "2026-12-05T20:33:27.508031+00:00",
+  "roster_policy": {
+    "bundle_sha256": null,
+    "current_roster_is_not_numerical_consumption": true,
+    "membership_is_not_availability": true,
+    "require_roster_aware": false
+  },
+  "scheduled_game_count": 3,
+  "simulation_count": 100000
+}

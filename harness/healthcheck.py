@@ -6,6 +6,10 @@ MODULE_ID = "healthcheck"
 import csv, json, os, re, sys, glob, datetime, subprocess
 BASE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(BASE)
+if "--profile" in sys.argv[1:]:
+    if sys.argv[1:3] != ["--profile", "cbb-collection"]:
+        sys.exit("Supported research profile: --profile cbb-collection")
+    sys.exit(subprocess.call([sys.executable, "-m", "scripts.validate_cbb_collection_rc", *sys.argv[3:]]))
 fails=[]; warns=[]
 def check(name, ok, warn=False):
     tag = "OK " if ok else ("WARN" if warn else "FAIL")
@@ -555,7 +559,9 @@ except Exception as e:
 #     no job is a blocker nobody owns, and "scheduled maintenance" in a journal is not a job.
 try:
     sys.path.insert(0,"harness"); import recovery_jobs as _RJ
-    _jobs=_RJ.load() or _RJ.default_jobs()
+    sys.path.insert(0, BASE)
+    from scripts.current_recovery import current_jobs
+    _jobs = current_jobs()
     _rep=_RJ.status_report(_jobs, _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     check(f"recovery jobs ({_rep['n_jobs']} registered, {_rep['n_overdue']} overdue, "
           f"{len(_rep['open_blockers'])} defect(s) still owned)",
@@ -579,12 +585,16 @@ try:
                        "--manifest","data/releases/2026-09-03_release.json","--gate"],
                       capture_output=True,text=True)
     _rr=json.loads(_r.stdout) if _r.stdout.strip().startswith("{") else {}
-    check(f"historical 2026-09-03 release eligibility ({_rr.get('global_status','no output')}; "
-          f"{len(_rr.get('artifact_problems') or [])} artifact problem(s), "
-          f"{len(_rr.get('contract_problems') or [])} contract problem(s))", _r.returncode==0)
-    print("       Historical decision is immutable; this is not a fresh release check.")
+    check("archived September 3 blocked decision reproduces",
+          _r.returncode != 0 and _rr.get("global_status") == "BLOCKED"
+          and _rr.get("contract_problems") == [] and _rr.get("artifact_problems") == [])
+    from scripts.validate_cbb_collection_rc import candidate
+    current = candidate()
+    check("CBB research release candidate and grading replay", current["status"] == "PASS")
+    print("       Scope:", current["scope"], "slate:", current["receipt"]["date"],
+          "official_release_eligible:", current["official_release_eligible"])
 except Exception as e:
-    check(f"2026-09-03 multi-sport release ({e})", False)
+    check(f"release contract and candidate replay ({e})", False)
 
 # 6f. WNBA FEATURE STALENESS LAUNCHES A JOB (owner correction 2026-08-25). Features past the
 #     threshold with no ACTIVE five-component refresh job fail the build — staleness may not sit

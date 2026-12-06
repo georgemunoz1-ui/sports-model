@@ -267,6 +267,19 @@ jobs:
           echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
           exit 0
 
+      - name: Build supplemental research forecasts
+        id: forecast_review
+        if: ${{ always() && hashFiles('output/card/diagnostic_card.json') != '' }}
+        run: python scripts/review_frozen_card.py output/card/diagnostic_card.json output/card/forecast_review.json
+
+      - name: Verify visible favorites, spreads and totals against the frozen forecast
+        id: display
+        if: ${{ always() && steps.forecast_review.outcome == 'success' }}
+        run: |
+          python scripts/verify_single_card_display.py output/card/diagnostic_card.json output/card/forecast_review.json output/card/verified-display
+          cp output/card/verified-display/board-summary.md output/card/diagnostic_card.md
+          cmp output/card/diagnostic_card.md output/card/verified-display/board-summary.md
+
       - name: Check PIT cutoff integrity
         if: ${{ always() && hashFiles('output/card/diagnostic_card.json') != '' }}
         shell: bash
@@ -304,7 +317,10 @@ jobs:
               out / "diagnostic_card.json",
               out / "diagnostic_card.csv",
               out / "diagnostic_card.md",
+              out / "verified-display/board-summary.md",
+              out / "verified-display/board.html",
               out / "pit_integrity.json",
+              out / "forecast_review.json",
           ]
           if league == "mlb":
               required.extend(
@@ -348,6 +364,7 @@ jobs:
               "json": "output/card/diagnostic_card.json",
               "csv": "output/card/diagnostic_card.csv",
               "markdown": "output/card/diagnostic_card.md",
+              "html": "output/card/verified-display/board.html",
               "pit_integrity": "output/card/pit_integrity.json",
               "log": "output/card/run.log",
           }
@@ -396,7 +413,7 @@ jobs:
           PY
 
       - name: Publish card summary
-        if: ${{ always() && steps.resolve.outputs.publish_summary == 'true' }}
+        if: ${{ always() && steps.display.outcome == 'success' && steps.resolve.outputs.publish_summary == 'true' }}
         shell: bash
         run: |
           if [ -f output/card/manifest.json ]; then
@@ -405,9 +422,7 @@ jobs:
             cat output/card/manifest.json >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
-          if [ -f output/card/diagnostic_card.md ]; then
-            cat output/card/diagnostic_card.md >> "$GITHUB_STEP_SUMMARY"
-          fi
+          cat output/card/verified-display/board-summary.md >> "$GITHUB_STEP_SUMMARY"
           if [ -f output/card/divergence/divergence_report.md ]; then
             echo '' >> "$GITHUB_STEP_SUMMARY"
             cat output/card/divergence/divergence_report.md >> "$GITHUB_STEP_SUMMARY"
@@ -415,13 +430,26 @@ jobs:
 
       - name: Upload diagnostic card artifact
         id: card_artifact
-        if: always()
+        if: ${{ always() && steps.display.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: diagnostic-shadow-card-${{ steps.resolve.outputs.league }}-${{ steps.resolve.outputs.card_date }}-${{ steps.resolve.outputs.request_id }}-${{ github.run_id }}
           path: output/card/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Retain source evidence when presentation checks fail
+        if: ${{ always() && steps.display.outcome != 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-shadow-card-source-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            output/card/diagnostic_card.json
+            output/card/diagnostic_card.csv
+            output/card/forecast_review.json
+            output/card/draws/
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Register pregame MLB calibration card
         if: ${{ success() && steps.resolve.outputs.league == 'mlb' && github.ref_name == github.event.repository.default_branch }}

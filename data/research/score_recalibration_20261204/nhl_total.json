@@ -1,0 +1,74 @@
+{
+  "schema": "sports.score_cdf_challenger.v1",
+  "league": "nhl",
+  "model_id": "nhl.total.empirical.research.b83ea2a994a5037c",
+  "evaluation_final_status": "legacy_archive",
+  "product": "total",
+  "cohort": "ARCHIVED_FIXED_PARENT",
+  "source_format": "DISCRETE_RESEARCH_REPLAY",
+  "settlement": "FULL_GAME_OT_SO_PLUS_ONE",
+  "baseline": {
+    "games": 1312,
+    "crps": 1.2862485655638172,
+    "mean_minus_actual": -0.011839002162687878,
+    "mae": 1.8525625326138582,
+    "coverage90": 0.9390243902439024,
+    "mean_width90": 7.604420731707317,
+    "pit_decile_fractions": [
+      0.1003418011438441,
+      0.08196893277552225,
+      0.10331686915541255,
+      0.1213433184213174,
+      0.08608105882172655,
+      0.09711183356172277,
+      0.11696014423214252,
+      0.0939464645310059,
+      0.1077866343176205,
+      0.09114294303968554
+    ],
+    "pit_total_variation_from_uniform": 0.04974876727033703
+  },
+  "training_games": 1312,
+  "evaluation_sha256": "aa2f3a78d2186ba59ea8485d3bde302094870dd536b6abb9aaa728f4c666cc11",
+  "earliest_test_cutoff": "2025-10-07T20:00:00+00:00",
+  "code_sha256": "041225ef20e57359e1f6b641f0331c295682ca977a86a47d77852bc42252bd3f",
+  "status": "DIAGNOSTIC",
+  "action_authority": false,
+  "challenger": {
+    "games": 1312,
+    "crps": 1.287269992055981,
+    "mean_minus_actual": -0.08310310458630667,
+    "mae": 1.8513091556065209,
+    "coverage90": 0.9382621951219512,
+    "mean_width90": 7.498475609756097,
+    "pit_decile_fractions": [
+      0.09546389832470292,
+      0.08082842345904954,
+      0.09607297307060689,
+      0.12129571462773708,
+      0.0894301188126714,
+      0.09276263540215743,
+      0.11835323998708007,
+      0.09935609302594552,
+      0.1093391642212646,
+      0.09709773906878437
+    ],
+    "pit_total_variation_from_uniform": 0.048988118836081854
+  },
+  "training_final_status_counts": {
+    "legacy_archive": 1312
+  },
+  "training_sha256": "03b01d7051b4d48fcfc9350c1628980127eec798904c7349704cc03de3ebc5be",
+  "last_training_result_available": "2025-04-20T01:30:00+00:00",
+  "fit_status": "EVALUATED_ON_LATER_GAMES",
+  "intercept": 0.054354212416063696,
+  "log_slope": 0.0012990570219845203,
+  "crps_delta": 0.0010214264921615407,
+  "holdout_weeks": 26,
+  "crps_delta_week_bootstrap_95": [
+    -0.0011957091861543605,
+    0.0031533422202577894
+  ],
+  "evidence_basis": "RECONSTRUCTED_FIXED_PARENT_HISTORY_SIMULATED_TIMESTAMPS",
+  "release_decision": "RESEARCH_ONLY_NO_DEFAULT_CHANGE"
+}

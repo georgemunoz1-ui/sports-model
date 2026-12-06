@@ -1,0 +1,508 @@
+{
+  "action_authority": false,
+  "date_differences": {
+    "823357": {
+      "official_date": "2026-07-11",
+      "published_file_dates": [
+        "2026-07-10",
+        "2026-07-11"
+      ],
+      "row_game_dates": [
+        "2026-07-11"
+      ]
+    },
+    "823519": {
+      "official_date": "2026-07-22",
+      "published_file_dates": [
+        "2026-07-21",
+        "2026-07-22"
+      ],
+      "row_game_dates": [
+        "2026-07-22"
+      ]
+    },
+    "823523": {
+      "official_date": "2026-07-19",
+      "published_file_dates": [
+        "2026-07-18",
+        "2026-07-19"
+      ],
+      "row_game_dates": [
+        "2026-07-19"
+      ]
+    },
+    "823598": {
+      "official_date": "2026-07-29",
+      "published_file_dates": [
+        "2026-07-28",
+        "2026-07-29"
+      ],
+      "row_game_dates": [
+        "2026-07-29"
+      ]
+    },
+    "824414": {
+      "official_date": "2026-07-18",
+      "published_file_dates": [
+        "2026-07-17",
+        "2026-07-18"
+      ],
+      "row_game_dates": [
+        "2026-07-18"
+      ]
+    },
+    "824490": {
+      "official_date": "2026-07-28",
+      "published_file_dates": [
+        "2026-07-27",
+        "2026-07-28"
+      ],
+      "row_game_dates": [
+        "2026-07-28"
+      ]
+    },
+    "824735": {
+      "official_date": "2026-07-22",
+      "published_file_dates": [
+        "2026-07-21",
+        "2026-07-22"
+      ],
+      "row_game_dates": [
+        "2026-07-22"
+      ]
+    }
+  },
+  "extra_ids": [],
+  "game_id_coverage_complete": true,
+  "matched_games": 788,
+  "missing_ids": [],
+  "objects": [
+    {
+      "game_count": 14,
+      "git_blob": "b80cb44c0abece400c8b4e693a6684e36c0e27a6",
+      "path": "data/raw/2026/daily/2026-07-01.parquet",
+      "pitch_rows": 4079,
+      "sha256": "7afa3e998148fc3d683aa6d8eb463cd7304f5cd9914f7f84c67c91e530613f78"
+    },
+    {
+      "game_count": 9,
+      "git_blob": "3030671fcef0dc06cc8d1e8b231ca36a8fa85e07",
+      "path": "data/raw/2026/daily/2026-07-02.parquet",
+      "pitch_rows": 2711,
+      "sha256": "3bfd14b43ac576e8a311629433bb6c5b2222d70c3312f8984482236a237b285a"
+    },
+    {
+      "game_count": 13,
+      "git_blob": "2d2515b4ae5b4d0de65bd330f0e8ee7e55e0723a",
+      "path": "data/raw/2026/daily/2026-07-03.parquet",
+      "pitch_rows": 3915,
+      "sha256": "ebbc9fbc31210a7f31168cd14280272bbebf162a547b1a0e5897a8061cdf644c"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "171d41499e4fd9f5e4e7a9df68298159418e365d",
+      "path": "data/raw/2026/daily/2026-07-04.parquet",
+      "pitch_rows": 4401,
+      "sha256": "8603e238c531d9a173eb5d14a9706f8371b6638ecf137f346a7888dbd07523ba"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "eef02635ed74e86dab36e0a22db5c24a7a74f0de",
+      "path": "data/raw/2026/daily/2026-07-05.parquet",
+      "pitch_rows": 4548,
+      "sha256": "1eca66b135bf006cebf50d0e2221a7d87c093a16011d2f2350cdd416f4ce0c33"
+    },
+    {
+      "game_count": 8,
+      "git_blob": "c922927def7675e980665fb8016af2dd1ae8e8fe",
+      "path": "data/raw/2026/daily/2026-07-06.parquet",
+      "pitch_rows": 2437,
+      "sha256": "905c420dea3b6e0d36a88b0debe05ec8c11c415c0c458809f29d75ec964d4f8c"
+    },
+    {
+      "game_count": 16,
+      "git_blob": "b188dd080f909849e1fa9ee4bd80589f4c3cd753",
+      "path": "data/raw/2026/daily/2026-07-07.parquet",
+      "pitch_rows": 4795,
+      "sha256": "fe05d73f25139ea222cd5dd57d70e1c1935e55c21bd7dac0d8878748c442f6f8"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "c7a4af86d86ec891c91ff29072372ed4f44532b7",
+      "path": "data/raw/2026/daily/2026-07-08.parquet",
+      "pitch_rows": 4431,
+      "sha256": "60286363eee7cae7af23055b551f1f7dc49a9fd0cd5367122fab7b5e2cbbc657"
+    },
+    {
+      "game_count": 13,
+      "git_blob": "d2aa20fa8456784f8311c15c8acf65de73c29a8f",
+      "path": "data/raw/2026/daily/2026-07-09.parquet",
+      "pitch_rows": 3696,
+      "sha256": "939ba8bb3da5d4cfc126da1dfa49c4a8627cc8fe4e90d9a2914b6d4152d80efc"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "b02d56957938d1de720ead153880621971286527",
+      "path": "data/raw/2026/daily/2026-07-10.parquet",
+      "pitch_rows": 4334,
+      "sha256": "f6945f66676574cf07cd3e0f421a923e3ec0c0d54569f29be10db8be9552bf1b"
+    },
+    {
+      "game_count": 16,
+      "git_blob": "94e5b093c89cc5602a64bb6f67eac176e1b920af",
+      "path": "data/raw/2026/daily/2026-07-11.parquet",
+      "pitch_rows": 4541,
+      "sha256": "be1e9b3cacc76f32831a43a05a3bfc3f79e2e24ebeb464b5d9452c68870df376"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "367fd8cf80538962b42bc5a395fb4eef7957064d",
+      "path": "data/raw/2026/daily/2026-07-12.parquet",
+      "pitch_rows": 4430,
+      "sha256": "ff2058673f304f812efb709c99152ee598f08c9729531061651c320c6b9108b2"
+    },
+    {
+      "game_count": 1,
+      "git_blob": "f042645df54958933b30e7d49a5ade89c19d9fe6",
+      "path": "data/raw/2026/daily/2026-07-16.parquet",
+      "pitch_rows": 258,
+      "sha256": "c4e61e40dff87a42a520c3d8d1ca42fad24018093c7f173537417e9f79cc2d41"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "cc583782ff2e55c9bd061ec7279749c4ebc1dde5",
+      "path": "data/raw/2026/daily/2026-07-17.parquet",
+      "pitch_rows": 4511,
+      "sha256": "3f1614a13db6d65049bb384e4f20a87f3d1382d0b6bdb818dc4060d7fd00254b"
+    },
+    {
+      "game_count": 16,
+      "git_blob": "19020aff5609904e111eae31613b746f5cd348a1",
+      "path": "data/raw/2026/daily/2026-07-18.parquet",
+      "pitch_rows": 4609,
+      "sha256": "63e1db8ec548fa6893e20adce49306be15663afe4b5d3e7131692f03bbb3739f"
+    },
+    {
+      "game_count": 16,
+      "git_blob": "f8a1666a6fa9e09a8faf62794d2731db61c0d324",
+      "path": "data/raw/2026/daily/2026-07-19.parquet",
+      "pitch_rows": 4787,
+      "sha256": "b0bd23bd629f0d69352581de5cd871eea1f418764d9eec3fb606f9243da2962c"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "9cbb73a341f00bbf6af08d41544e617e595ba555",
+      "path": "data/raw/2026/daily/2026-07-20.parquet",
+      "pitch_rows": 4360,
+      "sha256": "e154c024c83b808e4b34ef488ddd2ab95c70a259fbf61fe48a3665951a4d9edf"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "f5eb3dae8bc10a98ceb16319391d8098dadd2194",
+      "path": "data/raw/2026/daily/2026-07-21.parquet",
+      "pitch_rows": 4339,
+      "sha256": "065588379fabd905033557c0eb26e835a0ad5b84b8c86712d29889958fa1a30b"
+    },
+    {
+      "game_count": 17,
+      "git_blob": "18b931f651fd22396fe94e1455b533bffe78bd79",
+      "path": "data/raw/2026/daily/2026-07-22.parquet",
+      "pitch_rows": 4904,
+      "sha256": "59b0a450e756d0077c4591304df2df3c9dd60d82000d172035ecff9742795d0d"
+    },
+    {
+      "game_count": 5,
+      "git_blob": "355d22a9875433bdf7c5161b2e72ca8044f8ce62",
+      "path": "data/raw/2026/daily/2026-07-23.parquet",
+      "pitch_rows": 1477,
+      "sha256": "261fa692e7683e6a2299cbf531ae3392c96881094e757880eaebd221dbabc39c"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "26c5dfdd5201915bde9871ab765bed75eb52463f",
+      "path": "data/raw/2026/daily/2026-07-24.parquet",
+      "pitch_rows": 4404,
+      "sha256": "aa1c6bcb5b58c3097cc7dbeec6103a09e822b6348152ed37daa4b57180f079e3"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "c7ce902bfa692d029fb1de72bf8a704f7d47fa8c",
+      "path": "data/raw/2026/daily/2026-07-25.parquet",
+      "pitch_rows": 4127,
+      "sha256": "c4dd3cafea1ea28f104a8708505b41d37a28b5845dc7f881f770b7fe2ea7a642"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "4f2d3a93ffe6aa0b291e4b20a4b82814c9d936b0",
+      "path": "data/raw/2026/daily/2026-07-26.parquet",
+      "pitch_rows": 4524,
+      "sha256": "3c848961849c98a6ce489cd4746e9c20861d11aae206d244a0f0aa6810c3d10b"
+    },
+    {
+      "game_count": 12,
+      "git_blob": "990145c04383221abaeda831b9d052249496de9d",
+      "path": "data/raw/2026/daily/2026-07-27.parquet",
+      "pitch_rows": 3587,
+      "sha256": "1527d813532baad0548d4444a403b642e36421ea7cae2b32b9a5d871a6c3d593"
+    },
+    {
+      "game_count": 16,
+      "git_blob": "a9c5a2098c848b1402133575aed8068dea861f5f",
+      "path": "data/raw/2026/daily/2026-07-28.parquet",
+      "pitch_rows": 4875,
+      "sha256": "48ddda1eef265b300e57d65ad9664d2fb0b6a273a94d2ca7bfa31d3c0eca64b4"
+    },
+    {
+      "game_count": 16,
+      "git_blob": "8daaf0b14b1dc1fd2d807e2d38ddb1fa1fcce40a",
+      "path": "data/raw/2026/daily/2026-07-29.parquet",
+      "pitch_rows": 4760,
+      "sha256": "656b96200a54b73bc076b9454d904cfe0dd8a564c58e7c57019c257b835eee3c"
+    },
+    {
+      "game_count": 10,
+      "git_blob": "963c77542a53d6f64cff37c71ea77561d0f27d4c",
+      "path": "data/raw/2026/daily/2026-07-30.parquet",
+      "pitch_rows": 2905,
+      "sha256": "cede559e7d28fead50c331e10b5e56fc9200f2692d14efdd7a90baabe2c5b44a"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "fcd51d7e0b2306ce991b82708f19551c7ec7f299",
+      "path": "data/raw/2026/daily/2026-07-31.parquet",
+      "pitch_rows": 4256,
+      "sha256": "9eef005e9245dcb00438cf6cfe6a648b5b1356d525187e5aa571d94a6e3d2a0b"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "791901cf5938567e5301b0e3c5d8d14d6210feb1",
+      "path": "data/raw/2026/daily/2026-08-01.parquet",
+      "pitch_rows": 4413,
+      "sha256": "9393b27a99198d3ecdfd4b65dba99fdd8fac62f2c830ea831696ed2d9d84fcde"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "3ea571ff9276620e6efdfe2689751c7860f2f7a1",
+      "path": "data/raw/2026/daily/2026-08-02.parquet",
+      "pitch_rows": 4308,
+      "sha256": "1e2317c2d62f9139116883d0801d9ff283035b9ac6b56e0ec4c98bcf256bd3df"
+    },
+    {
+      "game_count": 8,
+      "git_blob": "ed086388b9e34ff58ae14b4c4c58b46ac31c9508",
+      "path": "data/raw/2026/daily/2026-08-03.parquet",
+      "pitch_rows": 2351,
+      "sha256": "8cae0ce786397f9ddb80ecf5e93ee84ef6ce0cccdaeebe8ed06d86f986fbc023"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "d736183bcfc0ded5b732cc23c37a689b62ee97e9",
+      "path": "data/raw/2026/daily/2026-08-04.parquet",
+      "pitch_rows": 4147,
+      "sha256": "22e757231e48b9ffabeade384e5ea4bb65e756d95ca109b4e067096134fe283c"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "92ee10908ab3ce96dbc75293a3dfa08ade9bc2a4",
+      "path": "data/raw/2026/daily/2026-08-05.parquet",
+      "pitch_rows": 4372,
+      "sha256": "ec9766431f426ff0e95e4920debb50f907021549335d955ea84cc92bbd404e34"
+    },
+    {
+      "game_count": 11,
+      "git_blob": "85fe90b28f05639957d87d6313f7ef02496a3cb6",
+      "path": "data/raw/2026/daily/2026-08-06.parquet",
+      "pitch_rows": 3503,
+      "sha256": "9280f11819edafec4c838b975659ff7eb1f912381a5a25327d942519f8afbc12"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "2461be848e66f259ca1171035d39fdb41f20086b",
+      "path": "data/raw/2026/daily/2026-08-07.parquet",
+      "pitch_rows": 4346,
+      "sha256": "f33c145770ff17b38c59516f3d51a94cf1762f21c71bdb2d53af6a489008e065"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "a0f5b3dbd169f64d105a455b1d8fd7ac2922f2eb",
+      "path": "data/raw/2026/daily/2026-08-08.parquet",
+      "pitch_rows": 4531,
+      "sha256": "2fdc0f3a67e47d321fd289c5b56adef78fb636ec3a5bd168ca2302b2b02d7450"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "4e8b2396b202871940ea7464053dc319462b330d",
+      "path": "data/raw/2026/daily/2026-08-09.parquet",
+      "pitch_rows": 4501,
+      "sha256": "93317170902cc899e7e8f8f254eca69a30062ac016fc3017b89eb86d549bd753"
+    },
+    {
+      "game_count": 10,
+      "git_blob": "7b970f875cf110b0010ee31b4a53d028d2f12468",
+      "path": "data/raw/2026/daily/2026-08-10.parquet",
+      "pitch_rows": 2993,
+      "sha256": "542a74e29232bc08e26fee8f95b4d1ca2b69d3c1f8ef5a293013d9889eaaca4c"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "53b49efe689b636eed8617f1e7cff7ab17e1750f",
+      "path": "data/raw/2026/daily/2026-08-11.parquet",
+      "pitch_rows": 4222,
+      "sha256": "a52866792de73031bd6f8ad386e8cc6fad8b02755cba5f90f04ceb7b3e92ea89"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "4f9c636e0aaa39bd5053e1a18d691b4c2c2a3660",
+      "path": "data/raw/2026/daily/2026-08-12.parquet",
+      "pitch_rows": 4468,
+      "sha256": "a17bf93bf3cb6b10f7c20673c2100c3ad87649027f2e1d837119b23fd5763053"
+    },
+    {
+      "game_count": 9,
+      "git_blob": "9efa05335b75df71b94110a640d65b8b0b612f80",
+      "path": "data/raw/2026/daily/2026-08-13.parquet",
+      "pitch_rows": 2626,
+      "sha256": "9f2676808b67f80e5a1fd84aa6578596fa3e88a518bac3752958cdf775c1aa5f"
+    },
+    {
+      "game_count": 14,
+      "git_blob": "8e2e633198c436324a46af2d1a75af5747ce8632",
+      "path": "data/raw/2026/daily/2026-08-14.parquet",
+      "pitch_rows": 4059,
+      "sha256": "c7889246e1f1753ffc7d2a90d49ab4a902d12d41d4bff1ad244164c68fa1888b"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "a92180214bb372e6f77ccd6a82c44ac2b71a2adb",
+      "path": "data/raw/2026/daily/2026-08-15.parquet",
+      "pitch_rows": 4243,
+      "sha256": "ef50a3856d0960d3f5914b9f5c45775f6a0e0a1a024c865f578800e5f39e197c"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "5d9f203d87f9332bd319552ae141c2c024107d59",
+      "path": "data/raw/2026/daily/2026-08-16.parquet",
+      "pitch_rows": 4426,
+      "sha256": "4915d2083cb84ac8aa1d07e1d4d3b9cf3fc07f5558af282a1e1eb1a2c8fa2eba"
+    },
+    {
+      "game_count": 11,
+      "git_blob": "80c6d162d89112781a4daebf51d3355caca4021e",
+      "path": "data/raw/2026/daily/2026-08-17.parquet",
+      "pitch_rows": 3367,
+      "sha256": "c6d741321437a2a8ae9fff06c4e80813285c2d36fb160f17620be3c1d460537c"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "f406b6361e09bff52abb7dc904a564080ec400d7",
+      "path": "data/raw/2026/daily/2026-08-18.parquet",
+      "pitch_rows": 4280,
+      "sha256": "59787f8e7b16b11718072e38221855f0ddd95712a6412599c33517922b3205f4"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "781815af67ff67f6598de02c146f6c4ae599b587",
+      "path": "data/raw/2026/daily/2026-08-19.parquet",
+      "pitch_rows": 4548,
+      "sha256": "96ad4a6979d9a5ed9c639d2fe0439c3e0328d25a8ea41fe5b9a9192905ce5e42"
+    },
+    {
+      "game_count": 9,
+      "git_blob": "e91a05d24658dfabcd5f838ac007edfad8743205",
+      "path": "data/raw/2026/daily/2026-08-20.parquet",
+      "pitch_rows": 2722,
+      "sha256": "0119ab30b53d072d89ae035e387622821ed2ae6596912504080701c0572c2ba7"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "938e8220803e8a52e507303eaa4491face02ee64",
+      "path": "data/raw/2026/daily/2026-08-21.parquet",
+      "pitch_rows": 4408,
+      "sha256": "e48f347c2e7428f6f463f052d32e3036a394b8911d1d805cebaaf4d998bead8b"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "4f4e847bb1dac27e5c7e607b7cb5ab7400c7a75c",
+      "path": "data/raw/2026/daily/2026-08-22.parquet",
+      "pitch_rows": 4372,
+      "sha256": "a613af095dc4e258304e9eeb16a55f403d9b3d1daa34ab856aaf50e12be4c5b2"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "0b0b70a3916c887f5013bb3a2860710e9a4129be",
+      "path": "data/raw/2026/daily/2026-08-23.parquet",
+      "pitch_rows": 4580,
+      "sha256": "1d22863b5f9ceb4908dd24b7504f2cac94a2b3aec7e3dc9a3d9361d920af5129"
+    },
+    {
+      "game_count": 10,
+      "git_blob": "29d06917457e80403ec507f37234906ee9068e44",
+      "path": "data/raw/2026/daily/2026-08-24.parquet",
+      "pitch_rows": 3114,
+      "sha256": "30abd430d4a39e95b5422a2b48dcceec4d305b30f87b81d67bdb9efdb594d4a3"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "04f8b4f12c6b3dbbd147478c2654b5d243b80500",
+      "path": "data/raw/2026/daily/2026-08-25.parquet",
+      "pitch_rows": 4540,
+      "sha256": "9ce51f13b353f8db4db3d403a041380107e69f9935461174a447e7cab2d31508"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "226df823e269b8d01547853cea85d981578f7d90",
+      "path": "data/raw/2026/daily/2026-08-26.parquet",
+      "pitch_rows": 4387,
+      "sha256": "844d40d29fc59afc92c3ca49b6ea324abfd038937796413dd485732c6c4d1cdd"
+    },
+    {
+      "game_count": 7,
+      "git_blob": "1139966354e05f424caa6ed6c0a37d726f2dc256",
+      "path": "data/raw/2026/daily/2026-08-27.parquet",
+      "pitch_rows": 2011,
+      "sha256": "f46b79adac686a302ce8db42945dcea2149eaa36afb762a5148db5a8595aeb1d"
+    },
+    {
+      "game_count": 15,
+      "git_blob": "cc40325715a770c9841250164e0c5ab14b1bb354",
+      "path": "data/raw/2026/daily/2026-08-28.parquet",
+      "pitch_rows": 4407,
+      "sha256": "8f03d9167d42813e52b98e39ee2772047be5d19a810a66df74eea1ebf162c6a4"
+    },
+    {
+      "game_count": 17,
+      "git_blob": "67d0a39c152bc9e5aa3c3d46b069ed515b544adc",
+      "path": "data/raw/2026/daily/2026-08-29.parquet",
+      "pitch_rows": 4935,
+      "sha256": "eab45abeecf7af3efdf72f0bdda4b95b5f0022e2a9175f98e4f7d6058907b0e4"
+    },
+    {
+      "game_count": 14,
+      "git_blob": "31347605d34e9a222d5ace20ecf57128511f5dde",
+      "path": "data/raw/2026/daily/2026-08-30.parquet",
+      "pitch_rows": 4175,
+      "sha256": "fc42a392e2cbdf414c99a1516e9b8296b9c5fb995b8d96e591b989f868cf26ce"
+    },
+    {
+      "game_count": 12,
+      "git_blob": "a9763996584aa94169eb5f933f94a85331e7acdd",
+      "path": "data/raw/2026/daily/2026-08-31.parquet",
+      "pitch_rows": 3516,
+      "sha256": "c0411de021cf2b5669ae45e083a4e2cdc4bdcfb83bf738a37ea5b4bce90c4ac0"
+    }
+  ],
+  "official_games": 788,
+  "original_historical_retrieval_verified": false,
+  "parser_rejections": {
+    "conflicting_event_in_pa": 0,
+    "mid_pa_pitcher_change_attributed_to_first": 0,
+    "null_field_rows": 0,
+    "unknown_event:stolen_base_3b": 1
+  },
+  "per_pitch_completeness_verified": false,
+  "published_games": 788,
+  "schedule_sha256": "218799efa255a0a7b430c872cba357fdba859c5beef51b54c4f29c646b98b9a8",
+  "schedule_url": "https://statsapi.mlb.com/api/v1/schedule?sportId=1&gameTypes=R&startDate=2026-07-01&endDate=2026-08-31",
+  "schema": "sports.mlb_published_game_coverage.v1",
+  "source_commit": "ca4a5216f58cd9c28eee478f2d85c3966c98a963"
+}

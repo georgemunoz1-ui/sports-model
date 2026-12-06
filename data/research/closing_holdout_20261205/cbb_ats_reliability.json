@@ -1,0 +1,267 @@
+{
+  "sport": "cbb",
+  "cohort": "NATIVE_CBB_RESIDUAL",
+  "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+  "settlement": "FULL_GAME_INCLUDING_OVERTIME",
+  "training_n": 47,
+  "holdout_n": 17,
+  "fit_cutoff_utc": "2026-12-04T18:00:00Z",
+  "fit_input_sha256": "b22d95cc2c429bf74c56a34015a6f6cc4dc97865e082819bffeff14af4ff4e67",
+  "holdout_input_sha256": "2ce87c56329f335174864e3aa30c684f3a45e33ed5d818b40c32907291d37654",
+  "final_status_counts": {
+    "train": {
+      "diagnostic": 25,
+      "official": 22
+    },
+    "holdout": {
+      "diagnostic": 17
+    }
+  },
+  "schema": "ats_holdout_diagnostics.v1",
+  "procedure_sha256": "e91297e471ea4777a539c0f12b20c6c4e7cf044b1d1d675c64f542bb9363bc91",
+  "n_decisive": 17,
+  "n_push": 0,
+  "pacific_game_dates": [
+    "2026-12-04"
+  ],
+  "method": {
+    "bins": "Preferred side, conditional on no push. Probability ties abstain. Clopper-Pearson 95% intervals assume independent binomial trials within each bin.",
+    "slope": "Logit of home cover probability conditional on no push, with a free intercept. Profile-likelihood 95% interval assumes independent games, asymptotic LR cutoff.",
+    "paired": "Challenger minus comparator. 10,000 paired percentile bootstrap draws using seed 20261204. Game intervals assume independent games; game-date intervals need multiple observed dates. Neither accounts for model selection on prior data."
+  },
+  "action_authority": false,
+  "arms": {
+    "raw": {
+      "brier": 0.2843549658251164,
+      "log_loss": 0.7648288549086475,
+      "zero_support_outcomes": 0,
+      "direction_ties": 0,
+      "home_calibration": {
+        "intercept": 0.45452720650718054,
+        "slope": -0.33412713787328086,
+        "profile_likelihood_95": [
+          -2.0660103080121988,
+          1.1487952284607175
+        ]
+      },
+      "preferred_side_bins": [
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "games": 6,
+          "correct": 4,
+          "mean_confidence": 0.5474063211188288,
+          "hit_rate": 0.6666666666666666,
+          "hit_rate_95": [
+            0.22277809550354957,
+            0.9567281317071105
+          ]
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "games": 6,
+          "correct": 2,
+          "mean_confidence": 0.6649550026935611,
+          "hit_rate": 0.3333333333333333,
+          "hit_rate_95": [
+            0.043271868292889565,
+            0.7772219044964505
+          ]
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "games": 5,
+          "correct": 3,
+          "mean_confidence": 0.7349387091554918,
+          "hit_rate": 0.6,
+          "hit_rate_95": [
+            0.14663279963467254,
+            0.9472550494736843
+          ]
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "games": 0,
+          "correct": 0,
+          "mean_confidence": null,
+          "hit_rate": null,
+          "hit_rate_95": null
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "games": 0,
+          "correct": 0,
+          "mean_confidence": null,
+          "hit_rate": null,
+          "hit_rate_95": null
+        }
+      ]
+    },
+    "challenger": {
+      "brier": 0.2532500618924306,
+      "log_loss": 0.69960742654966,
+      "zero_support_outcomes": 0,
+      "direction_ties": 0,
+      "home_calibration": {
+        "intercept": 0.4545272023034849,
+        "slope": -1.3365085091260234,
+        "profile_likelihood_95": [
+          -8.264041232048786,
+          4.595180913842881
+        ]
+      },
+      "preferred_side_bins": [
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "games": 17,
+          "correct": 9,
+          "mean_confidence": 0.5381478333904655,
+          "hit_rate": 0.5294117647058824,
+          "hit_rate_95": [
+            0.27811830033110513,
+            0.7701673127340251
+          ]
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "games": 0,
+          "correct": 0,
+          "mean_confidence": null,
+          "hit_rate": null,
+          "hit_rate_95": null
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "games": 0,
+          "correct": 0,
+          "mean_confidence": null,
+          "hit_rate": null,
+          "hit_rate_95": null
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "games": 0,
+          "correct": 0,
+          "mean_confidence": null,
+          "hit_rate": null,
+          "hit_rate_95": null
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "games": 0,
+          "correct": 0,
+          "mean_confidence": null,
+          "hit_rate": null,
+          "hit_rate_95": null
+        }
+      ]
+    },
+    "neutral": {
+      "brier": 0.25,
+      "log_loss": 0.6931471805599453,
+      "zero_support_outcomes": 0,
+      "direction_ties": 17,
+      "home_calibration": {
+        "intercept": null,
+        "slope": null,
+        "profile_likelihood_95": null
+      },
+      "preferred_side_bins": [
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "games": 0,
+          "correct": 0,
+          "mean_confidence": null,
+          "hit_rate": null,
+          "hit_rate_95": null
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "games": 0,
+          "correct": 0,
+          "mean_confidence": null,
+          "hit_rate": null,
+          "hit_rate_95": null
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "games": 0,
+          "correct": 0,
+          "mean_confidence": null,
+          "hit_rate": null,
+          "hit_rate_95": null
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "games": 0,
+          "correct": 0,
+          "mean_confidence": null,
+          "hit_rate": null,
+          "hit_rate_95": null
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "games": 0,
+          "correct": 0,
+          "mean_confidence": null,
+          "hit_rate": null,
+          "hit_rate_95": null
+        }
+      ]
+    }
+  },
+  "paired_differences": {
+    "challenger_minus_raw": {
+      "brier": {
+        "mean": -0.031104903932685744,
+        "iid_game_95": [
+          -0.0874466765057673,
+          0.02479735279168547
+        ],
+        "game_date_95": null
+      },
+      "log_loss": {
+        "mean": -0.06522142835898743,
+        "iid_game_95": [
+          -0.18722745788860584,
+          0.056285093339876344
+        ],
+        "game_date_95": null
+      }
+    },
+    "challenger_minus_neutral": {
+      "brier": {
+        "mean": 0.0032500618924306197,
+        "iid_game_95": [
+          -0.01780683306041831,
+          0.02370338554674829
+        ],
+        "game_date_95": null
+      },
+      "log_loss": {
+        "mean": 0.006460245989714848,
+        "iid_game_95": [
+          -0.035911328128505726,
+          0.047536949071583234
+        ],
+        "game_date_95": null
+      }
+    }
+  },
+  "source_file_sha256": "f6bb669edbd170796a6327cd813c5626ac02936bb978b1b2cb037edec51c4bf8",
+  "code_sha256": "6d7361c4128ae1b1936646f9dad43d187c95846c4cdcecef78d3ca64ed6e971c"
+}

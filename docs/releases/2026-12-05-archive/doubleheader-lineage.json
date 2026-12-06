@@ -1,0 +1,19 @@
+{
+  "source_commit": "6b7cc5864bb043f1087bd77e4150f1991076e831",
+  "source_path": "data/mlb/evidence/websearch/2026-0729-0731_finals.json",
+  "source_sha256": "f36d6d825de6f46096ec6edfef90220db8f5f089dec4a7f2271e670e5cf0bafa",
+  "legacy_rows": [
+    "mlb:2026:ws0729-ATLNYM",
+    "mlb:2026:ws0729-ATLNYMb"
+  ],
+  "archived_game_notes": [
+    "DH G1 (Smith-Shawver/Manaea); MLB 823596",
+    "DH G2 (Sale/Scott, Sale 9K 2h/6ip); MLB 823598/ESPN 401902545"
+  ],
+  "grade_ids": [
+    "P4-20260729-UNRESOLVED:ATL@NYM:2026-07-29#G1",
+    "P4-20260729-UNRESOLVED:ATL@NYM:2026-07-29#G2"
+  ],
+  "finding": "The source identifies official game 1 and game 2 with starters and MLB IDs. Each legacy CSV row omits game number, starter and source record ID. Exclude these two rows pending source-to-legacy linkage independent of score or row order.",
+  "official_units": 0
+}

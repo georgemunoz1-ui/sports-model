@@ -1,0 +1,698 @@
+{
+  "close_clock": null,
+  "events": [
+    {
+      "away_spread": 1.5,
+      "away_spread_odds": -106,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:07:46.720602+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:07:46 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401911314/competitions/401911314?lang=en&region=us",
+        "source_sha256": "d97ff3dc20ef07fa91314c49774a6040f5f1277502c99a0dc6b6ca4dada48fc7",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401911314/competitions/401911314?lang=en&region=us"
+      },
+      "event_id": "CBB:401911314",
+      "fetched_at_utc": "2026-12-05T07:07:42.665457+00:00",
+      "home_spread": -1.5,
+      "home_spread_odds": -114,
+      "http_status": 200,
+      "over_odds": -115,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:42 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401911314/competitions/401911314/odds?limit=100",
+      "source_sha256": "a805919d33f7befa3a9cd94d01b811b47783ba9db7f8e99576284e26e00cbb11",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401911314/competitions/401911314/odds?limit=100",
+      "start_time_utc": "2026-12-04T23:00:00+00:00",
+      "team_ids": {
+        "away": "225",
+        "home": "2803"
+      },
+      "total": 136.5,
+      "under_odds": -105
+    },
+    {
+      "away_spread": -8.5,
+      "away_spread_odds": -105,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:07:46.775968+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:07:46 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924706/competitions/401924706?lang=en&region=us",
+        "source_sha256": "c08ea41a3deda8022b0caf3b9b6d3b0bdabceee89ef757bd70a9d6c45a7ce33b",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924706/competitions/401924706?lang=en&region=us"
+      },
+      "event_id": "CBB:401924706",
+      "fetched_at_utc": "2026-12-05T07:07:42.708205+00:00",
+      "home_spread": 8.5,
+      "home_spread_odds": -115,
+      "http_status": 200,
+      "over_odds": -111,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:42 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924706/competitions/401924706/odds?limit=100",
+      "source_sha256": "9528829ada65ab33591f116c3236b284f9e148782c2eea23acc442de805326c5",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924706/competitions/401924706/odds?limit=100",
+      "start_time_utc": "2026-12-04T23:00:00+00:00",
+      "team_ids": {
+        "away": "171",
+        "home": "2441"
+      },
+      "total": 130.5,
+      "under_odds": -108
+    },
+    {
+      "away_spread": 2.5,
+      "away_spread_odds": -117,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:07:46.728432+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:07:46 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401920925/competitions/401920925?lang=en&region=us",
+        "source_sha256": "99f06f3531c30b7f1f4a39d4def49865c4ba471fd00910090c211ebe43d42124",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401920925/competitions/401920925?lang=en&region=us"
+      },
+      "event_id": "CBB:401920925",
+      "fetched_at_utc": "2026-12-05T07:07:42.667767+00:00",
+      "home_spread": -2.5,
+      "home_spread_odds": -103,
+      "http_status": 200,
+      "over_odds": -114,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:42 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401920925/competitions/401920925/odds?limit=100",
+      "source_sha256": "1eee0e8fc18c8307ee36ae955da3b6458876b6a4a313b51431b7305084e821b9",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401920925/competitions/401920925/odds?limit=100",
+      "start_time_utc": "2026-12-04T23:30:00+00:00",
+      "team_ids": {
+        "away": "116",
+        "home": "315"
+      },
+      "total": 145.5,
+      "under_odds": -106
+    },
+    {
+      "away_spread": 32.5,
+      "away_spread_odds": -115,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:07:46.823769+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:07:46 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401909569/competitions/401909569?lang=en&region=us",
+        "source_sha256": "88b8731a5cf42f103afe8999de9515a48a3b7df6d6b0993626621970eb590a16",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401909569/competitions/401909569?lang=en&region=us"
+      },
+      "event_id": "CBB:401909569",
+      "fetched_at_utc": "2026-12-05T07:07:42.576249+00:00",
+      "home_spread": -32.5,
+      "home_spread_odds": -105,
+      "http_status": 200,
+      "over_odds": -110,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:42 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401909569/competitions/401909569/odds?limit=100",
+      "source_sha256": "493e3ba15c53251cbad35e79acd476e4b4dec71bc3a8b5d03211c5e234b77c4f",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401909569/competitions/401909569/odds?limit=100",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
+      "team_ids": {
+        "away": "108",
+        "home": "150"
+      },
+      "total": 141.5,
+      "under_odds": -110
+    },
+    {
+      "away_spread": 6.5,
+      "away_spread_odds": -108,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:07:46.820913+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:07:46 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401909801/competitions/401909801?lang=en&region=us",
+        "source_sha256": "3be6b31e68e3859f3d9060b569cd7143202e8a8b94ad07fb3a2675e3af57a143",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401909801/competitions/401909801?lang=en&region=us"
+      },
+      "event_id": "CBB:401909801",
+      "fetched_at_utc": "2026-12-05T07:07:42.665802+00:00",
+      "home_spread": -6.5,
+      "home_spread_odds": -112,
+      "http_status": 200,
+      "over_odds": -107,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:42 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401909801/competitions/401909801/odds?limit=100",
+      "source_sha256": "e10f8c4ca950e7514f4d232c39129c5fcb4ce3231e474e4dde2f443a43ff1ec5",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401909801/competitions/401909801/odds?limit=100",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
+      "team_ids": {
+        "away": "2306",
+        "home": "2550"
+      },
+      "total": 143.5,
+      "under_odds": -113
+    },
+    {
+      "away_spread": 4.5,
+      "away_spread_odds": -117,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:07:46.822659+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:07:46 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401913532/competitions/401913532?lang=en&region=us",
+        "source_sha256": "41c881d71bb9ce3ebf6c64e02d5a0ee31a4c84599a2f579f924a70d6435fdb60",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401913532/competitions/401913532?lang=en&region=us"
+      },
+      "event_id": "CBB:401913532",
+      "fetched_at_utc": "2026-12-05T07:07:42.612536+00:00",
+      "home_spread": -4.5,
+      "home_spread_odds": -103,
+      "http_status": 200,
+      "over_odds": -110,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:42 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401913532/competitions/401913532/odds?limit=100",
+      "source_sha256": "82ac808ddd90ab22136251b8fe8d9f355db9b23c79078503d6b42903c4101f25",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401913532/competitions/401913532/odds?limit=100",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
+      "team_ids": {
+        "away": "41",
+        "home": "356"
+      },
+      "total": 161.5,
+      "under_odds": -110
+    },
+    {
+      "away_spread": -1.5,
+      "away_spread_odds": 100,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:07:53.448209+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:07:53 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401919763/competitions/401919763?lang=en&region=us",
+        "source_sha256": "07812e8c3af5e941b70a556e09355d299521fabfdb893839a0b54668f6113cef",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401919763/competitions/401919763?lang=en&region=us"
+      },
+      "event_id": "CBB:401919763",
+      "fetched_at_utc": "2026-12-05T07:07:50.364769+00:00",
+      "home_spread": 1.5,
+      "home_spread_odds": -121,
+      "http_status": 200,
+      "over_odds": -113,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:50 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401919763/competitions/401919763/odds?limit=100",
+      "source_sha256": "b18a376053aa07754908d811c0fdc0ebdae2ac9a56137dd82852a769836b32d2",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401919763/competitions/401919763/odds?limit=100",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
+      "team_ids": {
+        "away": "322",
+        "home": "161"
+      },
+      "total": 141.5,
+      "under_odds": -107
+    },
+    {
+      "away_spread": 2.5,
+      "away_spread_odds": -113,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:07:53.531717+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:07:53 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401920281/competitions/401920281?lang=en&region=us",
+        "source_sha256": "8fe66dfe0e3d2db74d24bdceed6a0a1cf1e180510666edeae2fe770a8cd5046c",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401920281/competitions/401920281?lang=en&region=us"
+      },
+      "event_id": "CBB:401920281",
+      "fetched_at_utc": "2026-12-05T07:07:50.299995+00:00",
+      "home_spread": -2.5,
+      "home_spread_odds": -107,
+      "http_status": 200,
+      "over_odds": -107,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:50 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401920281/competitions/401920281/odds?limit=100",
+      "source_sha256": "00c73d2756aaf0547b9c86baea2bba936f3262d36714841b8cbb34821c8c845c",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401920281/competitions/401920281/odds?limit=100",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
+      "team_ids": {
+        "away": "2520",
+        "home": "2099"
+      },
+      "total": 140.5,
+      "under_odds": -113
+    },
+    {
+      "away_spread": 25.5,
+      "away_spread_odds": -112,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:07:53.480145+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:07:53 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401920416/competitions/401920416?lang=en&region=us",
+        "source_sha256": "1c05b53190c72f9457695738b821923b79aab14a3ebbcd56729c357ef4762441",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401920416/competitions/401920416?lang=en&region=us"
+      },
+      "event_id": "CBB:401920416",
+      "fetched_at_utc": "2026-12-05T07:07:50.365746+00:00",
+      "home_spread": -25.5,
+      "home_spread_odds": -108,
+      "http_status": 200,
+      "over_odds": -111,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:50 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401920416/competitions/401920416/odds?limit=100",
+      "source_sha256": "3a8c3b5a0457bd9519b60d8e9e5aa6dc89711d3dc1ca962fa30fd8e608342d4f",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401920416/competitions/401920416/odds?limit=100",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
+      "team_ids": {
+        "away": "2681",
+        "home": "2272"
+      },
+      "total": 136.5,
+      "under_odds": -109
+    },
+    {
+      "away_spread": 3.5,
+      "away_spread_odds": -108,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:07:53.501911+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:07:53 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401921193/competitions/401921193?lang=en&region=us",
+        "source_sha256": "3c1a19013ffda996497e7b37f9d9538f2a5339bf228c7b01d5ad4b9763a950bb",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401921193/competitions/401921193?lang=en&region=us"
+      },
+      "event_id": "CBB:401921193",
+      "fetched_at_utc": "2026-12-05T07:07:50.268551+00:00",
+      "home_spread": -3.5,
+      "home_spread_odds": -112,
+      "http_status": 200,
+      "over_odds": -110,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:50 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401921193/competitions/401921193/odds?limit=100",
+      "source_sha256": "a726522089fa3f3daec5d5bebf7666af45fd77104107ab55eda9c0d991567593",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401921193/competitions/401921193/odds?limit=100",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
+      "team_ids": {
+        "away": "2514",
+        "home": "314"
+      },
+      "total": 134.5,
+      "under_odds": -110
+    },
+    {
+      "away_spread": 7.5,
+      "away_spread_odds": -105,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:07:53.576297+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:07:53 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924765/competitions/401924765?lang=en&region=us",
+        "source_sha256": "ce60f9eee3abb19891784362d9665f069b0af94a9d99311f868e43b0580e4bcb",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924765/competitions/401924765?lang=en&region=us"
+      },
+      "event_id": "CBB:401924765",
+      "fetched_at_utc": "2026-12-05T07:07:50.321620+00:00",
+      "home_spread": -7.5,
+      "home_spread_odds": -115,
+      "http_status": 200,
+      "over_odds": -109,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:50 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924765/competitions/401924765/odds?limit=100",
+      "source_sha256": "be0e339ffd62772b1320caefdaced498a07619bf638b941d7f0be7b76461c54f",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924765/competitions/401924765/odds?limit=100",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
+      "team_ids": {
+        "away": "2363",
+        "home": "2217"
+      },
+      "total": 143.5,
+      "under_odds": -111
+    },
+    {
+      "away_spread": 2.5,
+      "away_spread_odds": -116,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:07:53.549418+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:07:53 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924797/competitions/401924797?lang=en&region=us",
+        "source_sha256": "62c3d8d4a570a8806fddb2eea4211869c5cae28b6ca3f39a4f894d9b276e6479",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924797/competitions/401924797?lang=en&region=us"
+      },
+      "event_id": "CBB:401924797",
+      "fetched_at_utc": "2026-12-05T07:07:50.365248+00:00",
+      "home_spread": -2.5,
+      "home_spread_odds": -104,
+      "http_status": 200,
+      "over_odds": -108,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:50 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924797/competitions/401924797/odds?limit=100",
+      "source_sha256": "71aa8e421ee61c928b904b6256eb57a9993305a41c74f17ecc1e175c4daf6ca3",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924797/competitions/401924797/odds?limit=100",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
+      "team_ids": {
+        "away": "2529",
+        "home": "2368"
+      },
+      "total": 142.5,
+      "under_odds": -111
+    },
+    {
+      "away_spread": 4.5,
+      "away_spread_odds": -115,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:08:03.396315+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:08:03 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924812/competitions/401924812?lang=en&region=us",
+        "source_sha256": "5bfae368d9a1b8ba527672e2807872c05422a885c5a08f10529cdf703064818e",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924812/competitions/401924812?lang=en&region=us"
+      },
+      "event_id": "CBB:401924812",
+      "fetched_at_utc": "2026-12-05T07:07:57.068904+00:00",
+      "home_spread": -4.5,
+      "home_spread_odds": -106,
+      "http_status": 200,
+      "over_odds": -113,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:56 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924812/competitions/401924812/odds?limit=100",
+      "source_sha256": "33d6ab52f2588febc2ca8824ed87b48a3ddb1a20eda9c7c2c9791af54d9683cc",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401924812/competitions/401924812/odds?limit=100",
+      "start_time_utc": "2026-12-05T00:00:00+00:00",
+      "team_ids": {
+        "away": "2771",
+        "home": "2561"
+      },
+      "total": 151.5,
+      "under_odds": -107
+    },
+    {
+      "away_spread": -1.5,
+      "away_spread_odds": 102,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:08:03.488534+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:08:03 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401921099/competitions/401921099?lang=en&region=us",
+        "source_sha256": "21f5af40a9c960df576201327f6851ad5a98ccb446d5b261e8774cae4bfc7a0f",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401921099/competitions/401921099?lang=en&region=us"
+      },
+      "event_id": "CBB:401921099",
+      "fetched_at_utc": "2026-12-05T07:07:57.012276+00:00",
+      "home_spread": 1.5,
+      "home_spread_odds": -123,
+      "http_status": 200,
+      "over_odds": -107,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:56 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401921099/competitions/401921099/odds?limit=100",
+      "source_sha256": "ba1ee2330281d89f79408e018553337b2ed44a8f3ef0a0aeaedd0399749ffa54",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401921099/competitions/401921099/odds?limit=100",
+      "start_time_utc": "2026-12-05T01:00:00+00:00",
+      "team_ids": {
+        "away": "2534",
+        "home": "242"
+      },
+      "total": 157.5,
+      "under_odds": -113
+    },
+    {
+      "away_spread": 8.5,
+      "away_spread_odds": -109,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:08:03.500680+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:08:03 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401925832/competitions/401925832?lang=en&region=us",
+        "source_sha256": "524cf72ab6d12de1498146ff62eb77e20b7b131f18ace77bcfc6dea6dc72e9ea",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401925832/competitions/401925832?lang=en&region=us"
+      },
+      "event_id": "CBB:401925832",
+      "fetched_at_utc": "2026-12-05T07:07:57.112603+00:00",
+      "home_spread": -8.5,
+      "home_spread_odds": -111,
+      "http_status": 200,
+      "over_odds": -104,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:56 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401925832/competitions/401925832/odds?limit=100",
+      "source_sha256": "48f3bd96d0066245837f701cb2e6ce78d0581f767a39c0abb6d136ef4a81d89e",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401925832/competitions/401925832/odds?limit=100",
+      "start_time_utc": "2026-12-05T01:00:00+00:00",
+      "team_ids": {
+        "away": "71",
+        "home": "249"
+      },
+      "total": 133.5,
+      "under_odds": -116
+    },
+    {
+      "away_spread": 8.5,
+      "away_spread_odds": -108,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:08:03.424188+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:08:03 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401925899/competitions/401925899?lang=en&region=us",
+        "source_sha256": "bba9f5ea99bee5d6e30fe3e0a722fb3cf4b282c8c6ea90c66c539ce05beadb4b",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401925899/competitions/401925899?lang=en&region=us"
+      },
+      "event_id": "CBB:401925899",
+      "fetched_at_utc": "2026-12-05T07:07:57.112386+00:00",
+      "home_spread": -8.5,
+      "home_spread_odds": -112,
+      "http_status": 200,
+      "over_odds": -109,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:56 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401925899/competitions/401925899/odds?limit=100",
+      "source_sha256": "9fcc168b025ca3e08bbc08463a3b1ba2c4c41828e0384c687e9d34b7968d9639",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401925899/competitions/401925899/odds?limit=100",
+      "start_time_utc": "2026-12-05T01:30:00+00:00",
+      "team_ids": {
+        "away": "50",
+        "home": "2450"
+      },
+      "total": 138.5,
+      "under_odds": -111
+    },
+    {
+      "away_spread": 3.5,
+      "away_spread_odds": -110,
+      "competition": {
+        "fetched_at_utc": "2026-12-05T07:08:03.488635+00:00",
+        "http_status": 200,
+        "response_date": "Sat, 05 Dec 2026 07:08:03 GMT",
+        "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401917557/competitions/401917557?lang=en&region=us",
+        "source_sha256": "51eb0ef519ea2dbf81e8443d91df9a21e4b069be8b1659550881a64e6fa71f51",
+        "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401917557/competitions/401917557?lang=en&region=us"
+      },
+      "event_id": "CBB:401917557",
+      "fetched_at_utc": "2026-12-05T07:07:57.104004+00:00",
+      "home_spread": -3.5,
+      "home_spread_odds": -110,
+      "http_status": 200,
+      "over_odds": -116,
+      "provider": "Draft Kings",
+      "provider_id": "100",
+      "providers": [
+        {
+          "id": "100",
+          "name": "Draft Kings"
+        },
+        {
+          "id": "200",
+          "name": "Draft Kings - Live Odds"
+        }
+      ],
+      "response_date": "Sat, 05 Dec 2026 07:07:56 GMT",
+      "source_final_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401917557/competitions/401917557/odds?limit=100",
+      "source_sha256": "8b104305dbbfb1d5286e1f27078eb3b3b02ad9c3ea1e1c991c1bbd40229a1d42",
+      "source_url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401917557/competitions/401917557/odds?limit=100",
+      "start_time_utc": "2026-12-05T03:00:00+00:00",
+      "team_ids": {
+        "away": "62",
+        "home": "2351"
+      },
+      "total": 144.5,
+      "under_odds": -104
+    }
+  ],
+  "frozen_input_sha256": "f6bb669edbd170796a6327cd813c5626ac02936bb978b1b2cb037edec51c4bf8",
+  "generated_at_utc": "2026-12-05T07:08:03.501793+00:00",
+  "schema": "espn.published_draftkings_closes.diagnostic.v1",
+  "source": "ESPN Sports Core API; odds provider 100, Draft Kings. ESPN-published close after tip, not a directly authenticated operator feed."
+}

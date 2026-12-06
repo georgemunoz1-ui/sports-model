@@ -13,6 +13,8 @@ COLUMNS = (
 )
 FORECAST_FIELDS = {key for key, _ in COLUMNS[6:]}
 NOTICE = "Research forecasts. Wagering authority OFF. Official units 0.0."
+PANEL_HTML = '<p><a href="simulation-view.html">View verified score draws and exact-line settlements</a></p>'
+PANEL_MD = '[View verified score draws and exact-line settlements](simulation-view.html)'
 SUMMARY = "Winner, spread and total comparisons"
 CSS = """body{font:16px/1.5 system-ui,sans-serif;margin:1.5rem;color:#172d35;background:white}
 table{border-collapse:collapse;margin:0 0 1.5rem}th,td{padding:.45rem .6rem;text-align:left;
@@ -68,6 +70,7 @@ def write_visible_card(output, day, status, fields, board):
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>',
         f"<title>Research daily card</title><style>{CSS}</style></head><body>",
         f"<h1>{escape(heading)}</h1><p>{NOTICE}</p>",
+        PANEL_HTML if (output / "simulation-view.html").is_file() else "",
         _table(SUMMARY, labels, summary_rows),
     ]
     # Existing native fields remain available beneath the primary comparisons.
@@ -82,6 +85,8 @@ def write_visible_card(output, day, status, fields, board):
     (output / "board.html").write_text("".join(parts) + "</body></html>\n", encoding="utf-8")
     lines = [f"# {_md_text(heading)}", "", NOTICE, "", "## " + SUMMARY, "",
              _md_row(labels), _md_row("---" for _ in labels), *map(_md_row, summary_rows)]
+    if (output / "simulation-view.html").is_file():
+        lines.append(PANEL_MD)
     (output / "board-summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -95,6 +100,9 @@ def _html_rows(path):
     # structural attributes are allowed: hidden CSS or wrappers cannot silently
     # change which of two competing tables a reader sees.
     source = path.read_text(encoding="utf-8")
+    if path.with_name("simulation-view.html").is_file():
+        _require(source.count(PANEL_HTML) == 1 and (PANEL_HTML + "<table>") in source, "simulation view link")
+        source = source.replace(PANEL_HTML, "", 1)
     prefix = "<!DOCTYPE html>"
     _require(source.startswith(prefix) and "<!" not in source[len(prefix):] and "<?" not in source,
              "unexpected HTML declaration")
@@ -136,6 +144,8 @@ def _html_rows(path):
 
 def _markdown_rows(path):
     lines = path.read_text(encoding="utf-8").splitlines()
+    if path.with_name("simulation-view.html").is_file():
+        _require(lines and lines.pop() == PANEL_MD, "simulation view link")
     prefix = ["", NOTICE, "", "## " + SUMMARY, ""]
     _require(len(lines) >= 8 and lines[0].startswith("# ") and
              _md_text(unescape(lines[0][2:])) == lines[0][2:] and lines[1:6] == prefix,

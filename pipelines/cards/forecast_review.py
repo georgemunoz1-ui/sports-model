@@ -569,6 +569,8 @@ def build(card, *, context=None, phase="pregame"):
         league=league,
         phase=phase,
         created_at_utc=finished,
+        parent_input_cutoff_utc=card.get("as_of_utc"),
+        parent_writer_utc=card.get("generated_at_utc"),
         slate=card.get("card_date"),
         parent_card_sha256=D.digest(card),
         rows=rows,

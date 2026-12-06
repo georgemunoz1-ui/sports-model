@@ -1,0 +1,22 @@
+# How to read a sports-model card
+
+Read a row in this order: **game and model → projected result → exact contract → price and time → disposition**. A model can favor one team to win and the other to cover. The designated home team, the simulation favorite, and the bookmaker favorite each answer a different question.
+
+1. **Check the row.** Match teams, home/away or neutral designation, start, frozen cutoff, model version and settlement period. A game marked held or without a verified forecast has no model pick. Never replace a started game with a new pregame projection.
+2. **Read the point or the full range.** A positive home margin means home is projected ahead; the total is both teams’ points combined. A point forecast alone says nothing about the probability of clearing a line. A verified paired-score panel adds the median and central 50%, 80% and 95% **outcome ranges**. These describe variation among simulated final scores; they are not confidence intervals for the model’s accuracy. Winner-only draws cannot produce score or margin ranges.
+3. **Read each market separately.** Moneyline asks who wins. Spread asks whether the selected team’s final margin plus its signed handicap is positive. Total asks whether the combined score is over or under the posted number. At a whole-number line, equality may refund under the actual rules; half-point lines on integer scores cannot push. Use the same frozen draws for the exact line and adjacent thresholds in a line ladder. Adjacent rows are hypothetical unless independently priced.
+4. **Check whether the price was usable.** An exact-cutoff settlement bar needs both the verified draws and an independently authenticated contract at cutoff: event, side, line, book, price, scope and clocks. A retrieval timestamp tells you when our collector saw the record; it does not prove the book’s observation time. Read an available diagnostic comparison as such. A closing price is a separate retrospective reference. When comparing a refund-eligible market to two-sided no-vig, use the conditional decisive probability, W/(W+L), while retaining unconditional W/P/L and counts.
+5. **Read the disposition.** Check missing personnel, stale state, pricing, identity or calibration before interpreting any probability. A forecast, high win rate, price gap or favorable historical line move does not establish a betting opportunity. When the row says **NO_PICK**, there is no issued selection. When authority is OFF, allocated units are zero.
+
+## Worked row: North Dakota at UTEP, December 5, 2026
+
+Event **CBB:401911536**; North Dakota away, UTEP designated home; full game including overtime. The frozen `cbb.men.d1.opponent_adjusted_score_residual.v1.research` forecast used a **12:32:36 p.m. Pacific cutoff**, was written at **12:32:40 p.m.**, and preceded the **1:00 p.m.** start. Independent local readback of the original [hosted production run](https://github.com/georgemunoz1-ui/sports-model/actions/runs/47565763789) verified **100,000 stored paired scores** (seed `6173455673912133253`, NumPy PCG64, draw-file SHA-256 `941b433798f7fe1bb6c5d664819673a05cef97a19edd5623d773abc333e5580f`). This is an audit replay, not a claim that the merged display had already run in production.
+
+| Frozen projection | Point | Draw median | Central 50% outcomes | Central 80% | Central 95% |
+|---|---:|---:|---:|---:|---:|
+| UTEP margin (home minus away) | +8.87 | +9 | +2 to +17 | −6 to +24 | −14 to +33 |
+| Game total | 144.89 | 145 | 134–155 | 124–166 | 114–179 |
+
+**Winner:** the native forecast favored UTEP outright. **Spread:** the retained DraftKings observation showed UTEP −11.5 and North Dakota +11.5. A nine-point UTEP win would settle North Dakota +11.5 as a win; it is consistent to favor UTEP outright and the visitor against that spread. **Total:** 145.5 was just above the draw median; the median alone does not give an under probability. The saved forecast review contained diagnostic contract evaluations, but the quotes had retrieval times only. The verified display therefore showed outcome zones and **no cutoff settlement bars or priced ladders**. Disposition: **NO_PICK · 0 official units**.
+
+For the evidence requirements, see [Verified simulation cards](VERIFIED_SIMULATION_CARDS.md). For what a matched probability score or closing-line comparison actually measures, see [Cross-sport price baseline](CROSS_SPORT_PRICE_BASELINE.md).

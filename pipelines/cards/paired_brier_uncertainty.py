@@ -100,5 +100,5 @@ def paired_brier_uncertainty(rows, controls):
         return dict(schema="sports.paired_brier_uncertainty.v1",overall=_contrast([(r[3],r[-1]) for r in panel]),
                     per_sport=per_sport,matched_pair_sha256=pair_id.hexdigest(),
                     contrast="Native control home-side binary Brier minus matched publisher consensus home-side binary Brier, one equal-weight decisive game per matched fixture. Positive favors consensus.",
-                    uncertainty="Paired event-level mean with Pacific slate CR1 standard error and a two-sided normal 95% interval; requires at least eight slates with observed block variation. Subgroup intervals are descriptive and not multiplicity adjusted.",
+                    uncertainty="Paired event-level mean with Pacific slate CR1 standard error and a descriptive 95% interval (two-sided normal approximation); requires at least eight slates with observed block variation. Subgroup intervals are descriptive and not multiplicity adjusted.",
                     limitations="Reused historical OOS reconstructions versus Bet Better published consensus. Neither provider as-of nor a same-cutoff executable price is authenticated. Serial dependence, repeated teams, model reuse and incomplete matches can limit these intervals. Not a prospective qualification, CLV or betting edge.")

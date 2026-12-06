@@ -5086,3 +5086,8 @@ Added [the cross-sport closing price scorecard](CROSS_SPORT_PRICE_BASELINE.md) a
 ## 2026-12-05 — Paired Brier uncertainty and reading a frozen card (review branch)
 
 Added a slate-clustered interval for the exact 2,338 matched NBA/CFB winner comparisons. The native-minus-published-consensus difference is +0.01408 (descriptive 95% interval +0.00901 to +0.01914). The separate [denominator audit](CROSS_SPORT_PRICE_BASELINE.md) distinguishes NFL tied winners from arithmetic equality at the spread or total; no operator refund or prospective CLV follows. The [reader playbook](CARD_READER_PLAYBOOK.md) uses the actual North Dakota at UTEP freeze to show why a verified score range can coexist with an unverified cutoff price and NO_PICK. The existing rolling-review CI includes the paired-contrast contract tests; release and action authority are unchanged.
+
+## 2026-12-06 — Clarified source provenance and scorecard denominators
+
+The [closing-source notes](../data/research/closing_benchmark_sources_20261205/README.md) distinguish public samples, paid historical APIs, published consensus and last-observed pregame proxies. The [scorecard](CROSS_SPORT_PRICE_BASELINE.md) now states what the zero authenticated CLV pairs mean, why the clustered interval supports only a descriptive matched-control comparison, and why 815 decisive NFL winners and 797 non-equalities at the spread are different populations. RinkMath’s external event membership was not verified. No forecasts, scores, enrollment rules or action authority changed.
+The weekly CSVs now separate `push_recorded` from unknown `push_verified`. Each export includes a source-notes file with the replay counts and both CSV hashes; the summary binds the notes by hash.

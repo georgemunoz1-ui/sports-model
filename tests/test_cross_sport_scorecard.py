@@ -36,6 +36,15 @@ def test_weekly_archive_replay_one_table_and_denominators(tmp_path):
     assert report["retrospective_probability_check"]["delta_brier"]==pytest.approx(.01407584936)
     assert report["primary"]["admitted_rows"]==0 and report["pooled_filter"]["difference_pp"] is None
     assert report["artifacts"]["evaluation.csv"]["sha256"]==hashlib.sha256((out/"evaluation.csv").read_bytes()).hexdigest()
+    notes=(out/"source-notes.md").read_bytes()
+    assert hashlib.sha256(notes).hexdigest()==report["source_notes"]["sha256"]
+    copy=notes.decode("utf-8")
+    assert "descriptive 95% interval: +0.00901 to +0.01914" in copy and "not a confirmatory test" in copy
+    assert "significant" not in copy.lower() and "confidence interval" not in copy.lower()
+    assert all(a["sha256"] in copy for a in report["artifacts"].values())
+    assert "19 margins landed exactly on the recorded spread and 797 did not" in copy
+    assert "Authenticated same-cutoff winner observations: **0**" in copy
+    assert "contract rows: **0**" in copy and "not estimable" in copy
     with (out/"evaluation.csv").open(newline="") as f:
         rows=list(csv.DictReader(f))
     with (out/"scorecard.csv").open(newline="") as f:

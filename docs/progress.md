@@ -5070,3 +5070,7 @@ Reconciled the successor archive's 59 published daily files to 788 official game
 ## 2026-12-05 — CBB collection release candidate and historical identity migration
 
 Rebuilt the August result cohorts against provider game IDs and wrote the corrected MLB successor ledger. The research health profile replays the frozen daily CBB artifacts and fails on an unknown recovery dependency. The historical WNBA availability and NFL lineage records have explicit quarantines. See the [release candidate and replay instructions](releases/2026-12-05-cbb-rc/README.md). Wagering remains off.
+
+## 2026-12-05 — Verified simulation display and price vintages (review branch)
+
+Added the shared draw-evidence gate, empirical score-range and settlement views, separate cutoff/closing scoreboards, and provider/native identity gap checks. Read the [card contract](VERIFIED_SIMULATION_CARDS.md) for supported encodings and exclusions. Replaying the December 5 CBB/NBA/NHL/CFB stage artifacts yielded 50 verified CBB score panels, 12 point-only rows and 71 rows with no verified forecast. Retrieval-only prices did not qualify for a cutoff line. This was offline readback, not new issuance or production deployment.

@@ -57,3 +57,30 @@ def test_corrupt_render_cannot_publish_even_a_partial_card(original_stage):
         with pytest.raises(ValueError, match="Simulation favors"):
             workflow.finalize(day, inputs, output)
     assert not output.exists()
+
+
+def test_provider_gap_survives_aggregation_without_dropping_other_leagues(original_stage):
+    day, inputs, output = original_stage
+    nhl = inputs / f"evidence-nhl-{day}-17-1"
+    workflow.write(nhl / "stage_receipt.json", {
+        "stage": "nhl", "date": day, "run_id": "17", "run_attempt": "1",
+        "status": "VERIFIED_NATIVE_OUTPUT", "action_authority": False,
+        "provider_card_census": {"identity_match": False, "missing_from_native": [
+            {"event_id": "NHL:401892859"}]},
+    })
+    workflow.write(nhl / "stage_manifest.json", workflow.manifest(nhl, "stage_manifest.json"))
+    assert workflow.finalize(day, inputs, output) == 2
+    report = workflow.read(output / "report.json")
+    assert "nhl" in report["failed_stages"]
+    assert report["stage_results"]["nhl"]["provider_card_census"]["missing_from_native"] == [
+        {"event_id": "NHL:401892859"}]
+    assert [r["event_id"] for r in workflow.read(output / "board.json")] == ["test-case"]
+
+
+@pytest.mark.parametrize("name", ["simulation-view.html", "simulation-view.json"])
+def test_simulation_companion_edit_refused(original_stage, name):
+    day, inputs, output = original_stage
+    assert workflow.finalize(day, inputs, output) == 2
+    (output / name).write_text("[]" if name.endswith(".json") else "VERIFIED")
+    with pytest.raises(ValueError, match="DISPLAY_SIMULATION_VIEW_MISMATCH"):
+        workflow.verify_aggregate_display(inputs, output, day)

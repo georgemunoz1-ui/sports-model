@@ -95,6 +95,9 @@ REVIEWED_NCAA_ALIASES = {
     "2599": ("St. John's (NY)", "st-johns-ny"),
     "2115": ("Central Conn. St.", "central-conn-st"),
     "2717": ("Western Caro.", "western-caro"),
+    "2453": ("North Ala.", "north-ala"),
+    "502": ("Calumet Col.", "calumet-col"),
+    "124721": ("Life (GA)", "life-ga"),
 }
 TIP_TOLERANCE_SECONDS = 60
 

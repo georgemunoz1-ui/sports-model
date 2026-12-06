@@ -114,12 +114,12 @@ jobs:
       - name: Checkout reviewed CBB identity successor
         uses: actions/checkout@v4
         with:
-          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          ref: 1e849f6e74f0278fa794ed0871f398a4eb1139f0
           path: cbb-checks
           persist-credentials: false
       - name: Verify native CBB capture and immutable replay contracts
         working-directory: cbb-checks
-        run: python -m pytest -q tests/test_cbb_daily_capture.py tests/test_cbb_nov29_reviewed_aliases.py
+        run: python -m pytest -q tests/test_cbb_daily_capture.py tests/test_cbb_nov29_reviewed_aliases.py tests/test_cbb_dec06_reviewed_aliases.py
       - name: Build preserved native-lock artifact regression fixture
         run: |
           python - <<'PY'
@@ -402,7 +402,7 @@ jobs:
       - run: python -m pip install -r requirements-consolidated.txt
       - uses: actions/checkout@v4
         with:
-          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          ref: 1e849f6e74f0278fa794ed0871f398a4eb1139f0
           path: cbb-research
           persist-credentials: false
       - name: Install pinned CBB environment

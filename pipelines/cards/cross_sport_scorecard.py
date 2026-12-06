@@ -129,6 +129,88 @@ def public_rows(rows):
     return out
 
 
+def _source_counts(rows, market):
+    """Retrospective source arithmetic, never evidence of operator settlement."""
+    final_diffs=[]; line_diffs=[]; raw_reported_pushes=0; raw_grade_n=0; refund_events=set()
+    for r in rows:
+        diff=r.get("final_margin")
+        if blank(diff) and not blank(r.get("home_score")) and not blank(r.get("away_score")):
+            diff=float(r["home_score"])-float(r["away_score"])
+        if not blank(diff):
+            diff=float(diff)
+            if not math.isfinite(diff): raise ValueError("invalid observed margin")
+            final_diffs.append(diff)
+        # Both inputs use home-margin (spread) or total points (total);
+        # these are observed score differences, never model picks or grades.
+        if market in {"spread","total"}:
+            d=r.get("recorded_line_score_difference")
+            if blank(d) and not blank(r.get("actual")) and not blank(r.get("market_implied_point")):
+                d=float(r["actual"])-float(r["market_implied_point"])
+            if not blank(d):
+                d=float(d)
+                if not math.isfinite(d): raise ValueError("invalid recorded line comparison")
+                line_diffs.append(d)
+        raw_grade_n+=r.get("source_grade") in ("W","P","L")
+        raw_reported_pushes+=r.get("source_grade")=="P"
+        reasons=r.get("reasons") or []
+        if isinstance(reasons,str): reasons=json.loads(reasons)
+        if "PUSH_OR_TIED_FINAL_EXCLUDED_FROM_BINARY_LOSSES" in reasons and r.get("event_id"):
+            refund_events.add((r["event_id"],r.get("model_id") or r.get("model")))
+    return dict(observed_final_margin_n=len(final_diffs),
+                observed_tied_final_n=sum(d==0 for d in final_diffs) if final_diffs else None,
+                observed_decisive_final_n=sum(d!=0 for d in final_diffs) if final_diffs else None,
+                arithmetic_line_comparison_n=len(line_diffs),
+                arithmetic_line_equal_n=sum(d==0 for d in line_diffs) if line_diffs else None,
+                arithmetic_line_non_equal_n=sum(d!=0 for d in line_diffs) if line_diffs else None,
+                arithmetic_above_line_n=sum(d>0 for d in line_diffs) if line_diffs else None,
+                arithmetic_below_line_n=sum(d<0 for d in line_diffs) if line_diffs else None,
+                raw_wpl_grade_source_rows=raw_grade_n,raw_reported_push_source_rows=raw_reported_pushes if raw_grade_n else None,
+                verified_research_refund_event_models_n=len(refund_events))
+
+
+def _population_labels(s,m,cohort):
+    market_name={"moneyline":"outright winner", "total":"full-game points/runs/goals total",
+                 "spread":{"MLB":"run line","NHL":"puck line","MLS":"handicap"}.get(s,"spread / ATS")}.get(m,m)
+    if m=="moneyline" and s=="MLS":
+        market_name="outright result; regulation 1X2 when source terms support it"
+    return dict(market_label=market_name,population_unit="Source rows within this sport, market, model and named evidence cohort; not the scheduled census.",
+                binary_denominator_basis="Decisive outcomes on the same side/contract with model and benchmark for paired losses; market-only when no paired population exists.",
+                point_denominator_basis="Rows with BOTH model and market point errors on the identical final; exact line matches remain in MAE.",
+                arithmetic_denominator_basis=("No signed line for outright winners; ties reported as final-score observations."
+                    if m=="moneyline" else "Known recorded line and final on home-margin or total scale; above/equal/below are source arithmetic, not ATS or O/U grades."),
+                tie_push_basis=("A regulation draw is a third settled category, never a binary loss or a push."
+                    if s=="MLS" and m=="moneyline" else
+                    "A tied final or exact numeric line match does not establish an operator refund. Binary scores exclude nondecisive outcomes."),
+                operator_wpl_basis="No authenticated operator settlement receipt is consumed here. W/P/L and push rates remain unknown; source-reported and research outcomes are separate.",
+                population_status="NO_VERIFIED_ROWS_IN_THIS_COHORT" if cohort=="UNVERIFIED_SCOPE" else "SOURCE_COHORT_ONLY")
+
+
+def nfl_denominator_audit(rows):
+    """Describe this repository's native NFL OOF population only."""
+    from pipelines.cards.nfl_historical_benchmark import COHORT, MODEL, SCHEDULE_SHA
+    subset=[r for r in rows if r.get("sport")=="NFL" and r.get("evidence_cohort")==COHORT
+            and r.get("model_id")==MODEL and r.get("source_sha256")==SCHEDULE_SHA]
+    by_market={}; event_sets=[]
+    for market in MARKETS:
+        group=[r for r in subset if r["market"]==market]
+        ids={r["game_id"] for r in group}
+        if len(ids)!=len(group): raise ValueError("duplicate NFL game in denominator audit")
+        event_sets.append(ids)
+        detail=_source_counts(group,market)
+        by_market[market]=dict(source_event_n=len(ids),**detail,
+            binary_model_market_scored_n=sum(r.get("reference_outcome") in (0,1)
+                and r.get("reference_p_model") is not None and r.get("reference_p_market") is not None for r in group),
+            paired_point_mae_n=sum(not blank(r.get("model_absolute_error")) and
+                                   not blank(r.get("market_absolute_error")) for r in group),
+            operator_wpl_verified_n=0,operator_push_count=None,operator_push_rate=None)
+    if any(ids!=event_sets[0] for ids in event_sets): raise ValueError("unmatched NFL market populations")
+    return dict(sport="NFL",cohort=COHORT,model=MODEL,source_sha256=SCHEDULE_SHA,
+                unique_games=len(event_sets[0]),seasons=sorted({int(r["season"]) for r in subset}),
+                game_scope="Regular-season native QB OOF replay with untimed recorded prices",
+                market_counts=by_market,external_replay_membership="NOT_RECONCILED",
+                note="Counts are derived from this archive; a matching number does not identify another provider's event set or exclusion policy.")
+
+
 def score_groups(rows):
     groups=defaultdict(list)
     for r in rows:
@@ -139,12 +221,10 @@ def score_groups(rows):
                 groups[s,m,"","UNVERIFIED_SCOPE"]=[]
     score=[]
     for (s,m,model,cohort),rr in sorted(groups.items()):
-        paired=[]; marketonly=[]; pushed=known=0
+        paired=[]; marketonly=[]
         for x in rr:
             q=probability(x.get("reference_p_market")); p=probability(x.get("reference_p_model"))
             y=x.get("reference_outcome")
-            if x.get("push_flag") is not None and x.get("push_flag")!="":
-                known+=1; pushed+=x["push_flag"] in (True,"True","1",1)
             if y in (0,1,"0","1") and q is not None:
                 y=int(y); marketonly.append((q,y))
                 if p is not None: paired.append((p,q,y))
@@ -164,7 +244,12 @@ def score_groups(rows):
             return sum((p-int(i==winner))**2 for i,p in enumerate(probs))
         # No credit for predicting a 1X2 draw by scoring it as a binary home loss.
         # Display rows with model probabilities only on the attributed matched population.
+        points=[(x["model_absolute_error"],x["market_absolute_error"]) for x in rr
+                if not blank(x.get("model_absolute_error")) and not blank(x.get("market_absolute_error"))]
         score.append(dict(sport=s,market=m,model=model or None,cohort=cohort,source_rows=len(rr),
+            **_population_labels(s,m,cohort), **_source_counts(rr,m),
+            paired_point_error_n=len(points),model_mae=float(np.mean([a for a,_ in points])) if points else None,
+            market_mae=float(np.mean([b for _,b in points])) if points else None,
             identified_events=len({x["event_id"] for x in rr if x.get("event_id")}),
             admitted_clv_n=sum(admitted(r) for r in rr),decisive_paired_n=len(paired),
             decisive_market_reference_n=len(matched),same_cohort_model_brier=bm,same_cohort_market_brier=bq,
@@ -176,7 +261,10 @@ def score_groups(rows):
             three_way_market_brier_sum=float(np.mean([three_loss(x) for x in three])) if three else None,
             three_way_uniform_brier_sum=(2/3) if three else None,
             always_home_accuracy=float(np.mean([y for _,y in matched])) if matched and m=="moneyline" else None,
-            known_push_status_rows=known,pushes=pushed if known else None,push_rate=pushed/known if known else None,
+            known_push_status_rows=0,pushes=None,push_rate=None,operator_wpl_verified_n=0,
+            # Existing adapters expose source arithmetic or diagnostic grades,
+            # not a distinct authenticated operator settlement receipt.
+            operator_wins=None,operator_losses=None,
             qualification="DIAGNOSTIC_ONLY" if rr else "UNVERIFIED",
             policy_status="HOLD"))
     return score
@@ -245,10 +333,6 @@ def weekly_baseline(paths,output,*,book=None,from_table=None,clv_evidence=()):
     for x in rows:lookup[x["sport"],x.get("market"),x.get("model_id") or "",x["evidence_cohort"]].append(x)
     for s in cells:
         group=lookup.get((s["sport"],s["market"],s["model"] or "",s["cohort"]),[])
-        pairs=[(x["model_absolute_error"],x["market_absolute_error"]) for x in group
-               if x.get("model_absolute_error") is not None and x.get("market_absolute_error") is not None]
-        s.update(paired_point_error_n=len(pairs),model_mae=float(np.mean([a for a,_ in pairs])) if pairs else None,
-                 market_mae=float(np.mean([b for _,b in pairs])) if pairs else None)
         clv=[x["clv_pp"] for x in group if admitted(x)]
         s.update(raw_clv_pp=float(np.mean(clv)) if clv else None)
     fm={r["market"]:r.get("population_market_mean_pp") for r in fit["market_rows"]}
@@ -272,17 +356,20 @@ def weekly_baseline(paths,output,*,book=None,from_table=None,clv_evidence=()):
     cmp=[r for r in rows if r.get("evidence_cohort")==r["sport"]+"_REUSED_OOS_VS_PUBLISHED_CONSENSUS"
          and r.get("model")==controls.get(r["sport"]) and r.get("reference_outcome") in (0,1)
          and r.get("reference_p_market") is not None]
+    from pipelines.cards.paired_brier_uncertainty import paired_brier_uncertainty
+    uncertainty = paired_brier_uncertainty(cmp, controls)
     if len({(r["sport"],r["event_id"]) for r in cmp})!=len(cmp):raise ValueError("DUPLICATE_BENCHMARK_CONTROL")
     bm=float(np.mean([(r["reference_p_model"]-r["reference_outcome"])**2 for r in cmp])) if cmp else None
     bq=float(np.mean([(r["reference_p_market"]-r["reference_outcome"])**2 for r in cmp])) if cmp else None
     diagnostics=dict(endpoint="Paired retrospective Brier, one baseline control per fixture, against Bet Better consensus. Not CLV or prospective evidence.",
-                     controls=controls,n=len(cmp),slates=len({r["slate"] for r in cmp}),groups=dict(Counter(r["sport"] for r in cmp)),
+                     controls=controls,paired_uncertainty=uncertainty,n=len(cmp),slates=len({r["slate"] for r in cmp}),groups=dict(Counter(r["sport"] for r in cmp)),
                      model_brier=bm,market_brier=bq,coin_brier=.25 if cmp else None,delta_brier=bm-bq if cmp else None,
                      gap_orientation="HOME",mean_home_model_minus_consensus_pp=float(np.mean([r["home_model_minus_consensus_close_pp"] for r in cmp])) if cmp else None)
     report=dict(schema="sports.cross_sport_scorecard.v2",purpose="Research; no authority transition",
         primary=fit,retrospective_probability_check=diagnostics,entry_baseline="Zero by definition for a market price compared with itself. This is not an observed mean price movement.",
         naive="Binary decisive coin p=0.5. Always-home is pick accuracy only. No invented training-only team or league average.",
         estimands="Signed model disagreements, same-contract market movement and executable-entry price value have different meanings. Only the enrolled selected-side same-book no-vig close minus cutoff, multiplied by 100, enters the population fit.",
+        nfl_denominator_audit=nfl_denominator_audit(rows),
         price_classes=dict(Counter(r["close_source"] for r in rows)),
         archive_sources=dict(Counter(r["evidence_cohort"] for r in rows)),
         original_archive_inputs=old.get("inputs"),original_normalized_table_sha256=old["table"]["sha256"],

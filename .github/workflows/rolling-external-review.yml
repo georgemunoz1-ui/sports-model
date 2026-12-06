@@ -11,10 +11,12 @@ on:
       - 'pipelines/cards/close_benchmark_source.py'
       - 'pipelines/cards/nba_close_point_reference.py'
       - 'pipelines/cards/nfl_historical_benchmark.py'
+      - 'pipelines/cards/paired_brier_uncertainty.py'
       - 'scripts/capture_cross_sport_current_odds.py'
       - 'tests/test_close_benchmark_source.py'
       - 'tests/test_nba_close_point_reference.py'
       - 'tests/test_nfl_historical_benchmark.py'
+      - 'tests/test_paired_brier_uncertainty.py'
       - 'data/research/external_review/*.json'
       - 'models/common/discrete_research.py'
       - 'pipelines/cards/cross_sport_*.py'
@@ -41,10 +43,12 @@ on:
       - 'pipelines/cards/close_benchmark_source.py'
       - 'pipelines/cards/nba_close_point_reference.py'
       - 'pipelines/cards/nfl_historical_benchmark.py'
+      - 'pipelines/cards/paired_brier_uncertainty.py'
       - 'scripts/capture_cross_sport_current_odds.py'
       - 'tests/test_close_benchmark_source.py'
       - 'tests/test_nba_close_point_reference.py'
       - 'tests/test_nfl_historical_benchmark.py'
+      - 'tests/test_paired_brier_uncertainty.py'
       - 'data/research/external_review/*.json'
       - 'models/common/discrete_research.py'
       - 'pipelines/cards/cross_sport_*.py'
@@ -80,6 +84,7 @@ jobs:
           tests/test_close_benchmark_source.py
           tests/test_nba_close_point_reference.py
           tests/test_nfl_historical_benchmark.py
+          tests/test_paired_brier_uncertainty.py
           tests/test_rolling_external_review.py
           tests/test_card_vintage_scores.py
       - name: Build the common evaluation table and pooled summary

@@ -37,3 +37,19 @@ Keep source replay, software verification, predictive validation and wagering au
 In the first run the NBA/CFB control-only closing-consensus comparison covered 2,338 distinct games (NBA 2,068; CFB 270). The paired model and market Briers were 0.213655 and 0.199579. NBA collection was about 30 minutes before tip per the publisher; this is a retrospective pricing reference. The separately sourced native NFL OOF panel covered 816 games, with 815 decisive results and one tie. Its market prices have unknown vintage. Within the NBA point-only study, 857 matched DraftKings spreads and totals support point errors, not probability CLV. No event had independently verified same-book selected-side entry and true closing observations; population CLV and its SE stayed null.
 
 See the [source inventory](research/CROSS_SPORT_CLOSE_SOURCES.md), [historical NFL intake](../data/research/cross_sport/sources/nflverse_reg_2023_2025.md), and [original matched Brier contract](CROSS_SPORT_EVALUATION.md) for the preceding benchmark and limitations. Published data require attribution; see the data directories before redistribution.
+
+### Read the paired Brier result
+
+The [card reader playbook](CARD_READER_PLAYBOOK.md) explains a single game's display. The historical uncertainty calculation instead compares two probabilities **on the same game**, for the home side and the same observed binary outcome. Use only the named, reused NBA and CFB control model versions in the Bet Better published-consensus cohort, full-game winner including overtime, with a decisive final. Each native game and publisher reference may enter once. Alternate models, prices of a different vintage, duplicate references, ties, spreads and totals cannot enter this contrast.
+
+The per-game difference is `(p_native − y)² − (p_consensus − y)²`. Positive favors the published consensus; it is a difference in Brier units, not probability points. The overall estimate is the equal-game mean. Its descriptive 95% interval uses a CR1 standard error clustered by Pacific slate (normal multiplier 1.96). A group with fewer than eight slates, no pairs or no between-slate variation receives no interval.
+
+| Matched control cohort | Decisive games | Pacific slates | Native minus consensus Brier | Descriptive 95% interval |
+|---|---:|---:|---:|---:|
+| Both sports | 2,338 | 316 | +0.01408 | +0.00901 to +0.01914 |
+| NBA | 2,068 | 296 | +0.01170 | +0.00678 to +0.01663 |
+| CFB | 270 | 20 | +0.03225 | +0.01505 to +0.04945 |
+
+The published consensus had lower Brier on this matched population. The intervals account for dependence within a slate. Reused folds, repeated teams, serial dependence, missing pairs and retrospective quote timing limit the inference; subgroup intervals are not adjusted for multiple comparisons. No result above establishes an executable cutoff price, CLV, a change in the model, or a prospective edge. The summary records the two control IDs, native runs and digest of exact pairs (`6d6516b30b3c803ceca356b73085786b1752010a58203eeb308d4a00117fd2a4`).
+
+Keep the separate NFL 2023–25 denominators visible. The native QB OOF panel contains **816 games, 815 decisive winners and one tied game**. At recorded spreads, 19 actual margins landed on the number and 797 did not; at recorded totals, five landed on the number and 811 did not. These are retrospective arithmetic comparisons. Operator push/refund terms are unknown. The 797 spread non-equalities do not identify 797 decisive moneylines or reconcile the population in an external replay.

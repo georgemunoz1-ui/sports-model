@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 PACIFIC = ZoneInfo("America/Los_Angeles")
 EASTERN = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
-CBB_COMMIT = "1e849f6e74f0278fa794ed0871f398a4eb1139f0"
+CBB_COMMIT = "dc38b7956fd42587888b4b83de910b6484e46cab"
 SCOPE = ROOT / "research/nhl-season-scope-2026-27-v2.json"
 LEAGUES = ("cfb", "cbb", "nba", "nhl", "nfl", "mlb", "wnba", "mls")
 EMPTY_PROVIDER = "NO_SCHEDULED_EVENTS_IN_CAPTURED_PROVIDER_SCOPE"

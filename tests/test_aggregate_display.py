@@ -84,3 +84,50 @@ def test_simulation_companion_edit_refused(original_stage, name):
     (output / name).write_text("[]" if name.endswith(".json") else "VERIFIED")
     with pytest.raises(ValueError, match="DISPLAY_SIMULATION_VIEW_MISMATCH"):
         workflow.verify_aggregate_display(inputs, output, day)
+
+
+@pytest.mark.parametrize("disclosed", [True, False])
+def test_dec5_mls_gap_cannot_disappear_from_matching_board(original_stage, disclosed):
+    day, inputs, output = original_stage
+    root = inputs / f"evidence-mls-{day}-17-1"
+    card = root / "card.json"
+    workflow.write(card, {"league":"mls", "card_date":day, "scheduled_game_count":0, "forecasts":[]})
+    workflow.write(root / "stage_receipt.json", {
+        "stage":"mls","date":day,"run_id":"17","run_attempt":"1",
+        "status":"PARTIAL_NATIVE_PROVIDER_CENSUS_DISAGREEMENT" if disclosed else "VERIFIED_NATIVE_OUTPUT",
+        "action_authority":False,"provider_ids":["401937601"],"observed_provider_events":1,
+        "card":card.name,"card_sha256":workflow.digest(card),"verified_event_ids":[]})
+    workflow.write(root / "stage_manifest.json", workflow.manifest(root,"stage_manifest.json"))
+    if not disclosed:
+        with pytest.raises(ValueError,match="MLS_PROVIDER_SLATE_UNDISCLOSED.*401937601"):
+            workflow.finalize(day, inputs, output)
+        assert not output.exists()
+        return
+    assert workflow.finalize(day, inputs, output)==2
+    assert workflow.read(output / "display-verification.json")["sources"]["mls"]["provider_slate"] == {
+        "scope":"CAPTURED_PROVIDER_ONLY","identity_match":False,"missing_native_event_ids":["MLS:401937601"],
+        "unexpected_native_event_ids":[],"duplicate_native_event_ids":[]}
+    assert [r["league"] for r in workflow.read(output / "board.json")]==["cbb"]
+    report=workflow.read(output / "report.json")
+    report["stage_results"]["mls"]["provider_ids"]=[]
+    (output / "report.json").write_text(json.dumps(report))
+    with pytest.raises(ValueError,match="DISPLAY_STAGE_RECEIPT_MISMATCH"):
+        workflow.verify_aggregate_display(inputs,output,day)
+
+
+def test_mls_receipt_crosschecks_structured_census_and_signed_ids():
+    day="2026-12-05"
+    card={"league":"mls","card_date":day,"scheduled_game_count":1,
+          "forecasts":[{"event_id":"MLS:401937601","forecast_status":"HELD"}]}
+    captured={"401937601":{"event":{"id":"401937601","date":"2026-12-06T00:30Z"},
+                           "source_sha256":"f"*64,"retrieved_at_utc":"2026-12-05T12:00Z"}}
+    census=workflow.provider_card_census("mls",day,captured,card)
+    stage={"date":day,"provider_ids":["401937601"],"status":"PARTIAL_NATIVE_OUTPUT","provider_card_census":census}
+    report={"status":"PARTIAL_OR_BLOCKED","failed_stages":["mls"]}
+    assert workflow.verify_mls_provider_slate(stage,card,report)["identity_match"]
+    # Same row count cannot disguise a substituted or duplicated fixture.
+    other=dict(card,forecasts=[{"event_id":"MLS:123"}])
+    with pytest.raises(ValueError,match="MLS_PROVIDER_SLATE_RECEIPT_MISMATCH"):
+        workflow.verify_mls_provider_slate(stage,other,report)
+    with pytest.raises(ValueError,match="MLS_PROVIDER_IDS_UNVERIFIED"):
+        workflow.verify_mls_provider_slate({**stage,"provider_ids":None},card,report)

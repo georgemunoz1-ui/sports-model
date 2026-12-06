@@ -499,6 +499,38 @@ def provider_card_census(league, day, captured, card):
             "native_only_ids": extra, "duplicate_native_ids": duplicate}
 
 
+def verify_mls_provider_slate(receipt, card, report):
+    """Recount native identities, including holds, from the manifest-bound MLS receipt."""
+    ids = receipt.get("provider_ids")
+    if not isinstance(ids, list) or not all(isinstance(i, str) and i.isascii() and i.isdigit() for i in ids):
+        raise ValueError("MLS_PROVIDER_IDS_UNVERIFIED")
+    if len(set(ids)) != len(ids) or receipt.get("observed_provider_events", len(ids)) != len(ids):
+        raise ValueError("MLS_PROVIDER_ID_COUNT_MISMATCH")
+    if card.get("league", "").lower() != "mls" or card.get("card_date") != receipt["date"]:
+        raise ValueError("MLS_PROVIDER_SLATE_RECEIPT_BINDING")
+    expected = {"MLS:" + i for i in ids}
+    listed = Counter(r["event_id"] for r in card["forecasts"])
+    missing = sorted(expected - listed.keys())
+    extra = sorted(listed.keys() - expected)
+    duplicate = sorted(i for i, n in listed.items() if n > 1)
+    count = len(card["forecasts"])
+    agrees = not (missing or extra or duplicate) and count == card["scheduled_game_count"]
+    # Older receipts list provider IDs without the newer structured census.
+    saved = receipt.get("provider_card_census")
+    if saved is not None:
+        if (saved["identity_match"] is not agrees or saved["provider_count"] != len(ids)
+                or saved["native_scheduled"] != card["scheduled_game_count"] or saved["native_row_count"] != count
+                or [item["event_id"] for item in saved["missing_from_native"]] != missing
+                or saved["native_only_ids"] != extra or saved["duplicate_native_ids"] != duplicate):
+            raise ValueError("MLS_PROVIDER_SLATE_RECEIPT_MISMATCH")
+    if not agrees and (receipt["status"] != "PARTIAL_NATIVE_PROVIDER_CENSUS_DISAGREEMENT"
+                       or report["status"] != "PARTIAL_OR_BLOCKED" or "mls" not in report["failed_stages"]):
+        raise ValueError(f"MLS_PROVIDER_SLATE_UNDISCLOSED: missing={missing}, extra={extra}, duplicate={duplicate}")
+    return {"scope": "CAPTURED_PROVIDER_ONLY", "identity_match": agrees,
+            "missing_native_event_ids": missing, "unexpected_native_event_ids": extra,
+            "duplicate_native_event_ids": duplicate}
+
+
 def shared(league, day, inputs, output, operational_inputs=None):
     operational, recovery = (operational_inputs or inputs) / "operational", inputs / "recovery"
     packages = output / "packages"
@@ -1037,6 +1069,8 @@ def verify_aggregate_display(inputs, output, day):
             expected.append(summary_row(league, row, reviews.get(event, {}), root, event in eligible))
         sources[league] = {"native_card_sha256": receipt["card_sha256"], "review_sha256": review_sha,
                            "stage_manifest_sha256": stage["stage_manifest_sha256"]}
+        if league == "mls":
+            sources[league]["provider_slate"] = verify_mls_provider_slate(receipt, card, report)
     expected.sort(key=lambda row: (instant(row["start_utc"]), row["league"], row["event_id"]))
     if report["board_rows"] != len(expected):
         raise ValueError("DISPLAY_REPORT_COVERAGE")

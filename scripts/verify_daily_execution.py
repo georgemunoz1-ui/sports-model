@@ -1,0 +1,242 @@
+"""Read-only daily execution evidence audit. Never grants action authority."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from collections import Counter
+from pathlib import Path
+
+LEAGUES = ("cfb", "cbb", "nba", "nhl", "nfl", "mlb", "wnba", "mls")
+PRODUCTS = ("winner", "margin", "total")
+EMPTY = {"NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", "NO_SCHEDULED_EVENTS_IN_FBS_SOURCE_SCOPE",
+         "NO_SCHEDULED_EVENTS_IN_CAPTURED_PROVIDER_SCOPE"}
+SHA = re.compile(r"[0-9a-f]{64}")
+DRAWS = 100000
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verify_manifest(root, name="manifest.json"):
+    if not root.is_dir() or root.is_symlink() or any(p.is_symlink() for p in root.rglob("*")):
+        raise ValueError("MISSING_DIRECTORY_OR_SYMLINK")
+    expected = read(root / name)
+    actual = {str(p.relative_to(root)): sha(p) for p in root.rglob("*")
+              if p.is_file() and p != root / name}
+    if not isinstance(expected, dict) or not expected or expected != actual:
+        raise ValueError("MANIFEST_BYTES_OR_CENSUS_MISMATCH")
+    return sha(root / name)
+
+
+def identifiers(values):
+    if not isinstance(values, list) or any(not isinstance(v, str) or not v for v in values):
+        raise ValueError("INVALID_EVENT_IDS")
+    if len(values) != len(set(values)):
+        raise ValueError("DUPLICATE_EVENT_IDS")
+    return set(values)
+
+
+def probability(value):
+    return type(value) in (int, float) and 0 <= value <= 1
+
+
+def audit(root, run_id, attempt, source_sha, conclusion):
+    """Reconcile the actual producer attempt, not the scheduler's success flag.
+
+    A successful byte/coverage audit is not prospective registration, predictive
+    calibration or release qualification. The existing producer does not supply
+    independent all-league census or durable external archive readback yet.
+    """
+    root = Path(root)
+    result = {"schema": "sports.daily_execution_audit.v1", "run_id": run_id,
+              "run_attempt": attempt, "source_sha": source_sha,
+              "producer_conclusion": conclusion, "action_authority": False,
+              "official_units": 0, "qualification": "NO_PICK", "leagues": {},
+              "blockers": [], "completion_allowed": False,
+              "status": "PARTIAL_OR_BLOCKED"}
+    issues = result["blockers"]
+    suffix = "-" + run_id + "-" + attempt
+    if not run_id.isdigit() or not attempt.isdigit() or not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+        issues.append("INVALID_PRODUCER_IDENTITY")
+        return result
+    matches = [p for p in root.glob("daily-card-*" + suffix)
+               if re.fullmatch(r"daily-card-\d{4}-\d{2}-\d{2}" + re.escape(suffix), p.name)]
+    if len(matches) != 1:
+        issues.append("MISSING_OR_AMBIGUOUS_AGGREGATE")
+        return result
+    aggregate = matches[0]
+    day = aggregate.name[len("daily-card-"):-len(suffix)]
+    result["date"] = day
+    try:
+        result["aggregate_manifest_sha256"] = verify_manifest(aggregate)
+        report, board = read(aggregate / "report.json"), read(aggregate / "board.json")
+        if (report.get("date") != day or report.get("action_authority") is not False
+                or report.get("official_units") != 0 or report.get("qualification") != "NO_PICK"
+                or not isinstance(board, list) or report.get("board_rows") != len(board)):
+            raise ValueError("AGGREGATE_IDENTITY_OR_COUNT")
+        if any(not isinstance(r, dict) or r.get("league") not in LEAGUES
+               or not isinstance(r.get("event_id"), str) or not r["event_id"]
+               or r.get("qualification") != "NO_PICK" for r in board):
+            raise ValueError("BOARD_ROW_IDENTITY")
+        keys = [(r["league"], r["event_id"]) for r in board]
+        if len(keys) != len(set(keys)):
+            raise ValueError("DUPLICATE_NATIVE_BOARD_EVENT")
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        issues.append("AGGREGATE_INVALID:" + str(exc))
+        return result
+    if conclusion != "success":
+        issues.append("PRODUCER_NOT_SUCCESS")
+    if report.get("failed_jobs") or report.get("failed_stages"):
+        issues.append("PRODUCER_REPORTED_FAILURES")
+    if report.get("status") == "PARTIAL_OR_BLOCKED":
+        issues.append("PRODUCER_PARTIAL")
+    if report.get("full_slate_certified") is not True:
+        issues.append("INDEPENDENT_FULL_SLATE_CENSUS_UNAVAILABLE")
+    if report.get("durable_archive_verified") is not True:
+        issues.append("DURABLE_ARCHIVE_UNVERIFIED")
+    for league in LEAGUES:
+        entry = {"expected_native_scope": None, "verified_events": 0,
+                 "numeric_products": dict.fromkeys(PRODUCTS, 0), "blockers": []}
+        result["leagues"][league] = entry
+        errors = entry["blockers"]
+        rows = [r for r in board if r["league"] == league]
+        stage = root / ("evidence-" + league + "-" + day + suffix)
+        try:
+            entry["stage_manifest_sha256"] = verify_manifest(stage, "stage_manifest.json")
+            receipt = read(stage / "stage_receipt.json")
+            if (receipt.get("schema") != "sports.daily_card_stage.v1"
+                    or receipt.get("stage") != league or receipt.get("date") != day
+                    or str(receipt.get("run_id")) != run_id or str(receipt.get("run_attempt")) != attempt
+                    or receipt.get("code_sha") != source_sha or receipt.get("action_authority") is not False
+                    or receipt.get("official_units") != 0 or receipt.get("qualification") != "NO_PICK"):
+                raise ValueError("STAGE_IDENTITY_OR_AUTHORITY")
+            published = report.get("stage_results", {}).get(league, {})
+            if published.get("stage_manifest_sha256") != entry["stage_manifest_sha256"]:
+                raise ValueError("AGGREGATE_STAGE_BINDING")
+            entry["producer_status"] = receipt.get("status")
+            n = receipt.get("native_scheduled")
+            entry["expected_native_scope"] = n
+            if receipt.get("status") in EMPTY:
+                if rows or n not in (0, None) or receipt.get("native_forecast_count") not in (0, None):
+                    raise ValueError("FALSE_EMPTY_SCOPE")
+                # Provider-scope emptiness is not an independent all-slate census.
+                errors.append("EMPTY_SCOPE_INDEPENDENT_CENSUS_REQUIRED")
+                continue
+            if type(n) is not int or n < 1:
+                raise ValueError("NATIVE_SCOPE_COUNT_REQUIRED")
+            verified = identifiers(receipt.get("verified_event_ids"))
+            entry["verified_events"] = len(verified)
+            if len(rows) != n:
+                errors.append("NATIVE_BOARD_SCOPE_COUNT_MISMATCH")
+            seen = {r["event_id"] for r in rows if r.get("verified_pregame") is True}
+            if seen != verified:
+                errors.append("VERIFIED_EVENT_CENSUS_MISMATCH")
+            if len(verified) != n or receipt.get("status") != "VERIFIED_NATIVE_OUTPUT":
+                errors.append("NATIVE_SCOPE_PARTIAL")
+            if receipt.get("late_event_ids") or receipt.get("missing_pregame_ids") or receipt.get("native_incidents"):
+                errors.append("NATIVE_EXECUTION_INCIDENTS")
+            relative = receipt.get("card")
+            if not isinstance(relative, str):
+                raise ValueError("NATIVE_CARD_REQUIRED")
+            card_path = stage / relative
+            if not card_path.resolve().is_relative_to(stage.resolve()) or not card_path.is_file():
+                raise ValueError("NATIVE_CARD_PATH")
+            card_sha = sha(card_path)
+            if card_sha != receipt.get("card_sha256"):
+                raise ValueError("NATIVE_CARD_HASH")
+            published_card = aggregate / "native" / league / card_path.name
+            if not published_card.is_file() or sha(published_card) != card_sha:
+                raise ValueError("PUBLISHED_NATIVE_CARD_HASH")
+            card = read(card_path)
+            native = [r for r in card["forecasts"] if r.get("forecast_status") == "FORECAST_GENERATED"]
+            native_ids = identifiers([r["event_id"] for r in native])
+            if len(native_ids) != receipt.get("native_forecast_count") or not verified <= native_ids:
+                raise ValueError("NATIVE_FORECAST_CENSUS")
+            count_field = "retained_paired_draws_verified" if league == "cbb" else "retained_winner_draws_verified"
+            if receipt.get(count_field) != DRAWS * len(native_ids):
+                errors.append("PRODUCER_DRAW_COUNT_NOT_RECONCILED")
+            entry["producer_attested_draws"] = receipt.get(count_field)
+            # Producer-attested draws are not an independently rerun simulation.
+            entry["independent_replay"] = "NOT_PERFORMED_BY_THIS_AUDIT"
+            for row in rows:
+                if row["event_id"] not in verified or row.get("verified_pregame") is not True:
+                    continue
+                if probability(row.get("winner_probability")) and row.get("winner"):
+                    entry["numeric_products"]["winner"] += 1
+                # Require explicit laws, not a point margin or total. The review
+                # is optional on older artifacts and missing is not a success.
+                laws = set(str(row.get("available_distributions", "")).replace(",", " ").split())
+                for product in ("margin", "total"):
+                    if product in laws:
+                        entry["numeric_products"][product] += 1
+            for product, count in entry["numeric_products"].items():
+                if count != n:
+                    errors.append("PRODUCT_COVERAGE_" + product.upper())
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            errors.append("STAGE_UNVERIFIED:" + str(exc))
+        finally:
+            issues.extend(league + ":" + error for error in errors)
+    # Registration is its own product. A nonzero count or a successful writer
+    # flag is not full reconciliation. Do not use it to grant forecast credit.
+    registration = root / ("registration-" + day + suffix)
+    try:
+        result["registration_manifest_sha256"] = verify_manifest(registration)
+        persistence = read(registration / "persistence.json")
+        writer = read(registration / "writer" / "report.json")
+        ids = []
+        for row in writer.get("leagues", {}).values():
+            if row.get("status") in {"REGISTERED", "ALREADY_REGISTERED"}:
+                ids.extend(row.get("added", []))
+                ids.extend(row.get("existing", []))
+        if len(ids) != len(identifiers(ids)):
+            raise ValueError("REGISTRATION_DUPLICATES")
+        result["writer_registration_ids"] = len(ids)
+        if (persistence.get("remote_registration_verified") is not True
+                or persistence.get("registered_event_models") != len(ids)):
+            issues.append("REGISTRATION_READBACK_UNVERIFIED")
+        # Current persistence format does not bind every expected event-model
+        # identity to an independently fetched remote receipt.
+        issues.append("REGISTRATION_IDENTITY_RECONCILIATION_REQUIRED")
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        issues.append("REGISTRATION_UNVERIFIED:" + str(exc))
+    result["numeric_products"] = {p: sum(e["numeric_products"][p] for e in result["leagues"].values())
+                                  for p in PRODUCTS}
+    result["blockers"] = sorted(set(issues))
+    # This increment is intentionally fail-closed. A future reviewed census,
+    # replay and remote archive/registration adapter must establish the missing
+    # admission evidence before a COMPLETE status becomes possible.
+    result["blockers"].append("FULL_COMPLETION_ADMISSION_ADAPTER_NOT_IMPLEMENTED")
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--inputs", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--attempt", required=True)
+    parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--conclusion", required=True)
+    args = parser.parse_args()
+    result = audit(args.inputs, args.run_id, args.attempt, args.source_sha, args.conclusion)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("x", encoding="utf-8") as f:
+        json.dump(result, f, indent=2, allow_nan=False)
+        f.write("\n")
+    print(json.dumps(result))
+    return 0 if result["completion_allowed"] else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

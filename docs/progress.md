@@ -5074,3 +5074,7 @@ Rebuilt the August result cohorts against provider game IDs and wrote the correc
 ## 2026-12-05 — Verified simulation display and price vintages (review branch)
 
 Added the shared draw-evidence gate, empirical score-range and settlement views, separate cutoff/closing scoreboards, and provider/native identity gap checks. Read the [card contract](VERIFIED_SIMULATION_CARDS.md) for supported encodings and exclusions. Replaying the December 5 CBB/NBA/NHL/CFB stage artifacts yielded 50 verified CBB score panels, 12 point-only rows and 71 rows with no verified forecast. Retrieval-only prices did not qualify for a cutoff line. This was offline readback, not new issuance or production deployment.
+
+## 2026-12-05 — Shared cross-sport winner evaluation (review branch)
+
+Replaced the rolling research job's primary per-sport summaries with one event/model table and a shared paired Brier estimator. The same table preserves unavailable markets, pushes, identity holds and duplicated views. The primary authenticated same-cutoff cohort and the explicitly selected historical price snapshot use separate admission columns; the historical estimate never fills the primary result. See [the contract and replay command](CROSS_SPORT_EVALUATION.md). This is descriptive research, with no change to card generation, model selection, release eligibility or wagering authority.

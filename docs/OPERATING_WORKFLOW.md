@@ -34,6 +34,10 @@ Prepare an exact patch and file-level summary; distinguish infrastructure repair
 
 Publish research summaries with their evidence limitations. Qualified operational forecast publication, model promotion and wagering remain separate gates even after an authorized code merge. Preserve original reports as historical checkpoints and add a dated integration addendum instead of rewriting their original approval state.
 
+## Cross-sport winner evaluation
+
+Use the [cross-sport evaluation harness](CROSS_SPORT_EVALUATION.md) for the shared model-versus-market baseline. Use sport and model identities for partially pooled group effects. Separate native product coverage, cutoff and closing quotes, and any legacy reports from this estimate.
+
 ## Task dispositions
 
 Finish each task as **completed and exercised**, **implemented but not exercised**, **blocked with a named dependency**, or **rejected/deferred with a reason**. Include actual commands, run IDs, event counts, hashes, results, exclusions and integration evidence. Documentation or an unexecuted script is not a completed experiment or scheduled service.

@@ -2,25 +2,70 @@ name: Rolling external forecast review
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['scripts/*external_review.py', 'scripts/card_vintage_scores.py', 'pipelines/cards/rolling_rows.py', 'tests/test_card_vintage_scores.py', 'data/research/external_review/*.json', 'tests/test_rolling_external_review.py', '.github/workflows/rolling-external-review.yml']
+    paths:
+      - '.github/workflows/rolling-external-review.yml'
+      - 'data/research/cross_sport/v1/evaluation.csv'
+      - 'data/research/external_review/*.json'
+      - 'models/common/discrete_research.py'
+      - 'pipelines/cards/cross_sport_*.py'
+      - 'pipelines/cards/forecast_review.py'
+      - 'pipelines/cards/rolling_rows.py'
+      - 'requirements-nfl-context.txt'
+      - 'scripts/*external_review.py'
+      - 'scripts/card_cutoff_evidence.py'
+      - 'scripts/card_market_directions.py'
+      - 'scripts/card_vintage_scores.py'
+      - 'scripts/cross_sport_evaluation.py'
+      - 'scripts/settle_forecast_review.py'
+      - 'tests/test_card_vintage_scores.py'
+      - 'tests/test_cross_sport_*.py'
+      - 'tests/test_rolling_external_review.py'
   push:
     branches: [main]
-    paths: ['scripts/*external_review.py', 'scripts/card_vintage_scores.py', 'pipelines/cards/rolling_rows.py', 'tests/test_card_vintage_scores.py', 'data/research/external_review/*.json', 'tests/test_rolling_external_review.py', '.github/workflows/rolling-external-review.yml']
+    paths:
+      - '.github/workflows/rolling-external-review.yml'
+      - 'data/research/cross_sport/v1/evaluation.csv'
+      - 'data/research/external_review/*.json'
+      - 'models/common/discrete_research.py'
+      - 'pipelines/cards/cross_sport_*.py'
+      - 'pipelines/cards/forecast_review.py'
+      - 'pipelines/cards/rolling_rows.py'
+      - 'requirements-nfl-context.txt'
+      - 'scripts/*external_review.py'
+      - 'scripts/card_cutoff_evidence.py'
+      - 'scripts/card_market_directions.py'
+      - 'scripts/card_vintage_scores.py'
+      - 'scripts/cross_sport_evaluation.py'
+      - 'scripts/settle_forecast_review.py'
+      - 'tests/test_card_vintage_scores.py'
+      - 'tests/test_cross_sport_*.py'
+      - 'tests/test_rolling_external_review.py'
 permissions:
   contents: read
 jobs:
   score:
+    name: Shared cross-sport evaluation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install the pinned numerical dependency used by contract validation
-        run: python -m pip install -c requirements-nfl-context.txt numpy
-      - run: python -m unittest discover -s tests -p test_rolling_external_review.py
-      - run: python scripts/rolling_external_review.py data/research/external_review/*.json > rolling-external-review.json
+      - name: Install pinned test and evaluation dependencies
+        run: python -m pip install -c requirements-nfl-context.txt numpy scipy pytest==8.3.5
+      - name: Check native evidence, pooled estimation, and historical schema compatibility
+        run: >-
+          python -m pytest -q
+          tests/test_cross_sport_*.py
+          tests/test_rolling_external_review.py
+          tests/test_card_vintage_scores.py
+      - name: Build the common evaluation table and pooled summary
+        run: >-
+          python scripts/cross_sport_evaluation.py
+          --from-table data/research/cross_sport/v1/evaluation.csv
+          data/research/external_review/*.json --output cross-sport-evaluation
       - uses: actions/upload-artifact@v4
         with:
-          name: rolling-external-review
-          path: rolling-external-review.json
+          name: cross-sport-evaluation
+          path: cross-sport-evaluation/
+          if-no-files-found: error

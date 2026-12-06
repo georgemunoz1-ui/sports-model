@@ -169,6 +169,13 @@ def _join(records, forecasts, naive_prior=None):
                        oof_point=projection if market!="moneyline" else None,
                        oof_p_home=p if market=="moneyline" else None,
                        push_flag=None, recorded_line_arithmetic_push=actual==0,
+                       # Untimed recorded home handicap / total only. The legacy
+                       # field above also flags tied moneylines; those are not
+                       # evidence for a push on a signed spread or total.
+                       push_recorded=(actual==0) if market in ("spread","total") else None,
+                       push_recorded_basis={"spread":"FINAL_HOME_MARGIN_PLUS_RECORDED_HOME_HANDICAP_EQUALS_ZERO",
+                                            "total":"FINAL_TOTAL_EQUALS_RECORDED_TOTAL"}.get(market),
+                       push_verified=None,
                        settlement_evidence="FULL_GAME_FINAL; OPERATOR_TIE_AND_PUSH_TERMS_UNVERIFIED",
                        reference_status="MODEL_DISTRIBUTION_UNVERIFIED" if market!="moneyline" else
                        "TIED_GAME" if y is None else "DECISIVE_RECORDED_ODDS_DIAGNOSTIC")

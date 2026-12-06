@@ -72,6 +72,11 @@ def _norm(r):
     r.setdefault("cutoff_ts",r.get("clv_cutoff") or r.get("cutoff") or r.get("diagnostic_cutoff"))
     r.setdefault("season",r.get("clv_season"))  # a calendar date alone cannot define a sport's season
     r.setdefault("push_flag",None)
+    # Source-only records, supplied offers, a CLV match or a tied moneyline
+    # cannot supply these event flags. No operator H5 settlement is consumed.
+    if not _nfl_recorded_push_scope(r, r["market"]):
+        r.update(push_recorded=None,push_recorded_basis=None)
+    r["push_verified"]=None
     r.setdefault("final_margin",None); r.setdefault("final_total",None)
     r.setdefault("line_at_cutoff",r.get("clv_selected_line") if admitted(r) else None)
     r.setdefault("line_at_close",r.get("clv_selected_line") if admitted(r) else None)
@@ -129,10 +134,29 @@ def public_rows(rows):
     return out
 
 
+def _nfl_recorded_push_scope(row, market):
+    from pipelines.cards.nfl_historical_benchmark import COHORT, MODEL, OOF_SHA, SCHEDULE_SHA
+    return (market in ("spread","total") and row.get("market")==market and row.get("sport")=="NFL"
+            and row.get("evidence_cohort")==COHORT and row.get("model_id")==MODEL
+            and row.get("source_sha256")==SCHEDULE_SHA and row.get("forecast_source_sha256")==OOF_SHA)
+
+
 def _source_counts(rows, market):
     """Retrospective source arithmetic, never evidence of operator settlement."""
     final_diffs=[]; line_diffs=[]; raw_reported_pushes=0; raw_grade_n=0; refund_events=set()
+    push_recorded_known=push_recorded_true=0
     for r in rows:
+        if _nfl_recorded_push_scope(r,market) and not blank(r.get("push_recorded")):
+            # The CSV spelling "False" is a known negative, not a truthy flag.
+            value=r["push_recorded"]
+            if type(value) is bool:
+                is_push=value
+            elif value in ("True","False"):
+                is_push=value=="True"
+            else:
+                raise ValueError("invalid recorded-push indicator")
+            push_recorded_known+=1
+            push_recorded_true+=is_push
         diff=r.get("final_margin")
         if blank(diff) and not blank(r.get("home_score")) and not blank(r.get("away_score")):
             diff=float(r["home_score"])-float(r["away_score"])
@@ -156,7 +180,12 @@ def _source_counts(rows, market):
         if isinstance(reasons,str): reasons=json.loads(reasons)
         if "PUSH_OR_TIED_FINAL_EXCLUDED_FROM_BINARY_LOSSES" in reasons and r.get("event_id"):
             refund_events.add((r["event_id"],r.get("model_id") or r.get("model")))
-    return dict(observed_final_margin_n=len(final_diffs),
+    return dict(push_recorded_known_n=push_recorded_known,
+                push_recorded_count=push_recorded_true if push_recorded_known else None,
+                push_recorded_basis=({"spread":"Recorded home handicap vs final home margin",
+                                      "total":"Recorded total vs final total"}.get(market) if push_recorded_known else None),
+                push_verified_known_n=0,push_verified_count=None,
+                observed_final_margin_n=len(final_diffs),
                 observed_tied_final_n=sum(d==0 for d in final_diffs) if final_diffs else None,
                 observed_decisive_final_n=sum(d!=0 for d in final_diffs) if final_diffs else None,
                 arithmetic_line_comparison_n=len(line_diffs),
@@ -386,5 +415,9 @@ def weekly_baseline(paths,output,*,book=None,from_table=None,clv_evidence=()):
     emit_csv(out/"scorecard.csv",cells)
     report["artifacts"]={n:{"sha256":sha256((out/n).read_bytes()).hexdigest(),"rows":c}
                          for n,c in (("evaluation.csv",len(rows)),("scorecard.csv",len(cells)))}
+    from pipelines.cards.cross_sport_citation import source_notes
+    notes = source_notes(report).encode("utf-8")
+    (out/"source-notes.md").write_bytes(notes)
+    report["source_notes"] = {"file": "source-notes.md", "sha256": sha256(notes).hexdigest()}
     (out/"summary.json").write_text(json.dumps(report,indent=2,sort_keys=True,allow_nan=False)+"\n")
     return report

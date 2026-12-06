@@ -5074,3 +5074,15 @@ Rebuilt the August result cohorts against provider game IDs and wrote the correc
 ## 2026-12-05 — Verified simulation display and price vintages (review branch)
 
 Added the shared draw-evidence gate, empirical score-range and settlement views, separate cutoff/closing scoreboards, and provider/native identity gap checks. Read the [card contract](VERIFIED_SIMULATION_CARDS.md) for supported encodings and exclusions. Replaying the December 5 CBB/NBA/NHL/CFB stage artifacts yielded 50 verified CBB score panels, 12 point-only rows and 71 rows with no verified forecast. Retrieval-only prices did not qualify for a cutoff line. This was offline readback, not new issuance or production deployment.
+
+## 2026-12-05 — Shared cross-sport winner evaluation (review branch)
+
+Replaced the rolling research job's primary per-sport summaries with one event/model table and a shared paired Brier estimator. The same table preserves unavailable markets, pushes, identity holds and duplicated views. The primary authenticated same-cutoff cohort and the explicitly selected historical price snapshot use separate admission columns; the historical estimate never fills the primary result. See [the contract and replay command](CROSS_SPORT_EVALUATION.md). This is descriptive research, with no change to card generation, model selection, release eligibility or wagering authority.
+
+## 2026-12-05 — Closing sources and shared weekly price baseline (review branch)
+
+Added [the cross-sport closing price scorecard](CROSS_SPORT_PRICE_BASELINE.md) and reviewed openly accessible historical benchmarks. NFL unfrozen OOF versus untimed nflverse prices, NBA reused OOS versus multi-book consensus and NBA point errors against reported book closes each have their own matched denominators in one dataset. These cohorts do not meet the same-book entry/close admission gate. Pricing features and any later closes stay out of frozen model inputs.
+
+## 2026-12-05 — Paired Brier uncertainty and reading a frozen card (review branch)
+
+Added a slate-clustered interval for the exact 2,338 matched NBA/CFB winner comparisons. The native-minus-published-consensus difference is +0.01408 (descriptive 95% interval +0.00901 to +0.01914). The separate [denominator audit](CROSS_SPORT_PRICE_BASELINE.md) distinguishes NFL tied winners from arithmetic equality at the spread or total; no operator refund or prospective CLV follows. The [reader playbook](CARD_READER_PLAYBOOK.md) uses the actual North Dakota at UTEP freeze to show why a verified score range can coexist with an unverified cutoff price and NO_PICK. The existing rolling-review CI includes the paired-contrast contract tests; release and action authority are unchanged.

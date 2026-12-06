@@ -16,6 +16,7 @@ from pathlib import Path
 from models.common import discrete_research as D
 from pipelines.cards.cross_sport_dataset import PACIFIC, _read, _require, _prob
 from pipelines.cards.forecast_review import BINARY_SETTLEMENT, cbb_products, score_contract
+from pipelines.cards.rolling_rows import quote_labels_compatible
 from scripts.card_cutoff_evidence import RECEIPT_PATH, admitted_snapshots
 from scripts.card_market_directions import _validate_snapshot
 
@@ -67,10 +68,10 @@ def _pair(qs, parent, sport, product, side, line, settle, policy, cutoff, book, 
         _require(q.get("observed") and q.get("clock_basis")!="RETRIEVAL_ONLY","PROVIDER_CLOCK_REQUIRED")
         obs,ret=map(D.stamp,(q["observed"],q["retrieved"]))
         if close:
-            _require(q.get("vintage") in {"CLOSE","CLOSING"} and cutoff < obs <= ret
+            _require(quote_labels_compatible(q, "RETROSPECTIVE_CLOSE") and cutoff < obs <= ret
                      and obs < D.stamp(parent["start_time_utc"]), "TRUE_CLOSE_CLOCK_OR_VINTAGE")
         else:
-            _require(q.get("vintage") not in {"CLOSE","CLOSING"} and obs==cutoff==ret,"NOT_AT_CUTOFF")
+            _require(quote_labels_compatible(q, "SAME_CUTOFF") and obs==cutoff==ret,"NOT_AT_CUTOFF")
         _dec(q["american_odds"])
         pair[s]=q
     a,b=pair[side],pair[OPPOSITE[side]]

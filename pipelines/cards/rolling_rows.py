@@ -3,6 +3,23 @@
 from models.common import discrete_research as D
 
 
+def quote_labels_compatible(q, lane):
+    """A quote label can disqualify a vintage; it never authenticates a clock or a price."""
+    fields = (q.get("vintage"), q.get("cohort"))
+    if any(x is not None and not isinstance(x, str) for x in fields):
+        return False
+    vintage, cohort = (str(x or "").strip().upper() for x in fields)
+    if lane == "SAME_CUTOFF":
+        # Old snapshots may lack both labels. Other callers must still verify
+        # clocks, original bytes, book and the exact contract as applicable.
+        return all(x in {"", "AT_CUTOFF", "SAME_CUTOFF", "CUTOFF"} for x in (vintage, cohort))
+    if lane == "RETROSPECTIVE_CLOSE":
+        # Preserve the explicit close-vintage requirement; a cohort label
+        # alone cannot authenticate a terminal quote or repair conflicting labels.
+        return vintage in {"CLOSE", "CLOSING"} and cohort in {"", "CLOSE", "CLOSING", "RETROSPECTIVE_CLOSE"}
+    raise ValueError("UNKNOWN_QUOTE_LANE")
+
+
 def digest_quote(q):
     return (
         q["provider"],

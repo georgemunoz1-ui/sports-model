@@ -466,6 +466,39 @@ def verify_nhl_transport(root):
     verify_manifest(root, "stage_manifest.json")
 
 
+def provider_card_census(league, day, captured, card):
+    """Compare provider fixture IDs with all native rows, including explicit holds.
+
+    These three adapters use the provider's event IDs with a league prefix.
+    Never apply this join to leagues requiring an official-ID crosswalk.
+    """
+    if league not in {"mls", "nba", "nhl"} or card["league"].lower() != league or card["card_date"] != day:
+        raise ValueError("PROVIDER_CARD_SCOPE")
+    provider = {}
+    for rec in captured.values():
+        event = rec["event"]
+        if instant(event["date"]).astimezone(PACIFIC).date().isoformat() != day:
+            continue
+        eid = event.get("id")
+        if not isinstance(eid, (str, int)) or isinstance(eid, bool) or not str(eid).isascii() or not str(eid).isdigit():
+            raise ValueError("INVALID_PROVIDER_EVENT_ID")
+        key = f"{league.upper()}:{eid}"
+        if key in provider:
+            raise ValueError("DUPLICATE_PROVIDER_EVENT_ID")
+        provider[key] = {"event_id": key, "start_utc": event["date"],
+                         "source_sha256": rec["source_sha256"], "retrieved_at_utc": rec["retrieved_at_utc"]}
+    rows = [row["event_id"] for row in card["forecasts"]]
+    counts = Counter(rows)
+    missing = sorted(provider.keys() - counts.keys())
+    extra = sorted(counts.keys() - provider.keys())
+    duplicate = sorted(k for k, n in counts.items() if n > 1)
+    agrees = not (missing or extra or duplicate) and len(rows) == card["scheduled_game_count"]
+    return {"scope": "CAPTURED_PROVIDER_ONLY", "identity_match": agrees, "provider_count": len(provider),
+            "native_row_count": len(rows), "native_scheduled": card["scheduled_game_count"],
+            "missing_from_native": [provider[k] for k in missing],
+            "native_only_ids": extra, "duplicate_native_ids": duplicate}
+
+
 def shared(league, day, inputs, output, operational_inputs=None):
     operational, recovery = (operational_inputs or inputs) / "operational", inputs / "recovery"
     packages = output / "packages"
@@ -540,6 +573,13 @@ def shared(league, day, inputs, output, operational_inputs=None):
         result["provider_ids"] = sorted(str(rec["event"]["id"]) for rec in target)
         result["schedule_receipt_hashes"] = [rec["raw_sha256"] for rec in receipts]
         if result["native_scheduled"] != len(target):
+            result["status"] = "PARTIAL_NATIVE_PROVIDER_CENSUS_DISAGREEMENT"
+    if league in {"mls", "nba", "nhl"}:
+        census = provider_card_census(league, day, captured, read(card_dir / "diagnostic_card.json"))
+        result["provider_card_census"] = census
+        # Keep issuer eligibility unchanged for valid rows. The aggregate independently
+        # fails coverage; a same-size substitution in MLS must retain its stage refusal.
+        if league == "mls" and not census["identity_match"]:
             result["status"] = "PARTIAL_NATIVE_PROVIDER_CENSUS_DISAGREEMENT"
     if league == "cfb" and result["status"] == "NO_NATIVE_FORECAST_CENSUS_NOT_ESTABLISHED":
         from scripts.daily_cfb_scope import verify_empty_cfb_scope
@@ -806,10 +846,12 @@ def finalize(day, inputs, output):
 
 def build_aggregate(day, inputs, output):
     from scripts.card_summary_evidence import event_reviews, summary_row
+    from scripts.card_simulation_view import panel, render
     from scripts.visible_card import write_visible_card
 
     output.mkdir(parents=True, exist_ok=False)
     stages = {}
+    panels = []
     board = []
     run_id, attempt = os.getenv("GITHUB_RUN_ID"), os.getenv("GITHUB_RUN_ATTEMPT")
     for label in ("raw-operational", "raw-recovery", *LEAGUES):
@@ -829,7 +871,7 @@ def build_aggregate(day, inputs, output):
                     raise ValueError("NHL_TRANSPORT_REFUSAL_IDENTITY")
                 stages[label] = {**refusal, "artifact": name, "receipt_sha256": digest(gate)}
                 continue
-            verify_manifest(root, "stage_manifest.json")
+            stage_hashes = verify_manifest(root, "stage_manifest.json")
             r = read(root / "stage_receipt.json")
             if (r["stage"] != label or r["date"] != day or r["run_id"] != run_id
                     or r["run_attempt"] != attempt or r["action_authority"] is not False):
@@ -852,6 +894,7 @@ def build_aggregate(day, inputs, output):
                 if supplement is not None:
                     shutil.copyfile(review_path, native.with_name("forecast_review.json"))
                 eligible = set(r.get("verified_event_ids", []))
+                stage_panels = []
                 stage_board = []
                 for row in card["forecasts"]:
                     p = row.get("model_p")
@@ -870,6 +913,7 @@ def build_aggregate(day, inputs, output):
                     verified = row["event_id"] in eligible
                     item=review_by_event.get(row["event_id"],{}) if verified else {}
                     visible = summary_row(label, row, item, root, verified)
+                    stage_panels.append(panel(label, row, item, card, r, root, stage_hashes))
                     stage_board.append({**visible, "forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
                                   "exact_contracts": json.dumps(item.get("contracts",[]),separators=(",",":")),
                                   "available_distributions": ", ".join(sorted(item.get("products",{}))),
@@ -882,11 +926,13 @@ def build_aggregate(day, inputs, output):
                                   "market_status": ("SAVED_RESEARCH_CONTRACTS" if item.get("contracts")
                                                     else "NO_AUTHENTIC_EXACT_LINE_COMPARISON"), "qualification": "NO_PICK"})
                 board.extend(stage_board)
+                panels.extend(stage_panels)
         except Exception as e:
             stages[label] = {"status": "MISSING_OR_INVALID_ARTIFACT", "artifact": name, "reason": str(e)}
     jobs = json.loads(os.getenv("JOB_RESULTS", "{}"))
     accepted = {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS, EMPTY_PROVIDER}
-    failed = [k for k in ("raw-operational", "raw-recovery", *LEAGUES) if stages[k]["status"] not in accepted]
+    failed = [k for k in ("raw-operational", "raw-recovery", *LEAGUES) if (stages[k]["status"] not in accepted
+              or stages[k].get("provider_card_census", {}).get("identity_match") is False)]
     failed_jobs = [k for k, v in jobs.items() if v.get("result") != "success"]
     status = "NATIVE_EVIDENCE_AVAILABLE_FULL_SLATE_NOT_CERTIFIED"
     if failed or failed_jobs or os.getenv("DOWNLOAD_OUTCOME") != "success":
@@ -907,6 +953,9 @@ def build_aggregate(day, inputs, output):
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         writer.writerows(board)
+    panels.sort(key=lambda p: (instant(p["start"]), p["league"], p["event"]))
+    write(output / "simulation-view.json", panels)
+    (output / "simulation-view.html").write_text(render(day, panels), encoding="utf-8")
     write_visible_card(output, day, status, fields, board)
     receipt = verify_aggregate_display(inputs, output, day)
     write(output / "display-verification.json", receipt)
@@ -919,12 +968,14 @@ def build_aggregate(day, inputs, output):
 def verify_aggregate_display(inputs, output, day):
     """Re-open the original stage evidence, independent of board JSON and the renderer."""
     from scripts.card_summary_evidence import event_reviews, summary_row
+    from scripts.card_simulation_view import panel, render
     from scripts.visible_card import verify_visible_card
 
     report = read(output / "report.json")
     if report["date"] != day:
         raise ValueError("DISPLAY_DATE_MISMATCH")
     expected = []
+    panels = []
     sources = {}
     for league in LEAGUES:
         stage = report["stage_results"][league]
@@ -982,12 +1033,17 @@ def verify_aggregate_display(inputs, output, day):
         eligible = set(receipt.get("verified_event_ids", []))
         for row in card["forecasts"]:
             event = row["event_id"]
+            panels.append(panel(league, row, reviews.get(event, {}), card, receipt, root, file_hashes))
             expected.append(summary_row(league, row, reviews.get(event, {}), root, event in eligible))
         sources[league] = {"native_card_sha256": receipt["card_sha256"], "review_sha256": review_sha,
                            "stage_manifest_sha256": stage["stage_manifest_sha256"]}
     expected.sort(key=lambda row: (instant(row["start_utc"]), row["league"], row["event_id"]))
     if report["board_rows"] != len(expected):
         raise ValueError("DISPLAY_REPORT_COVERAGE")
+    panels.sort(key=lambda p: (instant(p["start"]), p["league"], p["event"]))
+    if (panels != read(output / "simulation-view.json") or
+            render(day, panels).encode() != (output / "simulation-view.html").read_bytes()):
+        raise ValueError("DISPLAY_SIMULATION_VIEW_MISMATCH")
     stats = verify_visible_card(output, expected)
     board = read(output / "board.json")
     with (output / "board.csv").open(newline="") as f:
@@ -1000,7 +1056,7 @@ def verify_aggregate_display(inputs, output, day):
                 raise ValueError(f"DISPLAY_EXPORT_MISMATCH: {source['event_id']} {key}")
     return {"schema": "sports.visible_card_verification.v1", "date": day, "sources": sources,
             "rows": len(expected), "rendered": stats, "files": {
-                name: digest(output / name) for name in ("board.json", "board.csv", "board.html", "board-summary.md")},
+                name: digest(output / name) for name in ("board.json", "board.csv", "board.html", "board-summary.md", "simulation-view.json", "simulation-view.html")},
             "action_authority": False}
 
 

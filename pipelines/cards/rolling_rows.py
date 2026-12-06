@@ -129,6 +129,15 @@ def export(report, graded, finals):
                     **({"cohort": row["cohort"]} if row.get("cohort") else {}),
                     external=comparisons[0],
                     **({"additional_external": comparisons[1:]} if len(comparisons) > 1 else {}),
+                    # Older exports have no independent input-cutoff/writer binding.
+                    native_cutoff=report.get("parent_input_cutoff_utc"),
+                    native_writer=report.get("parent_writer_utc"),
+                    contract_review_writer=report["created_at_utc"],
+                    contract_scenario=block is not graded,
+                    home=row.get("home"), away=row.get("away"),
+                    original_quote=q,
+                    quote_group=[v for k,v in quotes.items() if k[:6] == digest_quote(q)[:6]
+                                 and (v["line"] == q["line"] or (product == "margin" and v["line"] == -q["line"]))],
                     price=paired_price(q, quotes),
                 )
             )

@@ -8,6 +8,9 @@ from datetime import datetime
 from pathlib import Path
 from statistics import NormalDist, mean
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 GRID = (0, .25, .5, .75, 1)
 GRADEABLE_FINAL_STATUSES = frozenset({"official", "OFFICIAL", "FINAL_OFFICIAL", "FINAL_PUBLIC_DIAGNOSTIC"})
 
@@ -192,7 +195,8 @@ def model_comparisons(rows):
                  log_loss_a_minus_b=paired([(d,x) for d,_,_,x in v])) for key,v in sorted(groups.items())]
 
 
-def review(rows):
+def review(rows, closing_snapshots=()):
+    from scripts.card_vintage_scores import summary as vintage_scores
     rows = list(rows)
     cells = defaultdict(list)
     exclusions = Counter()
@@ -268,7 +272,9 @@ def review(rows):
             cover_by_line_type={t:dict(wins=sum(y),decisions=len(y)) for t,y in line_types[cell].items()},
             scoring_rules_disagree=(mean(v[3] for v in group)*mean(v[4] for v in group)<0) if group else None,
             shrink_games=len(grid.get((cell,0),[]))))
-    return dict(scope="research diagnostics", delta="native minus comparator; lower favors native",
+    return dict(price_vintage_scoreboard=vintage_scores(rows, closing_snapshots, scores, GRADEABLE_FINAL_STATUSES),
+                legacy_cells_scope="Historical snapshot diagnostics; not the same-cutoff scoreboard",
+                scope="research diagnostics", delta="native minus comparator; lower favors native",
                 inference="Contract-weighted mean, CR1 slate-cluster SE; descriptive t. Approximate normal MDE, two-sided alpha .05, power .80. Single slate uncertainty null.",
                 shrink="Market-line weights 0/.25/.5/.75/1, endpoints native/line. Diagnostic grid only; choose weights on earlier slates before holdout.",
                 cells=output, model_comparisons=model_comparisons(rows),
@@ -280,6 +286,17 @@ if __name__ == "__main__":
     parser.add_argument("slates", nargs="+", type=Path)
     parser.add_argument("--external-ml-only", action="store_true",
                         help="Evaluate market-blind CBB/NHL external ML blends by provider and cohort.")
+    parser.add_argument("--closing-evidence", type=Path, help="Optional independent closing snapshot archive (JSON records).")
+    parser.add_argument("--closing-sha256", help="Independently retained SHA-256 of closing archive bytes.")
     args = parser.parse_args()
+    closing = []
+    if args.closing_evidence or args.closing_sha256:
+        import hashlib
+        if not (args.closing_evidence and args.closing_sha256):
+            parser.error("Closing evidence requires both file and SHA-256.")
+        raw = args.closing_evidence.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != args.closing_sha256:
+            parser.error("Closing evidence hash mismatch.")
+        closing = json.loads(raw)
     records = [row for f in args.slates for row in json.loads(f.read_text())["rows"]]
-    print(json.dumps(external_ml_holdout(records) if args.external_ml_only else review(records), indent=2, allow_nan=False))
+    print(json.dumps(external_ml_holdout(records) if args.external_ml_only else review(records, closing), indent=2, allow_nan=False))

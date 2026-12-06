@@ -5,6 +5,8 @@ import numpy as np
 import pytest
 
 from scripts import card_simulation_view as view
+from scripts import card_cutoff_evidence as evidence
+from models.common import discrete_research as D
 from scripts.daily_card_workflow import LEAGUES
 
 CLOCK = "2026-12-05T18:00:00Z"
@@ -27,7 +29,8 @@ def quote(side="HOME", **changes):
 
 def contracts(quotes, *, product="margin", values=(2,3,3,4), hashes=(SRC,)):
     return view.exact_lines("cbb", fixture(), {"contracts":quotes}, product,
-                            np.array(values), CLOCK, SCOPE, set(hashes))
+                            np.array(values), CLOCK, SCOPE, {D.digest(x["snapshot"]) for x in quotes
+                                                       if x["snapshot"]["source_sha256"] in hashes})
 
 
 def test_integer_push_and_adjacent_half_points_share_draws_and_side_basis():
@@ -79,8 +82,31 @@ def native(tmp_path):
             receipt,tmp_path,{v.name:sha(v),path.name:sha(path),"source.json":SRC})
 
 
-def test_stored_draws_bind_event_hash_version_clock_and_render(tmp_path):
+def attest(args, monkeypatch):
+    row, review, card, _, root, hashes = args
+    # Test-only independent enrollment, never an operational pin.
+    source=root/"source.json"
+    source.write_text(json.dumps([c["snapshot"] for c in review["contracts"]],sort_keys=True))
+    raw_hash=sha256(source.read_bytes()).hexdigest()
+    hashes[source.name]=raw_hash
+    claims=[]
+    for c in review["contracts"]:
+        q=c["snapshot"]
+        q["source_sha256"]=raw_hash
+        claims.append(dict(event_id=row["event_id"], parent_row_sha256=D.digest(row),
+                           cutoff_utc=card["as_of_utc"], snapshot_sha256=D.digest(q),
+                           source_sha256=raw_hash,source_file=source.name))
+    receipt=root/evidence.RECEIPT_PATH
+    receipt.parent.mkdir()
+    receipt.write_text(json.dumps(dict(schema="sports.reviewed_cutoff_quotes.v1",verified_contracts=claims)))
+    pin=sha256(receipt.read_bytes()).hexdigest()
+    hashes[evidence.RECEIPT_PATH]=pin
+    monkeypatch.setattr(evidence,"REVIEWED_RECEIPTS",frozenset([pin]))
+
+
+def test_stored_draws_bind_event_hash_version_clock_and_render(tmp_path, monkeypatch):
     args=native(tmp_path)
+    attest(args,monkeypatch)
     panel=view.panel("cbb",*args)
     assert panel["status"]=="VERIFIED_SCORE_DRAWS"
     assert panel["products"]["margin"]["central_50"] == [2,3]
@@ -141,3 +167,31 @@ def test_semantic_score_adapter_checks_arm_orientation_and_hashes(league,tmp_pat
     assert p["status"]=="VERIFIED_SCORE_DRAWS" and p["products"]["margin"]["median"]==0
     sim["draw_sha256"][next(iter(arrays))]="b"*64
     assert "products" not in view.panel(league,*args)
+
+def test_present_hash_is_not_evidence_of_a_price_or_clock(tmp_path):
+    args=native(tmp_path)
+    raw=tmp_path/"source.json"
+    raw.write_text('{"contains_no_provider_observation":true}')
+    key=sha256(raw.read_bytes()).hexdigest()
+    args[-1]["source.json"]=key
+    for c in args[1]["contracts"]:
+        c["snapshot"]["source_sha256"]=key
+    panel=view.panel("cbb",*args)
+    assert panel["status"]=="VERIFIED_SCORE_DRAWS"
+    assert panel["products"]["margin"]["contracts"] == []
+
+
+@pytest.mark.parametrize("change", ["clock","line","parent","source_bytes","receipt_bytes","unreviewed"])
+def test_independently_bound_contract_does_not_survive_changes(tmp_path, monkeypatch, change):
+    args=native(tmp_path)
+    attest(args,monkeypatch)
+    if change=="clock":
+        for c in args[1]["contracts"]:c["snapshot"]["observed"]="2026-12-05T17:59:59Z"
+    elif change=="line":
+        for c in args[1]["contracts"]:c["snapshot"]["line"]*=2
+    elif change=="parent":args[0]["home_margin"]=1
+    elif change=="source_bytes":(tmp_path/"source.json").write_text("edited")
+    elif change=="receipt_bytes":(tmp_path/evidence.RECEIPT_PATH).write_text("{}")
+    else:monkeypatch.setattr(evidence,"REVIEWED_RECEIPTS",frozenset())
+    p=view.panel("cbb",*args)
+    assert p["status"]=="VERIFIED_SCORE_DRAWS" and p["products"]["margin"]["contracts"]==[]

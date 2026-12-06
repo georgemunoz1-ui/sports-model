@@ -12,6 +12,7 @@ import numpy as np
 from models.common import discrete_research as D
 from pipelines.cards.rolling_rows import digest_quote, paired_price
 from scripts.card_market_directions import _validate_snapshot
+from scripts.card_cutoff_evidence import admitted_snapshots
 
 
 def require(ok, reason):
@@ -90,12 +91,14 @@ def settlement(values, threshold, sign):
                 p_decisive=w/(w+l) if w+l else None)
 
 
-def exact_lines(league, row, review, product, values, cutoff, scope, source_hashes):
+def exact_lines(league, row, review, product, values, cutoff, scope, verified_snapshots):
     """Lines are evidence only. Distinct providers/vintages are never pooled."""
     quotes = {}
     ambiguous = set()
     for contract in review.get("contracts", []):
         q = contract["snapshot"]
+        if D.digest(q) not in verified_snapshots:
+            continue
         if q.get("product") != product or q.get("settlement") != scope or not q.get("observed"):
             continue
         _validate_snapshot(q, row, league)
@@ -103,7 +106,6 @@ def exact_lines(league, row, review, product, values, cutoff, scope, source_hash
         # and closing observations do not establish an active price at this cutoff.
         if (D.stamp(q["observed"]) != D.stamp(cutoff) or D.stamp(q["retrieved"]) > D.stamp(cutoff)
                 or q.get("clock_basis") == "RETRIEVAL_ONLY" or str(q.get("vintage", "")).upper().startswith("CLOS")
-                or q["source_sha256"] not in source_hashes
                 or str(q.get("cohort", "")).upper().startswith("CLOS")
                 or not float(q["line"] * 2).is_integer()):
             continue
@@ -156,12 +158,14 @@ def panel(league, row, review, card, receipt, root, hashes):
         require(all(a.shape == (n,) and a.dtype.kind in "iu" and a.min() >= 0 and a.max() <= 2**30
                     for a in (home, away)), "INVALID_SCORE_ARRAY")
         h, a = home.astype("int64"), away.astype("int64")
+        proofs = admitted_snapshots(root, hashes, row["event_id"], base["parent_row_sha256"], cutoff,
+                                    review.get("contracts", []))
         products = {}
         for product, values in (("margin", h-a), ("total", h+a)):
             q = np.quantile(values, [.025,.10,.25,.50,.75,.90,.975], method="inverted_cdf").tolist()
             products[product] = dict(median=q[3], central_50=[q[2],q[4]], central_80=[q[1],q[5]],
                                      central_95=[q[0],q[6]], contracts=exact_lines(
-                                         league, row, review, product, values, cutoff, scope, set(hashes.values())))
+                                         league, row, review, product, values, cutoff, scope, proofs))
         return dict(base, status="VERIFIED_SCORE_DRAWS", seed=seed, version=version, count=n,
                     files=files, settlement=scope, products=products)
     except (ValueError, KeyError, TypeError, OSError, EOFError, BadZipFile) as exc:

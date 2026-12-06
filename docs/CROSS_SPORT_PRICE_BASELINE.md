@@ -1,0 +1,39 @@
+# Weekly cross-sport price baseline
+
+Use one contract table and one random-effects population estimate. Sport, market, model/version and evidence vintage are grouping keys. A source-only closing record belongs in coverage; it does not become a native forecast or acquire an entry price.
+
+```sh
+python scripts/cross_sport_evaluation.py --weekly-baseline \
+  --from-table data/research/cross_sport/v1/evaluation.csv \
+  data/research/external_review/*.json --output week-review-new
+```
+
+The command refuses to overwrite a previous report. It writes **evaluation.csv** (full long table with refusals and source IDs), **scorecard.csv** (groups and matched denominators), and **summary.json** (one fitted population CLV and standard error, filter status, coverage and hashes). Original v1 replay remains available without the flag. A weekly review should run a reviewed revision against current evidence; record the commit, source changes, receipt and artifact hash. A dated report on old source bytes is not new predictive evidence.
+
+### What the numbers measure
+
+Let all probabilities refer to the prospectively frozen **selected side** of the same bookmaker, line, period and settlement rule. Use the decisive probability where the book refunds a push. Percentages in this paragraph are **percentage points**, not relative changes.
+
+| Field | Definition and interpretation |
+|---|---|
+| Model–cutoff disagreement | 100 × (model − cutoff no-vig); the cutoff market relative to itself is zero by definition. A positive gap is not a demonstrated economic edge. |
+| Model–close disagreement | 100 × (model − closing no-vig). A consensus value can inform retrospective comparisons; it is not the price offered to a user. |
+| Selected-side market movement | 100 × (closing no-vig − cutoff no-vig). Positive means the selected side shortened. This is the primary probability-point CLV measure. |
+| Entry-price comparison | Compare the original offered decimal price with the actual closing price on the identical contract. The entry/close price ratio and entry price valued at a fair close measure different quantities; neither is realized profit. |
+| Outcome quality | On identical decisive observations compare Brier and natural-log loss; report outcomes, ties, pushes and abstentions separately. MLS regulation 1X2 requires all three categories, including draws. A points-only forecast has no implied contract probability. |
+
+Example: model 60%, cutoff fair price 52%, close fair price 55% gives a model–cutoff gap of **+8 pp**, a model–close gap of **+5 pp**, and selected-side market movement of **+3 pp**. The differences have separate inputs and denominators. A game need not have a final for verified price movement; a final alone supplies no price evidence. A move from −3 to −3½ is not a new price of −3. A last-observed pregame quote is a proxy; never promote it to a true close from polling frequency.
+
+The naive binary forecast is 50/50; always-home is a direction-only sanity check. A training-period home win rate is scored only where separately sourced. The fair market is the anchor, not a forecast of positive price movement. Standalone sources, prior OOF forecasts, actual frozen cards, provider-declared book closes, consensus, proxies and exact operator observations remain separately labeled. The same game may occur in several arms, products and sources. **Do not sum source rows for a unique-game denominator.**
+
+### Population estimate and testing
+
+Use the Gaussian random-effects estimator in `pipelines/cards/cross_sport_clv_pool.py`. It gives each fixture a total of one unit across admitted arms/contracts when forming cells. It fits market means, sport random intercepts and nested model intercepts when identifiable, using restricted likelihood and generalized least squares. The population mean gives equal weight to the represented, overlapping markets. Report its target and observed market mix. Unrepresented markets/sports cannot be extrapolated. The raw event-weighted mean is a separate descriptive statistic. Sampling covariance keeps the observations on a Pacific slate together; the conditional SE does not account for every source of parameter, season or team uncertainty. Overlapping markets, replicated sports/slates and identifiable sampling covariance are prerequisites. One model per sport aliases those effects. A null estimate is not zero CLV.
+
+Six taxonomy fields distinguish verified lineage from observations and missing state: opponent-adjusted strength, availability, schedule, environment, market structure and line location. No close or outcome is a feature available at cutoff. Steam requires predeclared, timestamped cross-book evidence; reverse line movement additionally needs the relevant pre-cutoff public betting split and direction. Do not declare an unobserved feature absent or run exploratory filters on the observed winners. The pooled filter review is descriptive until an independently reviewed preregistration and adequate support exist.
+
+Keep source replay, software verification, predictive validation and wagering authority independent. A t statistic near two or 200 observations does not establish power or authorize promotion. Use development-only variance and dependency estimates, a declared cohort and contrast, appropriate uncertainty/multiple-comparison control, untouched evaluation and separately authorized prospective evidence for a decision. HOLD; no wagers, official selections or units.
+
+In the first run the NBA/CFB control-only closing-consensus comparison covered 2,338 distinct games (NBA 2,068; CFB 270). The paired model and market Briers were 0.213655 and 0.199579. NBA collection was about 30 minutes before tip per the publisher; this is a retrospective pricing reference. The separately sourced native NFL OOF panel covered 816 games, with 815 decisive results and one tie. Its market prices have unknown vintage. Within the NBA point-only study, 857 matched DraftKings spreads and totals support point errors, not probability CLV. No event had independently verified same-book selected-side entry and true closing observations; population CLV and its SE stayed null.
+
+See the [source inventory](research/CROSS_SPORT_CLOSE_SOURCES.md), [historical NFL intake](../data/research/cross_sport/sources/nflverse_reg_2023_2025.md), and [original matched Brier contract](CROSS_SPORT_EVALUATION.md) for the preceding benchmark and limitations. Published data require attribution; see the data directories before redistribution.

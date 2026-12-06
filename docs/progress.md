@@ -5078,3 +5078,7 @@ Added the shared draw-evidence gate, empirical score-range and settlement views,
 ## 2026-12-05 — Shared cross-sport winner evaluation (review branch)
 
 Replaced the rolling research job's primary per-sport summaries with one event/model table and a shared paired Brier estimator. The same table preserves unavailable markets, pushes, identity holds and duplicated views. The primary authenticated same-cutoff cohort and the explicitly selected historical price snapshot use separate admission columns; the historical estimate never fills the primary result. See [the contract and replay command](CROSS_SPORT_EVALUATION.md). This is descriptive research, with no change to card generation, model selection, release eligibility or wagering authority.
+
+## 2026-12-05 — Closing sources and shared weekly price baseline (review branch)
+
+Added [the cross-sport closing price scorecard](CROSS_SPORT_PRICE_BASELINE.md) and reviewed openly accessible historical benchmarks. NFL unfrozen OOF versus untimed nflverse prices, NBA reused OOS versus multi-book consensus and NBA point errors against reported book closes each have their own matched denominators in one dataset. These cohorts do not meet the same-book entry/close admission gate. Pricing features and any later closes stay out of frozen model inputs.

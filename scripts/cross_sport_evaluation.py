@@ -222,8 +222,20 @@ def main(argv=None):
     parser.add_argument("--cohort", choices=COHORTS, default="same-cutoff")
     parser.add_argument("--from-table", type=Path, help="Replay hash-pinned historical observations; strict scoring additionally requires raw JSON exports")
     parser.add_argument("--book", help="Predeclared bookmaker filter")
+    parser.add_argument("--weekly-baseline", action="store_true", help="Build one cross-sport price movement and forecasting scorecard, without altering immutable v1 outputs")
+    parser.add_argument("--clv-evidence", type=Path, action="append", default=[], help="Optional independently reviewed exact entry/closing evidence file; never self-enrolled")
     args = parser.parse_args(argv)
     try:
+        if args.weekly_baseline:
+            if args.cohort != "same-cutoff":
+                raise ValueError("weekly mode keeps named cohorts separate in a single report")
+            from pipelines.cards.cross_sport_scorecard import weekly_baseline
+            report = weekly_baseline(args.paths,args.output,from_table=args.from_table,book=args.book,clv_evidence=args.clv_evidence)
+            print(json.dumps({"table_rows":report["artifacts"]["evaluation.csv"]["rows"],
+                              "pooled_clv_pp":report["primary"]["pooled_clv_pp"],"report":str(args.output/"summary.json")}))
+            return
+        if args.clv_evidence:
+            raise ValueError("--clv-evidence requires --weekly-baseline")
         summary = evaluate(args.paths, args.output, cohort=args.cohort, book=args.book, from_table=args.from_table)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         parser.exit(2, f"cross_sport_evaluation: {exc}\n")

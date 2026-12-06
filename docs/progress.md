@@ -5091,3 +5091,18 @@ Added a slate-clustered interval for the exact 2,338 matched NBA/CFB winner comp
 
 The [closing-source notes](../data/research/closing_benchmark_sources_20261205/README.md) distinguish public samples, paid historical APIs, published consensus and last-observed pregame proxies. The [scorecard](CROSS_SPORT_PRICE_BASELINE.md) now states what the zero authenticated CLV pairs mean, why the clustered interval supports only a descriptive matched-control comparison, and why 815 decisive NFL winners and 797 non-equalities at the spread are different populations. RinkMath’s external event membership was not verified. No forecasts, scores, enrollment rules or action authority changed.
 The weekly CSVs now separate `push_recorded` from unknown `push_verified`. Each export includes a source-notes file with the replay counts and both CSV hashes; the summary binds the notes by hash.
+
+## 2026-12-06 - NFL reporting-support research successor (PR #130 integration review)
+
+This records the integration of the opt-in NFL reporting-support runner with
+the current repository. The November 27 branch evidence remains at commit
+`dbee3b688e72489fd655c82f33794c46fc7819e9` and in the
+[retained integration receipt](research/nfl_report_support_20261127/integration_receipt.json).
+That receipt's September fixture and test counts describe the earlier replay;
+they are not observations of a December game or of daily production.
+
+The [successor procedure](research/nfl_report_support_20261127/README.md)
+records which contextual arms have support for the reporting inputs and
+retains explicit refusals for the others. It requires explicit invocation.
+The existing runtime, model defaults, production schedule, grading and archive
+rules, release gates, and action authority are unchanged.

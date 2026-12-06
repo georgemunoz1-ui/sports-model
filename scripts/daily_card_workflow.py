@@ -31,6 +31,7 @@ LEAGUES = ("cfb", "cbb", "nba", "nhl", "nfl", "mlb", "wnba", "mls")
 EMPTY_PROVIDER = "NO_SCHEDULED_EVENTS_IN_CAPTURED_PROVIDER_SCOPE"
 DRAWS = 100000
 EMPTY_FBS_STATUS = "NO_SCHEDULED_EVENTS_IN_FBS_SOURCE_SCOPE"
+CENSUS_DISAGREEMENT = "PARTIAL_NATIVE_PROVIDER_CENSUS_DISAGREEMENT"
 SHA = re.compile(r"[0-9a-f]{64}")
 SCHEDULE_BASE = "https://site.api.espn.com/apis/site/v2/sports/"
 ROUTES = {"nba": "basketball/nba", "nhl": "hockey/nhl", "nfl": "football/nfl", "mlb":"baseball/mlb", "mls":"soccer/usa.1", "wnba":"basketball/wnba"}
@@ -466,6 +467,14 @@ def verify_nhl_transport(root):
     verify_manifest(root, "stage_manifest.json")
 
 
+def mls_provider_slate(provider_ids, card):
+    """MLS uses ESPN event IDs prefixed with MLS: for every native fixture, including holds."""
+    expected = {f"MLS:{event_id}" for event_id in provider_ids}
+    listed = {row["event_id"] for row in card["forecasts"]}
+    return {"missing_native_event_ids": sorted(expected - listed),
+            "unexpected_native_event_ids": sorted(listed - expected)}
+
+
 def shared(league, day, inputs, output, operational_inputs=None):
     operational, recovery = (operational_inputs or inputs) / "operational", inputs / "recovery"
     packages = output / "packages"
@@ -539,8 +548,10 @@ def shared(league, day, inputs, output, operational_inputs=None):
         result["observed_provider_events"] = len(target)
         result["provider_ids"] = sorted(str(rec["event"]["id"]) for rec in target)
         result["schedule_receipt_hashes"] = [rec["raw_sha256"] for rec in receipts]
-        if result["native_scheduled"] != len(target):
-            result["status"] = "PARTIAL_NATIVE_PROVIDER_CENSUS_DISAGREEMENT"
+        if league == "mls":
+            result["provider_slate"] = mls_provider_slate(result["provider_ids"], read(card_dir / "diagnostic_card.json"))
+        if result["native_scheduled"] != len(target) or any(result.get("provider_slate", {}).values()):
+            result["status"] = CENSUS_DISAGREEMENT
     if league == "cfb" and result["status"] == "NO_NATIVE_FORECAST_CENSUS_NOT_ESTABLISHED":
         from scripts.daily_cfb_scope import verify_empty_cfb_scope
         census = verify_empty_cfb_scope(recovery, operational, day, native_result=result)
@@ -985,6 +996,14 @@ def verify_aggregate_display(inputs, output, day):
             expected.append(summary_row(league, row, reviews.get(event, {}), root, event in eligible))
         sources[league] = {"native_card_sha256": receipt["card_sha256"], "review_sha256": review_sha,
                            "stage_manifest_sha256": stage["stage_manifest_sha256"]}
+        if league == "mls" and "provider_ids" in receipt:
+            slate = mls_provider_slate(receipt["provider_ids"], card)
+            if "provider_slate" in receipt and receipt["provider_slate"] != slate:
+                raise ValueError(f"MLS_PROVIDER_SLATE_RECEIPT_MISMATCH: {slate}")
+            if any(slate.values()) and (receipt["status"] != CENSUS_DISAGREEMENT
+                    or report["status"] != "PARTIAL_OR_BLOCKED" or league not in report["failed_stages"]):
+                raise ValueError(f"MLS_PROVIDER_SLATE_UNDISCLOSED: {slate}")
+            sources[league]["provider_slate"] = slate
     expected.sort(key=lambda row: (instant(row["start_utc"]), row["league"], row["event_id"]))
     if report["board_rows"] != len(expected):
         raise ValueError("DISPLAY_REPORT_COVERAGE")

@@ -110,6 +110,61 @@
         "total"
       ]
     },
+    "0732747580241bcb12d5988c82b80d96e3419cf9b1d6b3540a49f5e4938ec616": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "03cf88251fda48c303a2ca868acbe360f45d85dc",
+        "created_at": "2026-12-06T20:35:11Z",
+        "digest": "sha256:493275f736cdc1b35f77ecaa04abcc3c45ca55c9b89a4719c12ab020173bccf2",
+        "id": 16007827643,
+        "name": "evidence-nba-2026-12-06-47698217559-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47698217559
+      },
+      "away_team": "Milwaukee Bucks",
+      "card_date": "2026-12-06",
+      "card_sha256": "83c96e913ef29b81c2fb40a625350309ea0702b600a92e761381e5bf74792f38",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "92b1dfabb0416a4ae37265fcbcdc3e52d60be113d0f32d88ba9e54bed18c39a2",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NBA:401937097",
+      "home_team": "Utah Jazz",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "d30ff776f885b9335218237e5b3c3ad0f94c001cbaa33681fa4cbfd8b64cb6f4",
+      "league": "NBA",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "model_state_config_hash": "fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f",
+      "output_hash": "5b5420069d7a007c29195766f20f0d3ca8cae2a9e572ac912429791e2ed5d44d",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.5434650024833997,
+        "simulation": 0.54033
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "0732747580241bcb12d5988c82b80d96e3419cf9b1d6b3540a49f5e4938ec616",
+      "registered_at_utc": "2026-12-06T20:38:54.681434Z",
+      "run_id": 47698217559,
+      "selection_decision_id": "0d0e0586f40058d5fef6f777b1afc9f3755d47f25e2e1e47741c5ff00ba0a9c9",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "fba1d11628c021b7c10b630302379b116aa3d7b1a5d8a1218506ca24c45e966d",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.54033,
+        "mc_standard_error_pp": 0.1575153305424961,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 12947391359584988659,
+        "sha256": "f6b620eeab82a7702544a463cb9827c83a48e0c2ff9d016a4ab480a1ac147a8a"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-06T22:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "07d2da9fdb868526620487fc603f2664925771e9a2770bfa01e578cb9a2b5594": {
       "action_authority": false,
       "artifact": {
@@ -159,6 +214,61 @@
       },
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-12-03T01:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "07d3150f6af0b333d32b305560b5bb25a081b9690c8e0471ebe90fc321a37499": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "03cf88251fda48c303a2ca868acbe360f45d85dc",
+        "created_at": "2026-12-06T20:35:11Z",
+        "digest": "sha256:493275f736cdc1b35f77ecaa04abcc3c45ca55c9b89a4719c12ab020173bccf2",
+        "id": 16007827643,
+        "name": "evidence-nba-2026-12-06-47698217559-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47698217559
+      },
+      "away_team": "LA Clippers",
+      "card_date": "2026-12-06",
+      "card_sha256": "83c96e913ef29b81c2fb40a625350309ea0702b600a92e761381e5bf74792f38",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "0f2e7993016876bcc76b81b3b116a7fcb272e41544a8220077d8bbce93faba4c",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NBA:401937100",
+      "home_team": "Minnesota Timberwolves",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "e483bbbcb2639b0b64899ab85a961144e25085fa4834cf85a6c3f76422aad90b",
+      "league": "NBA",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "model_state_config_hash": "fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f",
+      "output_hash": "14a652bb29d49c0ded16dfde5c655f2c0da7b8a682702e541c6a51c45eca2de4",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.7935361911433255,
+        "simulation": 0.79293
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "07d3150f6af0b333d32b305560b5bb25a081b9690c8e0471ebe90fc321a37499",
+      "registered_at_utc": "2026-12-06T20:38:54.681434Z",
+      "run_id": 47698217559,
+      "selection_decision_id": "89dd4e3cb21587f080ecd4ed1cf24b8cfbb9f6cf3e4be00cc829f2491aff6bb6",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "fba1d11628c021b7c10b630302379b116aa3d7b1a5d8a1218506ca24c45e966d",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.79293,
+        "mc_standard_error_pp": 0.12799863455875968,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 13044309889244427059,
+        "sha256": "553fbd10fce266b7e925b04b8ca376a2e3ff50183faee82d02bdec7640a9fadc"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-07T00:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
       "unsupported_products": [
         "cover",
@@ -269,6 +379,61 @@
       },
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-12-06T01:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "1673ef9b073840ed455e5f3e1b4bcda3286885c02dfdd3551ed7fe8ceabafd47": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "03cf88251fda48c303a2ca868acbe360f45d85dc",
+        "created_at": "2026-12-06T20:36:14Z",
+        "digest": "sha256:68735cd9b8424efa8fc2910df9b60e1b995adedb6bcfe948d5197ce3f7257729",
+        "id": 16007832890,
+        "name": "evidence-nhl-2026-12-06-47698217559-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47698217559
+      },
+      "away_team": "Nashville Predators",
+      "card_date": "2026-12-06",
+      "card_sha256": "a8f7e8a671beef395bad24a444652ce3ce79907a478ef29167e1ea5e67bcedfb",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "660fe32140533908dd64235a39ec3e432dbd9c8fa9444093e9f11d5e4679afcd",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NHL:401892872",
+      "home_team": "St. Louis Blues",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "9f5674699e5db3722d02a3fdc8fcdb030f6a2d44d7567035c57fc89ff855d33f",
+      "league": "NHL",
+      "model_id": "nhl.initial_causal_score.research.v1",
+      "model_state_config_hash": "564cdf3daaf70430171dcdad231c95502183d6dfbeb051979fb34277cdae13ba",
+      "output_hash": "6241599e50c18a0712f7cde40f0fbb47bd9743d5224f3f3d84d869d5f8444cd7",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.47807398595726636,
+        "simulation": 0.47888
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "1673ef9b073840ed455e5f3e1b4bcda3286885c02dfdd3551ed7fe8ceabafd47",
+      "registered_at_utc": "2026-12-06T20:39:00.173828Z",
+      "run_id": 47698217559,
+      "selection_decision_id": "58929a3dd63abfd2320cd5ab2ac48d1e95229ece27815ca8e3da7179afeb4a06",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "4676465f63552ae7e20a343933caacfec4200a7b2e23ea56770447f1123e993e",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.47888,
+        "mc_standard_error_pp": 0.1579617833237514,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 10336428533531270454,
+        "sha256": "723191efa6fd2365c9a0ecddd41dbe098770ae90be71986b2616556883a5b55d"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-06T22:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
       "unsupported_products": [
         "cover",
@@ -541,6 +706,61 @@
       },
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-11-29T21:25:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "2e3eb51a678af0baaeef1a8651902b53af0d1f38b5188f15d65a4b38eb3fc399": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "03cf88251fda48c303a2ca868acbe360f45d85dc",
+        "created_at": "2026-12-06T20:36:14Z",
+        "digest": "sha256:68735cd9b8424efa8fc2910df9b60e1b995adedb6bcfe948d5197ce3f7257729",
+        "id": 16007832890,
+        "name": "evidence-nhl-2026-12-06-47698217559-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47698217559
+      },
+      "away_team": "Ottawa Senators",
+      "card_date": "2026-12-06",
+      "card_sha256": "a8f7e8a671beef395bad24a444652ce3ce79907a478ef29167e1ea5e67bcedfb",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "20f3008fca4e46bc05c34d4740dac41987c333a0571b45bd2b7193f2347ad74a",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NHL:401892873",
+      "home_team": "Montreal Canadiens",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "fe2d19223017f3d6019c2ba8fd419d81b0661d460dfeacebe5ce05334c7cd497",
+      "league": "NHL",
+      "model_id": "nhl.initial_causal_score.research.v1",
+      "model_state_config_hash": "564cdf3daaf70430171dcdad231c95502183d6dfbeb051979fb34277cdae13ba",
+      "output_hash": "493d7ef5be66149eecdc79c30763bbf92cb2116e0804ceabbdf33586e725a9cf",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.4594289379475833,
+        "simulation": 0.46234
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "2e3eb51a678af0baaeef1a8651902b53af0d1f38b5188f15d65a4b38eb3fc399",
+      "registered_at_utc": "2026-12-06T20:39:00.173828Z",
+      "run_id": 47698217559,
+      "selection_decision_id": "ce7cc5df6beb8b9fa604c9cb47995c857e88d006060d74531c89e4d61935f18b",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "4676465f63552ae7e20a343933caacfec4200a7b2e23ea56770447f1123e993e",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.46234,
+        "mc_standard_error_pp": 0.15759250899834643,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 16041594365135185662,
+        "sha256": "ba81a8dc5b328f0df6bc4c18aa98fdff6a5107201b8fadd15f84f87c9a1e7a0a"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-07T00:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
       "unsupported_products": [
         "cover",
@@ -984,6 +1204,61 @@
         "total"
       ]
     },
+    "4c45eab7ecf2ac5551ae44651afe669d0d5c3b335c3672b3b241c50bfac71596": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "03cf88251fda48c303a2ca868acbe360f45d85dc",
+        "created_at": "2026-12-06T20:35:11Z",
+        "digest": "sha256:493275f736cdc1b35f77ecaa04abcc3c45ca55c9b89a4719c12ab020173bccf2",
+        "id": 16007827643,
+        "name": "evidence-nba-2026-12-06-47698217559-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47698217559
+      },
+      "away_team": "Orlando Magic",
+      "card_date": "2026-12-06",
+      "card_sha256": "83c96e913ef29b81c2fb40a625350309ea0702b600a92e761381e5bf74792f38",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "d0c7743e6c7575d4febbf5e3806f9f05c1dcf3c580bd82a64e39953b60942e16",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NBA:401937098",
+      "home_team": "Cleveland Cavaliers",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "4454fc19719ce0af8e54bfab54bdf5a326e0e8a74ef6f1043861cff4cd46933c",
+      "league": "NBA",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "model_state_config_hash": "fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f",
+      "output_hash": "d51cdf93bc27bbf789841556bf31b1c17d85be2a6df18fdd03cd8cd03a5aea26",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.5190268479359013,
+        "simulation": 0.51803
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "4c45eab7ecf2ac5551ae44651afe669d0d5c3b335c3672b3b241c50bfac71596",
+      "registered_at_utc": "2026-12-06T20:38:54.681434Z",
+      "run_id": 47698217559,
+      "selection_decision_id": "bcbb18541ea4c17f151a2f7ada0388b70a324cd3242f3f93eebd17150b199727",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "fba1d11628c021b7c10b630302379b116aa3d7b1a5d8a1218506ca24c45e966d",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.51803,
+        "mc_standard_error_pp": 0.15799936045997912,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 5334674972621313024,
+        "sha256": "b1ec01c78b6a863285cc36112a6aef3bea5323f4de1f7e0f8f5bc320827c9750"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-06T23:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "4ca7789e479b9533d26c877600107252edbda613b7c3d8dd52f2a2e1bccedf25": {
       "action_authority": false,
       "artifact": {
@@ -1253,6 +1528,61 @@
       },
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-12-03T01:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "6ba577e8ac880ae1a2151c9a2c626af6f81f0926c089c1c8617b93948be63820": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "03cf88251fda48c303a2ca868acbe360f45d85dc",
+        "created_at": "2026-12-06T20:35:11Z",
+        "digest": "sha256:493275f736cdc1b35f77ecaa04abcc3c45ca55c9b89a4719c12ab020173bccf2",
+        "id": 16007827643,
+        "name": "evidence-nba-2026-12-06-47698217559-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47698217559
+      },
+      "away_team": "Sacramento Kings",
+      "card_date": "2026-12-06",
+      "card_sha256": "83c96e913ef29b81c2fb40a625350309ea0702b600a92e761381e5bf74792f38",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "e717dfc21fa88d72707e2ac3fbd79d321a152c4a48c7d9cc716f13f769a63729",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NBA:401937102",
+      "home_team": "Denver Nuggets",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "4fd8d4e12affba37e4ecacedf2c26a07419b60453bf2367559b4260e3a9e3820",
+      "league": "NBA",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "model_state_config_hash": "fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f",
+      "output_hash": "dbd791cccfdefe73762480c6e15643f392ee169ae4bf545da952a7f26b59edc4",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.7422529795887175,
+        "simulation": 0.74334
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "6ba577e8ac880ae1a2151c9a2c626af6f81f0926c089c1c8617b93948be63820",
+      "registered_at_utc": "2026-12-06T20:38:54.681434Z",
+      "run_id": 47698217559,
+      "selection_decision_id": "6d809545f32b9f40704172f1468c76ea3cf8f91336ccc2f6776c444cd7efcc87",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "fba1d11628c021b7c10b630302379b116aa3d7b1a5d8a1218506ca24c45e966d",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.74334,
+        "mc_standard_error_pp": 0.1383161212152757,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 17192535860173186847,
+        "sha256": "9b1f8cd055242c498b17139e12164820cc438de506a490ffdb2cae1226f16466"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-07T02:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
       "unsupported_products": [
         "cover",
@@ -2081,6 +2411,116 @@
         "total"
       ]
     },
+    "ae75e3f941c09d21f9d7620b76dacc8e999ce2c9a9cfbb73edce4f3b9ffa51fd": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "03cf88251fda48c303a2ca868acbe360f45d85dc",
+        "created_at": "2026-12-06T20:35:11Z",
+        "digest": "sha256:493275f736cdc1b35f77ecaa04abcc3c45ca55c9b89a4719c12ab020173bccf2",
+        "id": 16007827643,
+        "name": "evidence-nba-2026-12-06-47698217559-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47698217559
+      },
+      "away_team": "Los Angeles Lakers",
+      "card_date": "2026-12-06",
+      "card_sha256": "83c96e913ef29b81c2fb40a625350309ea0702b600a92e761381e5bf74792f38",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "4c6ea138e58a21867e390980e1a34586f4f5072ccea88f2008bd0e518b6fed45",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NBA:401937101",
+      "home_team": "Oklahoma City Thunder",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "8b7ff5544913deaf4ae46a93fb4fbb0f92326899c08e015161d1efefbd223e30",
+      "league": "NBA",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "model_state_config_hash": "fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f",
+      "output_hash": "277f1d7343331f822362850e94a242fb6bae397c6066bde1c74f8644a9b4ade7",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.4815727533400911,
+        "simulation": 0.4799
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "ae75e3f941c09d21f9d7620b76dacc8e999ce2c9a9cfbb73edce4f3b9ffa51fd",
+      "registered_at_utc": "2026-12-06T20:38:54.681434Z",
+      "run_id": 47698217559,
+      "selection_decision_id": "90a18afc395c34181b60c8f73d4feb1ac74ac1e9a225e5002f93e86b4817b3b1",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "fba1d11628c021b7c10b630302379b116aa3d7b1a5d8a1218506ca24c45e966d",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.4799,
+        "mc_standard_error_pp": 0.15800646713996705,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 1091109625041061068,
+        "sha256": "fd229bf7e8c3316afac9ed55f2c47cfffeb4321f0b0233babe250f69eb7316c3"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-07T00:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "b0a92cc1cc9b627bf2f3e3fcd37bc3144ae0ecd6fcba92447235503c62f311d2": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "03cf88251fda48c303a2ca868acbe360f45d85dc",
+        "created_at": "2026-12-06T20:36:14Z",
+        "digest": "sha256:68735cd9b8424efa8fc2910df9b60e1b995adedb6bcfe948d5197ce3f7257729",
+        "id": 16007832890,
+        "name": "evidence-nhl-2026-12-06-47698217559-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47698217559
+      },
+      "away_team": "Edmonton Oilers",
+      "card_date": "2026-12-06",
+      "card_sha256": "a8f7e8a671beef395bad24a444652ce3ce79907a478ef29167e1ea5e67bcedfb",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "247dfd068f09730cc0ec43179d5d2a6a23dea8da5729b9d6c02d01d4f03c9f4f",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NHL:401892874",
+      "home_team": "Chicago Blackhawks",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "2d8c653d87a442e047eabaf123fef9059f29222f776abb4c0edc6fc3472f542f",
+      "league": "NHL",
+      "model_id": "nhl.initial_causal_score.research.v1",
+      "model_state_config_hash": "564cdf3daaf70430171dcdad231c95502183d6dfbeb051979fb34277cdae13ba",
+      "output_hash": "fa751b200cab7fad6a48790d3366ea52089da1820fdf8ca94e1e769e1cbe9705",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.45185928116854435,
+        "simulation": 0.45424
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "b0a92cc1cc9b627bf2f3e3fcd37bc3144ae0ecd6fcba92447235503c62f311d2",
+      "registered_at_utc": "2026-12-06T20:39:00.173828Z",
+      "run_id": 47698217559,
+      "selection_decision_id": "b79def0aeee60b5c86f31945847b34ac014718cee721b1a3928498812c7cf51e",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "4676465f63552ae7e20a343933caacfec4200a7b2e23ea56770447f1123e993e",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.45424,
+        "mc_standard_error_pp": 0.15737930969170968,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 391676421837449130,
+        "sha256": "11ad3ce501e1fbc91c4fa35ce7efff98afb744fb169d2f07c716a9c16b4c4625"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-07T00:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "b0b764792e77989c7556cf4478e09557ee902832522e3c3f4c287daa19b4db26": {
       "action_authority": false,
       "artifact": {
@@ -2240,6 +2680,61 @@
       },
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-11-29T23:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "b6e256b90d996636e6c32f1f7015eda85b09df8ecc4c0553c125d07af32570f6": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "03cf88251fda48c303a2ca868acbe360f45d85dc",
+        "created_at": "2026-12-06T20:36:14Z",
+        "digest": "sha256:68735cd9b8424efa8fc2910df9b60e1b995adedb6bcfe948d5197ce3f7257729",
+        "id": 16007832890,
+        "name": "evidence-nhl-2026-12-06-47698217559-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47698217559
+      },
+      "away_team": "Winnipeg Jets",
+      "card_date": "2026-12-06",
+      "card_sha256": "a8f7e8a671beef395bad24a444652ce3ce79907a478ef29167e1ea5e67bcedfb",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "910b4b877c773e62b025817accc63305122abc8a99be9123fc911bceed230f0c",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NHL:401892875",
+      "home_team": "Anaheim Ducks",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "9961da2668a5d41b4dd2706c457ecd3cf70336c98b9ecfcf2d1c5f032722b2e3",
+      "league": "NHL",
+      "model_id": "nhl.initial_causal_score.research.v1",
+      "model_state_config_hash": "564cdf3daaf70430171dcdad231c95502183d6dfbeb051979fb34277cdae13ba",
+      "output_hash": "2d344482ce2b8be7963714f973dea7736d1d906b20211b9b861e3b7192a2f528",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.5051243366457829,
+        "simulation": 0.50632
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "b6e256b90d996636e6c32f1f7015eda85b09df8ecc4c0553c125d07af32570f6",
+      "registered_at_utc": "2026-12-06T20:39:00.173828Z",
+      "run_id": 47698217559,
+      "selection_decision_id": "9378ce3012e342df97c5d150bad79273f09ece3fda25273c48f56e02f2cc4b60",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "4676465f63552ae7e20a343933caacfec4200a7b2e23ea56770447f1123e993e",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.50632,
+        "mc_standard_error_pp": 0.1581055790204573,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 11163163387524855424,
+        "sha256": "f650db990e569f57319d3757e68ca3575955d7e06c59036cedd6ef75e504419e"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-07T01:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
       "unsupported_products": [
         "cover",
@@ -2521,6 +3016,61 @@
         "total"
       ]
     },
+    "cacd56152cce750a4f40a4f7d30db4bb706e8d6b6d4ab2154719acfde63b9324": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "03cf88251fda48c303a2ca868acbe360f45d85dc",
+        "created_at": "2026-12-06T20:35:11Z",
+        "digest": "sha256:493275f736cdc1b35f77ecaa04abcc3c45ca55c9b89a4719c12ab020173bccf2",
+        "id": 16007827643,
+        "name": "evidence-nba-2026-12-06-47698217559-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47698217559
+      },
+      "away_team": "Washington Wizards",
+      "card_date": "2026-12-06",
+      "card_sha256": "83c96e913ef29b81c2fb40a625350309ea0702b600a92e761381e5bf74792f38",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "bae57e1261aa6b25758ce676a89157590de087845a9290126eecbc9da069d008",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NBA:401937099",
+      "home_team": "New York Knicks",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "03cf5a8c4abc54f8c0573a8a7b74df2dcfe972767ffcc8014620a5ede17753ad",
+      "league": "NBA",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "model_state_config_hash": "fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f",
+      "output_hash": "b40923606a69a1199120dce3796f4003137e2a257387d1be71f8163f1dcf7344",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.7323161495001972,
+        "simulation": 0.73383
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "cacd56152cce750a4f40a4f7d30db4bb706e8d6b6d4ab2154719acfde63b9324",
+      "registered_at_utc": "2026-12-06T20:38:54.681434Z",
+      "run_id": 47698217559,
+      "selection_decision_id": "8772a04f77e4df27cbc396d5ec26e605caaa02295a241b85edd1226660fd1f39",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "fba1d11628c021b7c10b630302379b116aa3d7b1a5d8a1218506ca24c45e966d",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.73383,
+        "mc_standard_error_pp": 0.1400104305690837,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 3178377587376663093,
+        "sha256": "c1cc0ab01cef08e97137cd27b068d0d641a46f4f1c3173d668cad385098cc84c"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-06T23:00:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "d1e95531d568b147cc21df1b1dfa698e3a1e6aa64a1f21b23e030ecbce57befa": {
       "action_authority": false,
       "artifact": {
@@ -2732,6 +3282,61 @@
       },
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-11-30T01:20:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "dba0781e44ba58c3ddbb01d15b0be2990a65920e12b077b6a8b831794a2c63fa": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "03cf88251fda48c303a2ca868acbe360f45d85dc",
+        "created_at": "2026-12-06T20:36:14Z",
+        "digest": "sha256:68735cd9b8424efa8fc2910df9b60e1b995adedb6bcfe948d5197ce3f7257729",
+        "id": 16007832890,
+        "name": "evidence-nhl-2026-12-06-47698217559-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47698217559
+      },
+      "away_team": "Buffalo Sabres",
+      "card_date": "2026-12-06",
+      "card_sha256": "a8f7e8a671beef395bad24a444652ce3ce79907a478ef29167e1ea5e67bcedfb",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "c628fc7f84e4e851e12ece32e77a44b6e41916f514ae6671aaa07f3682ea4103",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "NHL:401892876",
+      "home_team": "Seattle Kraken",
+      "identity_semantics": "market_blind_numeric.v2",
+      "input_snapshot_hash": "bdd4ca419f9343501a25877f70725b652dcc7961f09c644a7ddac10eaf7aff12",
+      "league": "NHL",
+      "model_id": "nhl.initial_causal_score.research.v1",
+      "model_state_config_hash": "564cdf3daaf70430171dcdad231c95502183d6dfbeb051979fb34277cdae13ba",
+      "output_hash": "305ac85995e3cea594029cf68a3ae7d5cb8152f2a2a33e5669b080e8439731a8",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.4719801234166957,
+        "simulation": 0.47408000000000006
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "dba0781e44ba58c3ddbb01d15b0be2990a65920e12b077b6a8b831794a2c63fa",
+      "registered_at_utc": "2026-12-06T20:39:00.173828Z",
+      "run_id": 47698217559,
+      "selection_decision_id": "58cdc29941498d173e859a995e23162ff3578f6b7dcd322b025fb081230d4e67",
+      "selection_hash": null,
+      "selection_sidecar_sha256": "4676465f63552ae7e20a343933caacfec4200a7b2e23ea56770447f1123e993e",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.47408,
+        "mc_standard_error_pp": 0.157865413094907,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 2425065204426436921,
+        "sha256": "5a6c8da8e1458c8e05a41d079edf829a43f8370c8908371301892e42b1beffbe"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-07T01:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
       "unsupported_products": [
         "cover",

@@ -1,0 +1,1100 @@
+{
+  "action_authority": false,
+  "adapter_exclusions": [],
+  "config": {
+    "objective": "unconditional_win",
+    "require_quality_receipt": true,
+    "schema": "research-selector-config-v1",
+    "threshold": 0.5
+  },
+  "created_at_utc": "2026-12-06T20:35:06.735407Z",
+  "decision_counts": {
+    "BLOCKED": 6
+  },
+  "decisions": [
+    {
+      "action_authority": false,
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED",
+        "MISSING_VALIDATION_REGISTRY"
+      ],
+      "confidence_band": null,
+      "confidence_band_status": "NO_QUALIFIED_BAND_DEFINITION",
+      "decision_at_utc": "2026-12-06T20:35:06.735407Z",
+      "decision_class": "BLOCKED",
+      "decision_id": "0d0e0586f40058d5fef6f777b1afc9f3755d47f25e2e1e47741c5ff00ba0a9c9",
+      "decisive_probability": 0.5434650024833997,
+      "estimated_value": null,
+      "estimated_value_basis": "net_units_per_unit_staked",
+      "execution_mode": "UNREGISTERED_RESEARCH",
+      "forecast_id": "87d4849ff8cfa395daf4635259696f884a4777289d14eeb9390eea4bef6d7717",
+      "noncomparable_component_ids": [],
+      "objective": "unconditional_win",
+      "official_release": false,
+      "price_break_even": null,
+      "price_diagnostics_id": "4ef6dc83f17c753e4ea0d3d94d6c0c2b90d3dea50164d22db86122f698016222",
+      "price_quote": null,
+      "price_reasons": [],
+      "price_status": "MISSING_PRICE",
+      "procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "prospective_registration_verified": false,
+      "publication_allowed": false,
+      "quality_receipt_id": "b6c0852ce1deff0edc04cbcfb3d0b0a711482e1d121861ba6b06b096bdca107c",
+      "raw_probabilities": {
+        "loss": 0.4565349975166003,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.5434650024833997
+      },
+      "raw_probability": 0.5434650024833997,
+      "raw_probability_basis": "unconditional_win",
+      "replay_at_utc": null,
+      "research_mode": "SHADOW",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NBA_ACQUISITION_REPAIRED_EXPLICIT_RESEARCH_REFIT_NOT_PROMOTED",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ],
+      "same_target_components": [],
+      "schema": "research-selection-v2",
+      "selection_decision": "NO_PICK",
+      "selection_probability": null,
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "selector_spec_id": "26ed7372c5b8ada01d5b4e482a758d5389b20ec19c3c1edde61344fca6c8878f",
+      "target": {
+        "event_id": "NBA:401937097",
+        "league": "nba",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "home",
+        "starts_at_utc": "2026-12-06T22:00:00+00:00"
+      },
+      "target_id": "9521ba72d1ac44f72f5443fe4fd5cae3d2e1c8bb691fe4df7dcbb01c62beb718",
+      "threshold": 0.5,
+      "validation": {
+        "eligible": false,
+        "evidence_id": null,
+        "protocol_id": null,
+        "reasons": [
+          "MISSING_VALIDATION_REGISTRY"
+        ],
+        "record_id": null,
+        "reviewer_id": null
+      },
+      "wagering_status": "OFF"
+    },
+    {
+      "action_authority": false,
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED",
+        "MISSING_VALIDATION_REGISTRY"
+      ],
+      "confidence_band": null,
+      "confidence_band_status": "NO_QUALIFIED_BAND_DEFINITION",
+      "decision_at_utc": "2026-12-06T20:35:06.735407Z",
+      "decision_class": "BLOCKED",
+      "decision_id": "bcbb18541ea4c17f151a2f7ada0388b70a324cd3242f3f93eebd17150b199727",
+      "decisive_probability": 0.5190268479359013,
+      "estimated_value": null,
+      "estimated_value_basis": "net_units_per_unit_staked",
+      "execution_mode": "UNREGISTERED_RESEARCH",
+      "forecast_id": "3bd434796b2e51ccba9ab87a4116bc5be539df6f5d124dfb8e9c947d7ab0414b",
+      "noncomparable_component_ids": [],
+      "objective": "unconditional_win",
+      "official_release": false,
+      "price_break_even": null,
+      "price_diagnostics_id": "7154ab47a3401bc947656383f2f1901aed5d96ecf71f89df86d217098cce1a82",
+      "price_quote": null,
+      "price_reasons": [],
+      "price_status": "MISSING_PRICE",
+      "procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "prospective_registration_verified": false,
+      "publication_allowed": false,
+      "quality_receipt_id": "0d737d6ddd1d566dc50952497a193a684a4fb1e443595ab3b750af468a04643d",
+      "raw_probabilities": {
+        "loss": 0.48097315206409874,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.5190268479359013
+      },
+      "raw_probability": 0.5190268479359013,
+      "raw_probability_basis": "unconditional_win",
+      "replay_at_utc": null,
+      "research_mode": "SHADOW",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NBA_ACQUISITION_REPAIRED_EXPLICIT_RESEARCH_REFIT_NOT_PROMOTED",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ],
+      "same_target_components": [],
+      "schema": "research-selection-v2",
+      "selection_decision": "NO_PICK",
+      "selection_probability": null,
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "selector_spec_id": "26ed7372c5b8ada01d5b4e482a758d5389b20ec19c3c1edde61344fca6c8878f",
+      "target": {
+        "event_id": "NBA:401937098",
+        "league": "nba",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "home",
+        "starts_at_utc": "2026-12-06T23:00:00+00:00"
+      },
+      "target_id": "1366127dd50cb0e9494ddc6eb6e183ec85db73e4102774871169791a61384895",
+      "threshold": 0.5,
+      "validation": {
+        "eligible": false,
+        "evidence_id": null,
+        "protocol_id": null,
+        "reasons": [
+          "MISSING_VALIDATION_REGISTRY"
+        ],
+        "record_id": null,
+        "reviewer_id": null
+      },
+      "wagering_status": "OFF"
+    },
+    {
+      "action_authority": false,
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED",
+        "MISSING_VALIDATION_REGISTRY"
+      ],
+      "confidence_band": null,
+      "confidence_band_status": "NO_QUALIFIED_BAND_DEFINITION",
+      "decision_at_utc": "2026-12-06T20:35:06.735407Z",
+      "decision_class": "BLOCKED",
+      "decision_id": "8772a04f77e4df27cbc396d5ec26e605caaa02295a241b85edd1226660fd1f39",
+      "decisive_probability": 0.7323161495001972,
+      "estimated_value": null,
+      "estimated_value_basis": "net_units_per_unit_staked",
+      "execution_mode": "UNREGISTERED_RESEARCH",
+      "forecast_id": "27b519ebb4e1e11003c86516ca895e6b3b02e4bbd092410fc1daf07a477c412e",
+      "noncomparable_component_ids": [],
+      "objective": "unconditional_win",
+      "official_release": false,
+      "price_break_even": null,
+      "price_diagnostics_id": "78d3eb7b4ac52249f6156f074286ab1e2427af3546f31fc8506b441ea75e847d",
+      "price_quote": null,
+      "price_reasons": [],
+      "price_status": "MISSING_PRICE",
+      "procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "prospective_registration_verified": false,
+      "publication_allowed": false,
+      "quality_receipt_id": "e1eab340f5ca13e33ac9bd21eb05e9813532b3ad47a68924a49d1549b1bf1310",
+      "raw_probabilities": {
+        "loss": 0.2676838504998028,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.7323161495001972
+      },
+      "raw_probability": 0.7323161495001972,
+      "raw_probability_basis": "unconditional_win",
+      "replay_at_utc": null,
+      "research_mode": "SHADOW",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NBA_ACQUISITION_REPAIRED_EXPLICIT_RESEARCH_REFIT_NOT_PROMOTED",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ],
+      "same_target_components": [],
+      "schema": "research-selection-v2",
+      "selection_decision": "NO_PICK",
+      "selection_probability": null,
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "selector_spec_id": "26ed7372c5b8ada01d5b4e482a758d5389b20ec19c3c1edde61344fca6c8878f",
+      "target": {
+        "event_id": "NBA:401937099",
+        "league": "nba",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "home",
+        "starts_at_utc": "2026-12-06T23:00:00+00:00"
+      },
+      "target_id": "262e7ab2179f8a142f814262bda6887e83e4fa0948e94ca85bc50fc94183039c",
+      "threshold": 0.5,
+      "validation": {
+        "eligible": false,
+        "evidence_id": null,
+        "protocol_id": null,
+        "reasons": [
+          "MISSING_VALIDATION_REGISTRY"
+        ],
+        "record_id": null,
+        "reviewer_id": null
+      },
+      "wagering_status": "OFF"
+    },
+    {
+      "action_authority": false,
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED",
+        "MISSING_VALIDATION_REGISTRY"
+      ],
+      "confidence_band": null,
+      "confidence_band_status": "NO_QUALIFIED_BAND_DEFINITION",
+      "decision_at_utc": "2026-12-06T20:35:06.735407Z",
+      "decision_class": "BLOCKED",
+      "decision_id": "89dd4e3cb21587f080ecd4ed1cf24b8cfbb9f6cf3e4be00cc829f2491aff6bb6",
+      "decisive_probability": 0.7935361911433255,
+      "estimated_value": null,
+      "estimated_value_basis": "net_units_per_unit_staked",
+      "execution_mode": "UNREGISTERED_RESEARCH",
+      "forecast_id": "c46aa04fda6573ff5871e2c382d2c21b82a46ac9411c224c51aa25c570d32bea",
+      "noncomparable_component_ids": [],
+      "objective": "unconditional_win",
+      "official_release": false,
+      "price_break_even": null,
+      "price_diagnostics_id": "7973a7226f780862c22d50d60696cccb928cd5219e98bc9f6b2f5412574add43",
+      "price_quote": null,
+      "price_reasons": [],
+      "price_status": "MISSING_PRICE",
+      "procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "prospective_registration_verified": false,
+      "publication_allowed": false,
+      "quality_receipt_id": "b27138e81ab8258ef4bdbfebb0fbc1bb26f5843bdc46d7031526ef326d5e1474",
+      "raw_probabilities": {
+        "loss": 0.20646380885667448,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.7935361911433255
+      },
+      "raw_probability": 0.7935361911433255,
+      "raw_probability_basis": "unconditional_win",
+      "replay_at_utc": null,
+      "research_mode": "SHADOW",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NBA_ACQUISITION_REPAIRED_EXPLICIT_RESEARCH_REFIT_NOT_PROMOTED",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ],
+      "same_target_components": [],
+      "schema": "research-selection-v2",
+      "selection_decision": "NO_PICK",
+      "selection_probability": null,
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "selector_spec_id": "26ed7372c5b8ada01d5b4e482a758d5389b20ec19c3c1edde61344fca6c8878f",
+      "target": {
+        "event_id": "NBA:401937100",
+        "league": "nba",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "home",
+        "starts_at_utc": "2026-12-07T00:00:00+00:00"
+      },
+      "target_id": "eb28ddce9f4b969e524c78d8dc956f49ec37acb7e44d01a9a61b6fbfa4b796f9",
+      "threshold": 0.5,
+      "validation": {
+        "eligible": false,
+        "evidence_id": null,
+        "protocol_id": null,
+        "reasons": [
+          "MISSING_VALIDATION_REGISTRY"
+        ],
+        "record_id": null,
+        "reviewer_id": null
+      },
+      "wagering_status": "OFF"
+    },
+    {
+      "action_authority": false,
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED",
+        "MISSING_VALIDATION_REGISTRY"
+      ],
+      "confidence_band": null,
+      "confidence_band_status": "NO_QUALIFIED_BAND_DEFINITION",
+      "decision_at_utc": "2026-12-06T20:35:06.735407Z",
+      "decision_class": "BLOCKED",
+      "decision_id": "90a18afc395c34181b60c8f73d4feb1ac74ac1e9a225e5002f93e86b4817b3b1",
+      "decisive_probability": 0.5184272466599089,
+      "estimated_value": null,
+      "estimated_value_basis": "net_units_per_unit_staked",
+      "execution_mode": "UNREGISTERED_RESEARCH",
+      "forecast_id": "99707f046a762749d805bed6a49ed439429caf116782e8f71ac6d2233176e55a",
+      "noncomparable_component_ids": [],
+      "objective": "unconditional_win",
+      "official_release": false,
+      "price_break_even": null,
+      "price_diagnostics_id": "5a60e238f702d6398426c51768f9327ed10abf94c2ccbcd3e9cd49e9d76de9d7",
+      "price_quote": null,
+      "price_reasons": [],
+      "price_status": "MISSING_PRICE",
+      "procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "prospective_registration_verified": false,
+      "publication_allowed": false,
+      "quality_receipt_id": "7925a53f49f09dab5011ff665e4d1e80af313a96c065a8293533d60201044801",
+      "raw_probabilities": {
+        "loss": 0.4815727533400911,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.5184272466599089
+      },
+      "raw_probability": 0.5184272466599089,
+      "raw_probability_basis": "unconditional_win",
+      "replay_at_utc": null,
+      "research_mode": "SHADOW",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NBA_ACQUISITION_REPAIRED_EXPLICIT_RESEARCH_REFIT_NOT_PROMOTED",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ],
+      "same_target_components": [],
+      "schema": "research-selection-v2",
+      "selection_decision": "NO_PICK",
+      "selection_probability": null,
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "selector_spec_id": "26ed7372c5b8ada01d5b4e482a758d5389b20ec19c3c1edde61344fca6c8878f",
+      "target": {
+        "event_id": "NBA:401937101",
+        "league": "nba",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "away",
+        "starts_at_utc": "2026-12-07T00:00:00+00:00"
+      },
+      "target_id": "09b3b0598497c96eba3acc50b1cd0e93f0cc49a175414c32f356038d0e8372f1",
+      "threshold": 0.5,
+      "validation": {
+        "eligible": false,
+        "evidence_id": null,
+        "protocol_id": null,
+        "reasons": [
+          "MISSING_VALIDATION_REGISTRY"
+        ],
+        "record_id": null,
+        "reviewer_id": null
+      },
+      "wagering_status": "OFF"
+    },
+    {
+      "action_authority": false,
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED",
+        "MISSING_VALIDATION_REGISTRY"
+      ],
+      "confidence_band": null,
+      "confidence_band_status": "NO_QUALIFIED_BAND_DEFINITION",
+      "decision_at_utc": "2026-12-06T20:35:06.735407Z",
+      "decision_class": "BLOCKED",
+      "decision_id": "6d809545f32b9f40704172f1468c76ea3cf8f91336ccc2f6776c444cd7efcc87",
+      "decisive_probability": 0.7422529795887175,
+      "estimated_value": null,
+      "estimated_value_basis": "net_units_per_unit_staked",
+      "execution_mode": "UNREGISTERED_RESEARCH",
+      "forecast_id": "e0b876a69924bb5fbcf778365a7682a7e56782efca5dfb36d9580b528e907baa",
+      "noncomparable_component_ids": [],
+      "objective": "unconditional_win",
+      "official_release": false,
+      "price_break_even": null,
+      "price_diagnostics_id": "ec7f42874597c3da468e98d8d16a02f564787628b8c488a59a2b51e4b0fe9c40",
+      "price_quote": null,
+      "price_reasons": [],
+      "price_status": "MISSING_PRICE",
+      "procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "prospective_registration_verified": false,
+      "publication_allowed": false,
+      "quality_receipt_id": "b597ff8e7921cf3c2deaf173b223155242bc6836c04affcbc7d68fa66b9b6eeb",
+      "raw_probabilities": {
+        "loss": 0.2577470204112825,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.7422529795887175
+      },
+      "raw_probability": 0.7422529795887175,
+      "raw_probability_basis": "unconditional_win",
+      "replay_at_utc": null,
+      "research_mode": "SHADOW",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NBA_ACQUISITION_REPAIRED_EXPLICIT_RESEARCH_REFIT_NOT_PROMOTED",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ],
+      "same_target_components": [],
+      "schema": "research-selection-v2",
+      "selection_decision": "NO_PICK",
+      "selection_probability": null,
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "selector_spec_id": "26ed7372c5b8ada01d5b4e482a758d5389b20ec19c3c1edde61344fca6c8878f",
+      "target": {
+        "event_id": "NBA:401937102",
+        "league": "nba",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "home",
+        "starts_at_utc": "2026-12-07T02:00:00+00:00"
+      },
+      "target_id": "7d795bef928d31d491261ef3290efe72cfaf5855a96b651435399a59515e6bfb",
+      "threshold": 0.5,
+      "validation": {
+        "eligible": false,
+        "evidence_id": null,
+        "protocol_id": null,
+        "reasons": [
+          "MISSING_VALIDATION_REGISTRY"
+        ],
+        "record_id": null,
+        "reviewer_id": null
+      },
+      "wagering_status": "OFF"
+    }
+  ],
+  "event_count": 6,
+  "evidence_scope": "SHADOW",
+  "execution_mode": "UNREGISTERED_RESEARCH",
+  "forecasts": [
+    {
+      "forecast_created_at_utc": "2026-12-06T20:35:06.118242Z",
+      "forecast_cutoff_utc": "2026-12-06T20:35:05.302613+00:00",
+      "forecast_id": "87d4849ff8cfa395daf4635259696f884a4777289d14eeb9390eea4bef6d7717",
+      "input_snapshot_sha256": "d30ff776f885b9335218237e5b3c3ad0f94c001cbaa33681fa4cbfd8b64cb6f4",
+      "probabilities": {
+        "loss": 0.4565349975166003,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.5434650024833997
+      },
+      "probability_basis": "unconditional_win",
+      "procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "schema": "research-forecast-v1",
+      "target": {
+        "event_id": "NBA:401937097",
+        "league": "nba",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "home",
+        "starts_at_utc": "2026-12-06T22:00:00+00:00"
+      }
+    },
+    {
+      "forecast_created_at_utc": "2026-12-06T20:35:06.118242Z",
+      "forecast_cutoff_utc": "2026-12-06T20:35:05.302613+00:00",
+      "forecast_id": "3bd434796b2e51ccba9ab87a4116bc5be539df6f5d124dfb8e9c947d7ab0414b",
+      "input_snapshot_sha256": "4454fc19719ce0af8e54bfab54bdf5a326e0e8a74ef6f1043861cff4cd46933c",
+      "probabilities": {
+        "loss": 0.48097315206409874,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.5190268479359013
+      },
+      "probability_basis": "unconditional_win",
+      "procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "schema": "research-forecast-v1",
+      "target": {
+        "event_id": "NBA:401937098",
+        "league": "nba",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "home",
+        "starts_at_utc": "2026-12-06T23:00:00+00:00"
+      }
+    },
+    {
+      "forecast_created_at_utc": "2026-12-06T20:35:06.118242Z",
+      "forecast_cutoff_utc": "2026-12-06T20:35:05.302613+00:00",
+      "forecast_id": "27b519ebb4e1e11003c86516ca895e6b3b02e4bbd092410fc1daf07a477c412e",
+      "input_snapshot_sha256": "03cf5a8c4abc54f8c0573a8a7b74df2dcfe972767ffcc8014620a5ede17753ad",
+      "probabilities": {
+        "loss": 0.2676838504998028,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.7323161495001972
+      },
+      "probability_basis": "unconditional_win",
+      "procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "schema": "research-forecast-v1",
+      "target": {
+        "event_id": "NBA:401937099",
+        "league": "nba",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "home",
+        "starts_at_utc": "2026-12-06T23:00:00+00:00"
+      }
+    },
+    {
+      "forecast_created_at_utc": "2026-12-06T20:35:06.118242Z",
+      "forecast_cutoff_utc": "2026-12-06T20:35:05.302613+00:00",
+      "forecast_id": "c46aa04fda6573ff5871e2c382d2c21b82a46ac9411c224c51aa25c570d32bea",
+      "input_snapshot_sha256": "e483bbbcb2639b0b64899ab85a961144e25085fa4834cf85a6c3f76422aad90b",
+      "probabilities": {
+        "loss": 0.20646380885667448,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.7935361911433255
+      },
+      "probability_basis": "unconditional_win",
+      "procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "schema": "research-forecast-v1",
+      "target": {
+        "event_id": "NBA:401937100",
+        "league": "nba",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "home",
+        "starts_at_utc": "2026-12-07T00:00:00+00:00"
+      }
+    },
+    {
+      "forecast_created_at_utc": "2026-12-06T20:35:06.118242Z",
+      "forecast_cutoff_utc": "2026-12-06T20:35:05.302613+00:00",
+      "forecast_id": "99707f046a762749d805bed6a49ed439429caf116782e8f71ac6d2233176e55a",
+      "input_snapshot_sha256": "8b7ff5544913deaf4ae46a93fb4fbb0f92326899c08e015161d1efefbd223e30",
+      "probabilities": {
+        "loss": 0.4815727533400911,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.5184272466599089
+      },
+      "probability_basis": "unconditional_win",
+      "procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "schema": "research-forecast-v1",
+      "target": {
+        "event_id": "NBA:401937101",
+        "league": "nba",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "away",
+        "starts_at_utc": "2026-12-07T00:00:00+00:00"
+      }
+    },
+    {
+      "forecast_created_at_utc": "2026-12-06T20:35:06.118242Z",
+      "forecast_cutoff_utc": "2026-12-06T20:35:05.302613+00:00",
+      "forecast_id": "e0b876a69924bb5fbcf778365a7682a7e56782efca5dfb36d9580b528e907baa",
+      "input_snapshot_sha256": "4fd8d4e12affba37e4ecacedf2c26a07419b60453bf2367559b4260e3a9e3820",
+      "probabilities": {
+        "loss": 0.2577470204112825,
+        "push": 0.0,
+        "void": 0.0,
+        "win": 0.7422529795887175
+      },
+      "probability_basis": "unconditional_win",
+      "procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "schema": "research-forecast-v1",
+      "target": {
+        "event_id": "NBA:401937102",
+        "league": "nba",
+        "line": null,
+        "period": "full_game",
+        "product": "winner",
+        "settlement_rules_id": "full_game_winner_tie_push_v1",
+        "side": "home",
+        "starts_at_utc": "2026-12-07T02:00:00+00:00"
+      }
+    }
+  ],
+  "objects": {
+    "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad": {
+      "definition": {
+        "calibration_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+        "feature_semantics_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+        "model_id": "nba.initial_causal_score.research.v1",
+        "model_state_id": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+        "stochastic_procedure": {
+          "draw_count": 100000,
+          "engine": "BERNOULLI_WINNER_DIAGNOSTIC",
+          "numpy_version": "2.3.5",
+          "semantic_runtime_sha256": "a7f6541d1415523092e9e6364407100ceb9165de1493e833c93d21f88e65f756",
+          "semantics": "market_blind_numeric.v2"
+        }
+      },
+      "lineage_status": "OBSERVED_EXECUTION_NOT_REGISTERED",
+      "schema": "executed-forecast-procedure-v1",
+      "validation_status": "NOT_ASSESSED"
+    },
+    "5d5a243fbb66ced8ff32a42176f8ae53e440f768682673fb144c3a46fe352c7b": {
+      "archival_model_state_config_hash": "fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f",
+      "calibration_procedure_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+      "code_hashes": null,
+      "declared_forecast_procedure_identity": "nba.initial_causal_score.research.v1:market_blind_numeric.v2",
+      "distribution_model_id": null,
+      "explicit_forecast_procedure_id": null,
+      "feature_procedure_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+      "identity_semantics": "market_blind_numeric.v2",
+      "lineage_status": "OBSERVATION_ONLY_NOT_REGISTERED_OR_QUALIFIED",
+      "model_artifact_sha256": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "numeric_feature_snapshot_sha256": "4454fc19719ce0af8e54bfab54bdf5a326e0e8a74ef6f1043861cff4cd46933c",
+      "observed_execution_procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "schema": "observed-forecast-procedure-binding-v1"
+    },
+    "6f19ec550ee5605d74a4cbc189abb0485f590127a0e3b7f40e14d9135b162f47": {
+      "archival_model_state_config_hash": "fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f",
+      "calibration_procedure_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+      "code_hashes": null,
+      "declared_forecast_procedure_identity": "nba.initial_causal_score.research.v1:market_blind_numeric.v2",
+      "distribution_model_id": null,
+      "explicit_forecast_procedure_id": null,
+      "feature_procedure_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+      "identity_semantics": "market_blind_numeric.v2",
+      "lineage_status": "OBSERVATION_ONLY_NOT_REGISTERED_OR_QUALIFIED",
+      "model_artifact_sha256": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "numeric_feature_snapshot_sha256": "d30ff776f885b9335218237e5b3c3ad0f94c001cbaa33681fa4cbfd8b64cb6f4",
+      "observed_execution_procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "schema": "observed-forecast-procedure-binding-v1"
+    },
+    "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167": {
+      "league": "nba",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "observed_prediction_code_sha256": {
+        "models/current/baseline.py": "cc338abccfcc4c107069cc5b64b0e6e6485d77ea3ba27dd703f7a1c4055fb875",
+        "models/current/common.py": "63c0da2a4c620fb086d08e22268fe3875515c1807aec128f5e092f73eeafd5ff",
+        "models/current/linear.py": "e10b15e6ed20fd410f5d87afbf01eb191768a459ffcb106dd64cbacef797e4a2"
+      },
+      "retained_numeric_operations": "SELECTED_HEAD_OR_SIMULATION_TRANSFORM_UNCHANGED",
+      "schema": "sports.observed_calibration_procedure.v1",
+      "stage": "NONE_NO_SEPARATE_FITTED_POSTHOC_CALIBRATOR_IN_SELECTED_PATH",
+      "validation_status": "NOT_ASSESSED"
+    },
+    "d6d09ea672a58d79d7c9768d0a8ab707e4d9895521a3eea869c0bc36ca831dc5": {
+      "archival_model_state_config_hash": "fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f",
+      "calibration_procedure_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+      "code_hashes": null,
+      "declared_forecast_procedure_identity": "nba.initial_causal_score.research.v1:market_blind_numeric.v2",
+      "distribution_model_id": null,
+      "explicit_forecast_procedure_id": null,
+      "feature_procedure_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+      "identity_semantics": "market_blind_numeric.v2",
+      "lineage_status": "OBSERVATION_ONLY_NOT_REGISTERED_OR_QUALIFIED",
+      "model_artifact_sha256": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "numeric_feature_snapshot_sha256": "4fd8d4e12affba37e4ecacedf2c26a07419b60453bf2367559b4260e3a9e3820",
+      "observed_execution_procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "schema": "observed-forecast-procedure-binding-v1"
+    },
+    "e3ab2b84990b99d70e9bb5ae301a0fcd52e403cfde23e0a438aff9142abf3106": {
+      "archival_model_state_config_hash": "fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f",
+      "calibration_procedure_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+      "code_hashes": null,
+      "declared_forecast_procedure_identity": "nba.initial_causal_score.research.v1:market_blind_numeric.v2",
+      "distribution_model_id": null,
+      "explicit_forecast_procedure_id": null,
+      "feature_procedure_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+      "identity_semantics": "market_blind_numeric.v2",
+      "lineage_status": "OBSERVATION_ONLY_NOT_REGISTERED_OR_QUALIFIED",
+      "model_artifact_sha256": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "numeric_feature_snapshot_sha256": "e483bbbcb2639b0b64899ab85a961144e25085fa4834cf85a6c3f76422aad90b",
+      "observed_execution_procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "schema": "observed-forecast-procedure-binding-v1"
+    },
+    "ef5437c9f45b78be2d9507fad572c9e82b360a874abc2e3158b48241e2dedd7b": {
+      "archival_model_state_config_hash": "fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f",
+      "calibration_procedure_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+      "code_hashes": null,
+      "declared_forecast_procedure_identity": "nba.initial_causal_score.research.v1:market_blind_numeric.v2",
+      "distribution_model_id": null,
+      "explicit_forecast_procedure_id": null,
+      "feature_procedure_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+      "identity_semantics": "market_blind_numeric.v2",
+      "lineage_status": "OBSERVATION_ONLY_NOT_REGISTERED_OR_QUALIFIED",
+      "model_artifact_sha256": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "numeric_feature_snapshot_sha256": "03cf5a8c4abc54f8c0573a8a7b74df2dcfe972767ffcc8014620a5ede17753ad",
+      "observed_execution_procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "schema": "observed-forecast-procedure-binding-v1"
+    },
+    "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d": {
+      "config": {
+        "objective": "unconditional_win",
+        "require_quality_receipt": true,
+        "schema": "research-selector-config-v1",
+        "threshold": 0.5
+      },
+      "selector_spec_id": "26ed7372c5b8ada01d5b4e482a758d5389b20ec19c3c1edde61344fca6c8878f"
+    },
+    "f746a882f0d56cc6e70f88619c225a57136ac01c9548c647f001153dfb81e790": {
+      "archival_model_state_config_hash": "fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f",
+      "calibration_procedure_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+      "code_hashes": null,
+      "declared_forecast_procedure_identity": "nba.initial_causal_score.research.v1:market_blind_numeric.v2",
+      "distribution_model_id": null,
+      "explicit_forecast_procedure_id": null,
+      "feature_procedure_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+      "identity_semantics": "market_blind_numeric.v2",
+      "lineage_status": "OBSERVATION_ONLY_NOT_REGISTERED_OR_QUALIFIED",
+      "model_artifact_sha256": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "numeric_feature_snapshot_sha256": "8b7ff5544913deaf4ae46a93fb4fbb0f92326899c08e015161d1efefbd223e30",
+      "observed_execution_procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "schema": "observed-forecast-procedure-binding-v1"
+    },
+    "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1": {
+      "constructor_code_sha256": {
+        "models/current/baseline.py": "cc338abccfcc4c107069cc5b64b0e6e6485d77ea3ba27dd703f7a1c4055fb875"
+      },
+      "feature_configuration": {
+        "prior": 112.92651991614255
+      },
+      "feature_contract": {
+        "away_against": "CONSUMED_SCALAR",
+        "away_cold": "CONSUMED_SCALAR",
+        "away_for": "CONSUMED_SCALAR",
+        "away_rest": "CONSUMED_SCALAR",
+        "home_against": "CONSUMED_SCALAR",
+        "home_cold": "CONSUMED_SCALAR",
+        "home_for": "CONSUMED_SCALAR",
+        "home_rest": "CONSUMED_SCALAR",
+        "neutral": "CONSUMED_SCALAR"
+      },
+      "league": "nba",
+      "model_id": "nba.initial_causal_score.research.v1",
+      "ordered_feature_names": [
+        "home_for",
+        "home_against",
+        "away_for",
+        "away_against",
+        "home_rest",
+        "away_rest",
+        "home_cold",
+        "away_cold",
+        "neutral"
+      ],
+      "schema": "sports.observed_feature_procedure.v1",
+      "validation_status": "NOT_ASSESSED"
+    }
+  },
+  "opportunity_count": 6,
+  "population": [
+    {
+      "decision_id": "0d0e0586f40058d5fef6f777b1afc9f3755d47f25e2e1e47741c5ff00ba0a9c9",
+      "event_id": "NBA:401937097",
+      "slate_id": "2026-12-06",
+      "target_id": "9521ba72d1ac44f72f5443fe4fd5cae3d2e1c8bb691fe4df7dcbb01c62beb718"
+    },
+    {
+      "decision_id": "bcbb18541ea4c17f151a2f7ada0388b70a324cd3242f3f93eebd17150b199727",
+      "event_id": "NBA:401937098",
+      "slate_id": "2026-12-06",
+      "target_id": "1366127dd50cb0e9494ddc6eb6e183ec85db73e4102774871169791a61384895"
+    },
+    {
+      "decision_id": "8772a04f77e4df27cbc396d5ec26e605caaa02295a241b85edd1226660fd1f39",
+      "event_id": "NBA:401937099",
+      "slate_id": "2026-12-06",
+      "target_id": "262e7ab2179f8a142f814262bda6887e83e4fa0948e94ca85bc50fc94183039c"
+    },
+    {
+      "decision_id": "89dd4e3cb21587f080ecd4ed1cf24b8cfbb9f6cf3e4be00cc829f2491aff6bb6",
+      "event_id": "NBA:401937100",
+      "slate_id": "2026-12-06",
+      "target_id": "eb28ddce9f4b969e524c78d8dc956f49ec37acb7e44d01a9a61b6fbfa4b796f9"
+    },
+    {
+      "decision_id": "90a18afc395c34181b60c8f73d4feb1ac74ac1e9a225e5002f93e86b4817b3b1",
+      "event_id": "NBA:401937101",
+      "slate_id": "2026-12-06",
+      "target_id": "09b3b0598497c96eba3acc50b1cd0e93f0cc49a175414c32f356038d0e8372f1"
+    },
+    {
+      "decision_id": "6d809545f32b9f40704172f1468c76ea3cf8f91336ccc2f6776c444cd7efcc87",
+      "event_id": "NBA:401937102",
+      "slate_id": "2026-12-06",
+      "target_id": "7d795bef928d31d491261ef3290efe72cfaf5855a96b651435399a59515e6bfb"
+    }
+  ],
+  "procedure_bindings": [
+    {
+      "calibration_procedure_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+      "distribution_sha256": null,
+      "feature_procedure_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+      "fitted_state_id": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+      "forecast_id": "87d4849ff8cfa395daf4635259696f884a4777289d14eeb9390eea4bef6d7717",
+      "forecast_procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "identity_registration_status": "OBSERVED_NOT_REGISTERED",
+      "procedure_binding_id": "6f19ec550ee5605d74a4cbc189abb0485f590127a0e3b7f40e14d9135b162f47",
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "source_row_sha256": "5b5420069d7a007c29195766f20f0d3ca8cae2a9e572ac912429791e2ed5d44d"
+    },
+    {
+      "calibration_procedure_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+      "distribution_sha256": null,
+      "feature_procedure_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+      "fitted_state_id": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+      "forecast_id": "3bd434796b2e51ccba9ab87a4116bc5be539df6f5d124dfb8e9c947d7ab0414b",
+      "forecast_procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "identity_registration_status": "OBSERVED_NOT_REGISTERED",
+      "procedure_binding_id": "5d5a243fbb66ced8ff32a42176f8ae53e440f768682673fb144c3a46fe352c7b",
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "source_row_sha256": "d51cdf93bc27bbf789841556bf31b1c17d85be2a6df18fdd03cd8cd03a5aea26"
+    },
+    {
+      "calibration_procedure_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+      "distribution_sha256": null,
+      "feature_procedure_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+      "fitted_state_id": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+      "forecast_id": "27b519ebb4e1e11003c86516ca895e6b3b02e4bbd092410fc1daf07a477c412e",
+      "forecast_procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "identity_registration_status": "OBSERVED_NOT_REGISTERED",
+      "procedure_binding_id": "ef5437c9f45b78be2d9507fad572c9e82b360a874abc2e3158b48241e2dedd7b",
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "source_row_sha256": "b40923606a69a1199120dce3796f4003137e2a257387d1be71f8163f1dcf7344"
+    },
+    {
+      "calibration_procedure_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+      "distribution_sha256": null,
+      "feature_procedure_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+      "fitted_state_id": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+      "forecast_id": "c46aa04fda6573ff5871e2c382d2c21b82a46ac9411c224c51aa25c570d32bea",
+      "forecast_procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "identity_registration_status": "OBSERVED_NOT_REGISTERED",
+      "procedure_binding_id": "e3ab2b84990b99d70e9bb5ae301a0fcd52e403cfde23e0a438aff9142abf3106",
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "source_row_sha256": "14a652bb29d49c0ded16dfde5c655f2c0da7b8a682702e541c6a51c45eca2de4"
+    },
+    {
+      "calibration_procedure_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+      "distribution_sha256": null,
+      "feature_procedure_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+      "fitted_state_id": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+      "forecast_id": "99707f046a762749d805bed6a49ed439429caf116782e8f71ac6d2233176e55a",
+      "forecast_procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "identity_registration_status": "OBSERVED_NOT_REGISTERED",
+      "procedure_binding_id": "f746a882f0d56cc6e70f88619c225a57136ac01c9548c647f001153dfb81e790",
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "source_row_sha256": "277f1d7343331f822362850e94a242fb6bae397c6066bde1c74f8644a9b4ade7"
+    },
+    {
+      "calibration_procedure_id": "c94c89441852b24fc9cbd7a52be17b6419f573cc76667a8d7b2c142782b2f167",
+      "distribution_sha256": null,
+      "feature_procedure_id": "fcdb85721a18ca4a8e681b4a396629b4bd1ee83e6f8884530d25b8ef952ddaf1",
+      "fitted_state_id": "00e63a9c082c59a08154582eae56531d070d7061fcad115fa51647a0fc0c4764",
+      "forecast_id": "e0b876a69924bb5fbcf778365a7682a7e56782efca5dfb36d9580b528e907baa",
+      "forecast_procedure_id": "3a18a8edb752565ba9fdf8def974bbb6689a4a5f1ca4c33619b5b8b8780024ad",
+      "identity_registration_status": "OBSERVED_NOT_REGISTERED",
+      "procedure_binding_id": "d6d09ea672a58d79d7c9768d0a8ab707e4d9895521a3eea869c0bc36ca831dc5",
+      "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+      "source_row_sha256": "dbd791cccfdefe73762480c6e15643f392ee169ae4bf545da952a7f26b59edc4"
+    }
+  ],
+  "prospective_registration_verified": false,
+  "publication_allowed": false,
+  "quality_receipts": [
+    {
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED"
+      ],
+      "created_at_utc": "2026-12-06T20:35:06.735407Z",
+      "forecast_id": "87d4849ff8cfa395daf4635259696f884a4777289d14eeb9390eea4bef6d7717",
+      "input_snapshot_sha256": "d30ff776f885b9335218237e5b3c3ad0f94c001cbaa33681fa4cbfd8b64cb6f4",
+      "receipt_id": "b6c0852ce1deff0edc04cbcfb3d0b0a711482e1d121861ba6b06b096bdca107c",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NBA_ACQUISITION_REPAIRED_EXPLICIT_RESEARCH_REFIT_NOT_PROMOTED",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ]
+    },
+    {
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED"
+      ],
+      "created_at_utc": "2026-12-06T20:35:06.735407Z",
+      "forecast_id": "3bd434796b2e51ccba9ab87a4116bc5be539df6f5d124dfb8e9c947d7ab0414b",
+      "input_snapshot_sha256": "4454fc19719ce0af8e54bfab54bdf5a326e0e8a74ef6f1043861cff4cd46933c",
+      "receipt_id": "0d737d6ddd1d566dc50952497a193a684a4fb1e443595ab3b750af468a04643d",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NBA_ACQUISITION_REPAIRED_EXPLICIT_RESEARCH_REFIT_NOT_PROMOTED",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ]
+    },
+    {
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED"
+      ],
+      "created_at_utc": "2026-12-06T20:35:06.735407Z",
+      "forecast_id": "27b519ebb4e1e11003c86516ca895e6b3b02e4bbd092410fc1daf07a477c412e",
+      "input_snapshot_sha256": "03cf5a8c4abc54f8c0573a8a7b74df2dcfe972767ffcc8014620a5ede17753ad",
+      "receipt_id": "e1eab340f5ca13e33ac9bd21eb05e9813532b3ad47a68924a49d1549b1bf1310",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NBA_ACQUISITION_REPAIRED_EXPLICIT_RESEARCH_REFIT_NOT_PROMOTED",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ]
+    },
+    {
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED"
+      ],
+      "created_at_utc": "2026-12-06T20:35:06.735407Z",
+      "forecast_id": "c46aa04fda6573ff5871e2c382d2c21b82a46ac9411c224c51aa25c570d32bea",
+      "input_snapshot_sha256": "e483bbbcb2639b0b64899ab85a961144e25085fa4834cf85a6c3f76422aad90b",
+      "receipt_id": "b27138e81ab8258ef4bdbfebb0fbc1bb26f5843bdc46d7031526ef326d5e1474",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NBA_ACQUISITION_REPAIRED_EXPLICIT_RESEARCH_REFIT_NOT_PROMOTED",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ]
+    },
+    {
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED"
+      ],
+      "created_at_utc": "2026-12-06T20:35:06.735407Z",
+      "forecast_id": "99707f046a762749d805bed6a49ed439429caf116782e8f71ac6d2233176e55a",
+      "input_snapshot_sha256": "8b7ff5544913deaf4ae46a93fb4fbb0f92326899c08e015161d1efefbd223e30",
+      "receipt_id": "7925a53f49f09dab5011ff665e4d1e80af313a96c065a8293533d60201044801",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NBA_ACQUISITION_REPAIRED_EXPLICIT_RESEARCH_REFIT_NOT_PROMOTED",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ]
+    },
+    {
+      "blocking_reasons": [
+        "AUTOMATIC_DIAGNOSTIC_POLICY_NOT_PREREGISTERED"
+      ],
+      "created_at_utc": "2026-12-06T20:35:06.735407Z",
+      "forecast_id": "e0b876a69924bb5fbcf778365a7682a7e56782efca5dfb36d9580b528e907baa",
+      "input_snapshot_sha256": "4fd8d4e12affba37e4ecacedf2c26a07419b60453bf2367559b4260e3a9e3820",
+      "receipt_id": "b597ff8e7921cf3c2deaf173b223155242bc6836c04affcbc7d68fa66b9b6eeb",
+      "review_notes": [
+        "CAPTURE_FRESHNESS_DOES_NOT_ESTABLISH_CONSUMED_STATE_FRESHNESS",
+        "COMPLETE_EXECUTION_IDENTITY_OBSERVED; REGISTRY_QUALIFICATION_STILL_REQUIRED",
+        "NUMERICAL_USE_IS_FEATURE_TRACE_NOT_COUNTERFACTUAL_EFFECT_SIZE",
+        "PARENT_WARNING:FULL_ROSTER_IMPACTS_NOT_APPLIED",
+        "PARENT_WARNING:INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL",
+        "PARENT_WARNING:INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT",
+        "PARENT_WARNING:NBA_ACQUISITION_REPAIRED_EXPLICIT_RESEARCH_REFIT_NOT_PROMOTED",
+        "PARENT_WARNING:NO_PLAYER_AVAILABILITY_FEATURES",
+        "PARENT_WARNING:NO_WAGERING_AUTHORITY",
+        "PARENT_WARNING:RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT",
+        "PARENT_WARNING:ROSTER:ACQUIRE_REQUIRED",
+        "PARENT_WARNING:VERSIONED_RNG_IDENTITY_REPAIR_NOT_PREDICTIVE_PROMOTION"
+      ]
+    }
+  ],
+  "schema": "automatic-research-selection-sidecar-v1",
+  "selector_config_id": "efd27259614e0ee2c6fc67316c56fde3ee024d497c2bbf9392e1754c2e21bf2d",
+  "sidecar_id": "4d3dd3b4dba4c42601b9b83041e4fee0585986e25ae52c0db06d529a0ac47ec3",
+  "source_card": {
+    "created_at_utc": "2026-12-06T20:35:06.118242Z",
+    "path": "/home/runner/work/sports-model/sports-model/artifact/card/diagnostic_card.json",
+    "sha256": "83c96e913ef29b81c2fb40a625350309ea0702b600a92e761381e5bf74792f38"
+  },
+  "unsupported_products": "Products without exact source contract probabilities are not invented.",
+  "wagering_status": "OFF"
+}

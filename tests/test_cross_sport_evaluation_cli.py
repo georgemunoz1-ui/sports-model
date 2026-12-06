@@ -90,19 +90,29 @@ def test_unpinned_archive_fails_without_emitting_results(tmp_path):
     assert not (tmp_path/"out").exists()
 
 
-def test_reviewed_table_replays_same_pool_and_replaces_existing_raw_rows(tmp_path):
+def test_frozen_table_replays_with_corrected_scope_and_no_duplicate_rows(tmp_path):
     repo = Path(cli.__file__).resolve().parents[1]
     table = cli.REVIEWED_TABLE
     diag = cli.evaluate([], tmp_path/"hist", cohort="historical-snapshot", from_table=table)
     strict = cli.evaluate([repo/"data/research/external_review/2026-11-30.json"], tmp_path/"strict",
                           from_table=table)
-    assert diag["counts"]["admitted_events"] == 111
-    assert diag["pool"]["pooled_delta"] == pytest.approx(.012060266968305536)
+    assert diag["counts"]["admitted_events"] == 0
+    assert diag["pool"]["pooled_delta"] is None
+    assert diag["counts"]["sporting_winner_with_display_only_quote_n"] == 111
+    from collections import Counter
+    with (tmp_path/"hist"/"evaluation.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    displayed = [r for r in rows if r.get("snapshot_comparison_status")]
+    assert Counter(r["slate"] for r in displayed) == {"2026-11-27":67, "2026-11-30":22,"2026-12-04":22}
+    assert Counter(r["sport"] for r in displayed) == {"CBB":54,"NHL":25,"NBA":20,"CFB":12}
+    assert all(not any(r[k] for k in ("diagnostic_delta_brier","diagnostic_settlement","diagnostic_p_market")) for r in displayed)
+    assert all(r["displayed_price_pair_home_fraction"] and r["sporting_winner_p_home"] for r in displayed)
     assert len(diag["original_input_sha256_from_table"]) == 5
     assert diag["input_mode"] == "REVIEWED_DERIVED_TABLE" and diag["pool"]["pooled_interval95"] is None
     assert strict["baseline_rows_replaced_by_raw_export"] == 68 and strict["counts"]["source_rows"] == 226
     assert strict["counts"]["admitted_events"] == 0 and strict["pool"]["pooled_delta"] is None
-    assert strict["table"]["sha256"] == diag["table"]["sha256"] == cli.REVIEWED_TABLE_SHA256
+    assert strict["table"]["sha256"] == diag["table"]["sha256"] != cli.REVIEWED_TABLE_SHA256
+    assert diag["reviewed_parent_table_sha256"] == hashlib.sha256(table.read_bytes()).hexdigest() == cli.REVIEWED_TABLE_SHA256
     with pytest.raises(ValueError, match="FROM_TABLE_REQUIRES"):
         cli.evaluate([], tmp_path/"unqualified", from_table=table)
 

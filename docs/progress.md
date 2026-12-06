@@ -5091,3 +5091,7 @@ Added a slate-clustered interval for the exact 2,338 matched NBA/CFB winner comp
 
 The [closing-source notes](../data/research/closing_benchmark_sources_20261205/README.md) distinguish public samples, paid historical APIs, published consensus and last-observed pregame proxies. The [scorecard](CROSS_SPORT_PRICE_BASELINE.md) now states what the zero authenticated CLV pairs mean, why the clustered interval supports only a descriptive matched-control comparison, and why 815 decisive NFL winners and 797 non-equalities at the spread are different populations. RinkMath’s external event membership was not verified. No forecasts, scores, enrollment rules or action authority changed.
 The weekly CSVs now separate `push_recorded` from unknown `push_verified`. Each export includes a source-notes file with the replay counts and both CSV hashes; the summary binds the notes by hash.
+
+## 2026-12-06 — Keep quote vintage and operator settlement separate in retrospective scoring
+
+The dated scorer, simulation display and two authenticated cross-sport price routes now reject quote labels incompatible with their vintage. A closing label on either side cannot supply a cutoff benchmark. The November 27, November 30 and December 4 retrospective panel retains 111 sporting outcomes and their displayed prices, but none of those rows has independently authenticated operator terms; their successor does not score them as matched contracts. The frozen parent is unchanged. This correction does not affect the 2,338-game published-consensus comparison or establish CLV.

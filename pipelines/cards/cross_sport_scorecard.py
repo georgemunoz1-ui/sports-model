@@ -7,6 +7,8 @@ import json
 import math
 import numpy as np
 
+from pipelines.cards.cross_sport_snapshot import DISPLAY_COHORT
+
 SPORTS = ("NFL","CFB","NBA","WNBA","MLB","NHL","MLS","CBB")
 MARKETS = ("moneyline","spread","total")
 
@@ -114,6 +116,9 @@ def normalized_native(rows):
         elif r.get("diagnostic_status")=="ADMITTED":
             r.update(evidence_cohort="RETAINED_PREGAME_SNAPSHOT", reference_p_model=r.get("diagnostic_p_model"),
                      reference_p_market=r.get("diagnostic_p_market"),reference_outcome=r.get("diagnostic_outcome"))
+        elif r.get("snapshot_comparison_status")==DISPLAY_COHORT:
+            r.update(evidence_cohort=DISPLAY_COHORT, reference_p_model=None,
+                     reference_p_market=None, reference_outcome=None)
         else:r["evidence_cohort"]="SOURCE_INVENTORY_ONLY"
         out.append(r)
     return out
@@ -275,7 +280,12 @@ def score_groups(rows):
         # Display rows with model probabilities only on the attributed matched population.
         points=[(x["model_absolute_error"],x["market_absolute_error"]) for x in rr
                 if not blank(x.get("model_absolute_error")) and not blank(x.get("market_absolute_error"))]
+        display_rows = [r for r in rr if r.get("snapshot_comparison_status") == DISPLAY_COHORT]
+        sport_losses = [float(r["sporting_winner_brier"]) for r in display_rows]
         score.append(dict(sport=s,market=m,model=model or None,cohort=cohort,source_rows=len(rr),
+            sporting_winner_observed_n=len(sport_losses),
+            sporting_winner_model_brier=float(np.mean(sport_losses)) if sport_losses else None,
+            displayed_unmatched_price_pair_n=len(display_rows),
             **_population_labels(s,m,cohort), **_source_counts(rr,m),
             paired_point_error_n=len(points),model_mae=float(np.mean([a for a,_ in points])) if points else None,
             market_mae=float(np.mean([b for _,b in points])) if points else None,
@@ -342,7 +352,7 @@ def weekly_baseline(paths,output,*,book=None,from_table=None,clv_evidence=()):
     from pipelines.cards.cross_sport_clv_dataset import enrich_clv_table
     from pipelines.cards.cross_sport_clv_pool import fit_clv_pool
     from pipelines.cards.cross_sport_feature_audit import feature_columns,pooled_filter_audit
-    # Legacy v1 stays reproducible, including its CSV byte identity; use its canonical accounting.
+    # Carry the parent digest forward; use the successor admission rules for every weekly score.
     with tempfile.TemporaryDirectory() as td:
         base=Path(td)/"source"
         old=evaluate(paths,base,book=book,from_table=from_table,
@@ -401,7 +411,8 @@ def weekly_baseline(paths,output,*,book=None,from_table=None,clv_evidence=()):
         nfl_denominator_audit=nfl_denominator_audit(rows),
         price_classes=dict(Counter(r["close_source"] for r in rows)),
         archive_sources=dict(Counter(r["evidence_cohort"] for r in rows)),
-        original_archive_inputs=old.get("inputs"),original_normalized_table_sha256=old["table"]["sha256"],
+        original_archive_inputs=old.get("inputs"),original_normalized_table_sha256=old.get("reviewed_parent_table_sha256",old["table"]["sha256"]),
+        successor_normalized_table_sha256=old["table"]["sha256"],
         source_counts_are_not_event_counts=True,
         coverage=[dict(sport=s,contract_rows=sum(r["sport"]==s for r in rows),
                        admitted_true_clv_pairs=sum(r["sport"]==s and admitted(r) for r in rows),

@@ -15,26 +15,26 @@ def names_and_quotes():
     kwargs = dict(p=0.7, home_odds=-195, away_odds=170, scores=(7,14),
                   cutoff="2026-11-27T21:00:00Z",writer="2026-11-27T21:10:00Z",
                   retrieval="2026-11-27T23:05:00Z", book="Draft Kings",
-                  parent="b"*64, quote_hash="c"*64,settlement="FULL_GAME_OT")
+                  parent="b"*64, quote_hash="c"*64,model_scope="FULL_GAME_OT",scope_note=S.DISPLAY_SCOPE[S.NOV27])
     return row,kwargs
 
 
-def test_empirical_home_score_is_diagnostic_and_uses_two_raw_american_prices():
+def test_displayed_pair_and_sporting_outcome_do_not_establish_match():
     row,kwargs = names_and_quotes()
     row.update(S._evaluate(row,**kwargs))
     no_vig=(195/295)/((195/295)+(100/270))
     assert row["status"]=="EXCLUDED" and row["p_market"] is None
-    assert row["diagnostic_status"]=="ADMITTED"
-    assert row["diagnostic_outcome"] == 0
-    assert row["diagnostic_p_market"] == pytest.approx(no_vig)
-    assert row["diagnostic_delta_brier"] == pytest.approx(.7**2-no_vig**2)
+    assert row["diagnostic_status"]=="EXCLUDED"
+    assert row["sporting_home_win"] == 0 and row["sporting_winner_brier"] == pytest.approx(.7**2)
+    assert row["displayed_price_pair_home_fraction"] == pytest.approx(no_vig)
+    assert row["diagnostic_delta_brier"] is row["diagnostic_settlement"] is row["diagnostic_p_market"] is None
 
 
 @pytest.mark.parametrize("key,value,reason", [
     ("scores",(14,14),"PUSH_OR_TIED"), ("retrieval","2026-11-28T01:30:00Z","PREGAME"),
     ("writer","2026-11-27T20:00:00Z","PREGAME"),
     ("home_odds",None,"UNPRICED"), ("book","different","BOOK"),
-    ("settlement","REGULATION_ONLY","SETTLEMENT_SCOPE"),
+    ("model_scope","REGULATION_ONLY","MODEL_OUTCOME_SCOPE"),
 ])
 def test_noncomparable_rows_do_not_supply_paired_scores(key,value,reason):
     row,kw=names_and_quotes()
@@ -105,10 +105,14 @@ def test_archived_panel_replay_preserves_census_and_evidence_roles(tmp_path,monk
             "metadata":{"slate":"2026-11-27"},
             "rows":[f,dict(f,event_id="CFB:43",status="SCHEDULE HOLD")]}))
     pin=S._hash(path.read_bytes())
+    monkeypatch.setitem(S.DISPLAY_SCOPE,pin,S.DISPLAY_SCOPE[S.NOV27])
     monkeypatch.setattr(S,"NOV27",pin)
     monkeypatch.setattr(S,"PINS",frozenset((pin,)))
-    admitted, held = S.annotate_diagnostics([], [path,path])
-    assert admitted["diagnostic_status"]=="ADMITTED" and admitted["diagnostic_p_market"]==pytest.approx(.6)
-    assert admitted["status"]==held["status"]=="EXCLUDED"
+    displayed, held = S.annotate_diagnostics([], [path,path])
+    assert displayed["diagnostic_status"] == "EXCLUDED" and displayed["diagnostic_reasons"] == [S.TERMS_REASON]
+    assert displayed["displayed_price_pair_home_fraction"] == pytest.approx(.6)
+    assert displayed["sporting_winner_brier"] == pytest.approx(.3**2)
+    assert displayed["diagnostic_settlement"] is displayed["diagnostic_delta_brier"] is None
+    assert displayed["status"]==held["status"]=="EXCLUDED"
     assert held["diagnostic_reasons"]==["HELD_OR_UNSUPPORTED_NATIVE"]
     assert held.get("diagnostic_outcome") is None

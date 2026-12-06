@@ -41,6 +41,8 @@ Native minus published consensus Brier: **{display(brier["delta_brier"], "+.5f")
 | [The Odds API](https://the-odds-api.com/historical-odds-data/) | Historical snapshots require a paid plan; free-plan collection is forward only. A prior snapshot is timestamped at its actual vintage. | A model-time entry or a true close without the corresponding receipts. Keep the last available pregame poll in the cutoff-proxy stratum (`PRESTART_PROXY`) until independently verified. |
 | [Olivier Vignez](https://huggingface.co/datasets/oliviersportsdata/US-Sports-Master-Historical-Closing-Odds) | Only the sample was publicly accessible. No Vignez rows enter this comparison. | The original, same-cutoff quote for these model decisions. |
 
+Archived sporting-winner forecasts with a displayed price pair but **no independently established bookmaker settlement terms**: **{report["archive_sources"].get("SPORTING_WINNER_AND_DISPLAYED_PRICE_ONLY", 0):,}**. These rows retain model-only winner error and a normalized share of the two displayed offers. They supply no matched contract Brier, settlement, or CLV.
+
 Authenticated same-cutoff winner observations: **{entries:,}**. Authenticated same-book entry-to-close contract rows: **{pairs:,}**. These are separate admission counts. Historical prices exist even when no row meets the evidence standard. {quote_note} Only selected-side closing minus cutoff no-vig movement for the same book, side, line and settlement terms enters CLV; model-price differences and proxies stay separate.
 
 CSV SHA-256: `evaluation.csv` {artifacts["evaluation.csv"]["sha256"]}; `scorecard.csv` {artifacts["scorecard.csv"]["sha256"]}.

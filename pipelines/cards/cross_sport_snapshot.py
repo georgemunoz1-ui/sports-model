@@ -1,9 +1,10 @@
-"""Historical full-game, two-sided DraftKings snapshot comparator, never H2 admission.
+"""Historical sporting outcomes and two displayed DraftKings offers; never H2 admission.
 
 These specific retained archives have been inspected for source semantics. Only
 their exact bytes are accepted; an arbitrary export with the same columns (or
 a user-supplied digest) does not enroll itself. One home-oriented winner row
-per frozen fixture; no settlement odds, ROI, closing-price or execution claim.
+per frozen fixture. None of these three archived quote producers establishes
+independent book terms; do not score its offers as matching native contracts.
 """
 import csv
 from collections import defaultdict
@@ -78,13 +79,47 @@ def _implied(v):
     return (-x / (100-x)) if x < 0 else (100 / (x+100))
 
 
+# Source semantics, independently of outcome, team, model, or quoted side.
+# Nov 30's probability_basis is a model field. Dec 4's retained snapshot
+# settlement was assigned by forecast_review.scoreboard_context from the league.
+DISPLAY_SCOPE = {
+    NOV27: "Full-game price displayed; house rules explicitly unverified",
+    NOV30: "Native probability basis only; no independent book settlement terms",
+    DEC4: "Review assigned native league scope; no independent book settlement terms",
+}
+DISPLAY_COHORT = "SPORTING_WINNER_AND_DISPLAYED_PRICE_ONLY"
+TERMS_REASON = "OPERATOR_MONEYLINE_SETTLEMENT_SCOPE_UNVERIFIED"
+
+
+def _display_only(*, model_prob, price_fraction, outcome, model_scope, scope_note):
+    # The two displayed offers can be normalized; without terms we cannot
+    # call either one a probability of winning the model's precise contract.
+    return dict(snapshot_comparison_status=DISPLAY_COHORT, displayed_price_scope=scope_note,
+                displayed_price_pair_home_fraction=price_fraction, sporting_winner_p_home=model_prob,
+                sporting_home_win=outcome, sporting_winner_brier=(model_prob-outcome)**2,
+                sporting_model_scope=model_scope, diagnostic_status="EXCLUDED",
+                diagnostic_reasons=[TERMS_REASON], diagnostic_p_model=None,
+                diagnostic_p_market=None, diagnostic_outcome=None,
+                diagnostic_delta_brier=None, diagnostic_settlement=None)
+
+
+def rescope_reviewed_parent(row):
+    """Reclassify only records from the pinned v1 table on read; never rewrite it."""
+    if row.get("diagnostic_status") != "ADMITTED" or row.get("source_sha256") not in DISPLAY_SCOPE:
+        return row
+    return {**row, **_display_only(model_prob=row["diagnostic_p_model"],
+                                   price_fraction=row["diagnostic_p_market"],
+                                   outcome=row["diagnostic_outcome"], model_scope=row["diagnostic_settlement"],
+                                   scope_note=DISPLAY_SCOPE[row["source_sha256"]])}
+
+
 def _evaluate(r, *, p, home_odds, away_odds, scores, cutoff, writer, retrieval,
-              book, parent, quote_hash, settlement, market_ref=None):
+              book, parent, quote_hash, model_scope, scope_note, market_ref=None):
     # Both retained NFL model heads explicitly condition on no tie, but the book
     # refund rule was never captured. A decisive final does not cure that gap.
     _guard(r["sport"] != "NFL", "NFL_TIE_REFUND_TERMS_UNVERIFIED")
     _guard(r["sport"].lower() in BINARY_SETTLEMENT, "BINARY_SCOPE_UNSUPPORTED")
-    _guard(settlement == BINARY_SETTLEMENT[r["sport"].lower()], "SETTLEMENT_SCOPE_MISMATCH")
+    _guard(model_scope == BINARY_SETTLEMENT[r["sport"].lower()], "MODEL_OUTCOME_SCOPE_MISMATCH")
     _guard(r["model"] and parent and quote_hash and len(parent) == len(quote_hash) == 64,
            "MODEL_OR_LINEAGE_UNBOUND")
     _guard(book and book.lower().replace(" ", "") == "draftkings", "NOT_REFERENCE_BOOK")
@@ -101,11 +136,10 @@ def _evaluate(r, *, p, home_odds, away_odds, scores, cutoff, writer, retrieval,
     if market_ref is not None:
         _guard(isclose(ref, float(market_ref), abs_tol=1e-8), "RETAINED_PAIR_MISMATCH")
     y = int(h > a)
-    return dict(diagnostic_status="ADMITTED", diagnostic_reasons=[], diagnostic_p_model=prob,
-                diagnostic_p_market=ref, diagnostic_outcome=y,
-                diagnostic_delta_brier=(prob-y)**2-(ref-y)**2,
+    return dict(**_display_only(model_prob=prob, price_fraction=ref, outcome=y,
+                                model_scope=model_scope, scope_note=scope_note),
                 diagnostic_book="DraftKings", diagnostic_home_odds=float(home_odds),
-                diagnostic_away_odds=float(away_odds), diagnostic_settlement=settlement,
+                diagnostic_away_odds=float(away_odds),
                 diagnostic_cutoff=cutoff, diagnostic_writer=writer, diagnostic_quote_retrieval=retrieval,
                 diagnostic_quote_vintage="PRE_START_SNAPSHOT_NOT_AUTHENTICATED_AT_CUTOFF",
                 diagnostic_forecast_ref=parent, diagnostic_quote_ref=quote_hash)
@@ -148,7 +182,8 @@ def _nov27(z):
             return _evaluate(r, p=f["p_home"], home_odds=q["ml_home"], away_odds=q["ml_away"],
                              scores=(g["home_final"],g["away_final"]), cutoff=f["cutoff"], writer=f["writer"],
                              retrieval=q["retrieved_at_utc"], book=q["book"], parent=g["original_parent_hash"],
-                             quote_hash=q["source_sha256"], settlement=BINARY_SETTLEMENT.get(r["sport"].lower()),
+                             quote_hash=q["source_sha256"], model_scope=BINARY_SETTLEMENT.get(r["sport"].lower()),
+                             scope_note=DISPLAY_SCOPE[NOV27],
                              market_ref=q["markets"]["ml"]["home"]["no_vig"])
         yield _checked(r, evaluate)
 
@@ -189,7 +224,8 @@ def _nov30(z):
             return _evaluate(r, p=h["model_decisive"], home_odds=h["american_odds"], away_odds=a["american_odds"],
                              scores=scores, cutoff=f["input_cutoff_utc"], writer=h["model_freeze_utc"],
                              retrieval=h["quote_observed_utc"], book=h["book"], parent=g["forecast_sha256"],
-                             quote_hash=h["quote_digest"], settlement=BINARY_SETTLEMENT.get(r["sport"].lower()),
+                             quote_hash=h["quote_digest"], model_scope=BINARY_SETTLEMENT.get(r["sport"].lower()),
+                             scope_note=DISPLAY_SCOPE[NOV30],
                              market_ref=h["observed_pair_normalized"])
         yield _checked(r, evaluate)
 
@@ -255,7 +291,7 @@ def _dec4(z, finals):
             return _evaluate(r,p=home_p,home_odds=h["american_odds"],away_odds=a["american_odds"],
                              scores=scores,cutoff=parent["as_of_utc"],writer=parent["generated_at_utc"],
                              retrieval=h["retrieved"],book=h["provider"],parent=b["parent_row_sha256"],
-                             quote_hash=h["source_sha256"],settlement=h["settlement"])
+                             quote_hash=h["source_sha256"],model_scope=h["settlement"],scope_note=DISPLAY_SCOPE[DEC4])
         yield _checked(r,evaluate)
 
 
@@ -294,13 +330,14 @@ def annotate_diagnostics(table, paths, *, book=None):
                 result.extend(rows)
     seen = set()
     for row in result:
-        if row.get("diagnostic_status") == "ADMITTED":
+        if row.get("diagnostic_status") == "ADMITTED" or row.get("snapshot_comparison_status") == DISPLAY_COHORT:
             key = tuple(row[k] for k in ("slate","sport","event_id","model"))
             _guard(key not in seen, "DUPLICATE_DIAGNOSTIC_EVENT_MODEL")
             seen.add(key)
             if book and str(book).lower().replace(" ","") != "draftkings":
                 row.update(diagnostic_status="EXCLUDED", diagnostic_reasons=["NOT_REQUESTED_BOOK"],
-                           diagnostic_delta_brier=None)
+                           diagnostic_delta_brier=None, snapshot_comparison_status=None,
+                           displayed_price_pair_home_fraction=None)
         else:
             row.setdefault("diagnostic_status","EXCLUDED")
             row.setdefault("diagnostic_reasons",["SOURCE_NOT_ENROLLED_IN_HISTORICAL_SNAPSHOT"])

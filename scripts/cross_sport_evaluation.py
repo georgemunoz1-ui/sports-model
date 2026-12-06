@@ -15,7 +15,7 @@ if __package__ in (None, ""):
 
 from pipelines.cards.cross_sport_dataset import build_table
 from pipelines.cards.cross_sport_pool import fit_pool
-from pipelines.cards.cross_sport_snapshot import annotate_diagnostics
+from pipelines.cards.cross_sport_snapshot import DISPLAY_COHORT, annotate_diagnostics, rescope_reviewed_parent
 
 
 SPORTS = ("NFL", "CFB", "NBA", "WNBA", "MLB", "NHL", "MLS", "CBB")
@@ -52,6 +52,7 @@ def _counts(rows, prefix):
     reasons = Counter(reason for r in rows for reason in r[prefix+"reasons"])
     return {
         "source_rows": len(rows),
+        "sporting_winner_with_display_only_quote_n": sum(r.get("snapshot_comparison_status")==DISPLAY_COHORT for r in rows),
         "identified_source_events": _ids(rows, ("sport", "event_id")),
         "identified_source_sport_model_arms": _ids(rows, ("sport", "model")),
         "admitted_rows": len(admitted),
@@ -100,7 +101,7 @@ def _read_reviewed_table(path):
                 if not math.isfinite(x) or not 0 <= x <= 1:
                     raise ValueError("INVALID_REVIEWED_TABLE_PROBABILITY")
                 r[key] = x
-    return rows, raw
+    return [rescope_reviewed_parent(r) for r in rows], raw
 
 
 def evaluate(paths, output, *, cohort="same-cutoff", book=None, from_table=None):
@@ -170,7 +171,7 @@ def evaluate(paths, output, *, cohort="same-cutoff", book=None, from_table=None)
         counts["schedule_census"] = None
         per_sport[sport] = counts
     summary = {
-        "schema": "sports.cross_sport_evaluation.v1",
+        "schema": "sports.cross_sport_evaluation.v2",
         "cohort": cohort,
         "cohort_status": pool["status"],
         "qualification": pool["qualification"],
@@ -198,16 +199,16 @@ def evaluate(paths, output, *, cohort="same-cutoff", book=None, from_table=None)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)  # Never overwrite a retained report.
     table_path = output/"evaluation.csv"
-    if retained_csv is not None and not paths:
-        with table_path.open("xb") as f:
-            f.write(retained_csv)
-    else:
-        fields = [*BASE_COLUMNS, *sorted({k for r in rows for k in r} - set(BASE_COLUMNS))]
-        with table_path.open("x", newline="", encoding="utf8") as f:
-            writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
-            writer.writeheader()
-            for r in rows:
-                writer.writerow({k: _csv_value(v) for k, v in r.items()})
+    if retained_csv is not None:
+        # Preserve the frozen input hash and original source rows. The emitted
+        # table is always a successor with current admission decisions.
+        summary["reviewed_parent_table_sha256"] = hashlib.sha256(retained_csv).hexdigest()
+    fields = [*BASE_COLUMNS, *sorted({k for r in rows for k in r} - set(BASE_COLUMNS))]
+    with table_path.open("x", newline="", encoding="utf8") as f:
+        writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        for r in rows:
+            writer.writerow({k: _csv_value(v) for k, v in r.items()})
     summary["table"] = {"file": table_path.name, "rows": len(rows), "sha256": _sha(table_path)}
     with (output/"summary.json").open("x", encoding="utf8") as f:
         json.dump(summary, f, sort_keys=True, indent=2, allow_nan=False)

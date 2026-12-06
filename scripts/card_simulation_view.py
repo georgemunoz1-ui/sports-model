@@ -10,7 +10,7 @@ from zipfile import BadZipFile
 import numpy as np
 
 from models.common import discrete_research as D
-from pipelines.cards.rolling_rows import digest_quote, paired_price
+from pipelines.cards.rolling_rows import digest_quote, paired_price, quote_labels_compatible
 from scripts.card_market_directions import _validate_snapshot
 from scripts.card_cutoff_evidence import admitted_snapshots
 
@@ -105,8 +105,7 @@ def exact_lines(league, row, review, product, values, cutoff, scope, verified_sn
         # Only affirmative same-cutoff provider evidence. Earlier fallback, retrieval-only
         # and closing observations do not establish an active price at this cutoff.
         if (D.stamp(q["observed"]) != D.stamp(cutoff) or D.stamp(q["retrieved"]) > D.stamp(cutoff)
-                or q.get("clock_basis") == "RETRIEVAL_ONLY" or str(q.get("vintage", "")).upper().startswith("CLOS")
-                or str(q.get("cohort", "")).upper().startswith("CLOS")
+                or q.get("clock_basis") == "RETRIEVAL_ONLY" or not quote_labels_compatible(q, "SAME_CUTOFF")
                 or not float(q["line"] * 2).is_integer()):
             continue
         key = digest_quote(q)

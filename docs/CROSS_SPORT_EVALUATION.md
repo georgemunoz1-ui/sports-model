@@ -25,20 +25,26 @@ This endpoint compares probability forecasts. It is not pick accuracy, expected 
 
 Review a prospective export under the existing forecasting and quote controls before extending an allowlist. The export hashes bind the native card and final sources; independent cutoff receipts bind each original provider snapshot. Include the event/model, exact period, side and line, clocks and identity, record missing fixtures, and predeclare the book and model population. A rerun of the same frozen evidence should reproduce the table and estimate. A new source or corrected input creates a new receipt. A successful CI job verifies behavior, not the existence of a populated authenticated cohort.
 
-## Frozen first replay
+## Archived quote review (December 6 correction)
 
-The [version 1 table](../data/research/cross_sport/v1/evaluation.csv) contains 226 source rows for 158 distinct fixtures in the November 27, November 30 and December 4, 2026 Pacific archives. The 68 November 30 rolling-export rows overlap the fixture inventory; they are not extra fixtures or extra observations. No event qualified for the authenticated same-cutoff estimate. The historical DraftKings snapshot comparison admitted 111 decisive games: 67, 22 and 22 respectively. On that identical population, mean Brier was 0.196910 for the native models and 0.184849 for the captured prices. The pooled difference was +0.012060, favoring the book snapshots. Three slates cannot support the cluster interval or establish that any sport has an edge. This describes the archives, not the whole season.
+The [immutable first table](../data/research/cross_sport/v1/evaluation.csv) contains 226 source rows for 158 distinct fixtures. Of these, 68 November 30 rolling-export rows overlap the fixture inventory. The earlier review treated 111 sporting outcomes with displayed DraftKings prices as matched moneyline contracts. That classification and its paired Brier difference are superseded. No independent book-period, overtime/shootout or refund terms were verified for those offers. A decisive final does not prove what the book sold.
 
-Of the 47 other fixture rows, 26 had a held or unsupported forecast, seven had a final/identity hold, six were unpriced, six lacked an unambiguous price pair, and two NFL rows lacked verified tie-refund terms. The included groups were men's CBB (54), NHL (25), NBA (20), and CFB (12). Each had a single model identity in the matched sample; separate within-sport model effects are unidentifiable. CFB occurred on only one slate. WNBA, MLB and MLS had no admitted observations, which is not a no-games finding.
+| Pacific slate | Sporting winner with a displayed pair | Verified contract matches | Source limitation |
+|---|---:|---:|---|
+| November 27 | 67 | 0 | Archive explicitly says house rules were unverified. |
+| November 30 | 22 | 0 | The archived probability basis describes the model, not the book's terms. |
+| December 4 | 22 | 0 | The review copied a league convention into each snapshot; the quote feed did not establish it. |
 
-To reproduce the descriptive estimate with only a clean checkout:
+The 111 rows comprise CBB 54, NHL 25, NBA 20 and CFB 12. The successor retains each native sporting-winner probability, home result and model-only Brier (mean 0.196910 on this selected sample), and the two displayed prices and their normalized home share. It withholds the paired Brier/log loss and the operator's settlement, including for all 25 NHL games. Zero authenticated comparisons means no pooled difference, not zero difference. The other 47 fixture rows retain their original exclusions: 26 held/unsupported forecasts, seven final/identity holds, six missing prices, six ambiguous/missing pairs, and two NFL tie/refund holds. The separate 2,338-game published-consensus probability study and the true-CLV eligibility rules remain unchanged.
+
+To produce the current classification from the pinned first table:
 
 ```sh
 python scripts/cross_sport_evaluation.py --from-table data/research/cross_sport/v1/evaluation.csv \
   --cohort historical-snapshot --output historical-snapshot-replay
 ```
 
-The retained CSV is a derived dataset, pinned to SHA-256 `87b6a4219d3a24ad9736705b45349688a91f5d6e16adf2d6522c0bbfb774da21`. Replaying it verifies its contents against that pin; it does not re-fetch primary evidence. When the current rolling export contains the same source row, the harness rereads that original for strict checks instead of appending another observation.
+The retained CSV is a derived dataset, pinned to SHA-256 `87b6a4219d3a24ad9736705b45349688a91f5d6e16adf2d6522c0bbfb774da21`. New reports verify that input pin and emit a successor table using the current evidence rules; they do not rewrite the original or re-fetch primary evidence on this path. When the current rolling export contains the same source row, the harness rereads that original for strict checks instead of appending another observation.
 
 For a source-level replay, supply the November 27 and November 30 end-of-night evidence archives, the exact Dec 4 daily-card aggregate from [run 47422956336](https://github.com/georgemunoz1-ui/sports-model/actions/runs/47422956336), the Dec 5 pregame/Dec 4 postgame evidence archive containing the final score payloads, and the tracked November 30 JSON export together. Only the explicitly pinned input archives are accepted. These are retrospective observations; neither the frozen table nor its checksum grants fresh cutoff-quote admission.
 

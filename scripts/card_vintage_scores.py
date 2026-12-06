@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 from statistics import mean
 
 from models.common import discrete_research as D
-from pipelines.cards.rolling_rows import digest_quote, paired_price
+from pipelines.cards.rolling_rows import digest_quote, paired_price, quote_labels_compatible
 from scripts.card_market_directions import _validate_snapshot
 
 
@@ -51,19 +51,27 @@ def summary(rows, closes, score, final_statuses):
                         continue
                     _validate_snapshot(q, fixture, r["league"].lower())
                     obs, retrieved = map(D.stamp,(q["observed"],q["retrieved"]))
-                    closing = str(q.get("vintage","")).upper() in {"CLOSING","CLOSE"}
+                    if not quote_labels_compatible(q, lane):
+                        continue
                     if not obs <= retrieved < start or q.get("clock_basis") == "RETRIEVAL_ONLY":
                         continue
                     if lane == "SAME_CUTOFF":
-                        if closing or obs != cutoff or retrieved > cutoff:
+                        if obs != cutoff or retrieved > cutoff:
                             continue
-                    elif not closing or obs < cutoff:
+                    elif obs < cutoff:
                         continue
                     if q.get("tie_policy") != orig.get("tie_policy"):
                         continue
                     qkey = digest_quote(q)
                     check(qkey not in candidates or candidates[qkey] == q, "ambiguous quote")
                     candidates[qkey] = q
+                if lane == "SAME_CUTOFF":
+                    # A correctly labeled pair for the same event must not rescue a
+                    # different original observation or an explicitly closing price.
+                    check(quote_labels_compatible(orig, lane)
+                          and orig.get("side") == side and orig.get("line") == r["line"]
+                          and any(orig == candidate for candidate in candidates.values()),
+                          "original quote is not the exact eligible cutoff observation")
                 matches = [paired_price(q, candidates)["p"] for q in candidates.values()
                            if q["line"] == r["line"] and q["side"] == side]
                 check(len(matches) == 1 and matches[0] is not None, "missing or ambiguous exact paired price")

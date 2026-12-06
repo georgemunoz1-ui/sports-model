@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 
 from models.common import discrete_research as D
 from pipelines.cards.forecast_review import BINARY_SETTLEMENT
-from pipelines.cards.rolling_rows import digest_quote, paired_price
+from pipelines.cards.rolling_rows import digest_quote, paired_price, quote_labels_compatible
 from scripts.card_cutoff_evidence import RECEIPT_PATH, admitted_snapshots
 from scripts.card_market_directions import _validate_snapshot
 from scripts.settle_forecast_review import valid as valid_final
@@ -106,7 +106,7 @@ def _validated(r, root, evidence, book):
         _require(q["product"] == "moneyline" and q["settlement"] == settlement
                  and digest_quote(q)[:-1] == digest_quote(orig)[:-1]
                  and q.get("tie_policy") == orig.get("tie_policy"), "MISMATCHED_PRICE_PAIR")
-        _require(str(q.get("vintage", "")).upper() not in ("CLOSE", "CLOSING")
+        _require(quote_labels_compatible(q, "SAME_CUTOFF")
                  and q.get("clock_basis") != "RETRIEVAL_ONLY" and q.get("observed")
                  and D.stamp(q["observed"]) == cutoff == D.stamp(q["retrieved"]), "NOT_SAME_CUTOFF_PRICE")
         if settlement == "FULL_GAME_OT_REGULAR":

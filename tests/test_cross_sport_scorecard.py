@@ -49,6 +49,12 @@ def test_weekly_archive_replay_one_table_and_denominators(tmp_path):
         rows=list(csv.DictReader(f))
     with (out/"scorecard.csv").open(newline="") as f:
         cells=list(csv.DictReader(f))
+    snapshot = [r for r in cells if r["cohort"]=="SPORTING_WINNER_AND_DISPLAYED_PRICE_ONLY"]
+    assert sum(int(r["sporting_winner_observed_n"]) for r in snapshot) == 111
+    assert sum(int(r["displayed_unmatched_price_pair_n"]) for r in snapshot) == 111
+    assert all(float(r["sporting_winner_model_brier"]) >= 0 for r in snapshot)
+    assert all(r["decisive_paired_n"] == r["decisive_market_reference_n"] == "0" and not
+               (r["same_cohort_market_brier"] or r["brier_delta"]) for r in snapshot)
     nfl=[r for r in rows if r["evidence_cohort"]=="NFL_NATIVE_OOF_VS_RECORDED_UNTIMED_MARKET"]
     assert len(nfl)==2448 and len({r["game_id"] for r in nfl})==816
     assert all(not row["clv_pp"] and not row["p_novig_close"] for row in nfl)

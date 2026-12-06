@@ -184,3 +184,15 @@ def test_separate_snapshots_keep_distinct_spreads_totals_and_timestamps():
     assert "Buffalo +7 (-110)" in spread and "Toledo +3 (+100)" in spread
     assert "Under 43 " in total and "Under 47.5 " in total
     assert all(RETRIEVED in cell and later in cell for cell in (spread, total))
+
+
+def test_names_the_law_behind_the_direction_even_when_its_mean_favors_the_opponent():
+    row, review = fixture("nba")
+    row.update(projected_margin=18.0, projected_total=230.0)
+    review["parent_row_sha256"] = D.digest(row)
+    quote(review, "margin", "AWAY", -7, -110)
+    quote(review, "total", "OVER", 43, -110)
+    _, spread, total = market_cells("nba", row, review, True)
+    assert spread.startswith("Buffalo +7 (price unavailable) 60.0% win")
+    assert "Mean Buffalo margin -1.50 (home minus away, example)" in spread
+    assert "Mean game total 43.50 (example)" in total

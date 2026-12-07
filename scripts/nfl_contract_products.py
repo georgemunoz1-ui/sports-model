@@ -242,8 +242,8 @@ def restore_commit(folder, root, binding):
     write_once(receipt_path(root,folder.name),raw)
     readback(root,rec["ref"])
     if folder.parent.parent != root:
-        for name in ("commit.json","receipt.json"):
-            write_once(root/"commits"/folder.name/name, (folder/name).read_bytes())
+        copied = commit_product(root, daily.read(folder/"receipt.json"), rec["evidence"], binding)
+        check(copied == rec["ref"], "NFL_RESTORED_RECEIPT_ENCODING")
     return rec["ref"]
 
 
@@ -328,10 +328,18 @@ def build_stage(day, inputs, stage, card, qb_review, prior=None):
                 receipt = issue(row,product,quote,cutoff,parent,p,daily.now().isoformat(),source)
                 evidence = {str(x.relative_to(root)):daily.digest(x) for x in work.rglob("*") if x.is_file()}
                 evidence[str(quote_path.relative_to(root))] = quote["source_sha256"]
+                for filename in ("manifest.json", "report.json"):
+                    path = root/"operational-source"/filename
+                    write_once(path, (operational/filename).read_bytes())
+                    evidence[str(path.relative_to(root))] = daily.digest(path)
                 ref = commit_product(root,receipt,evidence,binding)
                 records[(event_id,product)] = restore_commit(root/"commits"/ref["product_key"],root,binding)
             except (OSError,ValueError,KeyError,TypeError) as exc:
                 holds.append({"event_id":event_id,"product":product,"reason":str(exc)})
+    generated = {r["event_id"] for r in card["forecasts"] if r["forecast_status"] == "FORECAST_GENERATED"}
+    for event_id in sorted(events.keys() - generated):
+        for product in PRODUCTS:
+            holds.append({"event_id":event_id, "product":product, "reason":"NFL_NATIVE_PARENT_UNAVAILABLE"})
     refs = list(records.values())
     daily.write(root/"index.json", {"schema":"nfl.scheduled_research_contracts.v1","binding":binding,"receipts":refs,
                                   "holds":holds,"action_authority":False,"full_product_coverage":bool(refs) and not holds})
@@ -339,18 +347,40 @@ def build_stage(day, inputs, stage, card, qb_review, prior=None):
             "nfl_product_count":len(refs),"nfl_held_product_count":len(holds)}
 
 
-def rendered_products(root, stage):
+def rendered_products(root, stage, archive=None, *, verify_only=False):
     if not stage.get("nfl_product_index"):
         return {}
     path = daily.inside(root,stage["nfl_product_index"])
     check(daily.digest(path) == stage["nfl_product_index_sha256"], "NFL_CONTRACT_BOARD_INDEX_HASH")
     index = daily.read(path)
     by_event = {}
+    native = daily.read(root/"card/diagnostic_card.json")
+    native_rows = {r["event_id"]:r for r in native["forecasts"] if r["forecast_status"] == "FORECAST_GENERATED"}
+    check(index["binding"]["native_card_sha256"] == daily.digest(root/"card/diagnostic_card.json"), "NFL_BOARD_NATIVE_CARD")
+    def archive_member(source, required_sha, relative):
+        check(daily.digest(source) == required_sha, "NFL_CONTRACT_ARCHIVE_SOURCE")
+        if not verify_only:
+            write_once(archive/relative,source.read_bytes())
+        check(daily.digest(daily.inside(archive,relative)) == required_sha, "NFL_CONTRACT_ARCHIVE_READBACK")
     for ref in index["receipts"]:
         r = readback(path.parent,ref)
         fields = {**ref, "model_id":r["source"]["procedure"],"issued_utc":r["issued_utc"],
                   "input_cutoff_utc":r["input_cutoff_utc"],"terms":r["terms"],
                   "probabilities":r["probabilities"],"quote":r["quote"],"close_source":r["close_source"]}
+        if archive is not None:
+            from scripts.nfl_product_registry import verify_product_evidence
+            key = ref["product_key"]
+            checkpoint = daily.read(path.parent/"commits"/key/"commit.json")
+            check(checkpoint["ref"] == ref and checkpoint["binding"] == index["binding"], "NFL_BOARD_PRODUCT_COMMIT")
+            verify_product_evidence(path.parent,checkpoint["evidence"],r,index["binding"],
+                                    native_rows[r["event_id"]],native["as_of_utc"])
+            fields["receipt_path"] = f"native/nfl/contracts/receipts/{key}.json"
+            archive_member(receipt_path(path.parent,key),ref["receipt_sha256"],fields["receipt_path"])
+            if r["product"] in {"margin","total"}:
+                rel = f'evidence/{r["event_id"]}/{r["product"]}/selected_law.json'
+                sha = checkpoint["evidence"][rel]
+                fields.update(law_path=f"native/nfl/contracts/laws/{sha}.json", law_sha256=sha)
+                archive_member(daily.inside(path.parent,rel),sha,fields["law_path"])
         if r["product"] == "total":
             fields["total_location_check"] = r["model_parent"]["total_location_check"]
         by_event.setdefault(r["event_id"],[]).append(fields)

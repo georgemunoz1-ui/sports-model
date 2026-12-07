@@ -300,12 +300,14 @@ def weekly(last):
             "start": str(first), "end": str(last), "days": results, "measured_trend": trend, "action_authority": False}
 
 
-def gap_history(last_day):
+def gap_history(last_day, lookback=7):
     """Read prior hosted aggregates, leaving each missing comparison outside the rate."""
-    first = last_day - timedelta(days=6)
+    if not 1 <= lookback <= 35:
+        raise ValueError("LOOKBACK_OUT_OF_RANGE")
+    first = last_day - timedelta(days=lookback - 1)
     runs = runs_between(first, last_day + timedelta(days=1))
     days, observed = [], []
-    for offset in range(7):
+    for offset in range(lookback):
         day = first + timedelta(days=offset)
         events = [r for r in runs if instant(r["created_at"]).astimezone(PACIFIC).date() == day]
         candidates = dated_artifacts(day, events)
@@ -322,12 +324,48 @@ def gap_history(last_day):
                     raise ValueError("WRONG_GAP_ARCHIVE_DATE")
                 rows = [r for r in read_member(z, manifest, "board.json") if r["league"].lower() == "nfl"]
                 summary = enroll(str(day), rows, lambda n: read_member(z, manifest, n))
+                native_path = "native/nfl/diagnostic_card.json"
+                if native_path in manifest:
+                    native = read_member(z, manifest, native_path)
+                    forecasts = {r["event_id"]: r for r in native["forecasts"]}
+                    board_rows = {r["event_id"]: r for r in rows}
+                    for observation in summary["nfl"]:
+                        if observation["law_minus_qb"] is not None:
+                            continue
+                        event = observation["event"]
+                        f = forecasts.get(event, {})
+                        if f.get("model_id") != "nfl.integrated_context.combined.v1.research":
+                            continue
+                        path = board_rows[event].get("forecast_review")
+                        if not path:
+                            continue
+                        context = read_member(z, manifest, path)
+                        parent = next((r for r in context["rows"] if r["event_id"] == event), {})
+                        d = f.get("diagnostics") or {}
+                        direct = (d.get("arms", {}).get("qb", {}).get("prediction") or {}).get("total_points")
+                        law = (parent.get("products") or {}).get("total") or {}
+                        if direct is None or not law.get("masses") or not law.get("support"):
+                            continue
+                        if (sha(json.dumps(f, sort_keys=True, separators=(",", ":"), allow_nan=False).encode())
+                                != parent.get("parent_row_sha256") or law.get("model_id") != f["model_id"]
+                                or not instant(context["parent_input_cutoff_utc"]) <= instant(context["parent_writer_utc"])
+                                < instant(board_rows[event]["start_utc"])):
+                            continue
+                        exact = sum(x*m for x,m in zip(law["support"], law["masses"], strict=True))
+                        if abs(sum(law["masses"])-1) > 1e-9 or abs(exact - f["projected_total"]) > 1e-8:
+                            raise ValueError("HISTORICAL_SELECTED_TOTAL_LAW_MISMATCH")
+                        observation.update(qb_direct=direct, law_mean=exact, law_minus_qb=exact-direct,
+                                           basis="SAME_BOUND_ARCHIVED_PARENT_AND_WEIGHTED_LAW")
+                    summary["nfl_gap_summary"] = gap_summary(summary["nfl"])
                 observed.extend(summary["nfl"])
                 evidence.update(status="MEASURED", **summary["nfl_gap_summary"])
         except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
             evidence.update(status="ARCHIVE_UNVERIFIED", error=str(exc))
         days.append(evidence)
+    measurable = [d for d in days if d.get("comparable", 0)]
     return {"days": days, "combined": gap_summary(observed), "threshold_points": 5.0,
+            "measurable_slates": len(measurable),
+            "slates_with_a_flag": sum(d["flags"] > 0 for d in measurable),
             "interpretation": "Advisory flag on comparable pregame forecasts. Missing pairs have no measured rate."}
 
 
@@ -369,6 +407,7 @@ def main():
     parser.add_argument("mode", choices=["clock", "weekly", "postgame", "gap-history"])
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--through", type=date.fromisoformat, help="Last completed date for gap-history")
+    parser.add_argument("--lookback-days", type=int, default=7)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     now = datetime.now(UTC)
@@ -378,8 +417,10 @@ def main():
             last = args.through or today - timedelta(days=1)
             if last >= today:
                 raise ValueError("INCOMPLETE_SLATE_DATE")
-            data = gap_history(last)
+            data = gap_history(last, args.lookback_days)
             ok = any(d["status"] == "MEASURED" for d in data["days"])
+            if not data["combined"]["comparable"]:
+                print("::warning::No comparable NFL gap measurements in the exact dated archives.")
         elif args.mode == "clock":
             data = watch(today, now, runs_between(today, today + timedelta(days=1)), 15)
             ok = data["status"] in ("START_OBSERVED", "BEFORE_ALERT_DEADLINE")

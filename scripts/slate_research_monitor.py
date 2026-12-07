@@ -32,7 +32,11 @@ def mean_or_none(values):
 def gap_summary(rows):
     gaps = [r["law_minus_qb"] for r in rows if r.get("law_minus_qb") is not None]
     flags = sum(abs(x) >= GAP_THRESHOLD for x in gaps)
-    return {"issued_nfl_rows": len(rows), "comparable": len(gaps), "unmeasured": len(rows) - len(gaps),
+    bands = {"below_2": 0, "2_to_below_5": 0, "5_to_below_10": 0, "10_or_more": 0}
+    for gap in map(abs, gaps):
+        bucket = "below_2" if gap < 2 else "2_to_below_5" if gap < GAP_THRESHOLD else "5_to_below_10" if gap < 10 else "10_or_more"
+        bands[bucket] += 1
+    return {"absolute_gap_counts_points": bands, "issued_nfl_rows": len(rows), "comparable": len(gaps), "unmeasured": len(rows) - len(gaps),
             "flags": flags, "fire_rate_among_comparable": flags / len(gaps) if gaps else None,
             "mean_signed_gap": mean_or_none(gaps), "median_absolute_gap": median(map(abs, gaps)) if gaps else None,
             "min_gap": min(gaps, default=None), "max_gap": max(gaps, default=None)}

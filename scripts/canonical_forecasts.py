@@ -208,6 +208,8 @@ def register(card_path, root, run_id, artifact):
                 row['selection_sidecar_sha256'] = attachment['sha256']
                 row['selection_decision_id'] = matches[0]['decision_id']
             if row['model_id'] in availability.IDS.values():
+                native_row = next(r for r in card["forecasts"] if r["event_id"] == row["event_id"])
+                availability.retain_issuance_sources(card_path.parent,root,native_row)
                 row['availability_product_evidence'] = availability.put(root, product_evidence[row['event_id']])
                 availability.verify_saved_products(root, row, card)
             registry['forecasts'][key] = row

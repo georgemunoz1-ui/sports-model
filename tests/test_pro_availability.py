@@ -42,7 +42,7 @@ def specimen(root, league, i, *, train=False, status="Questionable", missing=Fal
               "injuries":groups}
     url = f"https://site.api.espn.com/apis/site/v2/sports/{A.ROUTES[league]}/summary?event={1000+i}"
     capture = {"url":url,"final_url":url,"http_status":200,"retrieved_at_utc":stamp(day,16),"response":A.put(root,report)}
-    parent = {"league":league.upper(),"as_of_utc":stamp(day,14),"generated_at_utc":stamp(day,15),
+    parent = {"league":league.upper(),"actionable":False,"as_of_utc":stamp(day,14),"generated_at_utc":stamp(day,15),
               "forecasts":[{**event,"model_id":PARENTS[league],"forecast_status":"FORECAST_GENERATED",
                             "action_authority":False,"diagnostics":{"home_margin":base}}]}
     packet = {"event":event,"league":league,"team_report":A.put(root,capture),"parent_card":A.put(root,parent)}
@@ -61,12 +61,12 @@ def specimen(root, league, i, *, train=False, status="Questionable", missing=Fal
     return result
 
 
-def execute(root, fit_ref, case, destination):
+def execute(root, fit_ref, case, destination, native_package=None):
     packet=case["packet"]; event=packet["event"]; league=packet["league"]
     bundle = {"league":league,"fit":fit_ref,"events":{event["event_id"]:packet}}
     manifest = root / f"{D.digest(bundle)}.json"
     manifest.write_text(json.dumps(bundle))
-    out = A.stage_event(manifest,destination,league,event,case["cutoff"],1000)
+    out = A.stage_event(manifest,destination,league,event,case["cutoff"],1000,native_package=native_package)
     row = normalize(event,out)
     row["grading"] = {"eligibility_reason":"REGISTRATION_ATTESTATION_REQUIRED"}
     card = {"league":league.upper(),"card_date":"2027-01-20","requested_as_of_utc":case["cutoff"],
@@ -89,12 +89,36 @@ def execute(root, fit_ref, case, destination):
     return row, item, card
 
 
+def native_package(league,case):
+    """Synthetic upstream fitted constant margin for the ordinary package-based entry point."""
+    from models.current import common, baseline
+    import hashlib
+    event = {**case["packet"]["event"],"neutral_site":False}
+    n = len(baseline.FEATURES)
+    head={"kind":"linear","intercept":2.0,"coefficient":[0.0]*n,"impute":[0.0]*n,"mean":[0.0]*n,"scale":[1.0]*n}
+    material={"model":{"margin":head},"state":{},"prior":10.0}
+    pins={path:hashlib.sha256((common.ROOT/path).read_bytes()).hexdigest() for path in
+          ("models/current/common.py","models/current/linear.py","models/current/baseline.py")}
+    return {"league":league,"model_id":PARENTS[league],"schema":"sports.current_research_package.v1",
+            "training_cutoff_utc":"2026-01-01T00:00:00Z","captured_at_utc":case["cutoff"], "code_pins":pins,
+            "source_fetches":[{"fetched_at_utc":case["cutoff"]}],"team_state":{},"fitted_model":material["model"],
+            "model_sha256":D.digest(material),"events":[event],"action_authority":False,"prior":10.0}
+
+
 def test_both_leagues_end_to_end(tmp_path):
     output = {}
     for league in A.IDS:
         root=tmp_path / league
         history=[specimen(root,league,i,train=True) for i in range(64)]
-        fit_ref=A.put(root,A.fit(root,history,league,"2025-04-01T10:00:00Z"))
+        wrong_final = {**history[0],"final_source":history[1]["final_source"]}
+        with pytest.raises(ValueError,match="AVAILABILITY_TRAINING_FINAL_EVENT"):
+            A.fit(root,[wrong_final],league,"2025-04-01T10:00:00Z")
+        trained=A.fit(root,history,league,"2025-04-01T10:00:00Z")
+        A.retain_training_history(root,root/"training",history)
+        training_case=history[0]
+        assert A.load(root/"training",training_case["final_source"])==A.load(root,training_case["final_source"])
+        assert trained["training_manifest"][0]["final_source_sha256"]==training_case["final_source"]["sha256"]
+        fit_ref=A.put(root,trained)
         initial=specimen(root,league,900)
         changed=specimen(root,league,900,status="Out")
         with pytest.raises(ValueError,match="AVAILABILITY_FIT_UNENROLLED"):
@@ -106,6 +130,10 @@ def test_both_leagues_end_to_end(tmp_path):
             assert identical==before and first==repeat
             assert winner_bytes==(root/"issued/draws"/f"{league.upper()}_1900"/"winner_draws.npy").read_bytes()
             after, other, _=execute(root,fit_ref,changed,root/"amended")
+            packaged, packaged_review, _ = execute(root,fit_ref,initial,root/"native-package",native_package(league,initial))
+            assert packaged["model_input_snapshot"] == before["model_input_snapshot"]
+            assert packaged["diagnostics"] == before["diagnostics"]
+            assert packaged_review["contracts"][0]["probabilities"] == first["contracts"][0]["probabilities"]
             x,y=before["model_input_snapshot"],after["model_input_snapshot"]
             assert y=={**x,"home_out":x["home_out"]+1,"home_uncertain":x["home_uncertain"]-1}
             assert before["input_snapshot_hash"]!=after["input_snapshot_hash"]
@@ -134,6 +162,13 @@ def test_both_leagues_end_to_end(tmp_path):
             registry.verify_receipt(canonical,receipt)
             products=A.load(canonical,receipt["availability_product_evidence"])["published_products"]
             assert products==first["availability_receipts"]
+            stored=before["availability_execution"]
+            preserved=A.load(canonical,stored["packet"]["team_report"])["response"]
+            assert A.raw(canonical,preserved)==A.raw(root/"issued",preserved)
+            # Receipts must stand on permanent inputs even after hosted artifacts have expired.
+            (canonical/preserved["path"]).write_bytes(b"{}")
+            with pytest.raises(ValueError,match="SOURCE_DIGEST"):
+                registry.verify_receipt(canonical,receipt)
             output[league]={"registered_product_evidence_sha256":receipt["availability_product_evidence"]["sha256"],
                             "products_read_back":len(products),"model_id":A.IDS[league],"fit_sha256":fit_ref["sha256"],
                             "questionable":first["availability_receipts"],"out":other["availability_receipts"],
@@ -177,3 +212,26 @@ def test_dec06_source_ages_and_empty_team_groups_are_visible(tmp_path):
         held[league]+=1
     assert held=={"nba":7,"nhl":6}
     assert sorted(empty)==["NBA:401937101","NHL:401892875"]
+
+
+def test_source_identity_and_rehashed_omissions(tmp_path):
+    for league in A.IDS:
+        case = specimen(tmp_path,league,800)
+        packet = case["packet"]
+        capture = A.load(tmp_path,packet["team_report"])
+        original = A.load(tmp_path,capture["response"])
+        for issue, reason in (("missing_team","AVAILABILITY_MISSING"),("repeated_team","AVAILABILITY_MISSING"),
+                              ("duplicate_athlete","AVAILABILITY_PLAYER_OR_STATUS"),
+                              ("wrong_event","AVAILABILITY_EVENT_IDENTITY")):
+            body = deepcopy(original)
+            if issue=="missing_team":
+                body["injuries"].pop()
+            elif issue=="repeated_team":
+                body["injuries"][1]=body["injuries"][0]
+            elif issue=="duplicate_athlete":
+                body["injuries"][1]["injuries"][0]["athlete"]=body["injuries"][0]["injuries"][0]["athlete"]
+            else:
+                body["header"]["id"]="10"
+            altered = {**packet,"team_report":A.put(tmp_path,{**capture,"response":A.put(tmp_path,body)})}
+            with pytest.raises(ValueError,match=reason):
+                A.report_features(tmp_path,altered,case["cutoff"])

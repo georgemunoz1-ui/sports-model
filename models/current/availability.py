@@ -12,6 +12,7 @@ import io
 import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
+import re
 
 import numpy as np
 
@@ -29,6 +30,9 @@ STATUS = {"Out": "out", "Injured Reserve": "out", "Suspension": "out", "Question
 # The fitting CLI can create a research artifact without changing this registry.
 ENROLLED_FITS = json.loads((Path(__file__).resolve().parents[2] /
                            "data/model_selection/availability_research_fits.json").read_bytes())
+IDENTITY = "availability.market_blind_margin.v1"
+COVERAGE = {"provider": "ESPN_EVENT_INJURY_LIST", "unlisted_player_status": "UNKNOWN",
+            "official_full_team_clearance_verified": False, "predictive_validation": False}
 REPORT_TTL = timedelta(hours=24)
 CAPTURE_TTL = timedelta(hours=6)
 
@@ -82,7 +86,7 @@ def parent_margin(root, packet, event, league, cutoff):
     parents = [r for r in parent_card["forecasts"] if r["event_id"] == event["event_id"]]
     need(len(parents) == 1, "AVAILABILITY_PARENT_REQUIRED")
     parent = parents[0]
-    need(parent_card.get("actionable") is not True and parent.get("action_authority") is False
+    need(parent_card.get("actionable") is False and parent.get("action_authority") is False
          and parent["model_id"] == parent_id and parent["forecast_status"] == "FORECAST_GENERATED"
          and (parent["home_team"], parent["away_team"], D.stamp(parent["start_time_utc"])) ==
          (event["home_team"], event["away_team"], start), "AVAILABILITY_PARENT_IDENTITY")
@@ -92,7 +96,8 @@ def parent_margin(root, packet, event, league, cutoff):
 def report_features(root, packet, cutoff):
     league, event = packet["league"], packet["event"]
     start, at = D.stamp(event["start_time_utc"]), D.stamp(cutoff)
-    need(league in IDS and at < start and event["event_id"].startswith(league.upper()+":"), "AVAILABILITY_EVENT_CUTOFF")
+    need(league in IDS and at < start and re.fullmatch(league.upper()+r":[1-9][0-9]*",event["event_id"]), "AVAILABILITY_EVENT_CUTOFF")
+    need(event["home_team"] != event["away_team"] and str(event["home_id"]) != str(event["away_id"]), "AVAILABILITY_TEAM_IDENTITY")
     values = {}
     need(packet.get("team_report"), "AVAILABILITY_MISSING")
     capture = load(root, packet["team_report"])
@@ -111,7 +116,7 @@ def report_features(root, packet, cutoff):
     groups = body.get("injuries") or []
     groups_by_team = {str(g["team"]["id"]): g for g in groups}
     need(len(competition["competitors"]) == 2 and set(teams) == {"home","away"} and len(groups) == 2
-         and set(groups_by_team) == {str(t["id"]) for t in teams.values()}, "AVAILABILITY_MISSING")
+         and len(groups_by_team) == 2 and set(groups_by_team) == {str(t["id"]) for t in teams.values()}, "AVAILABILITY_MISSING")
     observations = []
     seen = set()
     for side, team in sorted(teams.items()):
@@ -124,7 +129,7 @@ def report_features(root, packet, cutoff):
         counts = {"out": 0, "uncertain": 0, "available": 0}
         for injury in rows:
             player = str(injury["athlete"].get("id") or "")
-            need(player and player not in seen and injury.get("status") in STATUS, "AVAILABILITY_PLAYER_OR_STATUS")
+            need(re.fullmatch(r"[1-9][0-9]*",player) and player not in seen and injury.get("status") in STATUS, "AVAILABILITY_PLAYER_OR_STATUS")
             seen.add(player)
             issued = D.stamp(injury["date"])
             need(issued <= retrieved and timedelta(0) <= at-issued <= REPORT_TTL, "AVAILABILITY_STALE")
@@ -151,7 +156,7 @@ def fit(root, history, league, fitted_at):
     from scripts import canonical_results
     need(league in IDS, "AVAILABILITY_LEAGUE")
     issued = D.stamp(fitted_at)
-    rows, labels, ids = [], [], []
+    rows, labels, ids, manifest = [], [], [], []
     for case in history:
         packet, cutoff = case["packet"], case["cutoff"]
         event = packet["event"]
@@ -160,10 +165,16 @@ def fit(root, history, league, fitted_at):
         need(packet["league"] == league and eid not in ids, "AVAILABILITY_DUPLICATE_OR_CROSS_LEAGUE")
         need(start.astimezone(ZoneInfo("America/Los_Angeles")).date().isoformat() != "2026-12-06",
              "DEC06_EXCLUDED_FROM_AVAILABILITY_FIT")
-        x, _ = inputs(root, packet, cutoff)
+        x, observations = inputs(root, packet, cutoff)
         record = load(root, case["final_observation"])
         final_source = case["final_source"]
-        raw(root, final_source)
+        final_body = load(root, final_source)
+        final_events = [e for e in final_body["events"] if str(e["id"]) == eid.split(":")[1]]
+        need(len(final_events) == 1 and len(final_events[0]["competitions"]) == 1,
+             "AVAILABILITY_TRAINING_FINAL_EVENT")
+        final_teams = {side["homeAway"]:str(side["team"]["id"])
+                       for side in final_events[0]["competitions"][0]["competitors"]}
+        need(final_teams == {s:str(event[s+"_id"]) for s in ("home","away")}, "AVAILABILITY_TRAINING_FINAL_TEAM")
         need(record["source_sha256"] == final_source["sha256"] and record["status"] == "FINAL" and
              record["score_period"] == "FULL_GAME" and record["event_id"] == eid and record["league"].lower() == league
              and (record["home_team"], record["away_team"], D.stamp(record["start_time_utc"])) ==
@@ -172,7 +183,20 @@ def fit(root, history, league, fitted_at):
         canonical_results.verify_result_source({**record, "raw_path": str(Path(root) / final_source["path"])})
         margin = record["home_score"] - record["away_score"]
         need(type(margin) is int and margin != 0, "AVAILABILITY_FULL_GAME_FINAL")
-        rows.append(x); labels.append(margin); ids.append(eid)
+        rows.append(x)
+        labels.append(margin)
+        ids.append(eid)
+        capture = load(root, packet["team_report"])
+        parent_kind = "parent_package" if "parent_package" in packet else "parent_card"
+        manifest.append({"event_id": eid, "start": event["start_time_utc"], "cutoff": cutoff,
+                         "home_id": event["home_id"], "away_id": event["away_id"],
+                         "parent_kind": parent_kind, "parent_sha256": packet[parent_kind]["sha256"],
+                         "capture_sha256": packet["team_report"]["sha256"], "body_sha256": capture["response"]["sha256"],
+                         "observations_sha256": D.digest(observations), "retrieved": capture["retrieved_at_utc"],
+                         "feature_vector_sha256": D.digest(dict(zip(FEATURES,x,strict=True))),
+                         "final_observation_sha256": case["final_observation"]["sha256"],
+                         "final_source_sha256": final_source["sha256"], "final_retrieved": record["fetched_at_utc"],
+                         "final_home_margin": margin})
     data = np.asarray(rows, dtype=float)
     need(len(set(labels)) >= 3 and min(labels) < 0 < max(labels) and
          np.linalg.matrix_rank(np.column_stack((np.ones(len(rows)),data))) == len(FEATURES)+1,
@@ -183,9 +207,28 @@ def fit(root, history, league, fitted_at):
     return {"model_id": IDS[league], "league": league, "features": list(FEATURES),
             "procedure_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "history_sha256": D.digest(history), "training_events": ids, "fitted_at": fitted_at,
+            "training_manifest": manifest, "training_manifest_sha256": D.digest(manifest),
+            "last_final_retrieved": max((r["final_retrieved"] for r in manifest),key=D.stamp),
+            "availability_coverage": COVERAGE,
             "means": scaler.mean_.tolist(), "scales": scaler.scale_.tolist(),
             "support": model.classes_.tolist(), "weights": model.coef_.tolist(), "intercepts": model.intercept_.tolist(),
             "settlement": TERMS[league], "action_authority": False}
+
+
+def retain_training_history(root, output, history):
+    """Copy the exact source bytes consumed during fitting, including original final responses."""
+    root, output = Path(root).resolve(), Path(output).resolve()
+    for case in history:
+        packet = case["packet"]
+        refs = [case["final_observation"],case["final_source"],packet["team_report"],
+                load(root,packet["team_report"])["response"],
+                packet.get("parent_package") or packet["parent_card"]]
+        for ref in refs:
+            data = raw(root,ref)
+            destination = (output/ref["path"]).resolve()
+            need(destination.is_relative_to(output), "AVAILABILITY_TRAINING_SOURCE_PATH")
+            write_once(destination,data)
+    write_once(output/"training-history.json",history)
 
 
 def resolve(root, packet, fit_ref, cutoff):
@@ -196,7 +239,12 @@ def resolve(root, packet, fit_ref, cutoff):
          and model["procedure_sha256"] == hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
          and model.get("action_authority") is False, "AVAILABILITY_FIT_IDENTITY")
     need(fit_ref["sha256"] in ENROLLED_FITS[league], "AVAILABILITY_FIT_UNENROLLED")
-    need(event["event_id"] not in model["training_events"] and D.stamp(model["fitted_at"]) <= D.stamp(cutoff),
+    manifest = model["training_manifest"]
+    need(D.digest(manifest) == model["training_manifest_sha256"] and model["training_events"] ==
+         [item["event_id"] for item in manifest] and model["availability_coverage"] == COVERAGE,
+         "AVAILABILITY_TRAINING_BINDING")
+    need(event["event_id"] not in model["training_events"] and D.stamp(model["last_final_retrieved"]) <
+         D.stamp(model["fitted_at"]) <= D.stamp(cutoff),
          "AVAILABILITY_TRAINING_OVERLAP_OR_FUTURE")
     x, observations = inputs(root, packet, cutoff)
     z = (np.asarray(x)-model["means"])/model["scales"]
@@ -224,8 +272,9 @@ def retained_forecast(root, packet, fit_ref, cutoff, draw_count):
     directory = Path(root)/"draws"/event["event_id"].replace(":","_")
     array = io.BytesIO(); np.save(array, draws, allow_pickle=False)
     write_once(directory/"winner_draws.npy",array.getvalue())
+    write_once(directory/"manifest.json",{"winner_draws.npy":hashlib.sha256(array.getvalue()).hexdigest()})
     winner = event["home_team"] if home>=.5 else event["away_team"]
-    return {"model_id": IDS[league], "model_winner":winner, "model_p":max(home,1-home),
+    return {"model_id": IDS[league], "model_winner":winner, "dose":0.0, "identity_semantics":IDENTITY, "model_p":max(home,1-home),
             "sim_p":sim["home_win_probability"] if home>=.5 else 1-sim["home_win_probability"],
             "model_input_snapshot": features, "input_snapshot_hash":D.digest(features),
             "model_state_config_hash":fit_ref["sha256"], "projected_margin":margin if home>=.5 else -margin,
@@ -233,7 +282,7 @@ def retained_forecast(root, packet, fit_ref, cutoff, draw_count):
             "simulation":{"binary":sim,"draw_directory":str(directory),"joint_scores":None},
             "forecast_tier":"REDUCED","data_quality":"RETAINED_BOTH_TEAM_REPORTED_DESIGNATIONS",
             "availability_execution":{"packet":packet, "fit":fit_ref,"numerical_run_id":run, "draw_count":draw_count,
-                                      "observations":obs,"distribution_sha256":law["distribution_sha256"]},
+                                      "observations":obs,"coverage":COVERAGE,"distribution_sha256":law["distribution_sha256"]},
             "coverage_label":"WINNER_AND_SPREAD_RESEARCH","action_authority":False}
 
 
@@ -250,7 +299,9 @@ def verify(row, review, root, cutoff):
     need(row.get("model_id")==law["model_id"] and row["diagnostics"]["home_win"]==home
          and row["model_state_config_hash"]==trace["fit"]["sha256"] and row["model_input_snapshot"]==features
          and row["input_snapshot_hash"]==D.digest(features) and row["model_winner"]==winner
-         and row["model_p"]==max(home,1-home) and row["diagnostics"]["home_margin"]==margin
+         and row["model_p"]==row["analytic_p"]==max(home,1-home) and row.get("dose")==0
+         and row.get("identity_semantics")==IDENTITY and trace.get("coverage")==COVERAGE
+         and row["diagnostics"]["home_margin"]==margin
          and row["projected_margin"]==(margin if home>=.5 else -margin)
          and row.get("projected_total") is None and row.get("projected_home_points") is None
          and row.get("projected_away_points") is None
@@ -260,7 +311,12 @@ def verify(row, review, root, cutoff):
     need(type(trace["draw_count"]) is int and 1 <= trace["draw_count"] <= 1_000_000
          and sim["count"] == trace["draw_count"], "AVAILABILITY_SIMULATION_SCOPE")
     _, replay = bernoulli_simulation(home,trace["numerical_run_id"],trace["draw_count"])
-    need(replay == sim, "AVAILABILITY_SIMULATION_BINDING")
+    sample = sim["home_win_probability"] if home>=.5 else 1-sim["home_win_probability"]
+    need(replay == sim and row["sim_p"] == row["stochastic_sim_p"] == sample, "AVAILABILITY_SIMULATION_BINDING")
+    grading = row.get("grading") or {}
+    for name, expected in (("analytic_p_home",home),("stochastic_sim_p_home",sim["home_win_probability"])):
+        if name in grading:
+            need(abs(grading[name]-expected) < 1e-12, "AVAILABILITY_GRADER_PROBABILITY")
     if review:
         issue = review.get("parent_issued_utc")
         need(issue is not None and D.stamp(cutoff) <= D.stamp(issue) < D.stamp(event["start_time_utc"]),
@@ -355,12 +411,22 @@ def verify_stage_reviews(stage, card):
     return receipts
 
 
+def retain_issuance_sources(stage, root, row):
+    trace = row["availability_execution"]
+    packet = trace["packet"]
+    refs = [trace["fit"], packet.get("parent_package") or packet["parent_card"],
+            packet["team_report"],load(stage,packet["team_report"])["response"]]
+    for ref in refs:
+        need(put(root,raw(stage,ref)) == ref, "AVAILABILITY_REGISTERED_SOURCE_PATH")
+
+
 def verify_saved_products(root, receipt, card):
     document = load(root,receipt["availability_product_evidence"])
     row = next(r for r in card["forecasts"] if r["event_id"] == receipt["event_id"])
     need(document["model_id"] == row["model_id"] and document["parent_row_sha256"] == D.digest(row)
          and document.get("action_authority") is False, "AVAILABILITY_REGISTERED_PARENT")
     law = document["margin_law"]
+    need(verify(row,None,root,card["as_of_utc"]) == law, "AVAILABILITY_REGISTERED_SOURCE_REPLAY")
     D.validate(law)
     need(law["distribution_sha256"] == row["availability_execution"]["distribution_sha256"], "AVAILABILITY_REGISTERED_LAW")
     products = document["published_products"]

@@ -210,9 +210,21 @@ def register_all(context, inputs, reports, registry, leagues=LEAGUES):
                 daily.write(report, {**context, **outcome})
             else:
                 outcome["card_sha256"] = daily.digest(card)
-                if league == "nfl" and receipt.get("nfl_product_index"):
+                if league == "nfl":
+                    from scripts.nfl_contract_products import PRODUCTS
                     from scripts.nfl_product_registry import enroll
-                    outcome["research_contracts"] = enroll(stage,receipt,artifact,context,registry)
+                    try:
+                        if not receipt.get("nfl_product_index"):
+                            raise ValueError("NFL_PRODUCT_INDEX_MISSING")
+                        contracts = enroll(stage,receipt,artifact,context,registry)
+                    except (KeyError, ValueError, OSError, RuntimeError, TypeError) as exc:
+                        contracts = {"status":"BLOCKED", "reason":type(exc).__name__ + ":" + str(exc),
+                                     "added":[], "existing":[], "coverage":{}, "readback_files":{}}
+                    expected = set(receipt["verified_event_ids"]) | set(contracts["coverage"])
+                    registered = sum(len(v["registered"]) for v in contracts["coverage"].values())
+                    contracts.update(expected_products=len(expected) * len(PRODUCTS), readback_products=registered,
+                                     unverified_products=len(expected) * len(PRODUCTS) - registered)
+                    outcome["research_contracts"] = contracts
                 rc = invoke_writer(card, artifact, context, registry, report, reports / (league + "-writer.log"))
                 outcome["writer_exit_code"] = rc
                 if not report.is_file():
@@ -230,6 +242,10 @@ def register_all(context, inputs, reports, registry, leagues=LEAGUES):
                     raise ValueError("CANONICAL_WRITER_AUTHORITY_CONFLICT")
                 outcome.update(status=writer["status"], added=writer.get("added", []),
                                existing=writer.get("existing", []))
+                if league == "nfl":
+                    outcome["native_winner_registration_status"] = writer["status"]
+                    if contracts["status"] != "THREE_CONTRACTS_READ_BACK" or contracts["unverified_products"]:
+                        outcome["status"] = "PARTIAL_REGISTRATION"
         except Exception as exc:
             outcome.update(status="BLOCKED", reason=type(exc).__name__ + ":" + str(exc))
             if not protected_report_exists:
@@ -250,6 +266,9 @@ def register_all(context, inputs, reports, registry, leagues=LEAGUES):
                "certified_calibration_eligible": False, "publication_eligibility": "NOT_EVALUATED",
                "wagering_authority": "OFF", "action_authority": False, "official_units": 0,
                "observed_at_utc": daily.now().isoformat()}
+    if contracts := outcomes.get("nfl", {}).get("research_contracts"):
+        summary["nfl_contract_coverage"] = {k:contracts[k] for k in (
+            "status", "expected_products", "readback_products", "unverified_products")}
     daily.write(reports / "report.json", summary)
     daily.write(reports / "manifest.json", daily.manifest(reports))
     return 2 if failed else 0

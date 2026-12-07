@@ -417,7 +417,10 @@ def verify_draws(card_path, day, league, expected_model=None):
         probability = retained_winner_probability(league, arrays, r, DRAWS)
         if abs(probability - float(r["sim_p"])) > 1e-12:
             raise ValueError("DRAW_PROBABILITY_MISMATCH")
-        if league != "nfl" and r.get("identity_semantics") != "market_blind_numeric.v2":
+        from models.current import availability
+        if league in availability.IDS and r["model_id"] == availability.IDS[league]:
+            availability.verify(r,None,card_path.parent,card["as_of_utc"])
+        elif league != "nfl" and r.get("identity_semantics") != "market_blind_numeric.v2":
             raise ValueError("MARKET_BLIND_IDENTITY_REQUIRED")
         if generated_at >= instant(r["start_time_utc"]):
             late.append(r["event_id"])
@@ -602,8 +605,38 @@ def shared(league, day, inputs, output, operational_inputs=None):
     env = dict(os.environ, SPORTS_RESEARCH_PACKAGE_DIR=str(packages), SPORTS_SOURCE_BUNDLES=json.dumps([str(p.resolve()) for p in roots]))
     flags = ["--initial-research-baselines"] if league in {"nba", "nhl","mls"} else []
     context_args = []
+    expected_model = pkg["model_id"]
     if league in {"nba","nhl"}:
+        from models.current import availability
         from pipelines.cards.forecast_review import scoreboard_context
+        availability_root = output / "availability"
+        fit_ids = availability.ENROLLED_FITS[league]
+        fit_args = []
+        if fit_ids:
+            # Enrollment is append-only. The last reviewed content hash selects the active version.
+            active = fit_ids[-1]
+            if not SHA.fullmatch(active):
+                raise ValueError("AVAILABILITY_ENROLLMENT_IDENTITY")
+            fit_path = ROOT / "data/model_selection/availability_fits" / (active + ".json")
+            if not fit_path.is_file() or digest(fit_path) != active:
+                raise ValueError("AVAILABILITY_ENROLLED_FIT_UNAVAILABLE")
+            fit_args = ["--fit", fit_path]
+        run("capture_availability_reports","--package",packages/league/"package.json","--date",day,
+            "--output",availability_root,*fit_args,allowed=(0,1))
+        bundle_path = availability_root / "bundle.json"
+        bundle = read(bundle_path)
+        captured_at = instant(bundle["evaluated_utc"])
+        eligible = {eid:item for eid,item in bundle["events"].items()
+                    if instant(item["event"]["start_time_utc"]) > captured_at}
+        if eligible and not fit_args:
+            holds = [{"event_id":eid,"reason":"AVAILABILITY_FIT_UNENROLLED","source_hold":item.get("hold"),
+                      "team_report":item.get("team_report")} for eid,item in eligible.items()]
+            write(output/"availability-holds.json",holds)
+            return {"status":"AVAILABILITY_FIT_UNENROLLED","availability_holds":"availability-holds.json",
+                    "source_bundle":"availability/bundle.json","native_forecast_count":0,"action_authority":False}
+        if fit_args:
+            flags = ["--availability-bundle",bundle_path]
+            expected_model = availability.IDS[league]
         context_path=output / "forecast_review_inputs.json"
         write(context_path,scoreboard_context(league,captured,pkg["events"]))
         context_args = ["--context", context_path]
@@ -611,7 +644,7 @@ def shared(league, day, inputs, output, operational_inputs=None):
     native_rc = run("generate_card_force", "--league", league, "--date", day, "--as-of-utc", now().isoformat(),
         "--simulations", DRAWS, "--identity-semantics", "market_blind_numeric.v2", "--output-dir", card_dir,
         *flags, env=env, allowed=(0, 2))
-    result = verify_draws(card_dir / "diagnostic_card.json", day, league, pkg["model_id"])
+    result = verify_draws(card_dir / "diagnostic_card.json", day, league, expected_model)
     run("review_frozen_card", card_dir / "diagnostic_card.json", card_dir / "forecast_review.json", *context_args, env=env)
     result.update(status="PARTIAL_NATIVE_OUTPUT" if native_rc == 2 else native_status(result),
                   native_exit_code=native_rc, card="card/diagnostic_card.json",
@@ -986,7 +1019,7 @@ def build_aggregate(day, inputs, output):
                     shutil.copyfile(review_path, native.with_name("forecast_review.json"))
                 eligible = set(r.get("verified_event_ids", []))
                 from scripts.nfl_contract_products import rendered_products, display_products
-                issued = rendered_products(root, r) if label == "nfl" else {}
+                issued = rendered_products(root, r, output) if label == "nfl" else {}
                 stage_panels = []
                 stage_board = []
                 for row in card["forecasts"]:
@@ -1009,16 +1042,18 @@ def build_aggregate(day, inputs, output):
                     visible = summary_row(label, row, item, path.parent, verified, card.get("as_of_utc"))
                     visible = display_products(visible, issued.get(row["event_id"], []), item.get("contracts", []))
                     stage_panels.append(panel(label, row, item, card, r, root, stage_hashes))
+                    contract_refs = issued.get(row["event_id"], [])
+                    distributions = set(item.get("products", {})) | {v["product"] for v in contract_refs if v.get("law_path")}
                     stage_board.append({**visible, "forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
                                   "exact_contracts": json.dumps(item.get("contracts",[]),separators=(",",":")),
-                                  "available_distributions": ", ".join(sorted(item.get("products",{}))),
+                                  "available_distributions": ", ".join(sorted(distributions)),
                                   "native_status": row.get("forecast_status"),
                                   "model_id": row.get("model_id"), "winner": winner if verified else None,
                                   "winner_probability": p if verified else None,
                                   "simulated_winner_probability": sim if verified else None,
                                   "projected_winner_margin": margin if verified else None,
                                   "projected_total": total if verified else None,
-                                  "market_status": ("SAVED_RESEARCH_CONTRACTS" if item.get("contracts")
+                                  "market_status": ("SAVED_RESEARCH_CONTRACTS" if (item.get("contracts") or contract_refs)
                                                     else "NO_AUTHENTIC_EXACT_LINE_COMPARISON"), "qualification": "NO_PICK"})
                 board.extend(stage_board)
                 panels.extend(stage_panels)
@@ -1055,7 +1090,11 @@ def build_aggregate(day, inputs, output):
     with (output / "board.csv").open("x", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(board)
+        for row in board:
+            csv_row = dict(row)
+            if "nfl_contract_receipts" in row:
+                csv_row["nfl_contract_receipts"] = json.dumps(row["nfl_contract_receipts"],sort_keys=True,separators=(",",":"))
+            writer.writerow(csv_row)
     panels.sort(key=lambda p: (instant(p["start"]), p["league"], p["event"]))
     write(output / "simulation-view.json", panels)
     (output / "simulation-view.html").write_text(render(day, panels), encoding="utf-8")
@@ -1134,7 +1173,7 @@ def verify_aggregate_display(inputs, output, day):
             supplement = read(review_path)
         reviews = event_reviews(card, supplement)
         from scripts.nfl_contract_products import rendered_products, display_products
-        issued = rendered_products(root, receipt) if league == "nfl" else {}
+        issued = rendered_products(root, receipt, output, verify_only=True) if league == "nfl" else {}
         eligible = set(receipt.get("verified_event_ids", []))
         for row in card["forecasts"]:
             event = row["event_id"]
@@ -1165,7 +1204,8 @@ def verify_aggregate_display(inputs, output, day):
         raise ValueError("DISPLAY_EXPORT_COVERAGE")
     for source, saved, csv_row in zip(expected, board, csv_rows, strict=True):
         for key, value in source.items():
-            if saved[key] != value or csv_row[key] != (str(value) if value is not None else ""):
+            csv_value = json.dumps(value,sort_keys=True,separators=(",",":")) if key == "nfl_contract_receipts" else str(value) if value is not None else ""
+            if saved[key] != value or csv_row[key] != csv_value:
                 raise ValueError(f"DISPLAY_EXPORT_MISMATCH: {source['event_id']} {key}")
     return {"schema": "sports.visible_card_verification.v1", "date": day, "sources": sources,
             "rows": len(expected), "rendered": stats, "files": {

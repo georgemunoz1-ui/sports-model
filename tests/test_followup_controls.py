@@ -84,6 +84,10 @@ class FollowupControls(unittest.TestCase):
                 return p, hashlib.sha256(p.read_bytes()).hexdigest()
             official, native = census("official",[event]), census("native",[])
             alert = outside.observe(day,at,official,native,read_runs=lambda *args:[])
+            earlier_event = dict(event, start_utc="2026-12-06T11:55Z")
+            earlier = outside.observe(day,at,official,census("native",[earlier_event]),read_runs=lambda *args:[])
+            self.assertIn("CENSUS_CAPTURE_AFTER_START_OR_AT_START", earlier["issues"])
+            self.assertEqual(outside.instant(earlier["first_eligible_start"]), outside.instant(earlier_event["start_utc"]))
         self.assertEqual(set(alert["issues"]), {"SCHEDULE_DISAGREEMENT","MISSING_PRODUCER_START"})
         self.assertEqual(alert["mismatched_or_missing_event_ids"], ["MLS:1"])
         self.assertLess(at, outside.instant(alert["first_eligible_start"]))
@@ -107,6 +111,8 @@ class FollowupControls(unittest.TestCase):
             try:
                 dest = f"http://127.0.0.1:{server.server_port}/"
                 ack = outside.deliver(alert, dest)
+                self.assertEqual(ack["acknowledged_before_first_eligible_start"],
+                                 outside.instant(ack["acknowledged_at"]) < outside.instant(alert["first_eligible_start"]))
                 self.assertEqual(outside.deliver(alert,dest)["delivery_id"], ack["delivery_id"])
                 self.assertEqual(len(received), 1)
             finally:

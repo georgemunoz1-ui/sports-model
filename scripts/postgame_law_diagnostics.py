@@ -71,9 +71,51 @@ def selected_snapshot(row, market, pick):
     return row[DISPLAY_FIELDS[market]].startswith(contract)
 
 
+def add_issued_nfl_contracts(packet, archive, manifest, row):
+    refs = row.get('nfl_contract_receipts') or []
+    if isinstance(refs, str):
+        refs = json.loads(refs)
+    seen = set()
+    def bound(ref, kind):
+        member, expected = ref[kind + '_path'], ref[kind + '_sha256']
+        raw = archive.read(member)
+        if manifest.get(member) != expected or sha(raw) != expected:
+            raise ValueError('NFL aggregate product evidence hash mismatch')
+        return json.loads(raw)
+    for ref in refs:
+        product = ref['product']
+        if product not in PRODUCTS:
+            continue
+        if row['league'].lower() != 'nfl' or product in seen:
+            raise ValueError('Duplicate or misattributed NFL product')
+        receipt, law = bound(ref, 'receipt'), bound(ref, 'law')
+        q, prob = receipt['quote'], receipt['probabilities']
+        d = dict(law)
+        identity = d.pop('distribution_sha256')
+        expected_identity = sha(json.dumps(d, sort_keys=True, separators=(',', ':'), allow_nan=False).encode())
+        if (identity != expected_identity or receipt['model_parent']['distribution_sha256'] != identity
+                or receipt['product_key'] != ref['product_key'] or receipt['event_id'] != row['event_id']
+                or receipt['product'] != law['product'] or product != receipt['product']
+                or receipt['quote'] != ref['quote'] or prob != ref['probabilities']
+                or receipt['terms'] != ref['terms'] or receipt['terms']['period'] != law['settlement']
+                or receipt['source']['procedure'] != ref['model_id']
+                or (q['home'], q['away']) != (row['home'], row['away'])
+                or not instant(q['retrieved']) <= instant(receipt['input_cutoff_utc']) <= instant(receipt['issued_utc'])
+                < instant(row['start_utc']) or instant(q['event_start']) != instant(row['start_utc'])):
+            raise ValueError('NFL aggregate settlement, clock or model binding mismatch')
+        add_product(packet, 'hosted', row['event_id'], row['home'], row['away'], product,
+                    q['side'], q['line'], law['settlement'], ref['model_id'], prob['win'], prob['push'],
+                    law['support'], law['masses'])
+        packet['contracts'][-1].update(quote_digest=sha(json.dumps(q, sort_keys=True, separators=(',', ':')).encode()),
+                                       product_receipt_sha256=ref['receipt_sha256'])
+        seen.add(product)
+    return seen
+
+
 def add_hosted(packet, path):
     with ZipFile(path) as archive:
         board = json.loads(archive.read('board.json'))
+        manifest = json.loads(archive.read('manifest.json'))
         reviews = {}
         for row in board:
             if not row['verified_pregame']:
@@ -89,8 +131,11 @@ def add_hosted(packet, path):
                     raise ValueError(f"Hosted issue time does not prove pregame forecast: {row['event_id']}")
             if (review['home'], review['away']) != (row['home'], row['away']):
                 raise ValueError(f"Hosted review team mismatch: {row['event_id']}")
+            already_issued = add_issued_nfl_contracts(packet, archive, manifest, row)
             exact = json.loads(row['exact_contracts'])
             for product in PRODUCTS:
+                if product in already_issued:
+                    continue
                 matches = [c for c in exact if c['snapshot']['product'] == product and selected_snapshot(row, product, c)]
                 if not matches and product not in review['products']:
                     continue

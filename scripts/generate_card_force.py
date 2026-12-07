@@ -390,6 +390,12 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
                 raw['diagnostics'] = attach_diagnostic(raw.get('diagnostics', {}), context.get('model'))
             raw = attach_state_receipt(raw, event, context, league)
             raw = attach(raw, league.lower(), event, as_of, roster)
+            if availability_bundle is not None:
+                from sports.rosters import digest
+                member_info = raw["roster_coverage"]
+                member_info.pop("coverage_sha256")
+                member_info["existing_parent_scope"] = "TEAM_HISTORY_AND_REPORTED_PLAYER_STATUS_COUNTS"
+                member_info["coverage_sha256"] = digest(member_info)
             # Guard the rare case where network/simulation time crosses first pitch.
             if now_utc() >= event_start:
                 rows.append({

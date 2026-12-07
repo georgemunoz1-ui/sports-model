@@ -33,6 +33,7 @@ def read_census(path, trusted_sha, day, as_of):
 def observe(day, as_of, official, native, read_runs=runs_between):
     issues = []
     events = {}
+    recorded = {}
     mismatches = None
     sources = {}
     try:
@@ -47,7 +48,9 @@ def observe(day, as_of, official, native, read_runs=runs_between):
             issues.append("SCHEDULE_DISAGREEMENT")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         issues.append("SCHEDULE_EVIDENCE_UNVERIFIED")
-    earliest = min((parts[2] for parts in events.values() if parts[4]), default=None)
+    earliest = min((parts[2] for feed in (events, recorded) for parts in feed.values() if parts[4]), default=None)
+    if earliest and any(instant(source["retrieved_at"]) >= earliest for source in sources.values()):
+        issues.append("CENSUS_CAPTURE_AFTER_START_OR_AT_START")
     deadline = slot(day) + timedelta(minutes=15)
     if earliest:
         deadline = min(deadline, earliest - timedelta(minutes=15))
@@ -79,8 +82,11 @@ def deliver(alert, receiver):
         acknowledgement = json.loads(response.read(8192))
     if acknowledgement.get("alert_key") != key or not acknowledgement.get("delivery_id"):
         raise ValueError("ALERT_DELIVERY_UNVERIFIED")
+    acknowledged = datetime.now(timezone.utc)
+    first_start = alert["first_eligible_start"]
     return {"alert_key": key, "delivery_id": acknowledgement["delivery_id"],
-            "acknowledged_at": datetime.now(timezone.utc).isoformat()}
+            "acknowledged_at": acknowledged.isoformat(),
+            "acknowledged_before_first_eligible_start": acknowledged < instant(first_start) if first_start else None}
 
 
 def main():

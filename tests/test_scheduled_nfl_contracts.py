@@ -1,8 +1,10 @@
 """Hosted numerical contract canary using explicitly synthetic source bytes and clocks."""
 import hashlib
+import pytest
 import os
 from pathlib import Path
 import shutil
+from zipfile import ZipFile
 from unittest.mock import patch
 
 from models.common import discrete_research as D
@@ -105,8 +107,26 @@ def test_three_product_issue_resume_registration_and_grades(tmp_path,monkeypatch
     assert len({r["product_key"] for r in refs}) == 3
     assert all(r["close_source"]=="retrieval_only" and r["clv"] is None for r in receipt.values())
     assert receipt["total"]["model_parent"]["receipt"]["distribution_sha256"] == receipt["total"]["model_parent"]["distribution_sha256"]
-    visible = products.display_products({"home":"KC","model_favorite":"QB","untimed_quote_sides":0,"quoted_sides":0},
-                                        products.rendered_products(stage,info)[EVENT])
+    archive_root = tmp_path/"aggregate"
+    export = products.rendered_products(stage,info,archive_root)[EVENT]
+    assert products.rendered_products(stage,info,archive_root,verify_only=True)[EVENT] == export
+    visible = products.display_products({"league":"nfl","event_id":EVENT,"start_utc":START,"home":"KC","away":"DEN",
+                                         "model_favorite":"QB","untimed_quote_sides":0,"quoted_sides":0}, export)
+    from scripts.postgame_law_diagnostics import add_issued_nfl_contracts
+    packet = {"fixtures":{EVENT:{"home":"KC","away":"DEN"}},"contracts":[],"laws":{}}
+    manifest = daily.manifest(archive_root)
+    archive_path = tmp_path/"aggregate.zip"
+    with ZipFile(archive_path,"w") as archive:
+        for rel in manifest:
+            archive.write(archive_root/rel,rel)
+    with ZipFile(archive_path) as archive:
+        assert add_issued_nfl_contracts(packet,archive,manifest,visible) == {"margin","total"}
+    assert len(packet["laws"]) == len(packet["contracts"]) == 2
+    for c in packet["contracts"]:
+        ref = next(x for x in export if x["product"] == c["product"])
+        assert c["product_receipt_sha256"] == ref["receipt_sha256"]
+        assert daily.read(archive_root/ref["receipt_path"])["product_key"] == ref["product_key"]
+        assert c["settlement"] == ref["terms"]["period"] and c["law"] in packet["laws"]
     assert "44.5" in visible["total_forecast"] and "-3" in visible["spread_forecast"]
     assert visible["untimed_quote_sides"] == visible["quoted_sides"] == 3
 
@@ -115,12 +135,51 @@ def test_three_product_issue_resume_registration_and_grades(tmp_path,monkeypatch
     ctx = {"run_id":"7","source_sha":"d"*40,"repository":"georgemunoz1-ui/sports-model"}
     ledger = tmp_path/"canonical"
     monkeypatch.setattr(daily,"now",lambda:daily.instant(DAY+"T10:05:00Z"))
+    # An attacker can rehash the product, checkpoint and stage index after modifying valid-looking
+    # probabilities or a displayed odds price. Enrollment still requires the independent source and fitted law.
+    for field, reason in (("probabilities","NFL_CONTRACT_PROBABILITY_REPLAY"), ("quote","NFL_RAW_QUOTE_REPLAY")):
+        altered = tmp_path/("altered-"+field)
+        shutil.copytree(stage, altered)
+        product_root = altered/"nfl-products"
+        altered_index = daily.read(product_root/"index.json")
+        ref = next(x for x in altered_index["receipts"] if x["product"]=="margin")
+        key = ref["product_key"]
+        file = products.receipt_path(product_root,key)
+        record = daily.read(file)
+        if field=="probabilities":
+            record[field] = {"win":0.99,"push":0.01,"loss":0.0}
+        else:
+            record[field]["american_odds"] = -120
+        file.write_bytes(products.encoded(record))
+        ref["receipt_sha256"] = daily.digest(file)
+        checkpoint = product_root/"commits"/key
+        (checkpoint/"receipt.json").write_bytes(file.read_bytes())
+        saved = daily.read(checkpoint/"commit.json")
+        (checkpoint/"commit.json").write_bytes(products.encoded({**saved,"ref":ref}))
+        (product_root/"index.json").write_bytes(products.encoded(altered_index))
+        with pytest.raises(ValueError,match=reason):
+            registry.enroll(altered,{**info,"nfl_product_index_sha256":daily.digest(product_root/"index.json"),"card_sha256":sha},
+                            meta,ctx,tmp_path/("rejected-"+field))
+        assert not (tmp_path/("rejected-"+field)/"nfl_products/registry.json").exists()
+    # A kill before registry publication can leave only content-addressed bytes. They cannot
+    # block another attempt or appear as authoritative event-keyed receipts by themselves.
+    interrupted_ledger = tmp_path/"interrupted-registry"
+    with patch.object(registry,"atomic_json",side_effect=InterruptedError("before membership commit")):
+        with pytest.raises(InterruptedError):
+            registry.enroll(stage,{**info,"card_sha256":sha},meta,ctx,interrupted_ledger)
+    assert not registry.read_registry(interrupted_ledger/"nfl_products")
+    assert not (interrupted_ledger/"nfl_products/receipts").exists()
+    assert len(registry.enroll(stage,{**info,"card_sha256":sha},meta,ctx,interrupted_ledger)["added"]) == 3
     first = registry.enroll(stage,{**info,"card_sha256":sha},meta,ctx,ledger)
+    assert first["status"] == "THREE_CONTRACTS_READ_BACK" and first["coverage"][EVENT]["complete"]
     assert len(first["added"]) == 3 and not first["held"]
     disk = ledger/"nfl_products"
     original = {r["product_key"]:products.receipt_path(disk,r["product_key"]).read_bytes() for r in refs}
     assert all(original[r["product_key"]] == products.receipt_path(root,r["product_key"]).read_bytes() for r in refs)
     monkeypatch.setattr(daily,"now",lambda:daily.instant("2026-11-04T10:00:00Z"))
+    # A kill after the index update but before the alias write is repaired using committed bytes,
+    # even after kickoff, with the original pregame issue time.
+    products.receipt_path(disk,refs[0]["product_key"]).unlink()
     retry = registry.enroll(stage,{**info,"card_sha256":sha},meta,ctx,ledger)
     assert retry["added"]==[] and set(retry["existing"])==set(original)
     # Simulate a hard interruption between the second complete per-product commit and the third.
@@ -175,12 +234,12 @@ def test_three_product_issue_resume_registration_and_grades(tmp_path,monkeypatch
     shutil.copytree(ledger,sparse,ignore=shutil.ignore_patterns("grades"))
     entries = registry.read_registry(sparse/"nfl_products")
     del entries[receipt["margin"]["product_key"]]
-    daily.write(sparse/"nfl_products/registry.json",{"schema":"nfl.contract_registry.v1","products":entries})
+    (sparse/"nfl_products/registry.json").write_bytes(products.encoded({"schema":"nfl.contract_registry.v1","products":entries}))
     assert set(registry.grade(sparse,finals)["added"]) == set(entries)
     assert not (sparse/"nfl_products/grades"/(receipt["margin"]["product_key"]+".json")).exists()
     if target:=os.getenv("SPORTS_NFL_PRODUCTS_REPORT"):
         out = {"fixture_authority":"SYNTHETIC_CLOCK_AND_STATUS_RESEARCH_ONLY","event":EVENT,
                "products":list(receipt.values()),"grades":grades,"grade_retry_added":[],
-               "registration_retry_added":retry["added"], "byte_identical_product_count":len(original),
+               "postgame_laws":len(packet["laws"]),"registration_coverage":first["coverage"],"registration_retry_added":retry["added"], "byte_identical_product_count":len(original),
                "late_resume":recovered,"early_resume_after_two":early_index,"ordinary_schedule_verified":False}
         Path(target).write_bytes(products.encoded(out))

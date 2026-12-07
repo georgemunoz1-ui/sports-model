@@ -5,7 +5,8 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from models.current.availability import IDS, put
+from models.current.availability import IDS, put, report_features
+from models.common.discrete_research import writer_clock, stamp
 from scripts.prepare_rosters import capture, write_once
 from sports.rosters import ROUTES
 
@@ -33,7 +34,7 @@ def collect(league, events, root):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package",type=Path,required=True,help="Native current team-state and schedule package")
-    parser.add_argument("--fit",type=Path,required=True,help="Versioned content-addressed availability fit")
+    parser.add_argument("--fit",type=Path,help="Optional enrolled fit. Acquisition retains source receipts even while fitting is held")
     parser.add_argument("--date",required=True)
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
@@ -43,7 +44,21 @@ def main():
         parser.error("The native package must cover the requested date and league")
     args.output.mkdir(parents=True,exist_ok=False)
     rows=collect(league,[e for e in pkg["events"] if e["slate_date"]==args.date],args.output)
-    write_once(args.output/"bundle.json",{"league":league,"fit":put(args.output,args.fit.read_bytes()),"events":rows})
+    cutoff = writer_clock()
+    for item in rows.values():
+        if item.get("hold"):
+            continue
+        if stamp(item["event"]["start_time_utc"]) <= stamp(cutoff):
+            item["hold"] = {"reason":"POST_START"}
+            continue
+        try:
+            report_features(args.output,{"league":league,**item},cutoff)
+        except (ValueError,KeyError,TypeError) as exc:
+            item["hold"] = {"reason":str(exc)}
+    bundle = {"league":league,"events":rows,"evaluated_utc":cutoff}
+    if args.fit is not None:
+        bundle["fit"] = put(args.output,args.fit.read_bytes())
+    write_once(args.output/"bundle.json",bundle)
     return 1 if any("hold" in row for row in rows.values()) else 0
 
 

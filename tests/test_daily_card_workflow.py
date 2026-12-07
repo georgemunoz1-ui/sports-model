@@ -385,6 +385,24 @@ class WorkflowContracts(unittest.TestCase):
             self.assertEqual(d.read(stage / "transport_gate.json")["status"], "TRANSPORT_REFUSED")
             self.assertFalse((root / "final").exists())
 
+    def test_scheduled_job_preserves_first_attempt_and_propagates_unrecovered_failure(self):
+        workflow = yaml.safe_load((d.ROOT / ".github/workflows/daily-card.yml").read_text())
+        steps = workflow["jobs"]["nfl_card"]["steps"]
+        by_id = {step["id"]: step for step in steps if "id" in step}
+        self.assertIn("nfl_stage_control.py run", by_id["nfl_first"]["run"])
+        self.assertTrue(by_id["nfl_first"]["continue-on-error"])
+        self.assertIn("steps.nfl_first.outcome == 'failure'", by_id["nfl_probe"]["if"])
+        self.assertIn("steps.nfl_probe.outputs.retry == 'true'", by_id["nfl_resume"]["if"])
+        self.assertIn("--prior artifact", by_id["nfl_resume"]["run"])
+        original = next(s for s in steps if str(s.get("with", {}).get("name", "")).startswith("nfl-interrupted-stage-"))
+        self.assertLess(steps.index(original), steps.index(by_id["nfl_resume"]))
+        self.assertEqual(original["with"]["path"], "artifact")
+        published = next(s for s in steps if str(s.get("with", {}).get("name", "")).startswith("evidence-nfl-"))
+        self.assertIn("steps.nfl_resume.outcome == 'success'", published["with"]["path"])
+        self.assertIn("artifact-resumed", published["with"]["path"])
+        self.assertTrue(any(step.get("run") == "exit 1" and "nfl_resume.outcome != 'success'" in step["if"]
+                            for step in steps))
+
     def test_workflow_shell_and_paths(self):
         wf = yaml.load((d.ROOT / ".github/workflows/daily-card.yml").read_text(), Loader=yaml.BaseLoader)
         self.assertIn("workflow_dispatch", wf["on"])

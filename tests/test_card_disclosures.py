@@ -313,16 +313,18 @@ def test_shared_runner_emits_disclosures_without_changing_probabilities(tmp_path
     monkeypatch.setattr(sys, "argv", ["generate", "--league", league, "--date", "2026-10-20", "--as-of-utc", CUTOFF,
                                       "--output-dir", str(out), "--disclosures", str(p), "--identity-semantics", "legacy.v1"])
     if league in {"nba", "nhl"}:
-        from scripts.card_admission import AdmissionError
-        with pytest.raises(AdmissionError, match=f"^{league.upper()}_AVAILABILITY_CONSUMING_PRIMARY_REQUIRED$"):
+        with pytest.raises(SystemExit) as refused:
             runner.main()
-        assert list(out.iterdir()) == []
+        assert refused.value.code == 2
+        assert {p.name for p in out.iterdir()} == {"availability-holds.json"}
+        held = json.loads((out/"availability-holds.json").read_text())
+        assert len(held["events"]) == 1 and held["events"][0]["reason"] == "AVAILABILITY_MISSING"
         parent = card(league.upper())
         before = copy.deepcopy(parent)
         report = C.build_report(parent, json.loads(p.read_text()), root=p.parent)
         assert parent == before
         assert "METHOD_INSTABILITY" in C.render_md(report)
-        assert list(out.iterdir()) == []
+        assert {p.name for p in out.iterdir()} == {"availability-holds.json"}
     else:
         with pytest.raises(SystemExit) as exc:
             runner.main()

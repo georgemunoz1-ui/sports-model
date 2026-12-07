@@ -134,3 +134,42 @@ def test_report_replay_cannot_overwrite_existing_report(tmp_path):
     second, _ = run(tmp_path, "one")
     assert first.returncode == 0 and second.returncode != 0
     assert (tmp_path / "operations/one.json").read_bytes() == before
+
+
+def test_independent_nfl_ledger_bootstrap_and_lost_membership(tmp_path, monkeypatch):
+    from scripts import nfl_product_registry as nfl
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("A blocked or empty registration preflight must not acquire results")
+
+    monkeypatch.setattr(nfl.canonical_results, "acquire_results", unexpected)
+    root = tmp_path / "canonical"
+    products = root / "nfl_products"
+    out = products / "results/18-1"
+    for attempt in (1,2):
+        report = products / "operations" / f"preflight-18-{attempt}.json"
+        assert nfl.run_grading(root, out, report) == 0
+        doc = json.loads(report.read_bytes())
+        assert doc["status"] == nfl.AWAITING
+        assert doc["registered_count"] == doc["receipts_read_back"] == 0
+    assert not out.exists() and not (products / "registry.json").exists()
+    # Independent work cannot manufacture a native-winner registration.
+    assert assess(root)["status"] == AWAITING
+    orphan = products / "receipts/lost.json"
+    orphan.parent.mkdir()
+    orphan.write_bytes(b"orphan evidence")
+    report = products / "operations/preflight-18-3.json"
+    assert nfl.run_grading(root, out, report) == 2
+    doc = json.loads(report.read_bytes())
+    assert doc["status"] == "INTEGRITY_FAILURE" and "REGISTRY_MISSING_WITH_PRIOR_EVIDENCE" in doc["reason"]
+    assert orphan.read_bytes() == b"orphan evidence" and not out.exists()
+
+
+def test_nfl_workflow_executes_preflight_even_if_legacy_grading_fails():
+    workflow = yaml.safe_load((ROOT / ".github/workflows/canonical-research-grading.yml").read_bytes())
+    steps = {s.get("id"): s for s in workflow["jobs"]["grade"]["steps"] if s.get("id")}
+    nfl = steps["nfl_contracts"]
+    assert nfl["if"] == "${{ !cancelled() }}"
+    assert not nfl.get("continue-on-error", False)
+    assert 'nfl_products/operations/preflight-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json' in nfl["run"]
+    assert 'nfl_products/results/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT' in nfl["run"]

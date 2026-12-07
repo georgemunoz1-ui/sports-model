@@ -5,6 +5,8 @@ on:
     paths:
       - 'scripts/canonical_forecasts.py'
       - 'scripts/canonical_results.py'
+      - 'scripts/nfl_product_registry.py'
+      - 'scripts/nfl_contract_products.py'
       - 'scripts/canonical_grading_preflight.py'
       - 'tests/test_canonical_grading_preflight.py'
       - 'pipelines/cards/selection_integration.py'
@@ -61,11 +63,11 @@ jobs:
             --report "data/grading/canonical/attempts/grade-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
       - name: Grade registered NFL contracts by their own settlement terms
         id: nfl_contracts
-        if: ${{ always() && hashFiles('data/grading/canonical/nfl_products/registry.json') != '' }}
-        continue-on-error: true
+        if: ${{ !cancelled() }}
         run: |
           python scripts/nfl_product_registry.py \
-            --output "data/grading/canonical/results/nfl-contracts-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            --preflight-report "data/grading/canonical/nfl_products/operations/preflight-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" \
+            --output "data/grading/canonical/nfl_products/results/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
       - name: Persist source evidence, grades and failure reports
         if: always()
         run: |
@@ -86,9 +88,9 @@ jobs:
           echo 'Source-unverified research cohort; certified calibration and wagering remain OFF.' >> "$GITHUB_STEP_SUMMARY"
           echo 'Registered selection sidecars are settled separately; NO_PICK never earns an abstention win. Historical cards are not retro-registered.' >> "$GITHUB_STEP_SUMMARY"
           if [ -f data/grading/canonical/summary.json ]; then cat data/grading/canonical/summary.json >> "$GITHUB_STEP_SUMMARY"; fi
-          for report in "data/grading/canonical/operations/preflight-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" "data/grading/canonical/operations/results-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" "data/grading/canonical/attempts/grade-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" "data/grading/canonical/results/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/report.json" "data/grading/canonical/results/nfl-contracts-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/contract-grading.json"; do
+          for report in "data/grading/canonical/operations/preflight-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" "data/grading/canonical/operations/results-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" "data/grading/canonical/attempts/grade-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" "data/grading/canonical/results/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/report.json" "data/grading/canonical/nfl_products/operations/preflight-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" "data/grading/canonical/nfl_products/results/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/contract-grading.json"; do
             if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
           done
       - name: Fail incomplete acquisition or rejected grades
-        if: ${{ steps.preflight.outcome == 'failure' || steps.acquire.outcome == 'failure' || steps.current_results.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.nfl_contracts.outcome == 'failure' || (steps.preflight.outputs.state == 'READY_TO_ACQUIRE' && steps.grade.outcome == 'skipped') }}
+        if: ${{ steps.preflight.outcome == 'failure' || steps.acquire.outcome == 'failure' || steps.current_results.outcome == 'failure' || steps.grade.outcome == 'failure' || (steps.preflight.outputs.state == 'READY_TO_ACQUIRE' && steps.grade.outcome == 'skipped') }}
         run: exit 1

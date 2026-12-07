@@ -174,6 +174,16 @@ def test_three_product_issue_resume_registration_and_grades(tmp_path,monkeypatch
     assert first["status"] == "THREE_CONTRACTS_READ_BACK" and first["coverage"][EVENT]["complete"]
     assert len(first["added"]) == 3 and not first["held"]
     disk = ledger/"nfl_products"
+    readiness, fixtures = registry.assess_grading(ledger)
+    assert readiness["status"] == "READY_TO_ACQUIRE" and set(fixtures) == {EVENT}
+    assert readiness["registered_count"] == readiness["receipts_read_back"] == 3
+    bad_ledger = tmp_path/"bad-registered-source"
+    shutil.copytree(ledger,bad_ledger)
+    source_sha = receipt["total"]["quote"]["source_sha256"]
+    (bad_ledger/"nfl_products/sources"/source_sha).write_bytes(b"wrong provider bytes")
+    blocked, fixtures = registry.assess_grading(bad_ledger)
+    assert blocked["status"] == "INTEGRITY_FAILURE" and "NFL_REGISTERED_SOURCE_READBACK" in blocked["reason"]
+    assert fixtures == {}
     original = {r["product_key"]:products.receipt_path(disk,r["product_key"]).read_bytes() for r in refs}
     assert all(original[r["product_key"]] == products.receipt_path(root,r["product_key"]).read_bytes() for r in refs)
     monkeypatch.setattr(daily,"now",lambda:daily.instant("2026-11-04T10:00:00Z"))

@@ -52,17 +52,7 @@ def forecast_event(event,context,simulations=100000,*,model_id=None,mode='resear
     fitted=mode_artifact(mode) if mode!='research_pregame' else None
     from models.nfl.contextual.week2 import applies,policy
     default_id=fitted['model_id'] if fitted is not None else (policy()['default_reference_model'] if applies(packet['base'],event) else json.loads((DATA/'runtime.json').read_text())['default_research_model'])
-    selected_id = default_id if model_id is None else model_id
-    run_context = packet["context"]
-    trace = None
-    if mode == "research_pregame" and packet.get("official_game_status"):
-        from scripts.nfl_official_status import bind_weekly_report
-        archive = os.environ.get("SPORTS_RESEARCH_DRAW_OUTPUT")
-        if not archive:
-            raise ValueError("NFL_AVAILABILITY_ARCHIVE_REQUIRED")
-        run_context, trace = bind_weekly_report(packet["official_game_status"], _path().parent, Path(archive).parent,
-                                               event, packet, context["cutoff"], selected_id)
-    result,winner,scores=run(context['model'],context['recovered'],packet['base'],run_context,event,context['cutoff'],simulations,model_id=selected_id,mode=mode,mode_artifact=fitted,market=market,live_state=live_state)
+    result,winner,scores=run(context['model'],context['recovered'],packet['base'],packet['context'],event,context['cutoff'],simulations,model_id=default_id if model_id is None else model_id,mode=mode,mode_artifact=fitted,market=market,live_state=live_state)
     if mode=='live':return result
     draw_directory = None
     if context.get('retain_draws') and os.environ.get('SPORTS_RESEARCH_DRAW_OUTPUT'):
@@ -76,19 +66,7 @@ def forecast_event(event,context,simulations=100000,*,model_id=None,mode='resear
     margin=joint['mean_margin'] if joint else None
     total=joint['mean_total'] if joint else None
     points={'home':joint['mean_home_score'],'away':joint['mean_away_score']} if joint else {'home':None,'away':None}
-    if trace is not None:
-        if result["selected_arm"] == "combined":
-            from scripts.card_admission import DESIGNATION_TOTAL
-            trace["total_procedure_id"] = DESIGNATION_TOTAL
-            from scripts.nfl_official_status import retain
-            trace["native_run_id"] = result["identity"]
-            trace["runtime_context"] = retain(Path(archive).parent,
-                json.dumps(run_context, sort_keys=True, separators=(",", ":"), allow_nan=False).encode())
-        features = result["features"]
-        trace["fit_sha256"] = result["model_artifact_sha256"]
-        names = context["model"]["arms"][result["selected_arm"]]["feature_names"]
-        trace["feature_vector_sha256"] = digest({name: features[name] for name in names})
-    return {**({"availability_execution": trace} if trace is not None else {}), 'model_id':result['model_id'],'model_winner':winner_name,'model_p':analytic,'sim_p':mc,'analytic_p':analytic,'stochastic_sim_p':mc,'projected_margin':(margin if home else -margin) if margin is not None else None,'projected_total':total,'projected_home_points':points['home'],'projected_away_points':points['away'],'forecast_tier':'REDUCED','data_quality':'PARTIAL_CURRENT_CONTEXT_APPLIED','dose':0.0,'coverage_label':result['coverage_label'],'model_state_config_hash':result['model_artifact_sha256'],'input_snapshot_hash':digest(result['features']),'model_input_snapshot':result['features'],'diagnostics':result,'simulation':{'binary':result['winner_simulation'],'joint_scores':result['score_simulation'],'draw_directory':str(draw_directory) if draw_directory else None},'warnings':result['warnings'],'provenance':{'source_fetches':context['package']['source_fetches'],'model_id':result['model_id']},'action_authority':False}
+    return {'model_id':result['model_id'],'model_winner':winner_name,'model_p':analytic,'sim_p':mc,'analytic_p':analytic,'stochastic_sim_p':mc,'projected_margin':(margin if home else -margin) if margin is not None else None,'projected_total':total,'projected_home_points':points['home'],'projected_away_points':points['away'],'forecast_tier':'REDUCED','data_quality':'PARTIAL_CURRENT_CONTEXT_APPLIED','dose':0.0,'coverage_label':result['coverage_label'],'model_state_config_hash':result['model_artifact_sha256'],'input_snapshot_hash':digest(result['features']),'model_input_snapshot':result['features'],'diagnostics':result,'simulation':{'binary':result['winner_simulation'],'joint_scores':result['score_simulation'],'draw_directory':str(draw_directory) if draw_directory else None},'warnings':result['warnings'],'provenance':{'source_fetches':context['package']['source_fetches'],'model_id':result['model_id']},'action_authority':False}
 
 
 def calibrate_spreads(frozen_forecast,score_draws,home_handicaps,*,n=100000):

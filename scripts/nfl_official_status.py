@@ -2,7 +2,9 @@
 import hashlib
 import html
 import json
+import os
 import re
+from pathlib import Path
 
 from scripts.card_admission import require, stamp
 
@@ -91,6 +93,37 @@ def bind_weekly_report(descriptor, source_dir, archive, event, packet, cutoff, m
     # QB assignments keep their schedule lineage. The added report has its own exact receipt.
     state["official_game_status_capture"] = {"receipt_sha256": capture["sha256"], "captured_utc": receipt["fetched_utc"]}
     return context, trace
+
+
+def forecast_with_report(adapter, event, context, simulations, **forecast_kwargs):
+    """Supply the official observations to the native adapter and bind its actual fitted output."""
+    from models.nfl.contextual.recovered_inference import digest
+    from scripts.card_admission import DESIGNATION_TOTAL, verify_observations
+
+    key = event["event_id"]
+    inputs = context["package"]["event_inputs"]
+    packet = inputs[key]
+    draw_output = os.environ.get("SPORTS_RESEARCH_DRAW_OUTPUT")
+    require(draw_output, "NFL_AVAILABILITY_ARCHIVE_REQUIRED")
+    archive = Path(draw_output).parent
+    requested = forecast_kwargs.get("model_id")
+    bound, trace = bind_weekly_report(packet["official_game_status"], adapter._path().parent, archive,
+                                      event, packet, context["cutoff"], requested)
+    # Preserve the source package and delegate model selection, inference and draw persistence.
+    package = dict(context["package"], event_inputs={**inputs, key: dict(packet, context=bound)})
+    row = adapter.forecast_event(event, dict(context, package=package), simulations, **forecast_kwargs)
+    result = row["diagnostics"]
+    require(row["model_id"] == result["model_id"] and requested in (None, row["model_id"]), "NFL_SELECTED_MODEL_IDENTITY_CONFLICT")
+    trace["model_id"] = row["model_id"]
+    verify_observations(dict(event, model_id=row["model_id"]), trace, archive)
+    if result["selected_arm"] == "combined":
+        trace["total_procedure_id"] = DESIGNATION_TOTAL
+        trace["native_run_id"] = result["identity"]
+        trace["runtime_context"] = retain(archive, json.dumps(bound, sort_keys=True, separators=(",", ":"), allow_nan=False).encode())
+    names = context["model"]["arms"][result["selected_arm"]]["feature_names"]
+    trace["fit_sha256"] = result["model_artifact_sha256"]
+    trace["feature_vector_sha256"] = digest({name: result["features"][name] for name in names})
+    return dict(row, availability_execution=trace)
 
 
 def retain(root, blob):

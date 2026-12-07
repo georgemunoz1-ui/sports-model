@@ -377,7 +377,7 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
                 from models.current.availability import stage_event
                 raw = stage_event(availability_bundle, Path(os.environ["SPORTS_RESEARCH_DRAW_OUTPUT"]).parent,
                                   league.lower(), event, as_of, simulations, context["package"])
-            elif identity_semantics == "legacy.v1":
+            elif identity_semantics == "legacy.v1" and league.lower() != "nfl":
                 raw = adapter.forecast_event(event, context, simulations)
             else:
                 from pipelines.cards.semantic_identity import forecast_with_identity
@@ -593,6 +593,19 @@ def main():
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=False)
     os.environ['SPORTS_RESEARCH_DRAW_OUTPUT']=str((output/'draws').resolve())
+    if args.league in {"nba","nhl"} and args.availability_bundle is None:
+        # Legacy adapters can replay retained diagnostics. A new card needs the
+        # availability evidence before the first draw or selection is produced.
+        schedule = load_adapter(args.league).load_schedule(args.date,as_of)
+        clock = max(dt(as_of),now_utc())
+        held = [{"event_id":event["event_id"],"start_time_utc":event["start_time_utc"],"reason":"AVAILABILITY_MISSING"}
+                for event in schedule if dt(event["start_time_utc"]) > clock]
+        if held:
+            from scripts.prepare_rosters import write_once
+            write_once(output/"availability-holds.json", {"league":args.league,"date":args.date,
+                       "cutoff_utc":as_of,"events":held,"action_authority":False})
+            print(f"AVAILABILITY_MISSING: held {len(held)} eligible {args.league.upper()} fixtures")
+            raise SystemExit(2)
     if args.league == "mlb":
         os.environ["MLB_DRAW_OUTPUT"] = str((output / "draws").resolve())
     card = generate(args.date, args.league, as_of, args.simulations, args.manual_overrides, args.roster_bundle, args.require_roster_aware, identity_semantics=args.identity_semantics, availability_bundle=args.availability_bundle)

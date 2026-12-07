@@ -231,9 +231,13 @@ def test_registered_selection_tamper_blocks_real_grader(writer):
 def test_semantic_child_draws_are_registered_at_known_path(writer):
     row = writer.card["forecasts"][0]
     row["identity_semantics"] = "market_blind_numeric.v2"
-    source = writer.path.parent / "draws/NBA_1"
-    source.rename(writer.path.parent / "draws/NBA_1.semantic-v2")
-    writer.register()
+    source = writer.path.parent / "draws" / row["event_id"].replace(":","_")
+    semantic = source.with_name(source.name + ".semantic-v2")
+    source.rename(semantic)
+    expected = hashlib.sha256((semantic / "winner_draws.npy").read_bytes()).hexdigest()
+    keys = writer.register()["added"]
+    receipts = json.loads((writer.root / "registry.json").read_bytes())["forecasts"]
+    assert len(keys) == 1 and receipts[keys[0]]["draw_file_sha256"] == expected
     assert canonical.grade(writer.root, [writer.results()])["added_count"] == 1
 
 

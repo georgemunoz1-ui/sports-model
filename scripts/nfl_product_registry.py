@@ -1,11 +1,13 @@
 """Append-only registration and independent settlement of issued NFL research contracts."""
 import argparse
 import json
+import re
 from pathlib import Path
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from scripts import canonical_results
+from scripts.canonical_grading_preflight import read_json
 from scripts import daily_card_workflow as daily
 from scripts.nfl_contract_products import check, encoded, readback, receipt_path, quotes_for_event
 from models.common import discrete_research as D
@@ -17,9 +19,10 @@ def read_registry(root):
     path = root/"registry.json"
     if not path.exists():
         return {}
-    doc = daily.read(path)
+    doc = read_json(path)
     check(doc["schema"] == "nfl.contract_registry.v1", "NFL_PRODUCT_REGISTRY_SCHEMA")
     entries = doc["products"]
+    check(isinstance(entries,dict) and entries, "NONEMPTY_NFL_PRODUCT_REGISTRY_REQUIRED")
     check(all(k == v["ref"]["product_key"] for k,v in entries.items()), "NFL_PRODUCT_INDEX_KEY")
     return entries
 
@@ -259,26 +262,100 @@ def grade(canonical, observations):
     return {"added":added,"existing":existing,"holds":holds,"action_authority":False}
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--root",type=Path,default=Path("data/grading/canonical"))
-    p.add_argument("--output",required=True,type=Path)
-    args = p.parse_args()
-    path = args.root/"nfl_products"
+PREFLIGHT_SCHEMA = "nfl.contract_grading_preflight.v1"
+AWAITING = "AWAITING_FIRST_NFL_CONTRACT_REGISTRATION"
+
+
+def assess_grading(canonical):
+    root = canonical/"nfl_products"
+    report = {"schema":PREFLIGHT_SCHEMA,"status":"INTEGRITY_FAILURE","registered_count":0,
+              "receipts_read_back":0,"settlement_performed":False,"action_authority":False,
+              "created_at_utc":daily.now().isoformat()}
     events = {}
-    for entry in read_registry(path).values():
-        r = registered_receipt(path,entry["ref"])
-        events[r["event_id"]] = canonical_results._identity(r)
-    observations = canonical_results.acquire_results(events.values(),args.output)
-    result = grade(args.root,observations)
-    acquisition = daily.read(args.output/"report.json")
+    try:
+        check(not canonical.is_symlink() and not root.is_symlink() and
+              (not root.exists() or root.is_dir()), "NFL_GRADING_STATE_PATH")
+        files = []
+        for file in root.rglob("*"):
+            check(not file.is_symlink(), "NFL_GRADING_STATE_SYMLINK")
+            if file.is_file():
+                files.append(file)
+        if not (root/"registry.json").exists():
+            for file in files:
+                if file == root/"registry.lock" and not file.stat().st_size:
+                    continue
+                if file.parent == root/"operations" and file.suffix == ".json":
+                    previous = read_json(file)
+                    if (previous.get("schema") == PREFLIGHT_SCHEMA and previous.get("status") == AWAITING
+                        and previous.get("registered_count") == previous.get("receipts_read_back") == 0
+                        and previous.get("settlement_performed") is False and previous.get("action_authority") is False):
+                        continue
+                raise ValueError("NFL_REGISTRY_MISSING_WITH_PRIOR_EVIDENCE:" + str(file.relative_to(root)))
+            return dict(report,status=AWAITING), {}
+        products = read_registry(root)
+        report["registered_count"] = len(products)
+        names = {k+".json" for k in products}
+        check({f.name for f in files if f.parent == root/"receipts"} == names,
+              "NFL_REGISTERED_RECEIPT_CENSUS")
+        check(all(f.name in names for f in files if f.parent == root/"grades"),
+              "NFL_GRADE_WITHOUT_REGISTERED_CONTRACT")
+        hashes = {}
+        for key,entry in products.items():
+            ref = entry["ref"]
+            r = readback(root,ref)
+            check(int(entry["artifact_id"]) > 0 and re.fullmatch("sha256:[0-9a-f]{64}", entry["artifact_digest"])
+                  and re.fullmatch("[0-9a-f]{40}", entry["code_sha"]) and re.fullmatch("[1-9][0-9]*",str(entry["run_id"]))
+                  and daily.instant(r["issued_utc"]) <= daily.instant(entry["registered_at_utc"])
+                  < daily.instant(r["start_time_utc"]), "NFL_REGISTERED_ARTIFACT_OR_CLOCK")
+            evidence = entry["evidence"]
+            base = f'evidence/{r["event_id"]}/{r["product"]}/'
+            required = {base+"selected_parent.json","operational-source/report.json","operational-source/manifest.json",
+                        "quote-sources/"+r["quote"]["source_sha256"]+".json"}
+            if r["product"] in {"margin","total"}:
+                required.add(base+"selected_law.json")
+            check(required <= evidence.keys(), "NFL_REQUIRED_REGISTERED_EVIDENCE")
+            for sha in {ref["receipt_sha256"], *evidence.values()}:
+                if sha not in hashes:
+                    hashes[sha] = daily.digest(root/"sources"/D.source_hash(sha))
+                check(hashes[sha] == sha, "NFL_REGISTERED_SOURCE_READBACK")
+            eid = r["event_id"]
+            identity = canonical_results._identity(r)
+            check(eid not in events or events[eid] == identity, "CONFLICTING_NFL_REGISTERED_FIXTURE")
+            events[eid] = identity
+            report["receipts_read_back"] += 1
+        return dict(report,status="READY_TO_ACQUIRE",registry_sha256=daily.digest(root/"registry.json")), events
+    except (AttributeError,KeyError,OSError,ValueError,TypeError) as exc:
+        return dict(report,reason=type(exc).__name__+":"+str(exc)), {}
+
+
+def run_grading(canonical, output, report_path):
+    preflight, events = assess_grading(canonical)
+    # Never follow a redirected ledger path to write a failure report.
+    check(not any(p.is_symlink() for p in [report_path,*report_path.parents]), "NFL_PREFLIGHT_REPORT_PATH")
+    daily.write(report_path,preflight)
+    if preflight["status"] == AWAITING:
+        return 0
+    if preflight["status"] != "READY_TO_ACQUIRE":
+        return 2
+    observations = canonical_results.acquire_results(events.values(),output)
+    result = grade(canonical,observations)
+    acquisition = daily.read(output/"report.json")
     result.update(source_status=acquisition["status"],source_counts=acquisition["counts"],
                   request_error_count=len(acquisition["request_errors"]),
                   request_errors=acquisition["request_errors"])
-    daily.write(args.output/"contract-grading.json",result)
-    if acquisition["status"] != "COMPLETED":
-        raise SystemExit(2)
+    daily.write(output/"contract-grading.json",result)
+    return 0 if acquisition["status"] == "COMPLETED" else 2
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root",type=Path,default=Path("data/grading/canonical"))
+    parser.add_argument("--output",required=True,type=Path)
+    parser.add_argument("--preflight-report",type=Path)
+    args = parser.parse_args()
+    report = args.preflight_report or args.output.with_name(args.output.name+"-preflight.json")
+    return run_grading(args.root,args.output,report)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

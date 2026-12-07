@@ -55,6 +55,8 @@ def run(store, state_id, seed_id, source_bundles, date, output, simulations=1000
             card = generate(date, 'nfl', cutoff, simulations, None)
         if hashlib.sha256(package_path.read_bytes()).hexdigest() != package_hash:
             raise ValueError('PACKAGE_CHANGED_DURING_INFERENCE')
+        from scripts.card_admission import prewrite
+        prewrite(card, output)
         save_json(output / 'diagnostic_card.json', card)
         rows = [r for r in card['forecasts'] if r.get('forecast_status') == 'FORECAST_GENERATED']
         if card.get('incidents') or {r['event_id'] for r in rows} != {e['event_id'] for e in selected}:

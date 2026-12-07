@@ -1,0 +1,95 @@
+name: Register native research winners
+description: Register the current hosted stage group and read back canonical Git bytes
+runs:
+  using: composite
+  steps:
+    - name: Check out the latest canonical ledger separately
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ github.event.repository.default_branch }}
+        path: registry
+        persist-credentials: true
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - shell: bash
+      run: python -m pip install -r requirements-consolidated.txt
+    - name: Refresh only the mutable ledger before registration
+      shell: bash
+      run: git -C registry pull --ff-only origin main
+    - name: Register exact uploaded native cards independently
+      id: registration
+      continue-on-error: true
+      shell: bash
+      run: python scripts/register_daily_card.py --date "$DATE" --inputs registration-inputs --report registration/writer --root registry/data/grading/canonical --source-sha "$GITHUB_SHA" --group "$REGISTRATION_GROUP"
+    - name: Persist canonical receipts and verify remote bytes
+      id: persistence
+      if: ${{ always() && steps.registration.outcome != 'skipped' }}
+      shell: bash
+      run: |
+        python - <<'PY'
+        import hashlib, json, pathlib, subprocess
+        ledger = pathlib.Path("registry")
+        reports = pathlib.Path("registration")
+        reports.mkdir(exist_ok=True)
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(ledger), *args])
+        receipt = {"schema": "sports.daily_canonical_persistence.v1", "action_authority": False,
+                   "durable_external_archive_verified": False, "remote_registration_verified": False}
+        try:
+            if not (ledger / "data/grading/canonical").is_dir():
+                raise ValueError("CANONICAL_LEDGER_OUTPUT_REQUIRED")
+            git("config", "user.name", "sports-model-calibration-bot")
+            git("config", "user.email", "actions@users.noreply.github.com")
+            git("add", "--", "data/grading/canonical/")
+            changed = git("diff", "--cached", "--name-only", "--diff-filter=ACM").decode().splitlines()
+            locks = [path for path in changed if path.endswith(".lock")]
+            if locks:
+                git("reset", "--", *locks)
+            changed = git("diff", "--cached", "--name-only", "--diff-filter=ACM").decode().splitlines()
+            if git("diff", "--cached", "--name-only", "--diff-filter=D").strip():
+                raise ValueError("CANONICAL_DELETION_REFUSED")
+            if any(not path.startswith("data/grading/canonical/") for path in changed):
+                raise ValueError("NON_CANONICAL_CHANGE_REFUSED")
+            expected = {path: hashlib.sha256((ledger / path).read_bytes()).hexdigest() for path in changed}
+            if changed:
+                git("commit", "-m", "Persist daily prospective research registrations")
+                git("push", "origin", "HEAD:main")
+            commit = git("rev-parse", "HEAD").decode().strip()
+            git("fetch", "origin", "main")
+            git("merge-base", "--is-ancestor", commit, "origin/main")
+            remote = git("rev-parse", "origin/main").decode().strip()
+            registry_path = "data/grading/canonical/registry.json"
+            if (ledger / registry_path).is_file():
+                expected[registry_path] = hashlib.sha256((ledger / registry_path).read_bytes()).hexdigest()
+            for path, sha in expected.items():
+                if hashlib.sha256(git("show", remote + ":" + path)).hexdigest() != sha:
+                    raise ValueError("REMOTE_CANONICAL_READBACK_MISMATCH:" + path)
+            writer = json.loads((reports / "writer/report.json").read_text())
+            count = sum(len(row.get("added", [])) + len(row.get("existing", []))
+                        for row in writer.get("leagues", {}).values()
+                        if row.get("status") in {"REGISTERED", "ALREADY_REGISTERED", "PARTIAL_REGISTRATION"})
+            receipt.update(status="REMOTE_GIT_READBACK_VERIFIED", persisted_commit=commit,
+                           remote_commit=remote, verified_files=expected, registered_event_models=count,
+                           remote_receipts_verified=True, remote_registration_verified=count > 0)
+        except Exception as exc:
+            receipt.update(status="PERSISTENCE_BLOCKED", reason=type(exc).__name__ + ":" + str(exc))
+            raise
+        finally:
+            (reports / "persistence.json").write_text(json.dumps(receipt, indent=2) + "\n")
+            manifest = {str(path.relative_to(reports)): hashlib.sha256(path.read_bytes()).hexdigest()
+                        for path in sorted(reports.rglob("*")) if path.is_file() and path != reports / "manifest.json"}
+            (reports / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        PY
+    - name: Retain registration and persistence outcomes
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ env.RECEIPT_PREFIX }}-${{ env.DATE }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: registration
+        retention-days: 7
+        if-no-files-found: error
+    - name: Keep refused registration visible
+      if: ${{ steps.registration.outcome == 'failure' || steps.persistence.outcome == 'failure' }}
+      shell: bash
+      run: exit 1

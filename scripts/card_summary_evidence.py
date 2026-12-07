@@ -1,6 +1,7 @@
 """Bind the public card's five forecast columns to saved event-level evidence."""
 
 from models.common.discrete_research import digest
+from scripts.card_admission import input_gate, reject_graded_pregame, score_comparison
 from scripts.card_favorites import favorite_cells
 from scripts.card_market_directions import market_cells
 
@@ -35,6 +36,8 @@ def event_reviews(card, supplement):
 
 
 def summary_row(league, row, review, stage_root, verified):
+    input_gate(league, row, review, stage_root, verified)
+    reject_graded_pregame(row)
     model, simulation = favorite_cells(league, row, stage_root, verified)
     market, spread, total = market_cells(league, row, review, verified)
     return {
@@ -43,4 +46,5 @@ def summary_row(league, row, review, stage_root, verified):
         "start_utc": row["start_time_utc"], "verified_pregame": verified,
         "model_favorite": model, "simulation_favorite": simulation,
         "market_favorite": market, "spread_forecast": spread, "total_forecast": total,
+        "score_comparison": score_comparison(league, row, verified),
     }

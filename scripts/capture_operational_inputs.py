@@ -10,6 +10,7 @@ import sys
 import urllib.request
 from zoneinfo import ZoneInfo
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from scripts.daily_fixture_coverage import NBA_SUMMARY, stale_nba_schedule
 from scripts.recovery_capture import ROUTES, capture, save_json
 
 
@@ -18,7 +19,8 @@ def main():
     a.output.mkdir(parents=True,exist_ok=False)
     today=dt.datetime.now(ZoneInfo('America/Los_Angeles')).date()
     specs=[]
-    for offset in range(-7,8):
+    # Capture the current Pacific slate boundaries before historical requests.
+    for offset in (0,-1,1,*range(-7,-1),*range(2,8)):
         day=today+dt.timedelta(days=offset)
         for league,route in ROUTES.items():
             specs.append((league,'schedule',f'https://site.api.espn.com/apis/site/v2/sports/{route}/scoreboard?dates={day:%Y%m%d}&limit=1000',2))
@@ -34,6 +36,9 @@ def main():
         if not payload or rec['kind']!='schedule':continue
         for e in payload.get('events',[]):
             events[rec['league']][e['id']]={'event':e,'source_sha256':rec['raw_sha256'],'retrieved_at_utc':rec['retrieved_at_utc']}
+            if rec['league']=='nba' and stale_nba_schedule(e,rec['retrieved_at_utc'],today):
+                url=NBA_SUMMARY+str(e['id'])
+                details[url]=('nba','elapsed_schedule_recheck',url,2)
             if rec['league'] in {'wnba','mlb','nfl'}:
                 u=f"https://site.api.espn.com/apis/site/v2/sports/{ROUTES[rec['league']]}/summary?event={e['id']}"
                 details[u]=(rec['league'],'event_summary',u,2)

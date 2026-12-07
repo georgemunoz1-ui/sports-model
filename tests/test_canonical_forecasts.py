@@ -18,13 +18,13 @@ class CanonicalForecastTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name); self.root = self.base / 'canonical'
         self.path = self.base / 'card' / 'diagnostic_card.json'; self.path.parent.mkdir()
-        self.card = {'league': 'NBA', 'card_date': '2026-10-20',
+        self.card = {'league': 'CFB', 'card_date': '2026-10-20',
             'requested_as_of_utc': '2026-10-20T10:00:00Z', 'generated_at_utc': '2026-10-20T10:01:00Z',
             'pit_provenance': {'pit_status': 'PIT_ORDERED', 'max_source_timestamp_utc': '2026-10-20T09:59:00Z',
                 'source_fetches': [{'fetched_at_utc': '2026-10-20T09:59:00Z'}]},
             'action_authority': False, 'forecasts': []}
         self.artifact = {'id': 1, 'digest': 'sha256:'+'a'*64, 'run_id': 100, 'created_at': '2026-10-20T10:02:00Z'}
-        self.add_event('NBA:1')
+        self.add_event('CFB:1')
 
     def add_event(self, event):
         draws = np.array([1, 0, 1, 1], dtype='u1')
@@ -41,7 +41,7 @@ class CanonicalForecastTests(unittest.TestCase):
         with patch.object(c, 'utcnow', return_value=now):
             return c.register(self.path, self.root, 100, self.artifact)
 
-    def results(self, event='NBA:1', **kw):
+    def results(self, event='CFB:1', **kw):
         return {'league': self.card['league'], 'event_id': event, 'home_team': 'HOME', 'away_team': 'AWAY', 'status': 'FINAL',
             'home_score': 100, 'away_score': 90, 'start_time_utc': self.card['forecasts'][0]['start_time_utc'], 'source_sha256': 'b'*64, 'source_url': 'https://example.test/fixture',
             'fetched_at_utc': '2026-10-20T22:00:00Z', **kw}
@@ -53,6 +53,10 @@ class CanonicalForecastTests(unittest.TestCase):
         for league in sorted(c.LEAGUES):
             with self.subTest(league=league):
                 self.root = self.base / league; self.card['league'] = league
+                if league in {'NBA', 'NHL'}:
+                    with self.assertRaisesRegex(ValueError, 'AVAILABILITY_CONSUMING_PRIMARY_REQUIRED'):
+                        self.register()
+                    continue
                 self.assertEqual(self.register()['status'], 'REGISTERED')
                 frozen = self.path.read_bytes()
                 self.assertEqual(c.grade(self.root, [self.results()])['added_count'], 1)
@@ -91,7 +95,7 @@ class CanonicalForecastTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'FIREWALL'): self.register()
 
     def test_draw_missing_tamper_count_or_probability_refused(self):
-        path = self.path.parent / 'draws/NBA_1/winner_draws.npy'
+        path = self.path.parent / 'draws/CFB_1/winner_draws.npy'
         for draws in [np.array([1,1], dtype='u1'), np.array([0,0,0,0], dtype='u1')]:
             np.save(path, draws)
             with self.assertRaises(ValueError): self.register()
@@ -109,16 +113,16 @@ class CanonicalForecastTests(unittest.TestCase):
         self.assertEqual(set(c.load_ledger(self.root / 'ledger.jsonl')[0]['scores']), {'simulation'})
 
     def test_partial_then_final_appends_and_retains_prefix(self):
-        self.add_event('NBA:2'); self.register()
+        self.add_event('CFB:2'); self.register()
         self.assertEqual(c.grade(self.root, [self.results()])['added_count'], 1)
         prefix = (self.root / 'ledger.jsonl').read_bytes()
-        self.assertEqual(c.grade(self.root, [self.results(), self.results('NBA:2')])['added_count'], 1)
+        self.assertEqual(c.grade(self.root, [self.results(), self.results('CFB:2')])['added_count'], 1)
         self.assertTrue((self.root / 'ledger.jsonl').read_bytes().startswith(prefix))
 
     def test_conflicting_final_batch_never_mutates(self):
-        self.add_event('NBA:2'); self.register(); c.grade(self.root, [self.results()]); before = self.snapshot()
+        self.add_event('CFB:2'); self.register(); c.grade(self.root, [self.results()]); before = self.snapshot()
         with self.assertRaisesRegex(ValueError, 'CONFLICT'):
-            c.grade(self.root, [self.results(home_score=80), self.results('NBA:2')])
+            c.grade(self.root, [self.results(home_score=80), self.results('CFB:2')])
         self.assertEqual(before, self.snapshot())
 
     def test_live_tie_wrong_teams_and_invalid_scores(self):
@@ -165,7 +169,7 @@ class CanonicalForecastTests(unittest.TestCase):
         self.card = json.loads(json.dumps(self.card).replace('2026-10-20', '2026-09-20'))
         self.artifact['created_at'] = '2026-09-20T10:02:00Z'
         self.register('2026-09-20T10:03:00Z')
-        f = {**self.card['forecasts'][0], 'league': 'NBA'}
+        f = {**self.card['forecasts'][0], 'league': 'CFB'}
         payload = {'events': [{'id': '1', 'date': f['start_time_utc'], 'season': {'year': 2026},
             'competitions': [{'competitors': [
                 {'homeAway': 'home', 'team': {'displayName': 'HOME'}, 'score': '100'},
@@ -192,6 +196,10 @@ class CanonicalForecastTests(unittest.TestCase):
                 row['event_id'] = eid
                 folder = self.path.parent / 'draws' / eid.replace(':', '_'); folder.mkdir(exist_ok=True)
                 np.save(folder/'winner_draws.npy', np.array([1,0,1,1], dtype='u1'))
+                if league in {'NBA', 'NHL'}:
+                    with self.assertRaisesRegex(ValueError, 'AVAILABILITY_CONSUMING_PRIMARY_REQUIRED'):
+                        self.register('2026-09-20T10:03:00Z')
+                    continue
                 self.register('2026-09-20T10:03:00Z')
                 f = {**row, 'league': league}
                 if league == 'WNBA':

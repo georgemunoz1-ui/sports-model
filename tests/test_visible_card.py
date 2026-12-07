@@ -11,12 +11,12 @@ def saved_rows():
          "start_utc": "2026-12-05T17:00:00Z", "verified_pregame": False,
          "model_favorite": "Toledo 55.1%", "simulation_favorite": "Toledo 55.1%",
          "market_favorite": "Toledo 72.2%", "spread_forecast": "Buffalo +7.5 · 63.8%",
-         "total_forecast": "Over 48.5 · 57.4%", "winner_probability": .551},
+         "total_forecast": "Over 48.5 · 57.4%", "score_comparison": "Agreement", "winner_probability": .551},
         {"league": "mls", "event_id": "soccer-1", "away": "A & B | Youth", "home": "<Club> [R]",
          "start_utc": "2026-12-05T18:00:00Z", "verified_pregame": True,
          "model_favorite": "Draw 40.0%", "simulation_favorite": "<Club> [R] 38.0%",
          "market_favorite": "Market unavailable", "spread_forecast": "Line unavailable",
-         "total_forecast": "Under 2.5 · 54.2%", "winner_probability": .40},
+         "total_forecast": "Under 2.5 · 54.2%", "score_comparison": "Score estimate unavailable", "winner_probability": .40},
     ]
 
 

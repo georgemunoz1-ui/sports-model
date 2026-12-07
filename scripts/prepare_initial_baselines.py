@@ -14,6 +14,7 @@ from models.current.linear import pack,predict
 from models.current.baseline import IDS,FEATURES,feature,update,probabilities
 from models.nfl.contextual.recovered_inference import digest,utc
 from scripts.verify_nfl_weekly_sources import manifest
+from scripts.daily_fixture_coverage import fixture_disposition
 
 
 def parse(e,league,historical=False):
@@ -190,7 +191,7 @@ def preparation_cutoff(as_of_utc=None):
     return cutoff
 
 
-def prepare(history,current,output,*,leagues=None,season_scope_path=None,as_of_utc=None,nba_acquisition_scope_path=None):
+def prepare(history,current,output,*,leagues=None,season_scope_path=None,as_of_utc=None,nba_acquisition_scope_path=None,fixture_date=None):
     season_scope=load_season_scope(season_scope_path)
     selected=list(IDS) if leagues is None else list(leagues)
     if not selected or any(l not in IDS for l in selected):raise ValueError('INITIAL_BASELINE_LEAGUE')
@@ -222,9 +223,16 @@ def prepare(history,current,output,*,leagues=None,season_scope_path=None,as_of_u
         save(output/league/'evaluation.json',ev);save(output/league/'evaluation_model.json',fitted)
         # Fixed-parameter refit after the independent audit is written. No selection on its result.
         eligible=set(used);deployment=fit([r for r in rows if r[0]['event_id'] in eligible],league);events=[];excluded=collections.Counter()
+        schedule_holds=[]
+        if fixture_date and fixture_date!=now.astimezone(ZoneInfo('America/Los_Angeles')).date().isoformat():
+            raise ValueError('CURRENT_FIXTURE_DATE_REQUIRED')
         historic_by_id={r['event_id']:r for r in games}
         for rec in current_events[league].values():
-            e=rec['event'];r=parse(e,league)
+            e=rec['event']
+            fixture=fixture_disposition(league,rec,fixture_date,now,root=current,sources=cr['sources']) if fixture_date else None
+            if fixture and fixture['reason']:
+                schedule_holds.append(fixture)
+            r=parse(e,league)
             if not r:excluded['outside_regular_season']+=1;continue
             if season_scope is not None and r['season']!=season_scope['last_provider_season']:raise ValueError('CURRENT_PROVIDER_SEASON_MISMATCH')
             if nba_scope is not None and r['season']!=nba_scope['last_provider_season']:raise ValueError('NBA_CURRENT_PROVIDER_SEASON_MISMATCH')
@@ -232,13 +240,15 @@ def prepare(history,current,output,*,leagues=None,season_scope_path=None,as_of_u
                 old=historic_by_id.get(r['event_id'])
                 if old!=r:raise ValueError('CURRENT_HISTORY_RECONCILIATION:'+r['event_id'])
                 continue
-            if utc(r['start_time_utc'])<=now:continue
+            if utc(r['start_time_utc'])<=now or (fixture and fixture['reason']):continue
             if season_scope is not None and r['slate_date'] not in cr.get('covered_dates',[]):excluded['outside_acquired_slate_dates']+=1;continue
             r.pop('final');events.append(r)
         fetches=[{'source':r['url'],'sha256':r['raw_sha256'],'fetched_at_utc':r['retrieved_at_utc']} for r in receipts]
         fetches += [{'source':r['url'],'sha256':r['raw_sha256'],'fetched_at_utc':r['retrieved_at_utc']} for r in cr['sources'] if r['league']==league and r['status']=='CAPTURED' and r['kind']=='schedule']
         if len(fetches)==len(receipts):raise ValueError('CURRENT_SCHEDULE_RECEIPT_REQUIRED')
         pkg={'schema':'sports.current_research_package.v1','league':league,'model_id':IDS[league],'captured_at_utc':stamp,'training_cutoff_utc':stamp,'ttl_hours':6,'covered_dates':sorted({(now.astimezone(ZoneInfo('America/Los_Angeles')).date()+dt.timedelta(days=i)).isoformat() for i in range(8)}),'events':events,'fitted_model':deployment,'team_state':state,'prior':prior,'feature_names':FEATURES,'consumed_game_ids':used,'model_sha256':digest({'model':deployment,'state':state,'prior':prior}),'data_grade':'RETAINED_PROVIDER_FINALS_CURRENT_RESEARCH','model_lineage':{'evaluation_sha256':digest(ev),'evaluation':ev,'deployment_training_rows':len(used),'embargo':'PREVIOUS_UTC_DAY_EXCLUDED','excluded_current_events':dict(excluded)},'source_fetches':fetches,'limitations':['INITIAL_RESEARCH_BASELINE_NOT_ACCURACY_DEFAULT','RETROSPECTIVE_PROVIDER_REVISIONS_NOT_HISTORICAL_PIT','NO_PLAYER_AVAILABILITY_FEATURES','NO_WAGERING_AUTHORITY']+(['INDEPENDENT_POISSON_NO_LOW_SCORE_DEPENDENCE'] if league=='mls' else ['INDEPENDENT_MARGIN_TOTAL_NOT_JOINT_SCORE_MODEL']),'action_authority':False,'code_pins':{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['models/current/common.py','models/current/linear.py','models/current/baseline.py',f'pipelines/cards/adapters/{league}.py']}}
+        if fixture_date:
+            pkg['schedule_holds']=schedule_holds
         if season_scope is not None:
             covered=cr.get('covered_dates')
             if not covered or any(e['slate_date'] not in covered for e in events):raise ValueError('SOURCE_BOUND_COVERAGE_REQUIRED')
@@ -261,4 +271,4 @@ def prepare(history,current,output,*,leagues=None,season_scope_path=None,as_of_u
     return reports
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--history',type=Path,required=True);p.add_argument('--current',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--league',choices=tuple(IDS),action='append');p.add_argument('--season-scope',type=Path);p.add_argument('--as-of-utc');p.add_argument('--nba-acquisition-scope',type=Path);a=p.parse_args();prepare(a.history,a.current,a.output,leagues=a.league,season_scope_path=a.season_scope,as_of_utc=a.as_of_utc,nba_acquisition_scope_path=a.nba_acquisition_scope)
+    p=argparse.ArgumentParser();p.add_argument('--history',type=Path,required=True);p.add_argument('--current',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--league',choices=tuple(IDS),action='append');p.add_argument('--season-scope',type=Path);p.add_argument('--as-of-utc');p.add_argument('--nba-acquisition-scope',type=Path);p.add_argument('--fixture-date');a=p.parse_args();prepare(a.history,a.current,a.output,leagues=a.league,season_scope_path=a.season_scope,as_of_utc=a.as_of_utc,nba_acquisition_scope_path=a.nba_acquisition_scope,fixture_date=a.fixture_date)

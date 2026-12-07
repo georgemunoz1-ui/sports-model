@@ -135,7 +135,11 @@ def panel(league, row, review, card, receipt, root, hashes):
                 start=row["start_time_utc"], parent_card_sha256=receipt["card_sha256"],
                 parent_row_sha256=D.digest(row), qualification="NO_PICK")
     if row["event_id"] not in receipt.get("verified_event_ids", []):
-        return dict(base, status="NO_VERIFIED_FORECAST", reason="STAGE_DID_NOT_VERIFY_EVENT")
+        disposition = next((item["disposition"] for item in receipt.get("fixture_dispositions", [])
+                            if item["event_id"] == row["event_id"]), None)
+        return dict(base, status="NO_VERIFIED_FORECAST",
+                    reason=disposition or (row.get("reason") if row.get("evaluated_at_utc") else None)
+                    or "STAGE_DID_NOT_VERIFY_EVENT")
     def finite(value):
         return value if type(value) in (float, int) and math.isfinite(value) else None
 

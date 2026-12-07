@@ -16,7 +16,7 @@ import re
 import urllib.request
 
 ROUTES = {'NFL': 'football/nfl', 'CFB': 'football/college-football',
-          'NBA': 'basketball/nba', 'NHL': 'hockey/nhl', 'MLS': 'soccer/usa.1'}
+          'CBB': 'basketball/mens-college-basketball', 'NBA': 'basketball/nba', 'NHL': 'hockey/nhl', 'MLS': 'soccer/usa.1'}
 WNBA_ALIASES = {'LA': 'LAS', 'LV': 'LVA', 'NY': 'NYL', 'WSH': 'WAS',
                 'CONN': 'CON', 'SA': 'SAN', 'GS': 'GSV', 'POR': 'PDX', 'PHO': 'PHX'}
 NFL_ALIASES = {'LAR': 'LA', 'WSH': 'WAS', 'JAC': 'JAX'}
@@ -138,7 +138,7 @@ def parse_espn(payload, forecast, receipt):
         raise ValueError('BINARY_LEAGUE_TIED_FINAL')
     detail = ' '.join(str(kind.get(k, '')) for k in ('description', 'detail', 'shortDetail'))
     period = status.get('period')
-    threshold = 3 if league == 'NHL' else 4
+    threshold = {'NHL': 3, 'CBB': 2}.get(league, 4)
     overtime = bool(isinstance(period, (int, float)) and period > threshold) or bool(re.search(r'\bOT\b|overtime', detail, re.I))
     shootout = league == 'NHL' and (kind.get('name') == 'STATUS_FINAL_SO' or bool(re.search(r'\bSO\b|shootout', detail, re.I)))
     return {**out, 'status': 'FINAL', 'home_score': h, 'away_score': a,
@@ -183,7 +183,8 @@ def source_url(forecast):
     start = stamp(f['start_time_utc'])
     # Provider scoreboards group by their calendar, which can differ from UTC.
     day = (start - dt.timedelta(days=1)).strftime('%Y%m%d') + '-' + (start + dt.timedelta(days=1)).strftime('%Y%m%d')
-    return f"https://site.api.espn.com/apis/site/v2/sports/{ROUTES[f['league']]}/scoreboard?dates={day}&limit=1000"
+    groups = '&groups=50' if f['league'] == 'CBB' else ''
+    return f"https://site.api.espn.com/apis/site/v2/sports/{ROUTES[f['league']]}/scoreboard?dates={day}&limit=1000{groups}"
 
 
 def _fetch(url):

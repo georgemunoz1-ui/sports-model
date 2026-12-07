@@ -254,6 +254,10 @@ def stage(output, day, label, fn):
     except Exception as exc:
         receipt.update(status="BLOCKED_OR_FAILED", reason=type(exc).__name__ + ":" + str(exc))
         rc = 2
+    inventory = output / "fixture_inventory.json"
+    if inventory.is_file():
+        receipt["fixture_inventory_sha256"] = digest(inventory)
+        receipt["fixture_inventory"] = "fixture_inventory.json"
     receipt["finished_at_utc"] = now().isoformat()
     write(output / "stage_receipt.json", receipt)
     write(output / "stage_manifest.json", manifest(output, "stage_manifest.json"))
@@ -531,6 +535,17 @@ def verify_mls_provider_slate(receipt, card, report):
             "duplicate_native_event_ids": duplicate}
 
 
+def retain_fixture_inventory(league, day, captured, operational, output):
+    from scripts.daily_fixture_coverage import fixture_disposition
+    cutoff = now()
+    sources = read(operational / "report.json")["sources"]
+    rows = [fixture_disposition(league, rec, day, cutoff, root=operational, sources=sources)
+            for rec in captured.values()]
+    fixtures = sorted((row for row in rows if row), key=lambda row: (instant(row["start_time_utc"]), row["event_id"]))
+    write(output / "fixture_inventory.json", {"date": day, "league": league, "as_of_utc": cutoff.isoformat(),
+          "scope": "CAPTURED_PROVIDER_ONLY", "fixtures": fixtures, "action_authority": False})
+
+
 def shared(league, day, inputs, output, operational_inputs=None):
     operational, recovery = (operational_inputs or inputs) / "operational", inputs / "recovery"
     packages = output / "packages"
@@ -545,10 +560,11 @@ def shared(league, day, inputs, output, operational_inputs=None):
                         source_scope_census_sha256=digest(output / "schedule_census.json"),
                         independent_full_slate_census_verified=False)
         if league == "mls":
+            retain_fixture_inventory(league, day, captured, operational, output)
             history=output / "history"
             run("capture_team_histories","--league","mls","--output",history)
             verify_manifest(history)
-            run("prepare_initial_baselines","--league","mls","--history",history,"--current",operational,"--output",packages)
+            run("prepare_initial_baselines","--league","mls","--history",history,"--current",operational,"--output",packages,"--fixture-date",day)
             roots=[history,operational]
         else:
             verify_manifest(recovery)
@@ -565,6 +581,7 @@ def shared(league, day, inputs, output, operational_inputs=None):
         # Verify adjacent-day census before fitting. Native NBA uses the full
         # operational window for source-bound provider-season inference.
         _, captured = captured_schedule(operational, league, day)
+        retain_fixture_inventory(league, day, captured, operational, output)
         history = output / "history"
         if league == "nba":
             current = operational
@@ -579,7 +596,7 @@ def shared(league, day, inputs, output, operational_inputs=None):
             raise ValueError("UNSUPPORTED_SHARED_LEAGUE")
         verify_manifest(history)
         run("prepare_initial_baselines", "--league", league, "--history", history, "--current", current,
-            "--output", packages, *extra)
+            "--output", packages, "--fixture-date", day, *extra)
         roots = [current, history]
     pkg = read(packages / league / "package.json")
     env = dict(os.environ, SPORTS_RESEARCH_PACKAGE_DIR=str(packages), SPORTS_SOURCE_BUNDLES=json.dumps([str(p.resolve()) for p in roots]))
@@ -609,6 +626,16 @@ def shared(league, day, inputs, output, operational_inputs=None):
     if league in {"mls", "nba", "nhl"}:
         census = provider_card_census(league, day, captured, read(card_dir / "diagnostic_card.json"))
         result["provider_card_census"] = census
+        holds = pkg.get("schedule_holds", [])
+        native = read(card_dir / "diagnostic_card.json")
+        held = {r["event_id"]: r for r in native["forecasts"] if r.get("reason")}
+        for row in holds:
+            if not (row["event_id"] in held and held[row["event_id"]].get("forecast_status") == "UNAVAILABLE"
+                    and all(held[row["event_id"]].get(k) == v for k, v in row.items())):
+                raise ValueError("SCHEDULE_HOLD_NATIVE_BINDING")
+        if holds:
+            result["schedule_holds"] = holds
+            result["status"] = "PARTIAL_NATIVE_OUTPUT"
         # Keep issuer eligibility unchanged for valid rows. The aggregate independently
         # fails coverage; a same-size substitution in MLS must retain its stage refusal.
         if league == "mls" and not census["identity_match"]:
@@ -667,11 +694,25 @@ def cbb(day, checkout, output):
     review_input=output / "forecast_review_inputs.json"
     write(review_input,scoreboard_context("cbb",capture,events))
     write_review(card, output / "forecast_review.json",context_path=review_input)
+    from scripts.daily_fixture_coverage import cbb_dispositions
+    slate_path = recon / ("schedule-" + day.replace("-", "") + ".json")
+    slate = read(slate_path)
+    division = slate["division_source"]
+    raw = inside(recon, division["file"])
+    if digest(raw) != division["sha256"] or division not in read(recon / "manifest.json")["sources"]:
+        raise ValueError("CBB_DIVISION_SOURCE_BINDING")
+    division_members = {entry["team"]["id"] for group in read(raw)["children"]
+                        for entry in group["standings"]["entries"]}
+    scope = cbb_dispositions(slate, card["forecasts"], day, division_members, instant(card["generated_at_utc"]))
     status = "VERIFIED_NATIVE_OUTPUT" if rc == 0 and rows else "PARTIAL_NATIVE_OUTPUT"
+    if any(r["disposition"] not in {"FORECAST_GENERATED", "OUTSIDE_VERIFIED_D1_PAIR"} for r in scope):
+        status = "PARTIAL_NATIVE_OUTPUT"
     return {"status": status, "card": "native/card.json", "card_sha256": digest(path),
             "native_scheduled": card["scheduled"], "native_forecast_count": len(rows),
             "verified_event_ids": [r["event_id"] for r in rows], "retained_paired_draws_verified": len(rows) * DRAWS,
             "cbb_code_sha": code, "reconciliation_status": coverage["status"],
+            "fixture_dispositions": scope, "reconciled_schedule_sha256": digest(slate_path),
+            "division_source_sha256": division["sha256"],
             "held_or_excluded_rows": card["scheduled"] - len(rows),
             "scope": "CBB_MENS_D1_NATIVE_RECONCILIATION", "market_comparison": "NOT_PERFORMED"}
 
@@ -835,11 +876,12 @@ def nfl(day, inputs, output):
     return result
 
 
-def nfl_recovery(day, inputs, output, checkout):
+def nfl_recovery(day, inputs, output, checkout, resume_from=None):
     """Run the separately pinned reviewed NFL recovery procedure in its own process."""
     from scripts.daily_nfl_recovery import CHECKOUT_SHA, SEED_ID, WRAPPER_SHA256
+    resume_args = ("--resume-from", resume_from) if resume_from is not None else ()
     rc = run("daily_nfl_recovery", "--date", day, "--inputs", inputs, "--output", output,
-             "--checkout", checkout, allowed=(0, 2))
+             "--checkout", checkout, *resume_args, allowed=(0, 2))
     result = read(output / "recovery_result.json")
     if (result.get("schema") != "sports.daily_nfl_recovery.v1"
             or result.get("required_checkout_sha") != CHECKOUT_SHA
@@ -871,12 +913,22 @@ def finalize(day, inputs, output):
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as scratch:
         candidate = Path(scratch) / "aggregate"
-        result = build_aggregate(day, inputs, candidate)
+        from scripts.card_admission import AdmissionError
+        try:
+            result = build_aggregate(day, inputs, candidate)
+        except AdmissionError as error:
+            write(output.with_name(output.name + "-admission-refusal.json"), {
+                "date": day, "run_id": os.getenv("GITHUB_RUN_ID"), "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
+                "status": "BLOCKED", "reason": str(error), "action_authority": False,
+            })
+            raise
         candidate.rename(output)
     return result
 
 
 def build_aggregate(day, inputs, output):
+    from scripts.ranking_approvals import research_only
+    from scripts.card_admission import AdmissionError
     from scripts.card_summary_evidence import event_reviews, summary_row
     from scripts.card_simulation_view import panel, render
     from scripts.visible_card import write_visible_card
@@ -918,6 +970,7 @@ def build_aggregate(day, inputs, output):
                 native.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(path, native)
                 card = read(path)
+                research_only(card)
                 review_path = path.with_name("forecast_review.json")
                 if label in {"nfl","cbb"} and (root / "forecast_review.json").is_file():
                     review_path=root / "forecast_review.json"
@@ -929,6 +982,7 @@ def build_aggregate(day, inputs, output):
                 stage_panels = []
                 stage_board = []
                 for row in card["forecasts"]:
+                    research_only(row)
                     p = row.get("model_p")
                     sim = row.get("sim_p")
                     winner = row.get("model_winner")
@@ -944,7 +998,7 @@ def build_aggregate(day, inputs, output):
                         total = row.get("total")
                     verified = row["event_id"] in eligible
                     item=review_by_event.get(row["event_id"],{}) if verified else {}
-                    visible = summary_row(label, row, item, root, verified)
+                    visible = summary_row(label, row, item, path.parent, verified)
                     stage_panels.append(panel(label, row, item, card, r, root, stage_hashes))
                     stage_board.append({**visible, "forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
                                   "exact_contracts": json.dumps(item.get("contracts",[]),separators=(",",":")),
@@ -959,12 +1013,17 @@ def build_aggregate(day, inputs, output):
                                                     else "NO_AUTHENTIC_EXACT_LINE_COMPARISON"), "qualification": "NO_PICK"})
                 board.extend(stage_board)
                 panels.extend(stage_panels)
+        except AdmissionError:
+            raise
         except Exception as e:
             stages[label] = {"status": "MISSING_OR_INVALID_ARTIFACT", "artifact": name, "reason": str(e)}
     jobs = json.loads(os.getenv("JOB_RESULTS", "{}"))
     accepted = {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS, EMPTY_PROVIDER}
     failed = [k for k in ("raw-operational", "raw-recovery", *LEAGUES) if (stages[k]["status"] not in accepted
               or stages[k].get("provider_card_census", {}).get("identity_match") is False)]
+    required_failures = sorted(set(failed) & {"nba", "nhl", "nfl"})
+    if required_failures:
+        raise AdmissionError("REQUIRED_INPUT_STAGE_INCOMPLETE:" + ",".join(required_failures))
     failed_jobs = [k for k, v in jobs.items() if v.get("result") != "success"]
     status = "NATIVE_EVIDENCE_AVAILABLE_FULL_SLATE_NOT_CERTIFIED"
     if failed or failed_jobs or os.getenv("DOWNLOAD_OUTCOME") != "success":
@@ -980,7 +1039,7 @@ def build_aggregate(day, inputs, output):
     fields = ["league", "event_id", "away", "home", "start_utc", "native_status", "verified_pregame",
               "model_favorite", "simulation_favorite", "market_favorite", "spread_forecast", "total_forecast",
               "model_id", "winner", "winner_probability", "simulated_winner_probability",
-              "projected_winner_margin", "projected_total", "available_distributions", "exact_contracts", "forecast_review", "market_status", "qualification"]
+              "projected_winner_margin", "projected_total", "score_comparison", "available_distributions", "exact_contracts", "forecast_review", "market_status", "qualification"]
     with (output / "board.csv").open("x", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
@@ -1066,7 +1125,7 @@ def verify_aggregate_display(inputs, output, day):
         for row in card["forecasts"]:
             event = row["event_id"]
             panels.append(panel(league, row, reviews.get(event, {}), card, receipt, root, file_hashes))
-            expected.append(summary_row(league, row, reviews.get(event, {}), root, event in eligible))
+            expected.append(summary_row(league, row, reviews.get(event, {}), card_path.parent, event in eligible))
         sources[league] = {"native_card_sha256": receipt["card_sha256"], "review_sha256": review_sha,
                            "stage_manifest_sha256": stage["stage_manifest_sha256"]}
         if league == "mls":
@@ -1114,6 +1173,8 @@ def main():
                            help="Separate date root for independently retained CFB operational census")
         if command in {"shared", "nfl", "nfl-recovery", "finalize", "verify-display"}:
             s.add_argument("--inputs", type=Path, required=True)
+        if command == "nfl-recovery":
+            s.add_argument("--resume-from", type=Path, help="Read a prepared NFL stage into a new output")
         if command in {"cbb", "nfl-recovery"}:
             s.add_argument("--checkout", type=Path, required=True)
     a = p.parse_args()
@@ -1160,7 +1221,13 @@ def main():
     if a.command == "cbb":
         return stage(a.output, a.date, "cbb", lambda out: cbb(a.date, a.checkout.resolve(), out))
     if a.command == "nfl-recovery":
-        return stage(a.output, a.date, "nfl", lambda out: nfl_recovery(a.date, a.inputs.resolve(), out, a.checkout.resolve()))
+        resume = {}
+        if a.resume_from:
+            from scripts.daily_nfl_recovery import distinct_stage
+            distinct_stage(a.resume_from, a.output)
+            resume["resume_from"] = a.resume_from.absolute()
+        return stage(a.output, a.date, "nfl", lambda out: nfl_recovery(
+            a.date, a.inputs.resolve(), out, a.checkout.resolve(), **resume))
     return stage(a.output, a.date, "nfl", lambda out: nfl(a.date, a.inputs.resolve(), out))
 
 

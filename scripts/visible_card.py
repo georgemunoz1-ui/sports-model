@@ -10,9 +10,10 @@ COLUMNS = (
     ("verified_pregame", "Verified pregame"), ("model_favorite", "Model favors"),
     ("simulation_favorite", "Simulation favors"), ("market_favorite", "Market favors"),
     ("spread_forecast", "Spread / handicap forecast"), ("total_forecast", "Total forecast"),
+    ("score_comparison", "Winner model and projected score"),
 )
 FORECAST_FIELDS = {key for key, _ in COLUMNS[6:]}
-NOTICE = "Research forecasts. Wagering authority OFF. Official units 0.0."
+NOTICE = "Locally validated only until this exact artifact has hosted verification. Research forecasts. Wagering authority OFF. Official units 0.0."
 PANEL_HTML = '<p><a href="simulation-view.html">View verified score draws and exact-line settlements</a></p>'
 PANEL_MD = '[View verified score draws and exact-line settlements](simulation-view.html)'
 SUMMARY = "Winner, spread and total comparisons"

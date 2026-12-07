@@ -204,7 +204,7 @@ class DailyRegistrationContracts(unittest.TestCase):
         self.assertEqual(len({entry[2] for entry in called}), 2)
         self.assertEqual(summary["leagues"]["nhl"]["status"], "REGISTERED")
         self.assertIn("REGISTRATION_NOT_PREGAME", summary["leagues"]["nfl"]["reason"])
-        self.assertEqual(summary["leagues"]["cbb"]["status"], "NOT_SUPPORTED")
+        self.assertNotIn("cbb", summary["leagues"])
         self.assertFalse(summary["remote_registration_verified"])
         self.assertFalse(summary["action_authority"])
         self.assertEqual(summary["wagering_authority"], "OFF")
@@ -233,8 +233,8 @@ class DailyRegistrationContracts(unittest.TestCase):
         self.assertEqual(summary["leagues"]["nfl"]["status"], "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE")
 
     def test_workflow_git_persistence_roundtrip_and_rejected_push(self):
-        workflow = yaml.load((r.ROOT / ".github/workflows/daily-card.yml").read_text(), Loader=yaml.BaseLoader)
-        shell = next(step["run"] for step in workflow["jobs"]["register"]["steps"]
+        action = yaml.load((r.ROOT / ".github/actions/register-current/action.yml").read_text(), Loader=yaml.BaseLoader)
+        shell = next(step["run"] for step in action["runs"]["steps"]
                      if step.get("id") == "persistence")
         self.assertTrue(shell.startswith("python - <<'PY'\n"))
         code = shell.split("\n", 1)[1].rsplit("\nPY", 1)[0]

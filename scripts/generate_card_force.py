@@ -131,7 +131,7 @@ def normalize(event, raw):
         "action_authority": False,
         "action_status": "SHADOW_ONLY",
     }
-    for key in ("identity_semantics", "numerical_identity", "forecast_procedure_id",
+    for key in ("availability_execution", "identity_semantics", "numerical_identity", "forecast_procedure_id",
                 "feature_procedure_id", "calibration_procedure_id"):
         if key in raw:
             result[key] = raw[key]
@@ -344,7 +344,9 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
     context = adapter.build_context(schedule, as_of, True, overrides)
     if league.lower() == "nfl":
         context["retain_draws"] = True
-    rows = []
+    from scripts.daily_fixture_coverage import held_rows, observed_coverage
+    schedule_only = held_rows(league, card_date, schedule, context.get('package', {}).get('schedule_holds', []))
+    rows = list(schedule_only)
     incidents = []
     requested_cutoff = dt(as_of)
 
@@ -422,7 +424,7 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
         "simulation_count": simulations,
         "authority": "SHADOW_ONLY",
         "actionable": False,
-        "scheduled_game_count": len(schedule),
+        "scheduled_game_count": len(schedule) + len(schedule_only),
         "forecast_count": len(generated),
         "pregame_coverage": 1.0 if not pregame else len(generated) / len(pregame),
         "coverage_breach_event_ids": missing,
@@ -433,6 +435,8 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
                           "current_roster_is_not_numerical_consumption": True},
         "forecasts": rows,
     }
+    if schedule_only:
+        card.update(observed_coverage(schedule, schedule_only, generated, actual_cutoff))
     return attach_grading(card)
 
 
@@ -449,10 +453,12 @@ def _delta_text(seconds):
 def render_md(card, disclosures=None):
     pit = card.get("pit_provenance") or {}
     grading = card.get("grading_policy") or {}
+    coverage = card["pregame_coverage"]
+    coverage_text = f"{coverage:.1%}" if coverage is not None else "N/A (no remaining pregame fixtures)"
     lines = [
         f"# {card['league']} Diagnostic Card — {card['card_date']}",
         "",
-        f"Pregame coverage: **{card['pregame_coverage']:.1%}** · Action authority: **OFF**",
+        f"Pregame coverage: **{coverage_text}** · Action authority: **OFF**",
         f"Prospective grading eligible: **{grading.get('eligible_forecast_count', 0)}**",
         "",
         "## Point-in-time provenance",
@@ -528,6 +534,12 @@ def render_md(card, disclosures=None):
             f"{row.get('projected_margin', '—')} | {row.get('projected_total', '—')} | {grade} | "
             f"{', '.join(row.get('warnings', [])) or 'None'} |"
         )
+    from scripts.card_admission import score_comparison
+    lines += ["", "## Winner model and projected score", ""]
+    for row in card["forecasts"]:
+        if row.get("forecast_status") == "FORECAST_GENERATED":
+            lines.append(f"- {row['away_team']} at {row['home_team']}: "
+                         + score_comparison(card["league"].lower(), row, True))
     if card["incidents"]:
         lines += ["", "## Coverage incidents", "", "```json", json.dumps(card["incidents"], indent=2), "```"]
     from pipelines.cards.disclosures import build_report, render_md as render_disclosures
@@ -569,6 +581,8 @@ def main():
     if args.league == "mlb":
         os.environ["MLB_DRAW_OUTPUT"] = str((output / "draws").resolve())
     card = generate(args.date, args.league, as_of, args.simulations, args.manual_overrides, args.roster_bundle, args.require_roster_aware, identity_semantics=args.identity_semantics)
+    from scripts.card_admission import prewrite, score_comparison
+    prewrite(card, output)
     (output / "diagnostic_card.json").write_text(json.dumps(card, indent=2, sort_keys=True) + "\n")
     from pipelines.cards.selection_integration import write_card_selection
     selection_config = json.loads(args.selection_config.read_text()) if args.selection_config else None
@@ -592,13 +606,14 @@ def main():
         "analytic_p_home", "stochastic_sim_p_home", "grading_eligible",
         "base_home_probability", "qb_home_probability", "base_qb_gap_pp",
         "base_qb_pick_flip", "base_qb_comparison_status",
-        "model_p", "probability_estimator",
+        "model_p", "probability_estimator", "score_comparison",
     ]
     with (output / "diagnostic_card.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         for row in card["forecasts"]:
             csv_row = dict(row)
+            csv_row["score_comparison"] = score_comparison(args.league, row, row.get("forecast_status") == "FORECAST_GENERATED")
             grading = row.get("grading") or {}
             csv_row["warnings"] = ";".join(csv_row.get("warnings", []))
             csv_row["analytic_p_home"] = grading.get("analytic_p_home")

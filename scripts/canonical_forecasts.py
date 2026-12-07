@@ -162,6 +162,14 @@ def register(card_path, root, run_id, artifact):
         entries = [r for r in registry['forecasts'].values() if r['card_sha256'] == sha and r['run_id'] == run_id]
         now = entries[0]['registered_at_utc'] if entries else utcnow()
         rows = card_rows(card, now)
+        # Historical receipt verification remains unchanged. Only new research
+        # registrations may pass the current admission policy.
+        exact_retry = entries and all(
+            (prior := registry['forecasts'].get(key)) and prior['card_sha256'] == sha and prior['run_id'] == run_id
+            for key, _ in rows)
+        if not exact_retry:
+            from scripts.card_admission import prewrite
+            prewrite(card, card_path.parent)
         attachment = selection_attachment(card_path.parent / 'research_selection/decisions.json', sha, now)
         if not artifact.get('id') or not artifact.get('digest') or artifact.get('run_id') != run_id:
             raise ValueError('ARTIFACT_BINDING_REQUIRED')
@@ -229,6 +237,9 @@ def register(card_path, root, run_id, artifact):
 
 
 def verify_receipt(root, receipt):
+    if receipt.get('league') == 'CBB':
+        from scripts.canonical_cbb import verify_receipt as verify_cbb
+        return verify_cbb(Path(root), receipt)
     path = Path(root) / 'cards' / (receipt['card_sha256'] + '.json')
     if digest(path) != receipt['card_sha256']:
         raise ValueError('REGISTERED_CARD_HASH_MISMATCH')

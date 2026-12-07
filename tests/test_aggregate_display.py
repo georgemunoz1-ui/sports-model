@@ -26,6 +26,11 @@ def original_stage(tmp_path, monkeypatch):
         "run_attempt": "1", "status": "VERIFIED_NATIVE_OUTPUT", "card": source.name,
         "card_sha256": workflow.digest(source), "verified_event_ids": ["test-case"], "action_authority": False})
     workflow.write(stage / "stage_manifest.json", workflow.manifest(stage, "stage_manifest.json"))
+    for league in ("nba", "nhl", "nfl"):
+        other = inputs / f"evidence-{league}-{day}-17-1"
+        workflow.write(other / "stage_receipt.json", {"stage": league, "date": day, "run_id": "17",
+            "run_attempt": "1", "status": "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", "action_authority": False})
+        workflow.write(other / "stage_manifest.json", workflow.manifest(other, "stage_manifest.json"))
     return day, inputs, tmp_path / "aggregate"
 
 
@@ -62,6 +67,8 @@ def test_corrupt_render_cannot_publish_even_a_partial_card(original_stage):
 def test_provider_gap_survives_aggregation_without_dropping_other_leagues(original_stage):
     day, inputs, output = original_stage
     nhl = inputs / f"evidence-nhl-{day}-17-1"
+    (nhl / "stage_receipt.json").unlink()
+    (nhl / "stage_manifest.json").unlink()
     workflow.write(nhl / "stage_receipt.json", {
         "stage": "nhl", "date": day, "run_id": "17", "run_attempt": "1",
         "status": "VERIFIED_NATIVE_OUTPUT", "action_authority": False,
@@ -69,12 +76,11 @@ def test_provider_gap_survives_aggregation_without_dropping_other_leagues(origin
             {"event_id": "NHL:401892859"}]},
     })
     workflow.write(nhl / "stage_manifest.json", workflow.manifest(nhl, "stage_manifest.json"))
-    assert workflow.finalize(day, inputs, output) == 2
-    report = workflow.read(output / "report.json")
-    assert "nhl" in report["failed_stages"]
-    assert report["stage_results"]["nhl"]["provider_card_census"]["missing_from_native"] == [
+    with pytest.raises(ValueError, match="REQUIRED_INPUT_STAGE_INCOMPLETE:nhl"):
+        workflow.finalize(day, inputs, output)
+    assert not output.exists()
+    assert workflow.read(nhl / "stage_receipt.json")["provider_card_census"]["missing_from_native"] == [
         {"event_id": "NHL:401892859"}]
-    assert [r["event_id"] for r in workflow.read(output / "board.json")] == ["test-case"]
 
 
 @pytest.mark.parametrize("name", ["simulation-view.html", "simulation-view.json"])

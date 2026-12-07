@@ -1,0 +1,85 @@
+name: Forecast incident review
+on:
+  push:
+    branches: [review/dec06-forecast-production]
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements-consolidated.txt
+            requirements-nfl-context.txt
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Exercise producer, registry and presentation contracts
+        run: |
+          python -m pytest -q tests/test_daily_nfl_recovery.py tests/test_register_daily_card.py \
+            tests/test_canonical_cbb.py tests/test_canonical_forecasts.py tests/test_daily_card_workflow.py \
+            tests/test_visible_card.py tests/test_aggregate_display.py tests/test_single_card_display.py \
+            tests/test_daily_fixture_coverage.py tests/test_incident_admission.py
+      - name: Check out the pinned NFL runtime for interruption tests
+        uses: actions/checkout@v4
+        with:
+          ref: 4b6422951165834aa2216a332fc5a4849222ca20
+          path: nfl-replay-test
+          persist-credentials: false
+      - name: Test real interruption and deterministic replay in the pinned native runtime
+        run: |
+          native_root="$GITHUB_WORKSPACE/nfl-replay-test"
+          native_sha=$(python -c 'from scripts.daily_nfl_recovery import CHECKOUT_SHA; print(CHECKOUT_SHA)')
+          test "$(git -C "$native_root" rev-parse HEAD)" = "$native_sha"
+          cp scripts/daily_nfl_verified_inference.py "$native_root/scripts/"
+          cp tests/test_nfl_inference_resume.py "$native_root/tests/"
+          cd "$native_root"
+          python -m unittest discover -s tests -p test_nfl_inference_resume.py -v
+  archived-admission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Read back the frozen scheduled output
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16007768378/zip" > "$RUNNER_TEMP/dec06.zip"
+          printf '%s  %s\n' c4b3f9c0bc5c4ec4c88a1a99259693187facdcfb48e8d1d8b33acfb65c71ca7a "$RUNNER_TEMP/dec06.zip" | sha256sum -c -
+          python - <<'PY'
+          import json
+          import os
+          from collections import Counter
+          from pathlib import Path
+          from scripts.audit_archived_card_admission import audit
+
+          receipt = audit(Path(os.environ["RUNNER_TEMP"]) / "dec06.zip")
+          failed = Counter(row["league"] for row in receipt["events"]
+                           if row["status"] != "NO_BLOCK_FROM_THIS_INPUT_GATE")
+          if failed != {"nba": 6, "nhl": 5} or receipt["evaluated"] != 23 or receipt["produced_card_bytes"]:
+              raise RuntimeError(f"Unexpected dated artifact admission: {failed}, {receipt}")
+          receipt.update(review_sha=os.environ["GITHUB_SHA"], run_id=os.environ["GITHUB_RUN_ID"],
+                         run_attempt=os.environ["GITHUB_RUN_ATTEMPT"], original_run_id="47698217559")
+          Path("dated-admission.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archived-admission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dated-admission.json
+          if-no-files-found: error
+          retention-days: 30

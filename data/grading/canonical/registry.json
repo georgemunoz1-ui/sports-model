@@ -110,6 +110,58 @@
         "total"
       ]
     },
+    "05aeee1c2795091d77cc513face76c7a340dbd8e771598cd860d2847001fa8ba": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "NJIT Highlanders",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "7267dba0f5c1e379a155a4d59f5f577b613300ce4bb91513f977eebfc7db94a4",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401920871",
+      "home_team": "Seton Hall Pirates",
+      "input_snapshot_hash": "2cff45d9468e7b50f6909d8f0f8538f4b04a01be59bf5ad4decfc844d769e2f6",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "c4ead55dd7c7955d756e349a2289d32022c7f485bff6b24c3f01bb2692c10a50",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "probabilities": {
+        "analytic": 0.9769593297259557,
+        "simulation": 0.97622
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "05aeee1c2795091d77cc513face76c7a340dbd8e771598cd860d2847001fa8ba",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T00:00:00+00:00",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "0732747580241bcb12d5988c82b80d96e3419cf9b1d6b3540a49f5e4938ec616": {
       "action_authority": false,
       "artifact": {
@@ -440,6 +492,58 @@
         "total"
       ]
     },
+    "1845c8fb7e9ba8a812eb43889e6aa7d9972f2df4b8183f65d47bafb8ad1e29ca": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "Alabama A&M Bulldogs",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "6782eb3d2821effe5ec80e0c56838e805641002abc3b46542a5eda9153c577d0",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401906796",
+      "home_team": "Mississippi State Bulldogs",
+      "input_snapshot_hash": "fc9213268ee3f05d0ebadbde1025d7ecc27cb52cee12fc8bdea3d654cf0e03e6",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "89106df5c0a6f5e8be7b3c7b51ffdf8903cf47d3682984ada2807cb407532b9a",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "probabilities": {
+        "analytic": 0.8837866478276227,
+        "simulation": 0.88316
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "1845c8fb7e9ba8a812eb43889e6aa7d9972f2df4b8183f65d47bafb8ad1e29ca",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T00:00:00+00:00",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "187d71786cc0e1cd0f99a53c26cc8805f027d94c3a4e3a7cf2f711898a252229": {
       "action_authority": false,
       "artifact": {
@@ -655,6 +759,58 @@
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-12-03T00:30:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "291c234589f5338c1ca885d095ac35ec9f7705aa0d6822af49cea96e38fdc8ba": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "Incarnate Word Cardinals",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "e25f3d94d08bc58bd2e3e6279e2222df63c11cb7c94c9317c303a26debf9a5e9",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401924994",
+      "home_team": "McNeese Cowboys",
+      "input_snapshot_hash": "0ec64a9b608dc584167c9b6121fe8534d68455b72dce97ba1098e59f3367a45e",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "21c5ce5e1a6b8612023cc343ae1dfc43f314a7ecbd4f2a35d94536dbc6fb6208",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T00:30:00+00:00",
+      "probabilities": {
+        "analytic": 0.9397399859451863,
+        "simulation": 0.94002
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "291c234589f5338c1ca885d095ac35ec9f7705aa0d6822af49cea96e38fdc8ba",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T00:30:00+00:00",
       "unsupported_products": [
         "cover",
         "total"
@@ -979,6 +1135,58 @@
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-11-30T01:30:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "42a33e45e2e29af64a2abe70689bf149a9b350111f6c438b5f0fd8c1631ecfed": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "Indiana Hoosiers",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "ec8c215660470d489601a47a01c88326216a7498b3d3b257f160cb5d34c9c1ca",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401921882",
+      "home_team": "Iowa Hawkeyes",
+      "input_snapshot_hash": "f284a6b0892985693f38dcb14439ba3642879b65f9838e7073cc5f882e402f6c",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "7b694e90f785ddbf9b388f671101db50c69e134e92893b0c98ac2ad41d349401",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "probabilities": {
+        "analytic": 0.7506736123585414,
+        "simulation": 0.751
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "42a33e45e2e29af64a2abe70689bf149a9b350111f6c438b5f0fd8c1631ecfed",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T00:00:00+00:00",
       "unsupported_products": [
         "cover",
         "total"
@@ -1369,6 +1577,110 @@
         "total"
       ]
     },
+    "5890834b07986a250c42960b16aba1b9ba3263657eb3cded743a942e4ca06ca5": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "Fairleigh Dickinson Knights",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "e3464ec8153b8d9a4dcb5c51d88d76c2bcb9df0da832556bca915c3d0ee6011c",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401911205",
+      "home_team": "Fordham Rams",
+      "input_snapshot_hash": "4557525740adf5769263506e29b4a659391c4be0adf5165cffd088503147e7bd",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "a40873ecd1fe87ce252dfe68d503296ea4673641d3023b5a615ef5e7260d4f75",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "probabilities": {
+        "analytic": 0.89800247480997,
+        "simulation": 0.89733
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "5890834b07986a250c42960b16aba1b9ba3263657eb3cded743a942e4ca06ca5",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T00:00:00+00:00",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "5973bfdc2dab211e88e9aabab9becefa95e40486c3aef72a335887100b7af10f": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "Pennsylvania Quakers",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "ce0ed4246e5c48e4e22203732f061df403e9d5952037f7bb4e2b99fcd075b17f",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401921188",
+      "home_team": "Lafayette Leopards",
+      "input_snapshot_hash": "f02f9471bc0a5dd294c322960f87b2d00e190424d5545263c0b2a5f4656cb175",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "cd19a132abe496d0faf7cce297548d20705a6e8ad48b9f65d56c31153840f0b3",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "probabilities": {
+        "analytic": 0.4749145837079662,
+        "simulation": 0.476
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "5973bfdc2dab211e88e9aabab9becefa95e40486c3aef72a335887100b7af10f",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T00:00:00+00:00",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "5a868230ce4f53450695d906b6129b4726479ef0c54eaead8fd57009076b5504": {
       "action_authority": false,
       "artifact": {
@@ -1639,6 +1951,58 @@
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-12-03T00:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "6d943e8dbe2c8c9d8743e2468b23dfa46306df3ceb0a58f7f57ad87f25d8d6bb": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "William & Mary Tribe",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "a9060c2a242179075ba368bf9f62a8e4c5c190b5b097645c1a0d8a2ff1a209f3",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401918458",
+      "home_team": "Ole Miss Rebels",
+      "input_snapshot_hash": "5e95352df240c7e9613eeaab1103eb0fae54954217fd8167bc17a8326fd4923a",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "3a7a4a8d554bea5a412050ce9fd2dd56eadcc3e9c8c9eb3d4dbf4872f0f482fc",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T01:00:00+00:00",
+      "probabilities": {
+        "analytic": 0.931526139764126,
+        "simulation": 0.93163
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "6d943e8dbe2c8c9d8743e2468b23dfa46306df3ceb0a58f7f57ad87f25d8d6bb",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T01:00:00+00:00",
       "unsupported_products": [
         "cover",
         "total"
@@ -1971,6 +2335,58 @@
         "total"
       ]
     },
+    "9865a6b70755221728ba40ff57dda45e202e82138dfdf2bf8cc33690b920aea8": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "Mercyhurst Lakers",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "8f47e8049ee98f3ac1c11ebc1dc0be4070785c3841d96fd6c520a1071ac21664",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401919832",
+      "home_team": "Coppin State Eagles",
+      "input_snapshot_hash": "cb80c0d1c8ab6afa2c51c30ac16db9728c637476f7f00ab3b956542ba7857d05",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "acbb72e4fe0450ee98f6b162d5bbeb6f033d5f0fe3243a92a45a90d7cfcd55d5",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "probabilities": {
+        "analytic": 0.5500449236298293,
+        "simulation": 0.54919
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "9865a6b70755221728ba40ff57dda45e202e82138dfdf2bf8cc33690b920aea8",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T00:00:00+00:00",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "99c5379a2098cbb5fbc02e3744bac5acb79bd4f66942f935b02c1fce8906cd35": {
       "action_authority": false,
       "artifact": {
@@ -2241,6 +2657,58 @@
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-12-03T01:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "a7d13c6039a2bd7911fd79cfd7c0566a676bf9db928c3156aeb5ecc070cfd8ef": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "East Texas A&M Lions",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "f22d516e47c1a1090356ae23b548b59fd8c259ed8b3b5e62cb264366ccb8ca9c",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401920986",
+      "home_team": "Lamar Cardinals",
+      "input_snapshot_hash": "1403fae3c36a3fcc4d11104deee68564fa02377b864f18484875bd40a495255f",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "1bd06a9cc052e3d32124434f7a6e53ebae403edbceae675fdd159f77a59bea5b",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "probabilities": {
+        "analytic": 0.8722350026543975,
+        "simulation": 0.87279
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "a7d13c6039a2bd7911fd79cfd7c0566a676bf9db928c3156aeb5ecc070cfd8ef",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T00:00:00+00:00",
       "unsupported_products": [
         "cover",
         "total"
@@ -3071,6 +3539,58 @@
         "total"
       ]
     },
+    "cb9929d24a39f0821efa8ba87683dcd3c516923e7e9a34ccaaae2f38097579fb": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "Florida Gulf Coast Eagles",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "3de7e1650a231c8e90bd5f2490b3caf3504fac1d1213628360854a6e8f46fd69",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401917562",
+      "home_team": "Loyola Marymount Lions",
+      "input_snapshot_hash": "6e1f42b0158507241c3ca129667012495e0ee0a6aa43065fb6253995d4a8fe0a",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "122ba4ebdb9aa89105c2de6ab0b2b8893488df769b03024491a4dead39c2c445",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T00:30:00+00:00",
+      "probabilities": {
+        "analytic": 0.7195691202872532,
+        "simulation": 0.7202
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "cb9929d24a39f0821efa8ba87683dcd3c516923e7e9a34ccaaae2f38097579fb",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T00:30:00+00:00",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "d1e95531d568b147cc21df1b1dfa698e3a1e6aa64a1f21b23e030ecbce57befa": {
       "action_authority": false,
       "artifact": {
@@ -3121,6 +3641,58 @@
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-12-03T02:30:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "d38c7a7a147ee84e2ed7e5a6d0e4450921859729d28772f8d475d4fae1ec5da9": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "Houston Christian Huskies",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "91d21ad8b7fa029461e0edd6f24d0b6926faee2d91197c1e5d68be71ffc8e79b",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401920821",
+      "home_team": "SE Louisiana Lions",
+      "input_snapshot_hash": "43c44c2ebeaa3aadc1df7cda2a5517227c6ec7d8432185f8473ef1871e92c973",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "426c9326d66121d783e21ddebde45048e7c2bd2d8a01435a916143bc7347bc2f",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "probabilities": {
+        "analytic": 0.4742990654205608,
+        "simulation": 0.47649
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "d38c7a7a147ee84e2ed7e5a6d0e4450921859729d28772f8d475d4fae1ec5da9",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T00:00:00+00:00",
       "unsupported_products": [
         "cover",
         "total"
@@ -3283,6 +3855,58 @@
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-11-30T01:20:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "da800ff26a0889cfcf0c7defe761b3af865345a82071ca17cd655c94a87a6f35": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "Alabama State Hornets",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "53e30ab63ca465063710ae2690f4472c73b2e9932740aa0e95a93668e961bb6c",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401906810",
+      "home_team": "Oklahoma Sooners",
+      "input_snapshot_hash": "b7f3a1a56edd33d82b4af280ee5bc0a659750a0704d282a2b454e5baf3d10d13",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "34f8cba2efc93a7ddba5617a12fbf41f11e420a16f9ad4076a4fe255bb5041df",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T02:00:00+00:00",
+      "probabilities": {
+        "analytic": 0.9326534200808863,
+        "simulation": 0.93171
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "da800ff26a0889cfcf0c7defe761b3af865345a82071ca17cd655c94a87a6f35",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T02:00:00+00:00",
       "unsupported_products": [
         "cover",
         "total"
@@ -3503,6 +4127,58 @@
       "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
       "start_time_utc": "2026-12-06T01:00:00+00:00",
       "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
+    "ef1317e1497a987490ac1ac67f31097c3416db11d70b62e9ec6c154d65d2844b": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "afd616f955b0a62786f6d129b2cf5dffcdb3c6a1",
+        "created_at": "2026-12-07T10:33:16Z",
+        "digest": "sha256:a28ff59a1ce8abc2adeff1de8f1d4e136e74b2d6a41099d0980a2134e442ac88",
+        "id": 16051158491,
+        "name": "evidence-cbb-2026-12-07-47800696576-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47800696576
+      },
+      "away_team": "North Carolina Central Eagles",
+      "card_date": "2026-12-07",
+      "card_sha256": "bf07764bfa879759c52b42e4fac506300767419a5989091c05de56efcdaa01bc",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "6124866b7c40b204f81ad0d889695d47fd7de72d21ab0ad5abff66b3add365bc",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401920204",
+      "home_team": "VCU Rams",
+      "input_snapshot_hash": "b8cddf077cd821f9b1c2148f01e2de696276b4f08f72751de402a8f45648e0ba",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "6118017b25c7b0b8b8cd6aeaf7eb90d723797487150fdb032759d3d2e7228c5a",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "probabilities": {
+        "analytic": 0.9699510831586303,
+        "simulation": 0.96978
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "5be740249e613b38bbb1376fc8189d55c2173e3d2fd2faffae9037b5a1ab303a",
+        "reconciliation/coverage.json": "7947c77e120659edcbac0b87bfd5b371feb71f3c2c9480d841b63088da130287",
+        "reconciliation/manifest.json": "5609c6c8d69c9a6df1d72a6797eacba1d9907bad27551e150f637b7cd6c69eeb",
+        "stage_manifest.json": "0fa0ad037951551639ffef362b9a55e5acfa0444dfb7f4801f82b182eb4ff505",
+        "stage_receipt.json": "25a7f1c55badc94702bca302d277159b4e641ebabb7d3b2aa3d7e83c3f00190a",
+        "verification.json": "49982eed67a6c1a1939e6534b3b5cdc6929c4013006a0d43fedb8604dd29fcf8"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "ef1317e1497a987490ac1ac67f31097c3416db11d70b62e9ec6c154d65d2844b",
+      "registered_at_utc": "2026-12-07T10:33:59.006024Z",
+      "run_id": 47800696576,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T00:00:00+00:00",
       "unsupported_products": [
         "cover",
         "total"

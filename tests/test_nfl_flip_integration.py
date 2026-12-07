@@ -12,6 +12,7 @@ from unittest.mock import patch
 import numpy as np
 
 from pipelines.cards import nfl_flip_integration as runtime
+from models.common.discrete_research import digest
 from models.nfl.contextual.capabilities import reporter_hash
 from models.nfl.contextual.flip_diagnostics import build_flip_diagnostics, append_flip_diagnostic
 from models.nfl.contextual.model import load_artifact
@@ -72,7 +73,15 @@ class FlipIntegrationTests(unittest.TestCase):
         home_probability = self.bundle['prediction']['home_win']
         simulated_home = float(np.mean(self.draws))
         favors_home = home_probability >= 0.5
+        fixture_files = ('mnf_event.json', 'mnf_base_row.json', 'mnf_context_integrated.json',
+                         'model_packed.json', 'recovered_parameters.json')
+        sources = [{'source': 'https://fixture.invalid/nfl/' + name,
+                    'fetched_at_utc': self.bundle['cutoff_utc'],
+                    'sha256': hashlib.sha256((DATA / name).read_bytes()).hexdigest()} for name in fixture_files]
         return cards.normalize(self.event, {
+            'model_id': self.bundle['model_id'], 'model_state_config_hash': self.bundle['model_artifact_sha256'],
+            'model_input_snapshot': self.bundle['features'], 'input_snapshot_hash': digest(self.bundle['features']),
+            'simulation': {'binary': self.bundle['winner_simulation']}, 'provenance': {'source_fetches': sources},
             'model_winner': self.event['home_team' if favors_home else 'away_team'],
             'model_p': home_probability if favors_home else 1 - home_probability,
             'sim_p': simulated_home if favors_home else 1 - simulated_home,

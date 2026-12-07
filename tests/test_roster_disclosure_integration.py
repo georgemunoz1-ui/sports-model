@@ -59,9 +59,13 @@ def test_shared_cli_keeps_both_contracts(tmp_path, monkeypatch, sport, case, sta
         monkeypatch.setenv(key, str(tmp_path/'unused'))
     make_bundle(tmp_path/'rosters', sport, duplicate_player=case == 'conflict')
     cutoff = '2026-10-20T21:00:00Z' if case == 'future-source' else CUTOFF
+    snapshot = {'prior_only': 1}
+    source = {'source': 'https://fixtures.invalid/prior', 'fetched_at_utc': cutoff,
+              'sha256': digest(snapshot)}
     raw = {'model_id': 'synthetic.parent.v1', 'model_p': .6, 'sim_p': .601,
-           'dose': 0, 'model_winner': 'Home', 'input_snapshot_hash': 'a'*64,
-           'model_state_config_hash': 'b'*64, 'model_input_snapshot': {'prior_only': 1}}
+           'dose': 0, 'model_winner': 'Home', 'input_snapshot_hash': digest(snapshot),
+           'model_state_config_hash': digest({'prior': 1}), 'model_input_snapshot': snapshot,
+           'simulation': {'seed': 17}, 'provenance': {'source_fetches': [source]}}
     original = copy.deepcopy(raw)
     simulation = Mock(side_effect=lambda *a: copy.deepcopy(raw))
     adapter = SimpleNamespace(load_schedule=lambda *a: [EVENT], build_context=lambda *a: {},

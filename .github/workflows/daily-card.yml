@@ -95,6 +95,9 @@ permissions:
 
 jobs:
   checks:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -212,6 +215,7 @@ jobs:
           d.verify_nhl_transport(root)
           PY
       - name: Upload verified regression fixture with preserved native lock
+        id: lock_upload
         uses: actions/upload-artifact@v4
         with:
           name: contract-lockfile-${{ github.run_id }}-${{ github.run_attempt }}
@@ -219,11 +223,33 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
-      - name: Download regression fixture
-        uses: actions/download-artifact@v4
-        with:
-          name: contract-lockfile-${{ github.run_id }}-${{ github.run_attempt }}
-          path: artifact-contract-readback
+      - name: Download the exact uploaded regression fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.lock_upload.outputs.artifact-id }}
+          ARCHIVE_SHA256: ${{ steps.lock_upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          test -n "$ARTIFACT_ID"
+          archive="$RUNNER_TEMP/lockfile-fixture.zip"
+          for delay in 0 2 4 8 16; do
+            sleep "$delay"
+            if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$archive"; then
+              break
+            fi
+          done
+          echo "$ARCHIVE_SHA256  $archive" | sha256sum --check --strict
+          python - "$archive" <<'PYTHON'
+          from pathlib import Path
+          import sys
+          from zipfile import ZipFile
+          from scripts.hosted_card_smoke import verify_zip
+
+          archive = Path(sys.argv[1])
+          verify_zip(archive, Path("artifact-contract-fixture"))
+          with ZipFile(archive) as handle:
+              handle.extractall("artifact-contract-readback")
+          PYTHON
       - name: Verify downloaded fixture and nested native manifest
         run: |
           python - <<'PY'

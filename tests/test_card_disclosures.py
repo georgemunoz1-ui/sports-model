@@ -301,15 +301,26 @@ def test_shared_runner_emits_disclosures_without_changing_probabilities(tmp_path
     monkeypatch.setenv("SPORTS_RESEARCH_DRAW_OUTPUT", str(tmp_path / "prior-draws"))
     monkeypatch.setenv("MLB_DRAW_OUTPUT", str(tmp_path / "prior-mlb-draws"))
     game = {"event_id": "event-1", "home_team": "Home", "away_team": "Away", "start_time_utc": "2099-10-20T23:00:00Z"}
+    source_path = tmp_path / "synthetic-input.json"
+    source = write_json(tmp_path, source_path.name, {"qb": "player-1"})
+    snapshot = json.loads(source_path.read_bytes())
+    disclosure = packet()
+    disclosure["events"][0]["parent_input_sha256"] = D.digest(snapshot)
+    known = disclosure["events"][0]["known_inputs"][0]
+    known["source_sha256"] = source["sha256"]
     raw = {"model_p": .6, "sim_p": .601, "model_winner": "Home", "model_id": "parent.v1", "dose": 0,
-           "input_snapshot_hash": HASH, "model_state_config_hash": HASH, "model_input_snapshot": {"qb": "player-1"}}
+           "input_snapshot_hash": D.digest(snapshot), "model_input_snapshot": snapshot,
+           "model_state_config_hash": D.digest({"model_id": "parent.v1", "model_p": .6}),
+           "simulation": {"seed": 17, "count": 1000},
+           "provenance": {"source_fetches": [{"source": "https://fixture.invalid/synthetic-input.json",
+               "fetched_at_utc": known["retrieved_at_utc"], "sha256": source["sha256"]}]}}
     adapter = SimpleNamespace(load_schedule=lambda *a: [game], build_context=lambda *a: {},
                               forecast_event=lambda *a: copy.deepcopy(raw))
     monkeypatch.setattr(runner, "load_adapter", lambda *a: adapter)
     monkeypatch.setattr(runner, "now_utc", lambda: dt.datetime(2026, 10, 20, 16, 0, tzinfo=dt.timezone.utc))
     monkeypatch.setattr(selected, "apply_default", lambda league, event, row: row)
     out = tmp_path / league
-    p = tmp_path / "packet.json"; p.write_text(json.dumps(packet()))
+    p = tmp_path / "packet.json"; p.write_text(json.dumps(disclosure))
     monkeypatch.setattr(sys, "argv", ["generate", "--league", league, "--date", "2026-10-20", "--as-of-utc", CUTOFF,
                                       "--output-dir", str(out), "--disclosures", str(p), "--identity-semantics", "legacy.v1"])
     if league in {"nba", "nhl"}:
@@ -320,6 +331,7 @@ def test_shared_runner_emits_disclosures_without_changing_probabilities(tmp_path
         held = json.loads((out/"availability-holds.json").read_text())
         assert len(held["events"]) == 1 and held["events"][0]["reason"] == "AVAILABILITY_MISSING"
         parent = card(league.upper())
+        parent["forecasts"][0]["input_snapshot_hash"] = raw["input_snapshot_hash"]
         before = copy.deepcopy(parent)
         report = C.build_report(parent, json.loads(p.read_text()), root=p.parent)
         assert parent == before
@@ -330,6 +342,8 @@ def test_shared_runner_emits_disclosures_without_changing_probabilities(tmp_path
             runner.main()
         assert exc.value.code == 0
         parent = json.loads((out / "diagnostic_card.json").read_text())
+        provenance = json.loads((out / "forecast-provenance.json").read_bytes())
+        assert provenance["fixtures"][0]["input_snapshot_hash"] == D.digest(snapshot)
         report = json.loads((out / "disclosures/disclosures.json").read_text())
         assert "METHOD_INSTABILITY" in (out / "diagnostic_card.md").read_text()
     assert parent["forecasts"][0]["analytic_p"] == .6 and parent["forecasts"][0]["sim_p"] == .601

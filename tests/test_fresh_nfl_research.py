@@ -23,13 +23,15 @@ class FreshNFLTests(unittest.TestCase):
         (self.sources / 'raw.csv').write_bytes(raw)
         self.source = {'source': 'https://example.invalid/schedule', 'sha256': hashlib.sha256(raw).hexdigest(), 'fetched_at_utc': '2026-01-01T00:00:00Z'}
         (self.sources / 'report.json').write_text(json.dumps({'sources': [{'url': self.source['source'], 'raw_sha256': self.source['sha256'], 'retrieved_at_utc': self.source['fetched_at_utc'], 'raw_path': 'raw.csv', 'status': 'CAPTURED'}]}))
+        self.model_digest = hashlib.sha256(b'fixture-only fitted model').hexdigest()
+        self.kickoff = '2026-10-11T20:00:00Z'
         self.fake = types.ModuleType('scripts.prepare_nfl_weekly_events')
         self.fake.build = self.build
         self.different_state = False
         self.mutate_draw = False
 
     def build(self, store, state, seed, output):
-        package = {'covered_dates': ['2026-10-11'], 'events': [{'event_id': 'FIXTURE_ONLY', 'gameday': '2026-10-11'}], 'source_fetches': [self.source], 'selected_model_id': 'fixture-model', 'model_digest': 'fixture-model-digest'}
+        package = {'covered_dates': ['2026-10-11'], 'events': [{'event_id': 'FIXTURE_ONLY', 'gameday': '2026-10-11', 'start_time_utc': self.kickoff}], 'source_fetches': [self.source], 'selected_model_id': 'fixture-model', 'model_digest': self.model_digest}
         output.write_text(json.dumps(package))
         return package
 
@@ -47,15 +49,22 @@ class FreshNFLTests(unittest.TestCase):
         row = {
             'forecast_status': 'FORECAST_GENERATED', 'event_id': 'FIXTURE_ONLY', 'model_id': 'fixture-model',
             'home_team': 'Fixture Home', 'away_team': 'Fixture Away', 'model_winner': 'Fixture Home',
-            'model_p': 0.6, 'sim_p': 0.6, 'simulation': {'draw_directory': str(directory)},
+            'model_p': 0.6, 'sim_p': 0.6, 'start_time_utc': self.kickoff,
+            'simulation': {'draw_directory': str(directory), 'binary': {'seed': 31, 'count': simulations}},
+            'provenance': {'source_fetches': [self.source]},
             'model_input_snapshot': diag['features'],
             'input_snapshot_hash': hashlib.sha256(json.dumps(diag['features'], sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
-            'model_state_config_hash': 'fixture-model-digest', 'diagnostics': diag,
+            'model_state_config_hash': self.model_digest, 'diagnostics': diag,
         }
         return {'league': league.upper(), 'as_of_utc': cutoff, 'generated_at_utc': cutoff, 'forecasts': [row], 'incidents': []}
 
     def execute(self, date='2026-10-11'):
-        with patch.dict(sys.modules, {'scripts.prepare_nfl_weekly_events': self.fake}), patch.dict(os.environ, {'NFL_WEEKLY_STATE_SEED_SHA256': 'seed'}), patch('scripts.generate_card_force.generate', self.generate):
+        with (
+            patch.dict(sys.modules, {'scripts.prepare_nfl_weekly_events': self.fake}),
+            patch.dict(os.environ, {'NFL_WEEKLY_STATE_SEED_SHA256': 'seed'}),
+            patch('scripts.generate_card_force.generate', self.generate),
+            patch('scripts.run_fresh_nfl_research.utc', return_value='2026-10-11T12:00:00Z'),
+        ):
             return run(self.root / 'state', 'state', 'seed', [self.sources], date, self.root / 'out', 10)
 
     def test_bound_frozen_package_and_trace(self):

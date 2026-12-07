@@ -14,6 +14,7 @@ import math
 from pathlib import Path
 import re
 import urllib.request
+import urllib.error
 
 ROUTES = {'NFL': 'football/nfl', 'CFB': 'football/college-football',
           'CBB': 'basketball/mens-college-basketball', 'NBA': 'basketball/nba', 'NHL': 'hockey/nhl', 'MLS': 'soccer/usa.1'}
@@ -176,15 +177,30 @@ def parse_wnba(payload, forecast, receipt):
             'binary_grade_eligible': True, 'reason': 'VERIFIED_PROVIDER_FINAL'}
 
 
-def source_url(forecast):
-    f = _identity(forecast)
+def _provider_url(f, day):
     if f['league'] == 'WNBA':
         return 'https://cdn.wnba.com/static/json/liveData/boxscore/boxscore_' + f['event_id'].split(':', 1)[1] + '.json'
-    start = stamp(f['start_time_utc'])
-    # Provider scoreboards group by their calendar, which can differ from UTC.
-    day = (start - dt.timedelta(days=1)).strftime('%Y%m%d') + '-' + (start + dt.timedelta(days=1)).strftime('%Y%m%d')
     groups = '&groups=50' if f['league'] == 'CBB' else ''
     return f"https://site.api.espn.com/apis/site/v2/sports/{ROUTES[f['league']]}/scoreboard?dates={day}&limit=1000{groups}"
+
+
+def source_url(forecast):
+    """Single UTC date hint, or the WNBA event-specific endpoint."""
+    f = _identity(forecast)
+    return _provider_url(f, stamp(f['start_time_utc']).strftime('%Y%m%d'))
+
+
+def _dates(f):
+    start = stamp(f['start_time_utc'])
+    return [(start + dt.timedelta(days=d)).strftime('%Y%m%d') for d in (-1, 0, 1)]
+
+
+def source_urls(forecast):
+    """One request per provider calendar day. Binding still requires the event identity."""
+    f = _identity(forecast)
+    if f['league'] == 'WNBA':
+        return (source_url(f),)
+    return tuple(_provider_url(f, day) for day in _dates(f))
 
 
 def _fetch(url):
@@ -198,40 +214,104 @@ def _fetch(url):
     return raw
 
 
+def _capture(url, root, fetcher):
+    """Production fetchers return bytes; archived fetchers can preserve the original retrieval clock."""
+    response = fetcher(url)
+    if isinstance(response, tuple):
+        raw, fetched = response
+    else:
+        raw, fetched = response, dt.datetime.now(dt.timezone.utc).isoformat()
+    sha = hashlib.sha256(raw).hexdigest()
+    path = root / 'raw' / (sha + '.json')
+    if not path.exists():
+        with path.open('xb') as handle:
+            handle.write(raw)
+    receipt = {'source_url': url, 'source_sha256': sha, 'raw_path': str(path), 'fetched_at_utc': fetched}
+    return json.loads(raw), receipt
+
+
+def _choose_observation(observations):
+    """Collapse a cross-day duplicate only when its normalized settlement agrees."""
+    matches = [row for row in observations if row.get('reason') != 'EXACT_EVENT_NOT_FOUND']
+    if not matches:
+        return observations[0]
+    finals = [row for row in matches if row['status'] == 'FINAL']
+    if not finals:
+        return matches[0]
+    for row in matches:
+        if row['reason'] == 'START_TIME_CHANGED_REQUIRES_RECONCILIATION':
+            raise ValueError('CONFLICTING_PROVIDER_EVENT_IDENTITY')
+    terms = ('provider_event_id', 'home_score', 'away_score', 'settlement', 'score_period',
+             'overtime', 'shootout', 'tie_policy', 'supported_product')
+    if len({tuple(r.get(k) for k in terms) for r in finals}) > 1:
+        raise ValueError('CONFLICTING_PROVIDER_FINALS')
+    return finals[0]
+
+
 def acquire_results(forecasts, output_dir, fetcher=None):
-    """Independent events continue after failures; all failures remain explicit."""
+    """Cache successes and errors by request; reconcile observations by event, never by day."""
     root = Path(output_dir)
     root.mkdir(parents=True, exist_ok=False)
     (root / 'raw').mkdir()
     fetcher = fetcher or _fetch
-    cache, rows, seen = {}, [], {}
+    cache, failures, rows, seen = {}, {}, [], {}
+    dated_boards = set()
     for forecast in forecasts:
         f = _identity(forecast)
         key = (f['league'], f['event_id'])
+        census_url = None
+        if forecast.get('card_date') and f['league'] in ('NBA', 'NHL'):
+            card_day = dt.date.fromisoformat(forecast['card_date']).strftime('%Y%m%d')
+            census_url = _provider_url(f, card_day)
+            dated_boards.add((f['league'], census_url))
         if key in seen:
             if seen[key] != f:
                 raise ValueError('CONFLICTING_FORECAST_EVENT_IDENTITY')
             continue
         seen[key] = f
+        urls = source_urls(f)
+        request_urls = (*urls, census_url) if census_url and census_url not in urls else urls
+        for url in request_urls:
+            if url in cache or url in failures:
+                continue
+            try:
+                cache[url] = _capture(url, root, fetcher)
+            except (ValueError, KeyError, TypeError, OSError) as exc:
+                failure = {'league': f['league'], 'source_url': url, 'reason': str(exc)}
+                if isinstance(exc, urllib.error.HTTPError):
+                    failure['http_status'] = exc.code
+                failures[url] = failure
+        request_errors = [failures[url] for url in urls if url in failures]
+        parser = parse_wnba if f['league'] == 'WNBA' else parse_espn
         try:
-            url = source_url(f)
-            if url not in cache:
-                raw = fetcher(url)
-                fetched = dt.datetime.now(dt.timezone.utc).isoformat()
-                sha = hashlib.sha256(raw).hexdigest()
-                path = root / 'raw' / (sha + '.json')
-                if not path.exists():
-                    with path.open('xb') as handle:
-                        handle.write(raw)
-                receipt = {'source_url': url, 'source_sha256': sha, 'raw_path': str(path), 'fetched_at_utc': fetched}
-                cache[url] = (json.loads(raw), receipt)
-            payload, receipt = cache[url]
-            parser = parse_wnba if f['league'] == 'WNBA' else parse_espn
-            rows.append(parser(payload, f, receipt))
+            observations = [parser(cache[url][0], f, cache[url][1]) for url in urls if url in cache]
+            row = _choose_observation(observations) if observations else None
+            # A good exact-ID final retains its own verified bytes even on partial transport.
+            if request_errors and (not row or row['status'] != 'FINAL'):
+                row = {**f, 'status': 'BLOCKED', 'reason': 'PROVIDER_ACQUISITION_ERROR',
+                       'request_errors': request_errors, 'action_authority': False}
+            rows.append(row)
         except (ValueError, KeyError, TypeError, OSError) as exc:
             rows.append({**f, 'status': 'BLOCKED', 'reason': str(exc), 'action_authority': False})
-    report = {'status': 'PARTIAL' if any(r['status'] == 'BLOCKED' for r in rows) else 'COMPLETED',
-              'counts': {s: sum(r['status'] == s for r in rows) for s in ('FINAL', 'PENDING', 'BLOCKED')},
+    # Census only the actual registered slate date. Neighbouring provider boards are lookup hints.
+    for league, url in sorted(dated_boards):
+        if url not in cache:
+            continue
+        payload, receipt = cache[url]
+        if not isinstance(payload, dict) or not isinstance(payload.get('events'), list):
+            continue  # Parsing this provider response already blocked the affected rows.
+        for event in payload['events']:
+            if not isinstance(event, dict) or not str(event.get('id', '')).isdigit():
+                continue
+            key = (league, league + ':' + str(event['id']))
+            if key not in seen:
+                rows.append({'league': league, 'event_id': key[1], 'status': 'NO_REGISTRATION',
+                             'reason': 'NO_REGISTRATION', **receipt, 'action_authority': False})
+                seen[key] = None
+    incomplete = failures or any(r['status'] == 'BLOCKED' for r in rows)
+    report = {'status': 'PARTIAL' if incomplete else 'COMPLETED',
+              'counts': {s: sum(r['status'] == s for r in rows) for s in ('FINAL', 'PENDING', 'BLOCKED', 'NO_REGISTRATION')},
+              'request_count': len(cache) + len(failures), 'request_errors': list(failures.values()),
               'action_authority': False}
     (root / 'report.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
     (root / 'results.json').write_text(json.dumps(rows, indent=2, sort_keys=True, allow_nan=False) + '\n')
@@ -241,7 +321,10 @@ def acquire_results(forecasts, output_dir, fetcher=None):
 
 def verify_result_source(result, base_dir=None):
     """Recompute normalized outcome from retained provider bytes, not caller flags."""
-    if result['source_url'] != source_url(result):
+    days = _dates(result)
+    # Historical evidence may have been captured by the old range route. Never request it.
+    legacy_url = _provider_url(result, days[0] + '-' + days[-1])
+    if result['source_url'] not in (*source_urls(result), legacy_url):
         raise ValueError('RESULT_SOURCE_URL_MISMATCH')
     path = Path(result['raw_path'])
     if not path.is_absolute():
@@ -264,8 +347,8 @@ def main():
     a = p.parse_args()
     registry = json.loads(a.registry.read_text())
     rows = acquire_results(registry.get('forecasts', {}).values(), a.output)
-    print(json.dumps({'results': str(a.output / 'results.json'), 'counts': {s: sum(r['status'] == s for r in rows) for s in ('FINAL', 'PENDING', 'BLOCKED')}}))
-    return 2 if any(r['status'] == 'BLOCKED' for r in rows) else 0
+    print(json.dumps({'results': str(a.output / 'results.json'), 'counts': {s: sum(r['status'] == s for r in rows) for s in ('FINAL', 'PENDING', 'BLOCKED', 'NO_REGISTRATION')}}))
+    return 2 if json.loads((a.output / 'report.json').read_text())['status'] == 'PARTIAL' else 0
 
 
 if __name__ == '__main__':

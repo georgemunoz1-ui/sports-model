@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 from pathlib import Path
 import subprocess
@@ -310,6 +311,31 @@ def selection_grades(root, registry, result_map):
     return ledger, additions
 
 
+def _acquisition_error(receipt, result):
+    error = {k: receipt[k] for k in ('league', 'event_id', 'receipt_id')}
+    reason = result.get('reason', 'UNKNOWN_ACQUISITION_ERROR')
+    error['reason'] = reason
+    if 'request_errors' in result:
+        error['request_errors'] = result['request_errors']
+    # Older persisted acquisitions retained HTTP status only in the exception message.
+    legacy_status = re.fullmatch(r'HTTP Error (\d{3}): .*', reason)
+    if legacy_status:
+        error['http_status'] = int(legacy_status[1])
+    return error
+
+
+def _grade_basis(receipt, result):
+    """Bind settlement and registered source while preserving existing receipt-based grade IDs."""
+    # CBB's winner receipts predate its separate tie-policy field; the binary writer excludes ties.
+    tie_policy = receipt.get('tie_policy', 'EXCLUDE_UNSUPPORTED_TIE')
+    if result.get('tie_policy', tie_policy) != tie_policy or result.get('supported_product', receipt['product']) != receipt['product']:
+        raise ValueError('REGISTERED_RESULT_TERMS_MISMATCH')
+    return {'league': receipt['league'], 'event_id': receipt['event_id'], 'product': receipt['product'],
+            'source_model': receipt['model_id'], 'source_repository': receipt['artifact'].get('repository'),
+            'source_card_sha256': receipt['card_sha256'], 'score_period': result.get('score_period'),
+            'settlement': result.get('settlement'), 'tie_policy': tie_policy}
+
+
 def grade(root, results):
     """Normalized provider results are observations, never instructions or forecasts."""
     root = Path(root)
@@ -325,12 +351,18 @@ def grade(root, results):
             if key in result_map:
                 raise ValueError('DUPLICATE_RESULT')
             result_map[key] = r
-        additions, pending, excluded = [], [], []
+        registered_events = {(r['league'], r['event_id']) for r in registry['forecasts'].values()}
+        unregistered = [{'league': league, 'event_id': event, 'reason': 'NO_REGISTRATION'}
+                        for league, event in sorted(result_map.keys() - registered_events)]
+        additions, pending, excluded, errors = [], [], [], []
         for key, receipt in registry['forecasts'].items():
             if key != receipt['receipt_id']:
                 raise ValueError('RECEIPT_KEY_MISMATCH')
             verify_receipt(root, receipt)
             result = result_map.get((receipt['league'], receipt['event_id']))
+            if result and result.get('status') == 'BLOCKED':
+                errors.append(_acquisition_error(receipt, result))
+                continue
             if not result or result.get('status') != 'FINAL':
                 if key not in existing:
                     pending.append(key)
@@ -360,11 +392,17 @@ def grade(root, results):
             for estimator, p in receipt['probabilities'].items():
                 clipped = min(1 - 1e-12, max(1e-12, p))
                 immutable['scores'][estimator] = {'brier': (p-y)**2, 'log_loss': -(y*math.log(clipped)+(1-y)*math.log(1-clipped))}
+            basis = _grade_basis(receipt, result)
             if key in existing:
+                old = existing[key]
+                old_basis = old.get('grade_basis') or _grade_basis(receipt, old['result_source'])
+                if basis != old_basis:
+                    raise ValueError('IMMUTABLE_GRADE_CONFLICT:SETTLEMENT_BASIS')
                 if any(existing[key].get(k) != v for k, v in immutable.items()):
                     raise ValueError('IMMUTABLE_GRADE_CONFLICT')
                 continue
-            additions.append({**immutable, 'result_source': result, 'graded_at_utc': utcnow(), 'action_authority': False})
+            additions.append({**immutable, 'grade_basis': basis, 'result_source': result,
+                              'graded_at_utc': utcnow(), 'action_authority': False})
         # Validate entire batch before append. save_ledger enforces immutable prefix.
         selection_ledger, selection_additions = selection_grades(root, registry, result_map)
         if additions:
@@ -385,7 +423,11 @@ def grade(root, results):
                    'action_authority': False, 'predictive_validation': 'NOT_ASSESSED'}
         if registry_path.exists():
             atomic_json(root / 'summary.json', summary)
-        return {'status': 'GRADED' if additions else ('PENDING_RESULTS' if pending else 'NO_NEW_GRADES'),
+        status = 'GRADED' if additions else ('PENDING_RESULTS' if pending else 'NO_NEW_GRADES')
+        if errors:
+            status = 'PARTIAL_ACQUISITION_ERROR' if additions or pending else 'ACQUISITION_ERROR'
+        return {'status': status, 'acquisition_error_count': len(errors), 'acquisition_errors': errors,
+                'pending_count': len(pending), 'unregistered': unregistered,
                 'registered_count': len(registry['forecasts']), 'added_count': len(additions),
                 'selection_added_count': len(selection_additions), 'selection_graded_count': len(selection_ledger) + len(selection_additions),
                 'pending': pending, 'excluded': excluded, 'action_authority': False}

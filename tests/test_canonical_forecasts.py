@@ -112,6 +112,23 @@ class CanonicalForecastTests(unittest.TestCase):
         self.register(); c.grade(self.root, [self.results()])
         self.assertEqual(set(c.load_ledger(self.root / 'ledger.jsonl')[0]['scores']), {'simulation'})
 
+    def test_blocked_pending_and_unregistered_are_distinct_and_repeatable(self):
+        self.add_event('CFB:2'); self.add_event('CFB:3'); self.register()
+        results = [self.results(), self.results('CFB:2', status='PENDING'),
+                   self.results('CFB:3', status='BLOCKED', reason='HTTP Error 400: Bad Request'),
+                   self.results('CFB:4')]
+        first = c.grade(self.root, results)
+        self.assertEqual(first['added_count'], 1)
+        self.assertEqual(first['pending_count'], 1)
+        self.assertEqual(first['acquisition_error_count'], 1)
+        self.assertEqual(first['acquisition_errors'][0]['http_status'], 400)
+        self.assertEqual(first['unregistered'], [{'league': 'CFB', 'event_id': 'CFB:4', 'reason': 'NO_REGISTRATION'}])
+        before = self.snapshot()
+        again = c.grade(self.root, results)
+        self.assertEqual(again['added_count'], 0)
+        self.assertEqual(again['unregistered'], first['unregistered'])
+        self.assertEqual(self.snapshot(), before)
+
     def test_partial_then_final_appends_and_retains_prefix(self):
         self.add_event('CFB:2'); self.register()
         self.assertEqual(c.grade(self.root, [self.results()])['added_count'], 1)

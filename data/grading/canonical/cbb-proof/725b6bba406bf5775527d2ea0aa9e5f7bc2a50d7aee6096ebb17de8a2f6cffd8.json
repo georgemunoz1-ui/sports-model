@@ -1,0 +1,387 @@
+{
+  "action_authority": false,
+  "card": "native/card.json",
+  "card_sha256": "772e1b7a52bae6e84fb94188d3d032820a133132bc6ba07c9e4e181d1170f2b2",
+  "cbb_code_sha": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+  "cbb_identity_mapping": {
+    "base_collector_sha256": "01d93cca85bd82e60fd485dc626487acdf0fcb021bebd52c3a429bb8988bf862",
+    "base_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+    "effective_collector_sha256": "cc8e59859876aa768a8251714935419ff808d30a5197f2a8835c505f63bc97be",
+    "patch_file": "cbb_reviewed_identity.patch",
+    "patch_sha256": "c9258dbf6a7ee1c6db4bc3c083b0dae69395efcdd5b9b2032911b38757b0ab8f"
+  },
+  "code_sha": "9b9fd8d9f8f0dd496e7bc1df0080642d3583becc",
+  "date": "2026-12-07",
+  "division_source_sha256": "396bafe0767aa5beb8fe3682cd9211d7a2e87f50797fd41383bd050a91b3cc0d",
+  "finished_at_utc": "2026-12-07T16:54:43.908536+00:00",
+  "fixture_dispositions": [
+    {
+      "away_id": "2010",
+      "away_team": "Alabama A&M Bulldogs",
+      "candidate_contest_ids": [
+        6649230
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401906796",
+      "home_id": "344",
+      "home_team": "Mississippi State Bulldogs",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6649230,
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "start_time_utc": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "away_id": "2011",
+      "away_team": "Alabama State Hornets",
+      "candidate_contest_ids": [
+        6653043
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401906810",
+      "home_id": "201",
+      "home_team": "Oklahoma Sooners",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6653043,
+      "pregame_cutoff_utc": "2026-12-08T02:00:00+00:00",
+      "start_time_utc": "2026-12-08T02:00:00+00:00"
+    },
+    {
+      "away_id": "161",
+      "away_team": "Fairleigh Dickinson Knights",
+      "candidate_contest_ids": [
+        6655402
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401911205",
+      "home_id": "2230",
+      "home_team": "Fordham Rams",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6655402,
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "start_time_utc": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "away_id": "2684",
+      "away_team": "Warren Wilson Owls",
+      "candidate_contest_ids": [
+        6651342
+      ],
+      "disposition": "OUTSIDE_VERIFIED_D1_PAIR",
+      "event_id": "CBB:401911384",
+      "home_id": "2127",
+      "home_team": "Charleston Southern Buccaneers",
+      "identity_hold_reason": null,
+      "native_reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "ncaa_contest_id": 6651342,
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "start_time_utc": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "away_id": "122196",
+      "away_team": "York (NY) Cardinals",
+      "candidate_contest_ids": [
+        6654342
+      ],
+      "disposition": "OUTSIDE_VERIFIED_D1_PAIR",
+      "event_id": "CBB:401912235",
+      "home_id": "349",
+      "home_team": "Army Black Knights",
+      "identity_hold_reason": null,
+      "native_reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "ncaa_contest_id": 6654342,
+      "pregame_cutoff_utc": "2026-12-07T23:00:00+00:00",
+      "start_time_utc": "2026-12-07T23:00:00+00:00"
+    },
+    {
+      "away_id": "526",
+      "away_team": "Florida Gulf Coast Eagles",
+      "candidate_contest_ids": [
+        6653756
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401917562",
+      "home_id": "2351",
+      "home_team": "Loyola Marymount Lions",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6653756,
+      "pregame_cutoff_utc": "2026-12-08T00:30:00+00:00",
+      "start_time_utc": "2026-12-08T00:30:00+00:00"
+    },
+    {
+      "away_id": "2729",
+      "away_team": "William & Mary Tribe",
+      "candidate_contest_ids": [
+        6653397
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401918458",
+      "home_id": "145",
+      "home_team": "Ole Miss Rebels",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6653397,
+      "pregame_cutoff_utc": "2026-12-08T01:00:00+00:00",
+      "start_time_utc": "2026-12-08T01:00:00+00:00"
+    },
+    {
+      "away_id": "2385",
+      "away_team": "Mercyhurst Lakers",
+      "candidate_contest_ids": [
+        6649065
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401919832",
+      "home_id": "2154",
+      "home_team": "Coppin State Eagles",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6649065,
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "start_time_utc": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "away_id": "2428",
+      "away_team": "North Carolina Central Eagles",
+      "candidate_contest_ids": [
+        6654485
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401920204",
+      "home_id": "2670",
+      "home_team": "VCU Rams",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6654485,
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "start_time_utc": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "away_id": "2277",
+      "away_team": "Houston Christian Huskies",
+      "candidate_contest_ids": [
+        6650404
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401920821",
+      "home_id": "2545",
+      "home_team": "SE Louisiana Lions",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6650404,
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "start_time_utc": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "away_id": "2885",
+      "away_team": "NJIT Highlanders",
+      "candidate_contest_ids": [
+        6655494
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401920871",
+      "home_id": "2550",
+      "home_team": "Seton Hall Pirates",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6655494,
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "start_time_utc": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "away_id": "2837",
+      "away_team": "East Texas A&M Lions",
+      "candidate_contest_ids": [
+        6654742
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401920986",
+      "home_id": "2320",
+      "home_team": "Lamar Cardinals",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6654742,
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "start_time_utc": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "away_id": "219",
+      "away_team": "Pennsylvania Quakers",
+      "candidate_contest_ids": [
+        6655607
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401921188",
+      "home_id": "322",
+      "home_team": "Lafayette Leopards",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6655607,
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "start_time_utc": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "away_id": "84",
+      "away_team": "Indiana Hoosiers",
+      "candidate_contest_ids": [
+        6652739
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401921882",
+      "home_id": "2294",
+      "home_team": "Iowa Hawkeyes",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6652739,
+      "pregame_cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "start_time_utc": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "away_id": "2916",
+      "away_team": "Incarnate Word Cardinals",
+      "candidate_contest_ids": [
+        6654109
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401924994",
+      "home_id": "2377",
+      "home_team": "McNeese Cowboys",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6654109,
+      "pregame_cutoff_utc": "2026-12-08T00:30:00+00:00",
+      "start_time_utc": "2026-12-08T00:30:00+00:00"
+    },
+    {
+      "away_id": "357",
+      "away_team": "Texas A&M-Corpus Christi Islanders",
+      "candidate_contest_ids": [
+        6652941
+      ],
+      "disposition": "FORECAST_GENERATED",
+      "event_id": "CBB:401925052",
+      "home_id": "2443",
+      "home_team": "LSU New Orleans Privateers",
+      "identity_hold_reason": null,
+      "native_reason": null,
+      "ncaa_contest_id": 6652941,
+      "pregame_cutoff_utc": "2026-12-08T00:30:00+00:00",
+      "start_time_utc": "2026-12-08T00:30:00+00:00"
+    },
+    {
+      "away_id": "110418",
+      "away_team": "West Coast Baptist Eagles",
+      "candidate_contest_ids": [
+        6655817
+      ],
+      "disposition": "OUTSIDE_VERIFIED_D1_PAIR",
+      "event_id": "CBB:401925882",
+      "home_id": "147",
+      "home_team": "Montana State Bobcats",
+      "identity_hold_reason": null,
+      "native_reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "ncaa_contest_id": 6655817,
+      "pregame_cutoff_utc": "2026-12-08T02:00:00+00:00",
+      "start_time_utc": "2026-12-08T02:00:00+00:00"
+    },
+    {
+      "away_id": "111180",
+      "away_team": "Christendom Crusaders",
+      "candidate_contest_ids": [
+        6654097
+      ],
+      "disposition": "OUTSIDE_VERIFIED_D1_PAIR",
+      "event_id": "CBB:401926204",
+      "home_id": "2678",
+      "home_team": "VMI Keydets",
+      "identity_hold_reason": null,
+      "native_reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "ncaa_contest_id": 6654097,
+      "pregame_cutoff_utc": "2026-12-07T23:00:00+00:00",
+      "start_time_utc": "2026-12-07T23:00:00+00:00"
+    },
+    {
+      "away_id": "2896",
+      "away_team": "Southern Virginia Knights",
+      "candidate_contest_ids": [
+        6649550
+      ],
+      "disposition": "OUTSIDE_VERIFIED_D1_PAIR",
+      "event_id": "CBB:401926209",
+      "home_id": "2717",
+      "home_team": "Western Carolina Catamounts",
+      "identity_hold_reason": null,
+      "native_reason": "NOT_SCHEDULED_PRE_START",
+      "ncaa_contest_id": 6649550,
+      "pregame_cutoff_utc": "2026-12-07T16:00:00+00:00",
+      "start_time_utc": "2026-12-07T16:00:00+00:00"
+    },
+    {
+      "away_id": "111922",
+      "away_team": "Welch Flames",
+      "candidate_contest_ids": [
+        6654296
+      ],
+      "disposition": "OUTSIDE_VERIFIED_D1_PAIR",
+      "event_id": "CBB:401926220",
+      "home_id": "2635",
+      "home_team": "Tennessee Tech Golden Eagles",
+      "identity_hold_reason": null,
+      "native_reason": "OUTSIDE_VERIFIED_D1_PAIR",
+      "ncaa_contest_id": 6654296,
+      "pregame_cutoff_utc": "2026-12-08T00:30:00+00:00",
+      "start_time_utc": "2026-12-08T00:30:00+00:00"
+    }
+  ],
+  "held_or_excluded_rows": 6,
+  "market_comparison": "NOT_PERFORMED",
+  "native_forecast_count": 14,
+  "native_scheduled": 20,
+  "official_units": 0,
+  "producer": {
+    "code_changes_sha256": null,
+    "commit": "9b9fd8d9f8f0dd496e7bc1df0080642d3583becc",
+    "execution": "github_actions",
+    "run_attempt": "1",
+    "run_id": "47871560494",
+    "runtime": {
+      "numpy": "2.3.5",
+      "pandas": "2.2.3",
+      "python": "3.12.16",
+      "scipy": "1.17.0"
+    },
+    "trigger": "workflow_dispatch"
+  },
+  "provenance_sha256": "f3437db41d9363b30901acbe4df41cb22e6904b445d57940cb03e035c7c270c1",
+  "qualification": "NO_PICK",
+  "reconciled_schedule_sha256": "319a101166d1238ca2ea6e915aab2b52a07bae1dac42fd7f3c243a613f582127",
+  "reconciliation_status": "RECONCILED",
+  "retained_paired_draws_verified": 1400000,
+  "run_attempt": "1",
+  "run_id": "47871560494",
+  "schema": "sports.daily_card_stage.v1",
+  "scope": "CBB_MENS_D1_NATIVE_RECONCILIATION",
+  "stage": "cbb",
+  "started_at_utc": "2026-12-07T16:54:30.991016+00:00",
+  "status": "VERIFIED_NATIVE_OUTPUT",
+  "unmatched_ncaa_contests": [],
+  "verified_event_ids": [
+    "CBB:401906796",
+    "CBB:401911205",
+    "CBB:401919832",
+    "CBB:401920204",
+    "CBB:401920821",
+    "CBB:401920871",
+    "CBB:401920986",
+    "CBB:401921188",
+    "CBB:401921882",
+    "CBB:401917562",
+    "CBB:401924994",
+    "CBB:401925052",
+    "CBB:401918458",
+    "CBB:401906810"
+  ]
+}

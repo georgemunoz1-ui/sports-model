@@ -3646,6 +3646,59 @@
         "total"
       ]
     },
+    "d1f86c32f6cc98415973aaab44ddf7ded36c19535e242f29ad31b661d1547b55": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "9b9fd8d9f8f0dd496e7bc1df0080642d3583becc",
+        "created_at": "2026-12-07T16:54:45Z",
+        "digest": "sha256:54d1413bde6bf60b560b63f4c194d30432ce7a35eb76259e36b24927e88d401b",
+        "id": 16081978881,
+        "name": "evidence-cbb-2026-12-07-47871560494-1",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47871560494
+      },
+      "away_team": "Texas A&M-Corpus Christi Islanders",
+      "card_date": "2026-12-07",
+      "card_sha256": "772e1b7a52bae6e84fb94188d3d032820a133132bc6ba07c9e4e181d1170f2b2",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "a6ec1bfaa122373b5e4037c43cf360cb660944c94afbed943bcb911bc27a1b61",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "CBB:401925052",
+      "home_team": "LSU New Orleans Privateers",
+      "input_snapshot_hash": "8b114b4db7f727c4a685d3caa6df7a37e91d83f7a521bab1f116b5d05be9b5ad",
+      "league": "CBB",
+      "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "model_state_config_hash": "5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21",
+      "native_code_commit": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+      "official_units": 0,
+      "output_hash": "395d891a58d7e3b2aa4a8a3206c01f8b7820b012ba1afd1f139520fe39f60948",
+      "predictive_validation": "NOT_ASSESSED",
+      "pregame_cutoff_utc": "2026-12-08T00:30:00+00:00",
+      "probabilities": {
+        "analytic": 0.40068124775905345,
+        "simulation": 0.40026
+      },
+      "product": "home_win_binary",
+      "proof_sha256": {
+        "inputs/manifest.json": "438b871e5831d30cbfc5f2fd0fcda9da936cb77d37e9a2c954372090cf14f473",
+        "reconciliation/coverage.json": "fd2af13541832cc7f2a4becea66749244d7ea604d561dee5fe8aff0e7a22e557",
+        "reconciliation/manifest.json": "670bb5109686c1f9eb03fb20836506a134a1a48a768162b4c8d5da3b600746da",
+        "stage-provenance.json": "f3437db41d9363b30901acbe4df41cb22e6904b445d57940cb03e035c7c270c1",
+        "stage_manifest.json": "f30aa59d6dcf817fcac22f60dd2d7c1cb281e34da9349c536b6c05b885b83fb2",
+        "stage_receipt.json": "725b6bba406bf5775527d2ea0aa9e5f7bc2a50d7aee6096ebb17de8a2f6cffd8",
+        "verification.json": "cb5696c5f023ddcd34c7d981d86d8a194de6f2b6387c98faf595fa721d110556"
+      },
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "d1f86c32f6cc98415973aaab44ddf7ded36c19535e242f29ad31b661d1547b55",
+      "registered_at_utc": "2026-12-07T16:55:19.075847Z",
+      "run_id": 47871560494,
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T00:30:00+00:00",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "d38c7a7a147ee84e2ed7e5a6d0e4450921859729d28772f8d475d4fae1ec5da9": {
       "action_authority": false,
       "artifact": {

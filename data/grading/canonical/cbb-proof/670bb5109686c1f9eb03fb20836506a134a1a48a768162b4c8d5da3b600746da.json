@@ -1,0 +1,164 @@
+{
+  "coverage_sha256": "fd2af13541832cc7f2a4becea66749244d7ea604d561dee5fe8aff0e7a22e557",
+  "date": "20261207",
+  "failures": [],
+  "finished_at_utc": "2026-12-07T16:54:35.509541Z",
+  "sources": [
+    {
+      "file": "raw/79df0314156366a128542a6b948fb34377ebe1c12a4545e8fb4c7bf547a355b8.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.238504Z",
+      "sha256": "79df0314156366a128542a6b948fb34377ebe1c12a4545e8fb4c7bf547a355b8",
+      "url": "https://sdataprod.ncaa.com/?extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%224bcb5e6432fa9da365c0c19af01b1f9015cc7eb5c21e7af2dba308784a166df7%22%7D%7D&variables=%7B%22sportCode%22%3A%22MBB%22%2C%22division%22%3A1%2C%22seasonYear%22%3A2026%2C%22contestDate%22%3A%222026%2F12%2F07%22%7D"
+    },
+    {
+      "file": "raw/8360b776e294e3a253b905461cb8c316532b7b175eca3806259cf642b0b0b0a7.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.607433Z",
+      "sha256": "8360b776e294e3a253b905461cb8c316532b7b175eca3806259cf642b0b0b0a7",
+      "url": "https://sdataprod.ncaa.com/?extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%224bcb5e6432fa9da365c0c19af01b1f9015cc7eb5c21e7af2dba308784a166df7%22%7D%7D&variables=%7B%22sportCode%22%3A%22MBB%22%2C%22division%22%3A1%2C%22seasonYear%22%3A2026%2C%22contestDate%22%3A%222026%2F12%2F08%22%7D"
+    },
+    {
+      "file": "raw/0e703f9c0c3b989bc5c30153107bbbc876455fc3527be0c26b6397ea73008039.json",
+      "retrieved_at_utc": "2026-12-07T16:54:33.686561Z",
+      "sha256": "0e703f9c0c3b989bc5c30153107bbbc876455fc3527be0c26b6397ea73008039",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261206&limit=1000&groups=50"
+    },
+    {
+      "file": "raw/0d0e62b5e06346c509a087409b2ee0e568dbcaa087c4317a9d1de21a1d73cf47.json",
+      "retrieved_at_utc": "2026-12-07T16:54:33.801935Z",
+      "sha256": "0d0e62b5e06346c509a087409b2ee0e568dbcaa087c4317a9d1de21a1d73cf47",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261207&limit=1000&groups=50"
+    },
+    {
+      "file": "raw/56cc26ec6d26820efb3cd5b9efd2275fed41f2622269dd70105c77f0ff2af216.json",
+      "retrieved_at_utc": "2026-12-07T16:54:33.945425Z",
+      "sha256": "56cc26ec6d26820efb3cd5b9efd2275fed41f2622269dd70105c77f0ff2af216",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261208&limit=1000&groups=50"
+    },
+    {
+      "file": "raw/0f4cd8654d3bdb567bf61a17d6c88c348cec84a69a71559ddf3fd158bd4550ef.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.773695Z",
+      "sha256": "0f4cd8654d3bdb567bf61a17d6c88c348cec84a69a71559ddf3fd158bd4550ef",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401906796"
+    },
+    {
+      "file": "raw/0e096464a52e395a682002084441314b251944d6784b014f548d8d814cb715b9.json",
+      "retrieved_at_utc": "2026-12-07T16:54:35.038775Z",
+      "sha256": "0e096464a52e395a682002084441314b251944d6784b014f548d8d814cb715b9",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401906810"
+    },
+    {
+      "file": "raw/4d127063d398cd3d834373566802a6257a25d57a9bc76be825d85abe537ce603.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.843095Z",
+      "sha256": "4d127063d398cd3d834373566802a6257a25d57a9bc76be825d85abe537ce603",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911205"
+    },
+    {
+      "file": "raw/d47a901df155e13a5101f0327dfb9a0ee781b671bca8f7b4c40bb1dde3374244.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.770326Z",
+      "sha256": "d47a901df155e13a5101f0327dfb9a0ee781b671bca8f7b4c40bb1dde3374244",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911384"
+    },
+    {
+      "file": "raw/260e645a631bf5065a9c85cf0f15fa86506549370f46d0b262181ec3d253d03e.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.784628Z",
+      "sha256": "260e645a631bf5065a9c85cf0f15fa86506549370f46d0b262181ec3d253d03e",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401912235"
+    },
+    {
+      "file": "raw/3537bc899b36362472d6208a3ff70628514d8a5478dd381d9e6809ea13226705.json",
+      "retrieved_at_utc": "2026-12-07T16:54:35.040461Z",
+      "sha256": "3537bc899b36362472d6208a3ff70628514d8a5478dd381d9e6809ea13226705",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917562"
+    },
+    {
+      "file": "raw/ece7c32be472106fdc35a78a829bb726e0fa1cac65fb9f4ac0bfa4cdf95e68a8.json",
+      "retrieved_at_utc": "2026-12-07T16:54:35.380685Z",
+      "sha256": "ece7c32be472106fdc35a78a829bb726e0fa1cac65fb9f4ac0bfa4cdf95e68a8",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401918458"
+    },
+    {
+      "file": "raw/da90ec26760ec93cc45caba80442c52d3b0bb0f7f8ac1762d9fe927d6626f6df.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.790335Z",
+      "sha256": "da90ec26760ec93cc45caba80442c52d3b0bb0f7f8ac1762d9fe927d6626f6df",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401919832"
+    },
+    {
+      "file": "raw/e31c4b43bb0cf5e4159ccb201bfe5d664da60f509dc9ca92737c88dee35d000f.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.828599Z",
+      "sha256": "e31c4b43bb0cf5e4159ccb201bfe5d664da60f509dc9ca92737c88dee35d000f",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920204"
+    },
+    {
+      "file": "raw/3882b1fca5fdcacf3a3aec53a935935a96b7d121b14e5ea1caa33f67283caffb.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.855486Z",
+      "sha256": "3882b1fca5fdcacf3a3aec53a935935a96b7d121b14e5ea1caa33f67283caffb",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920821"
+    },
+    {
+      "file": "raw/d3d18f69ad27efb212f66ddb33517db432dc1bc4bc379eaf288be1c022a3d373.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.958032Z",
+      "sha256": "d3d18f69ad27efb212f66ddb33517db432dc1bc4bc379eaf288be1c022a3d373",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920871"
+    },
+    {
+      "file": "raw/e00a4adc9a46ac0ddacd9456347d83c2004b0f50df5e6e6f353479784aa5ed89.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.852042Z",
+      "sha256": "e00a4adc9a46ac0ddacd9456347d83c2004b0f50df5e6e6f353479784aa5ed89",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920986"
+    },
+    {
+      "file": "raw/eb26ada1a0051ad0df12d5844f6e2145a71015608990baf197285eae72d6339d.json",
+      "retrieved_at_utc": "2026-12-07T16:54:35.103106Z",
+      "sha256": "eb26ada1a0051ad0df12d5844f6e2145a71015608990baf197285eae72d6339d",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921188"
+    },
+    {
+      "file": "raw/40116e7d5bab39d9b719c599a3134bf4381e47d85a22fa2d9d51561c0c9860d8.json",
+      "retrieved_at_utc": "2026-12-07T16:54:35.029850Z",
+      "sha256": "40116e7d5bab39d9b719c599a3134bf4381e47d85a22fa2d9d51561c0c9860d8",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921882"
+    },
+    {
+      "file": "raw/12125e62544aea27916d5ac1c7e4ff3d70094fcbced6e3de622b997bf42d32ef.json",
+      "retrieved_at_utc": "2026-12-07T16:54:35.054531Z",
+      "sha256": "12125e62544aea27916d5ac1c7e4ff3d70094fcbced6e3de622b997bf42d32ef",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401924994"
+    },
+    {
+      "file": "raw/3943558a6d0369d541baf96e40b0afc60be55e1b8941f842724d4ef2c71a5b7c.json",
+      "retrieved_at_utc": "2026-12-07T16:54:35.018067Z",
+      "sha256": "3943558a6d0369d541baf96e40b0afc60be55e1b8941f842724d4ef2c71a5b7c",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401925052"
+    },
+    {
+      "file": "raw/70a9980ff2c1f1952206f3c09d46625aa6f4537e68ac3d5cdac109a355d07ef5.json",
+      "retrieved_at_utc": "2026-12-07T16:54:35.086977Z",
+      "sha256": "70a9980ff2c1f1952206f3c09d46625aa6f4537e68ac3d5cdac109a355d07ef5",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401925882"
+    },
+    {
+      "file": "raw/0213579214842f534821790181254222b55088162df22dd233a33c1db207c988.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.784158Z",
+      "sha256": "0213579214842f534821790181254222b55088162df22dd233a33c1db207c988",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401926204"
+    },
+    {
+      "file": "raw/52f661f6bbf8b6f3626189ad443f86b7b6d93ec04c088972c20e6cc0e4583c56.json",
+      "retrieved_at_utc": "2026-12-07T16:54:34.764486Z",
+      "sha256": "52f661f6bbf8b6f3626189ad443f86b7b6d93ec04c088972c20e6cc0e4583c56",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401926209"
+    },
+    {
+      "file": "raw/1b0dae9b77f8100bf27a1aa6f162a64561144ca097051dd2eef0d40007326db8.json",
+      "retrieved_at_utc": "2026-12-07T16:54:35.042003Z",
+      "sha256": "1b0dae9b77f8100bf27a1aa6f162a64561144ca097051dd2eef0d40007326db8",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401926220"
+    },
+    {
+      "file": "raw/396bafe0767aa5beb8fe3682cd9211d7a2e87f50797fd41383bd050a91b3cc0d.json",
+      "retrieved_at_utc": "2026-12-07T16:54:33.424822Z",
+      "sha256": "396bafe0767aa5beb8fe3682cd9211d7a2e87f50797fd41383bd050a91b3cc0d",
+      "url": "https://site.api.espn.com/apis/v2/sports/basketball/mens-college-basketball/standings?season=2027&level=3"
+    }
+  ]
+}

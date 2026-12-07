@@ -1,0 +1,91 @@
+{
+  "captured_at_utc": "2026-12-07T16:54:37.877269+00:00",
+  "date": "2026-12-07",
+  "entries": [
+    {
+      "file": "mbb_schedule_2022.parquet",
+      "kind": "history",
+      "retrieved_at_utc": "2026-12-07T16:54:36.313063+00:00",
+      "sha256": "dbb6ca0c799e19b68764626922cc31e9d0b85b39f7d18e2bca7256c9f51a9392",
+      "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/0790e43de19394df681322d21da53e0c77db8ec7/mbb/schedules/parquet/mbb_schedule_2022.parquet"
+    },
+    {
+      "file": "mbb_schedule_2023.parquet",
+      "kind": "history",
+      "retrieved_at_utc": "2026-12-07T16:54:36.495923+00:00",
+      "sha256": "7a5f4cdb759260e4c955507e1db9c0def240ac45a9ec42d34d96f3e98c48e2c9",
+      "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/0790e43de19394df681322d21da53e0c77db8ec7/mbb/schedules/parquet/mbb_schedule_2023.parquet"
+    },
+    {
+      "file": "mbb_schedule_2024.parquet",
+      "kind": "history",
+      "retrieved_at_utc": "2026-12-07T16:54:36.606286+00:00",
+      "sha256": "2add753178e2a4ccbcd525ed9caf86fca42dbbcbae059192e344184365a564e8",
+      "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/0790e43de19394df681322d21da53e0c77db8ec7/mbb/schedules/parquet/mbb_schedule_2024.parquet"
+    },
+    {
+      "file": "mbb_schedule_2025.parquet",
+      "kind": "history",
+      "retrieved_at_utc": "2026-12-07T16:54:36.850666+00:00",
+      "sha256": "a93af86e371abf74a66ae9040d4c96a000a637a934c369da0b6a03c246ec037d",
+      "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/0790e43de19394df681322d21da53e0c77db8ec7/mbb/schedules/parquet/mbb_schedule_2025.parquet"
+    },
+    {
+      "file": "mbb_schedule_2026.parquet",
+      "kind": "history",
+      "retrieved_at_utc": "2026-12-07T16:54:37.043055+00:00",
+      "sha256": "480896940f9502e537513386efa1ece6ed9cac0bcd8bd30f3493aa6254912aec",
+      "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/0790e43de19394df681322d21da53e0c77db8ec7/mbb/schedules/parquet/mbb_schedule_2026.parquet"
+    },
+    {
+      "file": "mbb_schedule_2027.parquet",
+      "kind": "history",
+      "retrieved_at_utc": "2026-12-07T16:54:37.170080+00:00",
+      "sha256": "af5d55a4cbc85deee5c1a0b4f4a507e20928eda93d20ad916339f953727cb9a9",
+      "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/5bd5266c342da7dedd36e5395d3d894e5c2b4605/mbb/schedules/parquet/mbb_schedule_2027.parquet"
+    },
+    {
+      "file": "20261203.json",
+      "kind": "scoreboard",
+      "retrieved_at_utc": "2026-12-07T16:54:37.266498+00:00",
+      "sha256": "a196286411a09b604b06e349e7eea7c8fe0a395165eb423ce654e3b1ce5a933c",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261203&limit=1000&groups=50"
+    },
+    {
+      "file": "20261204.json",
+      "kind": "scoreboard",
+      "retrieved_at_utc": "2026-12-07T16:54:37.468568+00:00",
+      "sha256": "f4c7bcc89529c2d1a029a3b99cce56063472d1745aa2bf5db839f011f0c911a9",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261204&limit=1000&groups=50"
+    },
+    {
+      "file": "20261205.json",
+      "kind": "scoreboard",
+      "retrieved_at_utc": "2026-12-07T16:54:37.596914+00:00",
+      "sha256": "e8e7c97d8d7f1cfe34a18b20e2f3e6f43bb024aec8d0329912319783cbd91357",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261205&limit=1000&groups=50"
+    },
+    {
+      "file": "20261206.json",
+      "kind": "scoreboard",
+      "retrieved_at_utc": "2026-12-07T16:54:37.696309+00:00",
+      "sha256": "73557e739f6fced5cbeb71fbe67a6d9f4d221e253c5947b5b51d282091bedbe3",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261206&limit=1000&groups=50"
+    },
+    {
+      "file": "20261207.json",
+      "kind": "scoreboard",
+      "retrieved_at_utc": "2026-12-07T16:54:37.773731+00:00",
+      "sha256": "0d0e62b5e06346c509a087409b2ee0e568dbcaa087c4317a9d1de21a1d73cf47",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261207&limit=1000&groups=50"
+    },
+    {
+      "file": "20261208.json",
+      "kind": "scoreboard",
+      "retrieved_at_utc": "2026-12-07T16:54:37.876852+00:00",
+      "sha256": "56cc26ec6d26820efb3cd5b9efd2275fed41f2622269dd70105c77f0ff2af216",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261208&limit=1000&groups=50"
+    }
+  ],
+  "season": 2027
+}

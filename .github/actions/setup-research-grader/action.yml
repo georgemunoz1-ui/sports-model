@@ -1,0 +1,14 @@
+name: Set up the research grader
+description: Install the same Python and pinned dependencies for live grading and frozen replay.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: pip
+        cache-dependency-path: |
+          requirements-consolidated.txt
+          requirements-nfl-context.txt
+    - shell: bash
+      run: python -m pip install -r requirements-consolidated.txt

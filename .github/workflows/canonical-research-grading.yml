@@ -11,6 +11,7 @@ on:
       - 'tests/test_canonical_grading_preflight.py'
       - 'pipelines/cards/selection_integration.py'
       - '.github/workflows/canonical-research-grading.yml'
+      - '.github/actions/setup-research-grader/action.yml'
   workflow_dispatch:
   schedule:
     - cron: "45 13 * * *"
@@ -25,10 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: pip install -r requirements-consolidated.txt
+      - uses: ./.github/actions/setup-research-grader
       - name: Check prospective registration readiness
         id: preflight
         continue-on-error: true

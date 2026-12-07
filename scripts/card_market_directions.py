@@ -78,6 +78,16 @@ def _moneyline(group, row, league):
     return f"{label} {largest:.1%} {basis}"
 
 
+def distribution_mean_label(product, mean, home, model_id):
+    """Label the center of the same law that priced the displayed side."""
+    mean = D.finite(mean)
+    if product == "margin":
+        return f"Mean {home} margin {mean:+.2f} (home minus away, {model_id})"
+    if product == "total":
+        return f"Mean game total {mean:.2f} ({model_id})"
+    raise ValueError("UNKNOWN_SCORE_PRODUCT")
+
+
 def _direction(group, law, home_line, row):
     quote = next(iter(group.values()))
     product = quote["product"]
@@ -99,7 +109,10 @@ def _direction(group, law, home_line, row):
             text += f", {p['half_win']:.1%} half-win, {p['half_loss']:.1%} half-loss"
         labels.append(text)
     text = " / ".join(labels)
-    return "Tie on full wins: " + text if len(best) > 1 else text
+    if len(best) > 1:
+        text = "Tie on full wins: " + text
+    mean = math.fsum(x * p for x, p in zip(law["support"], law["masses"], strict=True))
+    return text + ". " + distribution_mean_label(product, mean, row["home_team"], law["model_id"])
 
 
 def _retained_contracts(review, league, row):

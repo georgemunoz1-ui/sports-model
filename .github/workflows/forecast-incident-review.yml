@@ -28,7 +28,9 @@ jobs:
           python -m pytest -q tests/test_daily_nfl_recovery.py tests/test_register_daily_card.py \
             tests/test_canonical_cbb.py tests/test_canonical_forecasts.py tests/test_daily_card_workflow.py \
             tests/test_visible_card.py tests/test_aggregate_display.py tests/test_single_card_display.py \
-            tests/test_daily_fixture_coverage.py tests/test_incident_admission.py
+            tests/test_daily_fixture_coverage.py tests/test_incident_admission.py \
+            tests/test_daily_nfl_status_capture.py tests/test_nfl_recovery_scope.py \
+            tests/test_compare_archived_forecasts.py
       - name: Check out the pinned NFL runtime for interruption tests
         uses: actions/checkout@v4
         with:

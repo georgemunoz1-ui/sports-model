@@ -74,12 +74,31 @@ def test_shared_cli_keeps_both_contracts(tmp_path, monkeypatch, sport, case, sta
     argv = ['card', '--date', '2026-10-20', '--league', sport, '--as-of-utc', cutoff,
             '--identity-semantics', 'legacy.v1', '--roster-bundle', str(tmp_path/'rosters/bundle.json'), '--disclosures', str(p), '--output-dir', str(out)]
     monkeypatch.setattr(sys, 'argv', argv)
-    with pytest.raises(SystemExit) as exc:
-        runner.main()
-    assert exc.value.code == (2 if error else 0)
-    parent_path = out/'diagnostic_card.json'; before = parent_path.read_bytes()
-    parent = json.loads(before); row = parent['forecasts'][0]
-    report = json.loads((out/'disclosures/disclosures.json').read_text())
+    if sport in {'nba', 'nhl'}:
+        from scripts.card_admission import AdmissionError
+        with pytest.raises(AdmissionError, match=f"^{sport.upper()}_AVAILABILITY_CONSUMING_PRIMARY_REQUIRED$"):
+            runner.main()
+        assert list(out.iterdir()) == []
+        simulation.assert_called_once()
+        simulation.reset_mock()
+        # The synthetic research fixture can still test roster and disclosure semantics in memory.
+        parent = runner.generate('2026-10-20', sport, cutoff, 10, None, tmp_path/'rosters/bundle.json')
+        before = digest(parent)
+        report = C.build_report(parent, json.loads(p.read_text()), root=p.parent)
+        assert digest(parent) == before
+        assert list(out.iterdir()) == []
+    else:
+        with pytest.raises(SystemExit) as exc:
+            runner.main()
+        assert exc.value.code == (2 if error else 0)
+        parent_path = out/'diagnostic_card.json'
+        before = parent_path.read_bytes()
+        parent = json.loads(before)
+        report = json.loads((out/'disclosures/disclosures.json').read_text())
+        with pytest.raises(FileExistsError):
+            C.write_report(parent, out/'disclosures', p)
+        assert parent_path.read_bytes() == before
+    row = parent['forecasts'][0]
     assert_reports(parent, report, row['roster_coverage'], status, error)
     assert row['analytic_p'] == .6 and row['sim_p'] == .601 and raw == original
     assert not parent['actionable'] and not row['action_authority']
@@ -90,10 +109,6 @@ def test_shared_cli_keeps_both_contracts(tmp_path, monkeypatch, sport, case, sta
     simulation.assert_not_called()
     assert blocked['forecast_count'] == 0
     assert 'ROSTER_AWARE_FORECAST_UNAVAILABLE' in blocked['incidents'][0]['detail']
-    assert parent_path.read_bytes() == before
-    with pytest.raises(FileExistsError):
-        C.write_report(parent, out/'disclosures', p)
-    assert parent_path.read_bytes() == before
 
 
 @pytest.mark.parametrize('case,status,error', CASES)

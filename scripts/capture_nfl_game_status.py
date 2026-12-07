@@ -20,13 +20,13 @@ def capture(season, week, output):
             raise ValueError("NFL_OFFICIAL_REPORT_RESPONSE")
         raw = response.read()
     fetched = datetime.now(timezone.utc).isoformat()
-    issued_at(raw)  # unknown format cannot become a successful capture
     output.mkdir(parents=True, exist_ok=False)
     source = retain(output, raw)
     receipt = dict(url=url, start_utc=requested, fetched_utc=fetched, status=200, sha256=source["sha256"])
     evidence = retain(output, json.dumps(receipt, sort_keys=True).encode())
     with (output / "manifest.json").open("x") as fh:
         json.dump({"source": source, "receipt": evidence}, fh, sort_keys=True)
+    issued_at(raw)  # Preserve an unrecognized edition for audit, then refuse it.
 
 
 if __name__ == "__main__":

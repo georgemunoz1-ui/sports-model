@@ -458,6 +458,32 @@ def run_inference(args, checkout, output, env, timeout):
         run_command("resume-native-inference", args, checkout, output, env, timeout=remaining)
 
 
+def verify_recovered_winner_scope(card, receipt):
+    """The pinned recovery worker can hand off binary QB winners only."""
+    if card.get("league") != "NFL":
+        raise ValueError("NFL_RECOVERY_PRODUCT_LEAGUE")
+    references = receipt["inference_traces"]
+    by_id = {item["event_id"]: item for item in references}
+    rows = [r for r in card["forecasts"] if r.get("forecast_status") == "FORECAST_GENERATED"]
+    if (len(by_id) != len(references) or len(rows) != len(by_id)
+            or {r["event_id"] for r in rows} != set(by_id)):
+        raise ValueError("NFL_RECOVERY_PRODUCT_CENSUS")
+    unavailable = {"status": "UNAVAILABLE_FOR_SELECTED_ARM", "reason": "FROZEN_JOINT_RESIDUAL_POOL_IS_COMBINED_SPECIFIC"}
+    for row in rows:
+        details = row["diagnostics"]
+        ref = by_id[row["event_id"]]
+        if (row["model_id"] != MODEL_ID or ref["model_id"] != MODEL_ID or details["selected_arm"] != "qb"
+                or details["model_id"] != MODEL_ID or details["joint_distribution"] is not None
+                or details["score_simulation"] != unavailable or row["simulation"]["joint_scores"] != unavailable
+                or any(row.get(k) is not None for k in ("projected_total", "projected_home_points", "projected_away_points"))
+                or row.get("total_market") not in (None, "UNSUPPORTED_BY_TIER")):
+            raise ValueError("NFL_RECOVERY_BINARY_WINNER_ONLY")
+        raw = json.dumps(row, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+        if (sha256(raw) != ref["display_row_sha256"] or row["input_snapshot_hash"] != ref["input_snapshot_hash"]
+                or row["model_state_config_hash"] != ref["model_state_config_hash"]):
+            raise ValueError("NFL_RECOVERY_PRODUCT_RECEIPT_BINDING")
+
+
 def execute(day, inputs, output, checkout, prior=None):
     # State replay loads every weekly object and PBP frame. Release its entire
     # process before starting the inference worker, including allocator caches.
@@ -490,6 +516,7 @@ def execute(day, inputs, output, checkout, prior=None):
             or native.get("defaults_changed") is not False or native.get("action_authority") is not False
             or native.get("market_overlay_enabled") is not False):
         raise ValueError("NFL_NATIVE_CONSUMPTION_OR_AUTHORITY_UNVERIFIED")
+    verify_recovered_winner_scope(d.read(path), native)
     result = d.verify_draws(path, day, "nfl", expected_model=MODEL_ID)
     actual = set(result["verified_event_ids"])
     if actual - expected:

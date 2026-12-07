@@ -18,6 +18,9 @@ on:
       - 'scripts/card_summary_evidence.py'
       - 'scripts/card_admission.py'
       - 'scripts/nfl_official_status.py'
+      - 'scripts/capture_nfl_game_status.py'
+      - 'scripts/daily_nfl_status_capture.py'
+      - 'tests/test_daily_nfl_status_capture.py'
       - 'scripts/hosted_card_smoke.py'
       - 'scripts/ranking_approvals.py'
       - 'tests/test_incident_admission.py'
@@ -113,6 +116,7 @@ jobs:
       - name: Offline contracts and native CLI smoke tests
         run: |
           python -m py_compile scripts/daily_card_workflow.py
+          python -m unittest discover -s tests -p test_daily_nfl_status_capture.py -v
           python -m unittest discover -s tests -p test_daily_fixture_coverage.py -v
           python -m pytest -q tests/test_card_favorites.py tests/test_card_market_directions.py tests/test_visible_card.py tests/test_aggregate_display.py tests/test_single_card_display.py
           python -m unittest discover -s tests -p test_forecast_review.py -v
@@ -468,6 +472,38 @@ jobs:
         with:
           name: evidence-cbb-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifact
+          retention-days: 7
+          if-no-files-found: error
+
+  nfl_weekly_status:
+    # This source-only artifact has no dependency on successful NFL inference.
+    needs: [validate, operational]
+    if: ${{ always() && !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.attempt == format('{0}', github.run_attempt) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATE: ${{ needs.validate.outputs.date }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Download this attempt's operational schedule
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: evidence-raw-operational-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: inputs
+      - name: Retain weekly NFL source and cutoff receipt
+        run: python scripts/daily_nfl_status_capture.py --date "$DATE" --inputs inputs --output official-status
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nfl-weekly-game-status-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: official-status
           retention-days: 7
           if-no-files-found: error
 

@@ -312,13 +312,26 @@ def test_shared_runner_emits_disclosures_without_changing_probabilities(tmp_path
     p = tmp_path / "packet.json"; p.write_text(json.dumps(packet()))
     monkeypatch.setattr(sys, "argv", ["generate", "--league", league, "--date", "2026-10-20", "--as-of-utc", CUTOFF,
                                       "--output-dir", str(out), "--disclosures", str(p), "--identity-semantics", "legacy.v1"])
-    with pytest.raises(SystemExit) as exc: runner.main()
-    assert exc.value.code == 0
-    parent = json.loads((out / "diagnostic_card.json").read_text())
-    report = json.loads((out / "disclosures/disclosures.json").read_text())
+    if league in {"nba", "nhl"}:
+        from scripts.card_admission import AdmissionError
+        with pytest.raises(AdmissionError, match=f"^{league.upper()}_AVAILABILITY_CONSUMING_PRIMARY_REQUIRED$"):
+            runner.main()
+        assert list(out.iterdir()) == []
+        parent = card(league.upper())
+        before = copy.deepcopy(parent)
+        report = C.build_report(parent, json.loads(p.read_text()), root=p.parent)
+        assert parent == before
+        assert "METHOD_INSTABILITY" in C.render_md(report)
+        assert list(out.iterdir()) == []
+    else:
+        with pytest.raises(SystemExit) as exc:
+            runner.main()
+        assert exc.value.code == 0
+        parent = json.loads((out / "diagnostic_card.json").read_text())
+        report = json.loads((out / "disclosures/disclosures.json").read_text())
+        assert "METHOD_INSTABILITY" in (out / "diagnostic_card.md").read_text()
     assert parent["forecasts"][0]["analytic_p"] == .6 and parent["forecasts"][0]["sim_p"] == .601
     assert report["parent_card_sha256"] == D.digest(parent)
-    assert "METHOD_INSTABILITY" in (out / "diagnostic_card.md").read_text()
 
 
 def test_nfl_separate_runner_emits_bound_disclosure_sidecar(tmp_path, monkeypatch):

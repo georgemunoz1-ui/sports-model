@@ -1,0 +1,141 @@
+{
+  "artifact_id": 16051158491,
+  "espn_event": {
+    "competitions": [
+      {
+        "competitors": [
+          {
+            "homeAway": "home",
+            "id": "2443",
+            "score": "0",
+            "team": {
+              "abbreviation": "NOLA",
+              "displayName": "LSU New Orleans Privateers",
+              "id": "2443",
+              "location": "LSU New Orleans",
+              "shortDisplayName": "LSU N Orleans"
+            }
+          },
+          {
+            "homeAway": "away",
+            "id": "357",
+            "score": "0",
+            "team": {
+              "abbreviation": "AMCC",
+              "displayName": "Texas A&M-Corpus Christi Islanders",
+              "id": "357",
+              "location": "Texas A&M-Corpus Christi",
+              "shortDisplayName": "Texas A&M-CC"
+            }
+          }
+        ],
+        "date": "2026-12-08T00:30Z",
+        "id": "401925052",
+        "neutralSite": false,
+        "status": {
+          "clock": 0.0,
+          "displayClock": "0:00",
+          "period": 0,
+          "type": {
+            "completed": false,
+            "description": "Scheduled",
+            "detail": "Mon, December 7th at 7:30 PM EST",
+            "id": "1",
+            "name": "STATUS_SCHEDULED",
+            "shortDetail": "12/7 - 7:30 PM EST",
+            "state": "pre"
+          }
+        }
+      }
+    ],
+    "date": "2026-12-08T00:30Z",
+    "id": "401925052",
+    "season": {
+      "slug": "regular-season",
+      "type": 2,
+      "year": 2027
+    },
+    "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 0,
+      "type": {
+        "completed": false,
+        "description": "Scheduled",
+        "detail": "Mon, December 7th at 7:30 PM EST",
+        "id": "1",
+        "name": "STATUS_SCHEDULED",
+        "shortDetail": "12/7 - 7:30 PM EST",
+        "state": "pre"
+      }
+    }
+  },
+  "espn_source": {
+    "retrieved_at_utc": "2026-12-07T10:33:04.307675Z",
+    "sha256": "7aac0142da01686551bcf5bc376b53e73ee50c719f8bedc16ef108ee004dea41",
+    "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261207&limit=1000&groups=50"
+  },
+  "hosted_run_id": 47800696576,
+  "ncaa_contest": {
+    "__typename": "Contest",
+    "bracketId": null,
+    "broadcasterId": null,
+    "broadcasterName": null,
+    "championshipGame": null,
+    "championshipId": null,
+    "contestClock": "",
+    "contestId": 6652941,
+    "currentPeriod": "",
+    "finalMessage": "",
+    "gameState": "P",
+    "hasStartTime": true,
+    "isChampionship": false,
+    "liveVideos": [],
+    "roundDescription": "",
+    "roundNumber": null,
+    "source": "ORG-SPORTS",
+    "sportUrl": "basketball-men",
+    "stage": 1,
+    "startDate": "12/07/2026",
+    "startTime": "19:30",
+    "startTimeEpoch": 1796689800,
+    "statusCodeDisplay": "pre",
+    "tba": false,
+    "teams": [
+      {
+        "__typename": "ContestTeam",
+        "conferenceSeo": "southland",
+        "isHome": true,
+        "isWinner": false,
+        "name10Char": "",
+        "name6Char": "UNO",
+        "name8Char": "",
+        "nameShort": "LSU New Orleans ",
+        "score": null,
+        "seed": null,
+        "seoname": "new-orleans",
+        "teamRank": null
+      },
+      {
+        "__typename": "ContestTeam",
+        "conferenceSeo": "southland",
+        "isHome": false,
+        "isWinner": false,
+        "name10Char": "",
+        "name6Char": "TAMUCC",
+        "name8Char": "",
+        "nameShort": "A&M-Corpus Christi",
+        "score": null,
+        "seed": null,
+        "seoname": "am-corpus-chris",
+        "teamRank": null
+      }
+    ],
+    "url": "/game/6652941"
+  },
+  "ncaa_source": {
+    "retrieved_at_utc": "2026-12-07T10:33:04.769606Z",
+    "sha256": "223c52ee638aa0f2d6288d39222974c539deb90257505e2c2981fa268f7f68f8",
+    "url": "https://sdataprod.ncaa.com/?extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%224bcb5e6432fa9da365c0c19af01b1f9015cc7eb5c21e7af2dba308784a166df7%22%7D%7D&variables=%7B%22sportCode%22%3A%22MBB%22%2C%22division%22%3A1%2C%22seasonYear%22%3A2026%2C%22contestDate%22%3A%222026%2F12%2F07%22%7D"
+  }
+}

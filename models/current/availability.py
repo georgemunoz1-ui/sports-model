@@ -132,7 +132,8 @@ def report_features(root, packet, cutoff):
             need(re.fullmatch(r"[1-9][0-9]*",player) and player not in seen and injury.get("status") in STATUS, "AVAILABILITY_PLAYER_OR_STATUS")
             seen.add(player)
             issued = D.stamp(injury["date"])
-            need(issued <= retrieved and timedelta(0) <= at-issued <= REPORT_TTL, "AVAILABILITY_STALE")
+            # A pregame capture can still carry a report that expires before tip or puck drop.
+            need(issued <= retrieved and start - issued <= REPORT_TTL, "AVAILABILITY_STALE")
             counts[STATUS[injury["status"]]] += 1
             observations.append({"team_id": tid, "player_id": player, "designation": injury["status"],
                                  "observed": injury["date"], "retrieved": capture["retrieved_at_utc"],
@@ -375,6 +376,8 @@ def stage_event(bundle_path, root, league, event, cutoff, draws, native_package=
     for key in ("event_id","home_id","away_id","home_team","away_team"):
         need(original["event"][key] == event[key], "AVAILABILITY_SCHEDULE_BINDING")
     need(D.stamp(original["event"]["start_time_utc"]) == D.stamp(event["start_time_utc"]), "AVAILABILITY_SCHEDULE_BINDING")
+    if original.get("hold"):
+        raise ValueError(original["hold"].get("reason") or "AVAILABILITY_SOURCE_HELD")
     need(original.get("team_report"), "AVAILABILITY_MISSING")
     fit_ref = put(root,raw(path.parent,bundle["fit"]))
     capture = load(path.parent,original["team_report"])

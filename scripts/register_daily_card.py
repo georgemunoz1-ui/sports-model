@@ -82,12 +82,33 @@ def discover_artifact(league, context):
 
 
 def download_artifact(artifact, destination, context):
-    if destination.name in {"cbb", "nfl"}:
+    if destination.name in {"cbb", "nfl", "nba", "nhl"}:
         from scripts.canonical_cbb import download
         return download(artifact, destination, context)
     destination.mkdir(parents=True, exist_ok=False)
     subprocess.run(["gh", "run", "download", context["run_id"], "--repo", REPOSITORY,
                     "--name", artifact["name"], "--dir", str(destination)], check=True)
+
+
+def verify_stage_provenance(stage, card_path, receipt, context):
+    from scripts import forecast_provenance as provenance
+    producer = receipt.get("producer") or {}
+    if (producer.get("execution") != "github_actions" or producer.get("code_changes_sha256") is not None
+            or (producer.get("commit"), producer.get("run_id"), producer.get("run_attempt")) !=
+               (context["source_sha"], context["run_id"], context["run_attempt"])
+            or receipt.get("status") not in {"VERIFIED_NATIVE_OUTPUT", "PARTIAL_NATIVE_OUTPUT"}
+            or receipt.get("gate_failures") or receipt.get("card_sha256") != daily.digest(card_path)):
+        raise ValueError("REGISTRATION_VERIFIED_HOSTED_PRODUCER_REQUIRED")
+    file = daily.inside(stage, "stage-provenance.json")
+    if not file.is_file() or daily.digest(file) != receipt.get("provenance_sha256"):
+        raise ValueError("REGISTRATION_STAGE_PROVENANCE_HASH")
+    manifest = daily.read(stage / "stage_manifest.json")
+    if (manifest.get("stage-provenance.json") != receipt["provenance_sha256"]
+            or manifest.get("stage_receipt.json") != daily.digest(stage / "stage_receipt.json")
+            or manifest.get(str(card_path.relative_to(stage))) != receipt["card_sha256"]):
+        raise ValueError("REGISTRATION_STAGE_PROVENANCE_MANIFEST")
+    if daily.read(file) != provenance.stage_evidence(stage, receipt, daily.read(card_path)):
+        raise ValueError("REGISTRATION_STAGE_PROVENANCE_MISMATCH")
 
 
 def validate_stage(stage, league, context):
@@ -107,7 +128,9 @@ def validate_stage(stage, league, context):
         from scripts.canonical_cbb import validate_stage as validate_cbb
         if receipt.get("status") not in {"VERIFIED_NATIVE_OUTPUT", "PARTIAL_NATIVE_OUTPUT"}:
             raise ValueError("CBB_NATIVE_STAGE_REQUIRED")
-        return validate_cbb(stage, receipt, context["date"]), receipt
+        card = validate_cbb(stage, receipt, context["date"])
+        verify_stage_provenance(stage, card, receipt, context)
+        return card, receipt
     if receipt.get("status") in {"NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", daily.EMPTY_FBS_STATUS}:
         if receipt.get("native_scheduled") != 0 or receipt.get("native_forecast_count") != 0 or receipt.get("card"):
             raise ValueError("REGISTRATION_EMPTY_SCOPE_CONFLICT")
@@ -159,6 +182,7 @@ def validate_stage(stage, league, context):
         raise ValueError("REGISTRATION_STAGE_CARD_BINDING")
     if not checked["verified_event_ids"] or checked["late_event_ids"]:
         raise ValueError("REGISTRATION_NO_COMPLETE_PRESTART_NATIVE_ROWS")
+    verify_stage_provenance(stage, card, receipt, context)
     return card, receipt
 
 
@@ -242,6 +266,18 @@ def register_all(context, inputs, reports, registry, leagues=LEAGUES):
                     raise ValueError("CANONICAL_WRITER_AUTHORITY_CONFLICT")
                 outcome.update(status=writer["status"], added=writer.get("added", []),
                                existing=writer.get("existing", []))
+                if league in {"cbb", "nba", "nhl"} and (outcome["added"] or outcome["existing"]
+                        or writer.get("first_registration_retained") or writer.get("late_event_ids")):
+                    from scripts.canonical_market_contracts import enroll
+                    outcome["native_winner_registration_status"] = writer["status"]
+                    try:
+                        priced = enroll(card, stage, artifact, context, registry)
+                        outcome["priced_contracts"] = priced
+                        if priced["held"]:
+                            outcome["status"] = "PARTIAL_REGISTRATION"
+                    except (KeyError, OSError, RuntimeError, ValueError, TypeError) as exc:
+                        outcome["priced_contracts"] = {"status": "BLOCKED", "reason": type(exc).__name__ + ":" + str(exc)}
+                        outcome["status"] = "PARTIAL_REGISTRATION"
                 if league == "nfl":
                     outcome["native_winner_registration_status"] = writer["status"]
                     if contracts["status"] != "THREE_CONTRACTS_READ_BACK" or contracts["unverified_products"]:

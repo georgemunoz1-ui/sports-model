@@ -235,3 +235,39 @@ def test_source_identity_and_rehashed_omissions(tmp_path):
             altered = {**packet,"team_report":A.put(tmp_path,{**capture,"response":A.put(tmp_path,body)})}
             with pytest.raises(ValueError,match=reason):
                 A.report_features(tmp_path,altered,case["cutoff"])
+
+
+@pytest.mark.parametrize("league", sorted(A.IDS))
+def test_report_must_last_until_start_and_both_teams_must_be_bound(tmp_path, league):
+    case = specimen(tmp_path, league, 44)
+    packet = case["packet"]
+    capture = A.load(tmp_path, packet["team_report"])
+    source = A.load(tmp_path, capture["response"])
+    for group in source["injuries"]:
+        for player in group["injuries"]:
+            player["date"] = "2027-01-19T20:00:00+00:00"
+    def packet_from_source():
+        return {**packet, "team_report": A.put(tmp_path, {**capture, "response": A.put(tmp_path, source)})}
+    _, observations = A.report_features(tmp_path, packet_from_source(), case["cutoff"])
+    assert {obs["team_id"] for obs in observations} == {"1", "2"}
+    # Fresh at 17:00 cutoff; a one-second excess by 20:00 start must still hold the fixture.
+    source["injuries"][0]["injuries"][0]["date"] = "2027-01-19T19:59:59+00:00"
+    with pytest.raises(ValueError, match="AVAILABILITY_STALE"):
+        A.report_features(tmp_path, packet_from_source(), case["cutoff"])
+
+
+def test_preflight_collects_all_source_and_fit_holds(tmp_path):
+    from scripts.capture_availability_reports import preflight_holds
+
+    packets = [specimen(tmp_path, "nba", i)["packet"] for i in (71, 72, 73)]
+    events = [dict(p["event"], slate_date="2027-01-20") for p in packets]
+    bundle = {"league":"nba", "evaluated_utc":"2027-01-20T17:00:00Z",
+              "events":{p["event"]["event_id"]:p for p in packets[:2]}}
+    packets[0]["hold"] = {"reason":"AVAILABILITY_STALE"}
+    result = preflight_holds(bundle, events, "2027-01-20", "nba", fit_enrolled=True)
+    assert [(r["event_id"], r["reason"]) for r in result] == [
+        ("NBA:1071", "AVAILABILITY_STALE"), ("NBA:1073", "AVAILABILITY_MISSING")]
+    result = preflight_holds(bundle, events, "2027-01-20", "nba", fit_enrolled=False)
+    assert [r["reason"] for r in result] == ["AVAILABILITY_FIT_UNENROLLED"] * 3
+    assert [r["source_hold"] for r in result] == [
+        {"reason":"AVAILABILITY_STALE"}, None, {"reason":"AVAILABILITY_MISSING"}]

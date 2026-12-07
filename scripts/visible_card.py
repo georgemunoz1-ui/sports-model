@@ -32,7 +32,7 @@ def _plain(value):
     return " ".join(str(value).split()) if value is not None else "Unavailable"
 
 
-def _values(row):
+def visible_values(row):
     if not row.get("league") or not row.get("event_id"):
         raise ValueError("Missing visible-card event identity")
     if not isinstance(row["verified_pregame"], bool):
@@ -65,9 +65,11 @@ def _md_row(values):
 
 def write_visible_card(output, day, status, fields, board):
     output = Path(output)
+    from scripts.forecast_provenance import check_render_input
+    check_render_input(output, day, board)
     heading = f"{day} — {status}"
     labels = [label for _, label in COLUMNS]
-    summary_rows = [_values(row) for row in board]
+    summary_rows = [visible_values(row) for row in board]
     notice = NOTICE + " " + clock_notice(board)
     parts = [
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>',
@@ -171,7 +173,7 @@ def verify_visible_card(output, expected):
     labels = tuple(label for _, label in COLUMNS)
     wanted = {}
     for row in expected:
-        values = _values(row)
+        values = visible_values(row)
         key = values[:2]
         _require(key not in wanted, f"duplicate saved event {key}")
         wanted[key] = values

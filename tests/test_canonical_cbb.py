@@ -13,6 +13,7 @@ import numpy as np
 import yaml
 
 from scripts import canonical_cbb as cbb
+from scripts import forecast_provenance as provenance
 from scripts import canonical_forecasts as canonical
 from scripts import canonical_results as results
 from scripts import register_daily_card as daily_reg
@@ -98,6 +99,12 @@ class CbbWriter(unittest.TestCase):
                 "qualification": "NO_PICK", "cbb_code_sha": d.CBB_COMMIT, "card": "native/card.json",
                 "card_sha256": pin, "native_scheduled": 3, "native_forecast_count": 2, "held_or_excluded_rows": 1,
                 "verified_event_ids": ["CBB:101", "CBB:102"], "retained_paired_draws_verified": 2 * d.DRAWS})
+        receipt = d.read(self.stage / "stage_receipt.json")
+        receipt["producer"] = {"execution": "github_actions", "commit": receipt["code_sha"], "run_id": "15",
+                               "run_attempt": "2", "runtime": {"python": "3.12", "numpy": "2.3.5"}}
+        replace("stage-provenance.json", provenance.stage_evidence(self.stage, receipt, self.card))
+        receipt["provenance_sha256"] = d.digest(self.stage / "stage-provenance.json")
+        replace("stage_receipt.json", receipt)
         replace("stage_manifest.json", d.manifest(self.stage, "stage_manifest.json"))
 
     def test_hosted_job_routes_independently_and_registers_exact_research_winners(self):
@@ -111,10 +118,12 @@ class CbbWriter(unittest.TestCase):
         with patch.object(daily_reg, "discover_artifact", return_value=self.artifact), \
              patch.object(daily_reg, "download_artifact", side_effect=lambda a, dest, ctx: shutil.copytree(self.stage, dest)), \
              patch.object(cbb, "utcnow", return_value=WRITER):
-            self.assertEqual(daily_reg.register_all(self.context, inputs, self.reports, self.root, ("cbb",)), 0)
+            self.assertEqual(daily_reg.register_all(self.context, inputs, self.reports, self.root, ("cbb",)), 2)
         report = d.read(self.reports / "report.json")
         self.assertFalse(report["remote_registration_verified"])
         outcome = report["leagues"]["cbb"]
+        self.assertEqual(outcome["native_winner_registration_status"], "REGISTERED")
+        self.assertIn("PRICED_REVIEW_MISSING", outcome["priced_contracts"]["reason"])
         self.assertEqual(len(outcome["added"]), 2)
         self.assertEqual(outcome["held_or_excluded"], {"CBB:103": "OUTSIDE_VERIFIED_D1_PAIR"})
         before = (self.root / "registry.json").read_bytes()
@@ -130,6 +139,19 @@ class CbbWriter(unittest.TestCase):
         self.assertEqual(retry["status"], "ALREADY_REGISTERED")
         self.assertEqual(set(retry["existing"]), set(outcome["added"]))
         self.assertEqual((self.root / "registry.json").read_bytes(), before)
+
+    def test_fresh_registration_requires_hosted_provenance_before_any_receipt(self):
+        doc = d.read(self.stage / "stage-provenance.json")
+        doc["fixtures"][0]["input_snapshot_hash"] = "f" * 64
+        (self.stage / "stage-provenance.json").write_text(json.dumps(doc))
+        receipt = d.read(self.stage / "stage_receipt.json")
+        receipt["provenance_sha256"] = d.digest(self.stage / "stage-provenance.json")
+        (self.stage / "stage_receipt.json").write_text(json.dumps(receipt))
+        (self.stage / "stage_manifest.json").write_text(json.dumps(d.manifest(self.stage, "stage_manifest.json")))
+        with patch.object(cbb, "utcnow", return_value=WRITER), self.assertRaisesRegex(ValueError, "STAGE_PROVENANCE_MISMATCH"):
+            cbb.register(self.card_path, self.artifact, self.context, self.root)
+        self.assertFalse((self.root / "registry.json").exists())
+        self.assertFalse((self.root / "draws").exists())
 
     def test_writer_clock_and_partial_registration(self):
         with patch.object(cbb, "utcnow", return_value=TIP):

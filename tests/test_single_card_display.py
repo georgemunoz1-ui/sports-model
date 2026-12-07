@@ -7,14 +7,19 @@ import pytest
 
 from models.common.discrete_research import digest
 from scripts.verify_single_card_display import check
+from scripts.forecast_provenance import native_prewrite
 
 
 def sources(tmp_path):
     row = dict(event_id="nba-test", forecast_status="FORECAST_GENERATED",
                home_team="Home", away_team="Away", start_time_utc="2026-12-05T20:00:00Z",
-               model_winner="Away", model_p=.55, sim_p=.48)
+               model_winner="Away", model_p=.55, sim_p=.48, model_id="test.wnba",
+               input_snapshot_hash="1"*64, model_state_config_hash="2"*64, simulation={"seed": 4},
+               provenance={"source_fetches": [{"source": "https://test.invalid/fixture",
+                   "fetched_at_utc": "2026-12-05T13:00:00Z", "sha256": "3"*64}]})
     card = dict(authority="SHADOW_ONLY", actionable=False, card_date="2026-12-05",
-                league="WNBA", forecasts=[row])
+                league="WNBA", as_of_utc="2026-12-05T13:01:00Z",
+                generated_at_utc="2026-12-05T13:02:00Z", forecasts=[row])
     item = dict(event_id=row["event_id"], home=row["home_team"], away=row["away_team"],
                 start=row["start_time_utc"], parent_row_sha256=digest(row), contracts=[], products={})
     review = dict(schema="sports.cross_league_forecast_review.v1", league="wnba",
@@ -22,6 +27,7 @@ def sources(tmp_path):
                   parent_card_sha256=digest(card), rows=[item])
     card_path = tmp_path / "diagnostic_card.json"
     review_path = tmp_path / "forecast_review.json"
+    native_prewrite(card, tmp_path)
     for filename, payload in ((card_path, card), (review_path, review)):
         filename.write_text(json.dumps(payload))
     return card_path, review_path
@@ -43,6 +49,22 @@ def test_manual_diagnostic_projection_and_source_recheck(tmp_path):
     raw["parent_card_sha256"] = "0" * 64
     review.write_text(json.dumps(raw))
     with pytest.raises(ValueError, match="FORECAST_REVIEW_PARENT_MISMATCH"):
+        check(card, review, out, verify_only=True)
+
+
+def test_manual_reader_rejects_missing_native_and_changed_publication_provenance(tmp_path):
+    card, review = sources(tmp_path)
+    out = tmp_path / "display"
+    native = card.parent / "forecast-provenance.json"
+    original = native.read_bytes()
+    native.unlink()
+    with pytest.raises(FileNotFoundError):
+        check(card, review, out)
+    assert not out.exists()
+    native.write_bytes(original)
+    check(card, review, out)
+    (out / "provenance.json").write_text("{}")
+    with pytest.raises(ValueError, match="MANUAL_PROVENANCE_READBACK_MISMATCH"):
         check(card, review, out, verify_only=True)
 
 

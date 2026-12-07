@@ -12,11 +12,35 @@ import tempfile
 import types
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("daily_nfl_recovery_test_module", ROOT / "scripts/daily_nfl_recovery.py")
 recovery = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(recovery)
+
+
+def test_dec07_verifier_reads_retained_winner_without_pro_availability(tmp_path):
+    from scripts import daily_card_workflow as daily
+
+    # Original card/ and failing stage receipt from hosted run 47800696576, artifact 16050348876.
+    fixture = ROOT / "tests/fixtures/dec07_nfl_verifier.zip"
+    assert daily.digest(fixture) == "49e9358a7b1afd7ef8c5c8a6dbf856a1f965d73d0e4b93417fa0077ada7d29d5"
+    with ZipFile(fixture) as archive:
+        archive.extractall(tmp_path)
+    original = daily.read(tmp_path / "stage_receipt.json")
+    assert original["status"] == "BLOCKED_OR_FAILED" and "ImportError" in original["reason"]
+    assert original["native_forecast_count"] == 0
+    before = daily.manifest(tmp_path)
+    daily.verify_manifest(tmp_path / "card")
+    # The pinned NFL interpreter genuinely has models.current but no availability module.
+    missing = {"models.current": types.ModuleType("models.current"), "models.current.availability": None}
+    with patch.dict(sys.modules, missing):
+        result = daily.verify_draws(tmp_path / "card/diagnostic_card.json", "2026-12-07", "nfl", recovery.MODEL_ID)
+    assert result["card_sha256"] == "6dd273c3ab9dbd99fda4fe845e6d3d0db24e05c169fe844516bfbf24189faf05"
+    assert result["verified_event_ids"] == ["2026_13_DAL_SEA"]
+    assert result["retained_winner_draws_verified"] == 100000
+    assert daily.manifest(tmp_path) == before
 
 
 class ReviewedSeedTests(unittest.TestCase):

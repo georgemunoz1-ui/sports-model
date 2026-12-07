@@ -13,6 +13,7 @@ import numpy as np
 import yaml
 
 from scripts import register_daily_card as r
+from scripts import forecast_provenance as provenance
 
 
 class DailyRegistrationContracts(unittest.TestCase):
@@ -51,11 +52,13 @@ class DailyRegistrationContracts(unittest.TestCase):
             r.daily.write(folder / "manifest.json", r.daily.manifest(folder))
             row = {"event_id": event, "forecast_status": "FORECAST_GENERATED", "model_id": "synthetic.v1",
                    "home_team": "TEST_HOME", "away_team": "TEST_AWAY", "model_winner": "TEST_HOME",
-                   "model_p": .75, "sim_p": .75, "input_snapshot_hash": "synthetic-input",
-                   "model_state_config_hash": "synthetic-state", "action_authority": False, "dose": 0,
+                   "model_p": .75, "sim_p": .75, "input_snapshot_hash": "e" * 64,
+                   "model_state_config_hash": "d" * 64, "action_authority": False, "dose": 0,
                    "start_time_utc": "2026-11-29T20:00:00Z", "simulation": {"draw_directory": str(folder),
                        "binary": {"count": r.daily.DRAWS, "seed": 1, "home_win_probability": .75,
                                   "sha256": hashlib.sha256(draws.tobytes()).hexdigest()}}}
+            row["provenance"] = {"source_fetches": [{"source": "https://example.invalid/synthetic",
+                                  "fetched_at_utc": "2026-11-29T10:58:00Z", "sha256": "f" * 64}]}
             if league != "nfl":
                 row["identity_semantics"] = "market_blind_numeric.v2"
             card = {"card_date": "2026-11-29", "league": league.upper(), "actionable": False,
@@ -67,6 +70,10 @@ class DailyRegistrationContracts(unittest.TestCase):
             r.daily.write(stage / "card/diagnostic_card.json", card)
             receipt.update(r.daily.verify_draws(stage / "card/diagnostic_card.json", "2026-11-29", league),
                            card="card/diagnostic_card.json")
+            receipt["producer"] = {"execution": "github_actions", "commit": receipt["code_sha"], "run_id": "123",
+                                   "run_attempt": "2", "runtime": {"python": "3.12", "numpy": "2.3.5"}}
+            r.daily.write(stage / "stage-provenance.json", provenance.stage_evidence(stage, receipt, card))
+            receipt["provenance_sha256"] = r.daily.digest(stage / "stage-provenance.json")
         r.daily.write(stage / "stage_receipt.json", receipt)
         r.daily.write(stage / "stage_manifest.json", r.daily.manifest(stage, "stage_manifest.json"))
         return stage
@@ -116,6 +123,21 @@ class DailyRegistrationContracts(unittest.TestCase):
         (stage / "stage_manifest.json").write_text(json.dumps(r.daily.manifest(stage, "stage_manifest.json")))
         with self.assertRaisesRegex(ValueError, "STAGE_IDENTITY"):
             r.validate_stage(stage, "nhl", self.context)
+
+    def test_valid_card_without_hosted_producer_proof_cannot_reach_writer(self):
+        stage = self.stage("nfl")
+        receipt = r.daily.read(stage / "stage_receipt.json")
+        receipt["producer"]["execution"] = "local"
+        (stage / "stage_receipt.json").write_text(json.dumps(receipt))
+        (stage / "stage_manifest.json").write_text(json.dumps(r.daily.manifest(stage, "stage_manifest.json")))
+        with self.assertRaisesRegex(ValueError, "HOSTED_PRODUCER_REQUIRED"):
+            r.validate_stage(stage, "nfl", self.context)
+        receipt["producer"]["execution"] = "github_actions"
+        del receipt["provenance_sha256"]
+        (stage / "stage_receipt.json").write_text(json.dumps(receipt))
+        (stage / "stage_manifest.json").write_text(json.dumps(r.daily.manifest(stage, "stage_manifest.json")))
+        with self.assertRaisesRegex(ValueError, "STAGE_PROVENANCE_HASH"):
+            r.validate_stage(stage, "nfl", self.context)
 
     def test_native_nfl_path_and_ambiguous_nested_card(self):
         stage = self.stage("nfl")
@@ -202,7 +224,9 @@ class DailyRegistrationContracts(unittest.TestCase):
         summary = r.daily.read(reports / "report.json")
         self.assertEqual([entry[0] for entry in called], ["nhl", "nfl"])
         self.assertEqual(len({entry[2] for entry in called}), 2)
-        self.assertEqual(summary["leagues"]["nhl"]["status"], "REGISTERED")
+        self.assertEqual(summary["leagues"]["nhl"]["status"], "PARTIAL_REGISTRATION")
+        self.assertEqual(summary["leagues"]["nhl"]["native_winner_registration_status"], "REGISTERED")
+        self.assertIn("PRICED_REVIEW_MISSING", summary["leagues"]["nhl"]["priced_contracts"]["reason"])
         self.assertIn("REGISTRATION_NOT_PREGAME", summary["leagues"]["nfl"]["reason"])
         self.assertNotIn("cbb", summary["leagues"])
         self.assertFalse(summary["remote_registration_verified"])

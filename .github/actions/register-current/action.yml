@@ -1,4 +1,4 @@
-name: Register native research winners
+name: Register native research winners and priced products
 description: Register the current hosted stage group and read back canonical Git bytes
 runs:
   using: composite
@@ -28,7 +28,7 @@ runs:
       shell: bash
       run: |
         python - <<'PY'
-        import hashlib, json, pathlib, subprocess
+        import datetime, hashlib, json, pathlib, subprocess
         ledger = pathlib.Path("registry")
         reports = pathlib.Path("registration")
         reports.mkdir(exist_ok=True)
@@ -68,15 +68,32 @@ runs:
                 if not rel.startswith("nfl_products/") or ".." in pathlib.Path(rel).parts:
                     raise ValueError("NFL_PRODUCT_READBACK_PATH")
                 expected["data/grading/canonical/" + rel] = sha
+            priced_counts = {}
+            for league, outcome in writer.get("leagues", {}).items():
+                priced = outcome.get("priced_contracts", {})
+                for rel, sha in priced.get("readback_files", {}).items():
+                    if not rel.startswith("market_products/") or ".." in pathlib.Path(rel).parts:
+                        raise ValueError("PRICED_CONTRACT_READBACK_PATH")
+                    expected["data/grading/canonical/" + rel] = sha
+                if priced:
+                    priced_counts[league] = len(priced.get("added", [])) + len(priced.get("existing", []))
+            deadlines = {}
             for path, sha in expected.items():
-                if hashlib.sha256(git("show", remote + ":" + path)).hexdigest() != sha:
+                raw = git("show", remote + ":" + path)
+                if hashlib.sha256(raw).hexdigest() != sha:
                     raise ValueError("REMOTE_CANONICAL_READBACK_MISMATCH:" + path)
+                if path.startswith("data/grading/canonical/market_products/receipts/"):
+                    deadlines[pathlib.Path(path).stem] = json.loads(raw)["contract"]["deadline_utc"]
+            observed = datetime.datetime.now(datetime.timezone.utc)
+            receipt["remote_readback_at_utc"] = observed.isoformat()
+            receipt["priced_contract_readback_before_start"] = {
+                key: observed < datetime.datetime.fromisoformat(deadline) for key, deadline in deadlines.items()}
             count = sum(len(row.get("added", [])) + len(row.get("existing", []))
                         for row in writer.get("leagues", {}).values()
                         if row.get("status") in {"REGISTERED", "ALREADY_REGISTERED", "PARTIAL_REGISTRATION"})
             receipt.update(status="REMOTE_GIT_READBACK_VERIFIED", persisted_commit=commit,
                            remote_commit=remote, verified_files=expected, registered_event_models=count,
-                           remote_receipts_verified=True, remote_registration_verified=count > 0,
+                           remote_receipts_verified=True, remote_registration_verified=count > 0, verified_priced_contracts=priced_counts,
                            verified_nfl_contracts=len(contracts.get("added", [])) + len(contracts.get("existing", [])))
         except Exception as exc:
             receipt.update(status="PERSISTENCE_BLOCKED", reason=type(exc).__name__ + ":" + str(exc))

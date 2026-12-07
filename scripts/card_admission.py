@@ -19,7 +19,23 @@ TOTAL_LOCATION_REVIEW_POINTS = 5.0
 
 
 class AdmissionError(ValueError):
-    pass
+    def __init__(self, message, findings=None):
+        self.findings = findings or []
+        reasons = [f"{f.get('event_id') or f.get('stage', '')} {f['gate']}: {f['reason']}"
+                   for f in self.findings]
+        super().__init__(message + (" | " + " | ".join(reasons) if reasons else ""))
+
+
+def capture(checks, gate, event, function, *args, **kwargs):
+    """Execute independent checks even when an earlier one fails on the same row."""
+    result = {"gate": gate, "event_id": event, "status": "PASS"}
+    try:
+        value = function(*args, **kwargs)
+    except (ValueError, KeyError, OSError, TypeError, AttributeError, IndexError) as exc:
+        result.update(status="FAIL", reason=str(exc))
+        value = None
+    checks.append(result)
+    return value
 
 
 def require(ok, reason):
@@ -31,6 +47,12 @@ def stamp(value):
     t = datetime.fromisoformat(value.replace("Z", "+00:00"))
     require(t.utcoffset() is not None, "AVAILABILITY_CLOCK_NO_ZONE")
     return t
+
+
+def require_fresh_nfl_edition(edition, cutoff, kickoff):
+    published, as_of, start = (stamp(clock) for clock in (edition, cutoff, kickoff))
+    require(published <= as_of < start, "NFL_REPORT_EDITION_OR_CUTOFF_CLOCK")
+    require(start - published <= NFL_EDITION_TTL, "NFL_REPORT_EDITION_STALE")
 
 
 def bound_file(root, entry):
@@ -148,7 +170,7 @@ def verify_nfl_total(row, review, root, *, cutoff=None, issued_utc=None):
 
     by_team = {}
     for team, (item, packet, raw) in reports.items():
-        require(stamp(trace["cutoff_utc"]) - stamp(item["issued_utc"]) <= NFL_EDITION_TTL, "NFL_REPORT_EDITION_STALE")
+        require_fresh_nfl_edition(item["issued_utc"], trace["cutoff_utc"], event["start_time_utc"])
         parsed = decode(raw, team, event, item["source_url"], item["issued_utc"])
         require(parsed == packet["players"], "OFFICIAL_REPORT_REPARSE")
         by_team[team] = parsed
@@ -305,15 +327,28 @@ def prewrite(card, source_root):
     from scripts.card_favorites import favorite_cells
     from scripts.ranking_approvals import research_only
 
-    research_only(card)
     league = card["league"].lower()
-    if league in {"nba", "nhl", "nfl"} and card.get("coverage_breach_event_ids"):
-        raise AdmissionError("REQUIRED_FIXTURE_INPUT_OR_EXECUTION_MISSING")
+    checks = []
+    capture(checks, "authority", None, research_only, card)
+    for event in card.get("coverage_breach_event_ids") or []:
+        checks.append({"gate": "coverage", "event_id": event, "status": "FAIL",
+                       "reason": "REQUIRED_FIXTURE_INPUT_OR_EXECUTION_MISSING"})
+    for incident in card.get("incidents") or []:
+        checks.append({"gate": "coverage", "event_id": incident.get("event_id") or
+                       (incident.get("event") or {}).get("event_id"), "status": "FAIL",
+                       "reason": incident.get("detail") or incident.get("incident") or "UNCLASSIFIED_INCIDENT"})
     for row in card["forecasts"]:
-        research_only(row)
-        reject_graded_pregame(row)
+        event = row.get("event_id")
+        capture(checks, "authority", event, research_only, row)
+        capture(checks, "display", event, reject_graded_pregame, row)
         generated = row.get("forecast_status") == "FORECAST_GENERATED"
-        input_gate(league, row, {}, source_root, generated, cutoff=card.get("as_of_utc"), issued_utc=card.get("generated_at_utc"))
         if generated:
-            favorite_cells(league, row, source_root, True)
-            score_comparison(league, row, True)
+            if league in {"nba", "nhl"} or (league == "nfl" and carries_total(row, {})):
+                capture(checks, "availability", event, input_gate, league, row, {}, source_root, True,
+                        cutoff=card.get("as_of_utc"), issued_utc=card.get("generated_at_utc"))
+            capture(checks, "display", event, favorite_cells, league, row, source_root, True)
+            capture(checks, "winner_score", event, score_comparison, league, row, True)
+    failures = [entry for entry in checks if entry["status"] == "FAIL"]
+    if failures:
+        raise AdmissionError("NATIVE_PREFLIGHT_REFUSED", failures)
+    return checks

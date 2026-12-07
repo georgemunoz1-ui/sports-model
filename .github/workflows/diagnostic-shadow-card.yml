@@ -462,6 +462,9 @@ jobs:
         with:
           name: diagnostic-shadow-card-source-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
+            output/card/admission-refusal.json
+            output/card/availability-holds.json
+            output/card/forecast-provenance.json
             output/card/diagnostic_card.json
             output/card/diagnostic_card.csv
             output/card/forecast_review.json

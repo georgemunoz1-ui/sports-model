@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import forecast_provenance as provenance
 from scripts.ranking_approvals import research_only
 from scripts.card_summary_evidence import event_reviews, summary_row
 from scripts.visible_card import verify_visible_card, write_visible_card
@@ -18,7 +19,7 @@ FIELDS = (
 )
 
 
-def source_rows(card_path, review_path):
+def source_rows(card_path, review_path, saved=None):
     card_bytes, review_bytes = card_path.read_bytes(), review_path.read_bytes()
     card, review = json.loads(card_bytes), json.loads(review_bytes)
     research_only(card)
@@ -39,28 +40,40 @@ def source_rows(card_path, review_path):
         board.append(item)
     hashes = {"native_card_sha256": hashlib.sha256(card_bytes).hexdigest(),
               "forecast_review_sha256": hashlib.sha256(review_bytes).hexdigest()}
-    return day, board, hashes
+    native = provenance.verify_native(card, card_path.parent)
+    producer = provenance.assembler_for_readback(saved) if saved is not None else provenance.execution()
+    return day, board, hashes, provenance.publication(day, producer, {league: native}, board,
+                  assembled_at=saved["assembled_at_utc"] if saved is not None else None)
 
 
 def check(card_path, review_path, output, *, verify_only=False):
     if not verify_only:
-        day, board, source_hashes = source_rows(card_path, review_path)
+        day, board, source_hashes, record = source_rows(card_path, review_path)
         if output.exists():
             raise FileExistsError(output)
         output.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=output.parent) as scratch:
             stage = Path(scratch) / "candidate"
             stage.mkdir()
+            (stage / "provenance.json").write_text(json.dumps(record, sort_keys=True, allow_nan=False) + "\n")
             write_visible_card(stage, day, "Manual research card", FIELDS, board)
-            _, expected, hashes = source_rows(card_path, review_path)
-            if source_hashes != hashes:
+            _, expected, hashes, check_record = source_rows(card_path, review_path, record)
+            if source_hashes != hashes or check_record != record:
                 raise ValueError("Saved sources changed during rendering")
             verify_visible_card(stage, expected)
             stage.rename(output)
     else:
-        _, expected, hashes = source_rows(card_path, review_path)
+        saved = json.loads((output / "provenance.json").read_bytes())
+        if not isinstance(saved, dict) or saved.get("schema") != "sports.card_publication.v1" or not {
+                "assembler", "assembled_at_utc"}.issubset(saved):
+            raise ValueError("MANUAL_PROVENANCE_READBACK_MISMATCH")
+        _, expected, hashes, check_record = source_rows(card_path, review_path, saved)
+        if saved != check_record:
+            raise ValueError("MANUAL_PROVENANCE_READBACK_MISMATCH")
         verify_visible_card(output, expected)
     return {**hashes, "checked_rows": len(expected),
+            "provenance_sha256": hashlib.sha256((output / "provenance.json").read_bytes()).hexdigest(),
+            "native_provenance_sha256": hashlib.sha256((card_path.parent / "forecast-provenance.json").read_bytes()).hexdigest(),
             "html_sha256": hashlib.sha256((output / "board.html").read_bytes()).hexdigest(),
             "summary_sha256": hashlib.sha256((output / "board-summary.md").read_bytes()).hexdigest()}
 

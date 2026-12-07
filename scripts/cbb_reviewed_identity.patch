@@ -1,0 +1,27 @@
+--- a/scripts/capture_cbb_daily.py
++++ b/scripts/capture_cbb_daily.py
+@@ -83,6 +83,7 @@
+ # Reviewed ESPN team ID -> exact NCAA (short name, SEO identity).
+ # Do not extend this table from fuzzy matches or results.
+ REVIEWED_NCAA_ALIASES = {
++    "357": ("A&M-Corpus Christi", "am-corpus-chris"),
+     "2458": ("Northern Colo.", "northern-colo"),
+     "2198": ("Eastern Ky.", "eastern-ky"),
+     "2016": ("Alcorn", "alcorn"),
+@@ -639,6 +640,16 @@
+             # Candidate matches that fail venue admission still reserve the
+             # contest in uniqueness accounting; never promote them silently.
+             result["candidate_contest_ids"] = ids
++            if n is None:
++                if not ids:
++                    reason = "NO_NCAA_TEAM_PAIR_MATCH"
++                elif len(ids) > 1:
++                    reason = "MULTIPLE_NCAA_CONTEST_CANDIDATES"
++                elif claims[ids[0]] > 1:
++                    reason = "NCAA_CONTEST_CLAIMED_BY_MULTIPLE_ESPN_EVENTS"
++                else:
++                    reason = "AMBIGUOUS_OR_UNVERIFIED_TEAM_ORIENTATION"
++                result["identity_hold_reason"] = reason
+             if n is not None:
+                 row["pregame_cutoff_utc"] = result["pregame_cutoff_utc"]
+             if (

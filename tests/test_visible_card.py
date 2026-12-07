@@ -1,4 +1,5 @@
 """Readback regressions use saved-source expectations and independently edited output bytes."""
+import json
 from xml.etree import ElementTree as ET
 import pytest
 
@@ -20,8 +21,25 @@ def saved_rows():
     ]
 
 
+def admit_display(path, day, rows):
+    from scripts import forecast_provenance as provenance
+    producer = provenance.execution()
+    stages = {}
+    for row in rows:
+        stage = stages.setdefault(row["league"], {"fixtures": [], "sources": {}})
+        source = provenance.source("https://fixture.invalid/scoreboard", day + "T08:00Z",
+                                   "a" * 64, day + "T09:00Z")
+        source_id = provenance.fingerprint(source)
+        stage["sources"][source_id] = source
+        stage["fixtures"].append({"event_id": row["event_id"], "source_ids": [source_id],
+                                  "availability_observations": []})
+    receipt = provenance.publication(day, producer, stages, rows)
+    (path / "provenance.json").write_text(json.dumps(receipt))
+
+
 def render(tmp_path):
     data = saved_rows()
+    admit_display(tmp_path, "2026-12-05", data)
     write_visible_card(tmp_path, "2026-12-05", "RESEARCH", list(data[0]), data)
     return data
 
@@ -93,12 +111,14 @@ def test_visible_coverage_mutation_fails(tmp_path, action, name):
 
 
 def test_empty_board_still_requires_visible_headers(tmp_path):
-    write_visible_card(tmp_path, "2026-12-05", "PARTIAL", [], [])
+    admit_display(tmp_path, "2026-12-05", [])
+    write_visible_card(tmp_path, "2026-12-05", "EMPTY", [], [])
     assert verify_visible_card(tmp_path, [])["html_rows"] == 0
 
 
 def test_no_unnamed_or_blank_source_favorites(tmp_path):
     rows = saved_rows()
     rows[0]["market_favorite"] = " "
+    admit_display(tmp_path, "2026-12-05", rows)
     with pytest.raises(ValueError, match="market_favorite"):
         write_visible_card(tmp_path, "2026-12-05", "RESEARCH", [], rows)

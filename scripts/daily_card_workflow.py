@@ -8,6 +8,7 @@ import csv
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -242,6 +243,8 @@ def stage(output, day, label, fn):
                "run_id": os.getenv("GITHUB_RUN_ID"), "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
                "code_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                "action_authority": False, "official_units": 0, "qualification": "NO_PICK"}
+    from scripts import forecast_provenance as provenance
+    receipt["producer"] = provenance.execution()
     rc = 0
     try:
         validate_date(day)
@@ -249,10 +252,19 @@ def stage(output, day, label, fn):
             raise ValueError("RERUN_ALL_JOBS_OR_NEW_DISPATCH_REQUIRED")
         result = fn(output)
         receipt.update(result)
+        if result.get("card"):
+            card_path = inside(output, result["card"])
+            if digest(card_path) != result["card_sha256"]:
+                raise ValueError("STAGE_PROVENANCE_CARD_HASH")
+            record = provenance.stage_evidence(output, {**receipt, **result}, read(card_path))
+            write(output / "stage-provenance.json", record)
+            receipt["provenance_sha256"] = digest(output / "stage-provenance.json")
         if result["status"] not in {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS, EMPTY_PROVIDER}:
             rc = 2
     except Exception as exc:
         receipt.update(status="BLOCKED_OR_FAILED", reason=type(exc).__name__ + ":" + str(exc))
+        if getattr(exc, "findings", None):
+            receipt["gate_failures"] = exc.findings
         rc = 2
     inventory = output / "fixture_inventory.json"
     if inventory.is_file():
@@ -311,7 +323,7 @@ def captured_schedule(root, league, day, cutoff=None):
         seen.add(stamp)
         body = receipt(root, row, cutoff)
         raw_events = body.get("events")
-        if not isinstance(raw_events, list) or len(raw_events) >= 1000:
+        if body.get("error") or body.get("errors") or not isinstance(raw_events, list) or len(raw_events) >= 1000:
             raise ValueError("SCHEDULE_CENSUS_UNVERIFIED")
         ids = set()
         for event in raw_events:
@@ -382,6 +394,10 @@ def retained_winner_probability(league, arrays, row, draws):
 def verify_draws(card_path, day, league, expected_model=None):
     """Check retained native draw arrays, exact hashes, clocks and authority; no new forecasts."""
     import numpy as np
+    # The reviewed NFL checkout predates the NBA/NHL availability adapter.
+    availability_adapter = None
+    if league in {"nba", "nhl"}:
+        from models.current import availability as availability_adapter
     card_path = Path(card_path)
     card = read(card_path)
     if (card["card_date"] != day or card["league"].lower() != league or card["actionable"] is not False
@@ -415,11 +431,10 @@ def verify_draws(card_path, day, league, expected_model=None):
         if not arrays or any(len(a) != DRAWS for a in arrays.values()):
             raise ValueError("DRAW_COUNT_MISMATCH")
         probability = retained_winner_probability(league, arrays, r, DRAWS)
-        if abs(probability - float(r["sim_p"])) > 1e-12:
+        if not math.isclose(probability, float(r["sim_p"]), rel_tol=0, abs_tol=1e-12):
             raise ValueError("DRAW_PROBABILITY_MISMATCH")
-        from models.current import availability
-        if league in availability.IDS and r["model_id"] == availability.IDS[league]:
-            availability.verify(r,None,card_path.parent,card["as_of_utc"])
+        if availability_adapter is not None and r["model_id"] == availability_adapter.IDS[league]:
+            availability_adapter.verify(r, None, card_path.parent, card["as_of_utc"])
         elif league != "nfl" and r.get("identity_semantics") != "market_blind_numeric.v2":
             raise ValueError("MARKET_BLIND_IDENTITY_REQUIRED")
         if generated_at >= instant(r["start_time_utc"]):
@@ -506,7 +521,7 @@ def provider_card_census(league, day, captured, card):
             "native_only_ids": extra, "duplicate_native_ids": duplicate}
 
 
-def verify_mls_provider_slate(receipt, card, report):
+def verify_mls_provider_slate(receipt, card, report=None):
     """Recount native identities, including holds, from the manifest-bound MLS receipt."""
     ids = receipt.get("provider_ids")
     if not isinstance(ids, list) or not all(isinstance(i, str) and i.isascii() and i.isdigit() for i in ids):
@@ -531,7 +546,8 @@ def verify_mls_provider_slate(receipt, card, report):
                 or saved["native_only_ids"] != extra or saved["duplicate_native_ids"] != duplicate):
             raise ValueError("MLS_PROVIDER_SLATE_RECEIPT_MISMATCH")
     if not agrees and (receipt["status"] != "PARTIAL_NATIVE_PROVIDER_CENSUS_DISAGREEMENT"
-                       or report["status"] != "PARTIAL_OR_BLOCKED" or "mls" not in report["failed_stages"]):
+                       or (report is not None and (report["status"] != "PARTIAL_OR_BLOCKED"
+                                                    or "mls" not in report["failed_stages"]))):
         raise ValueError(f"MLS_PROVIDER_SLATE_UNDISCLOSED: missing={missing}, extra={extra}, duplicate={duplicate}")
     return {"scope": "CAPTURED_PROVIDER_ONLY", "identity_match": agrees,
             "missing_native_event_ids": missing, "unexpected_native_event_ids": extra,
@@ -583,7 +599,7 @@ def shared(league, day, inputs, output, operational_inputs=None):
         verify_manifest(operational)
         # Verify adjacent-day census before fitting. Native NBA uses the full
         # operational window for source-bound provider-season inference.
-        _, captured = captured_schedule(operational, league, day)
+        price_sources, captured = captured_schedule(operational, league, day)
         retain_fixture_inventory(league, day, captured, operational, output)
         history = output / "history"
         if league == "nba":
@@ -609,6 +625,7 @@ def shared(league, day, inputs, output, operational_inputs=None):
     if league in {"nba","nhl"}:
         from models.current import availability
         from pipelines.cards.forecast_review import scoreboard_context
+        from scripts.capture_availability_reports import preflight_holds
         availability_root = output / "availability"
         fit_ids = availability.ENROLLED_FITS[league]
         fit_args = []
@@ -625,20 +642,19 @@ def shared(league, day, inputs, output, operational_inputs=None):
             "--output",availability_root,*fit_args,allowed=(0,1))
         bundle_path = availability_root / "bundle.json"
         bundle = read(bundle_path)
-        captured_at = instant(bundle["evaluated_utc"])
-        eligible = {eid:item for eid,item in bundle["events"].items()
-                    if instant(item["event"]["start_time_utc"]) > captured_at}
-        if eligible and not fit_args:
-            holds = [{"event_id":eid,"reason":"AVAILABILITY_FIT_UNENROLLED","source_hold":item.get("hold"),
-                      "team_report":item.get("team_report")} for eid,item in eligible.items()]
-            write(output/"availability-holds.json",holds)
-            return {"status":"AVAILABILITY_FIT_UNENROLLED","availability_holds":"availability-holds.json",
-                    "source_bundle":"availability/bundle.json","native_forecast_count":0,"action_authority":False}
+        holds = preflight_holds(bundle, pkg["events"], day, league, fit_enrolled=bool(fit_args))
+        if holds:
+            write(output / "availability-holds.json", holds)
+            return {"status": "AVAILABILITY_SOURCE_HELD" if fit_args else "AVAILABILITY_FIT_UNENROLLED",
+                    "availability_holds": "availability-holds.json", "source_bundle": "availability/bundle.json",
+                    "native_forecast_count": 0, "action_authority": False}
         if fit_args:
             flags = ["--availability-bundle",bundle_path]
             expected_model = availability.IDS[league]
         context_path=output / "forecast_review_inputs.json"
         write(context_path,scoreboard_context(league,captured,pkg["events"]))
+        from scripts.canonical_market_contracts import retain_quote_sources
+        retain_quote_sources(output, operational, price_sources)
         context_args = ["--context", context_path]
     card_dir = output / "card"
     native_rc = run("generate_card_force", "--league", league, "--date", day, "--as-of-utc", now().isoformat(),
@@ -687,9 +703,13 @@ def shared(league, day, inputs, output, operational_inputs=None):
 
 
 def cbb(day, checkout, output):
-    code = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip()
-    if code != CBB_COMMIT:
-        raise ValueError("CBB_COMMIT_PIN_MISMATCH")
+    from scripts.cbb_identity_checkout import reviewed_identity_checkout
+    with reviewed_identity_checkout(checkout, output, CBB_COMMIT) as (runtime, mapping):
+        result = _cbb_native(day, runtime, output)
+        return {**result, "cbb_code_sha": CBB_COMMIT, "cbb_identity_mapping": mapping}
+
+
+def _cbb_native(day, checkout, output):
     recon, inputs, native = output / "reconciliation", output / "inputs", output / "native"
     for script in ("capture_cbb_daily", "cbb_shadow", "verify_cbb_shadow"):
         run(script, "--help", cwd=checkout)
@@ -736,21 +756,23 @@ def cbb(day, checkout, output):
         raise ValueError("CBB_DIVISION_SOURCE_BINDING")
     division_members = {entry["team"]["id"] for group in read(raw)["children"]
                         for entry in group["standings"]["entries"]}
-    scope = cbb_dispositions(slate, card["forecasts"], day, division_members, instant(card["generated_at_utc"]))
+    scope = cbb_dispositions(slate, card["forecasts"], day, division_members, instant(card["generated_at_utc"]),
+                             coverage_rows=coverage["events"])
     status = "VERIFIED_NATIVE_OUTPUT" if rc == 0 and rows else "PARTIAL_NATIVE_OUTPUT"
     if any(r["disposition"] not in {"FORECAST_GENERATED", "OUTSIDE_VERIFIED_D1_PAIR"} for r in scope):
         status = "PARTIAL_NATIVE_OUTPUT"
     return {"status": status, "card": "native/card.json", "card_sha256": digest(path),
             "native_scheduled": card["scheduled"], "native_forecast_count": len(rows),
             "verified_event_ids": [r["event_id"] for r in rows], "retained_paired_draws_verified": len(rows) * DRAWS,
-            "cbb_code_sha": code, "reconciliation_status": coverage["status"],
+            "reconciliation_status": coverage["status"],
+            "unmatched_ncaa_contests": coverage["unmatched_ncaa"],
             "fixture_dispositions": scope, "reconciled_schedule_sha256": digest(slate_path),
             "division_source_sha256": division["sha256"],
             "held_or_excluded_rows": card["scheduled"] - len(rows),
             "scope": "CBB_MENS_D1_NATIVE_RECONCILIATION", "market_comparison": "NOT_PERFORMED"}
 
 
-def nfl_source(root, filename, expected_url):
+def nfl_source(root, filename, expected_url, *, cutoff=None):
     report = read(root / "report.json")
     receipts = read(root / "nfl/receipt.json")
     if receipts != report["nfl_sources"]:
@@ -763,18 +785,19 @@ def nfl_source(root, filename, expected_url):
     if r["status"] != "captured" or r["source_url"] != expected_url or digest(path) != r["sha256"]:
         raise ValueError("NFL_SOURCE_INVALID:" + filename)
     fetched = instant(r["retrieved_at_utc"])
-    if instant(r["requested_at_utc"]) > fetched or not dt.timedelta(0) <= now() - fetched <= dt.timedelta(hours=6):
+    if instant(r["requested_at_utc"]) > fetched or not dt.timedelta(0) <= (cutoff or now()) - fetched <= dt.timedelta(hours=6):
         raise ValueError("NFL_SOURCE_CLOCK:" + filename)
     return path, r
 
 
-def nfl_schedule(root, day):
+def nfl_schedule(root, day, *, cutoff=None):
     from models.nfl.contextual import weekly_state as ws
-    schedule_path, rec = nfl_source(root, "games.csv", NFL_URL)
+    cutoff = cutoff or now()
+    schedule_path, rec = nfl_source(root, "games.csv", NFL_URL, cutoff=cutoff)
     date = dt.date.fromisoformat(day)
     season = date.year if date.month >= 7 else date.year - 1
     source = ws.capture(schedule_path, rec)
-    frame = ws._schedule(source, season, now().isoformat())
+    frame = ws._schedule(source, season, cutoff.isoformat())
     games = []
     for r in frame.to_dict("records"):
         if not isinstance(r["gameday"], str) or not isinstance(r["gametime"], str):
@@ -784,7 +807,7 @@ def nfl_schedule(root, day):
             games.append({"event_id": r["game_id"], "week": int(r["week"]), "gameday": r["gameday"],
                           "start_time_utc": t.astimezone(UTC).isoformat(),
                           "home_team": r["home_team"], "away_team": r["away_team"]})
-    provider_receipts, events = captured_schedule(root, "nfl", day)
+    provider_receipts, events = captured_schedule(root, "nfl", day, cutoff=cutoff)
     scoped = [v["event"] for v in events.values()
               if instant(v["event"]["date"]).astimezone(PACIFIC).date() == date]
     # Any postseason/preseason event is outside the native weekly contract.
@@ -953,16 +976,123 @@ def finalize(day, inputs, output):
     with tempfile.TemporaryDirectory(dir=output.parent) as scratch:
         candidate = Path(scratch) / "aggregate"
         from scripts.card_admission import AdmissionError
+        from scripts.forecast_provenance import execution
         try:
             result = build_aggregate(day, inputs, candidate)
-        except AdmissionError as error:
+        except (AdmissionError, KeyError, ValueError, TypeError, OSError) as error:
             write(output.with_name(output.name + "-admission-refusal.json"), {
                 "date": day, "run_id": os.getenv("GITHUB_RUN_ID"), "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
-                "status": "BLOCKED", "reason": str(error), "action_authority": False,
+                "status": "BLOCKED", "reason": str(error),
+                "failures": getattr(error, "findings", None) or [{"gate": "publication", "reason": str(error)}],
+                "producer": execution(), "recorded_at_utc": now().isoformat(),
+                "action_authority": False,
             })
             raise
         candidate.rename(output)
     return result
+
+
+def check_stage_status(root, receipt, stage_hashes):
+    """A successful stage must supply the source bytes or census that its status promises."""
+    stage, status, day = receipt["stage"], receipt["status"], receipt["date"]
+    if status == "ACQUIRED":
+        if stage not in {"raw-operational", "raw-recovery"} or receipt.get("card"):
+            raise ValueError("ACQUISITION_STAGE_SCOPE")
+        bundle = f"{day}/{stage.removeprefix('raw-')}"
+        if (receipt.get("bundle") != bundle
+                or stage_hashes.get(bundle + "/manifest.json") != receipt.get("bundle_manifest_sha256")):
+            raise ValueError("ACQUISITION_BUNDLE_BINDING")
+        inventory = read(inside(root, bundle + "/manifest.json"))
+        expected = {path.removeprefix(bundle + "/"): sha for path, sha in stage_hashes.items()
+                    if path.startswith(bundle + "/") and path != bundle + "/manifest.json"}
+        if inventory != expected:
+            raise ValueError("ACQUISITION_BUNDLE_MANIFEST")
+        report = read(inside(root, bundle + "/report.json"))
+        sources = report["sources"] + report.get("binary_sources", []) + report.get("nfl_sources", [])
+        if (report.get("action_authority") is not False or report.get("source_capture_only") is not True or not sources
+                or stage == "raw-operational" and report.get("date") != day):
+            raise ValueError("ACQUISITION_SOURCE_SCOPE")
+        failed = [r.get("url") or r.get("source_url") for r in sources
+                  if str(r.get("status")).upper() != "CAPTURED" or r.get("error") or r.get("error_type")]
+        if failed or receipt.get("source_failures") != 0:
+            raise ValueError(f"ACQUISITION_SOURCE_FAILURES:{len(failed)}:{failed}")
+        for row in sources:
+            path = row.get("raw_path") or row.get("path") or "nfl/" + row["filename"]
+            sha = row.get("raw_sha256") or row.get("sha256")
+            if path not in inventory or inventory[path] != sha:
+                raise ValueError("ACQUISITION_SOURCE_BYTES:" + str(path))
+        return
+    if stage.startswith("raw-"):
+        raise ValueError("ACQUISITION_STATUS:" + str(status))
+    if status == "VERIFIED_NATIVE_OUTPUT" and not receipt.get("card"):
+        raise ValueError("VERIFIED_NATIVE_CARD_MISSING")
+    if status not in {EMPTY_PROVIDER, EMPTY_FBS_STATUS, "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE"}:
+        return
+    if (receipt.get("card") or receipt.get("verified_event_ids") or receipt.get("late_event_ids")
+            or receipt.get("missing_pregame_ids") or receipt.get("native_incidents")
+            or receipt.get("native_forecast_count", 0) != 0 or receipt.get("native_scheduled") not in (None, 0)):
+        raise ValueError("EMPTY_STAGE_NONEMPTY_NATIVE:" + stage)
+    attempt = f"{day}-{receipt['run_id']}-{receipt['run_attempt']}"
+    operational = root.parent / f"evidence-raw-operational-{attempt}" / day / "operational"
+    if status == EMPTY_PROVIDER:
+        census = read(inside(root, "schedule_census.json"))
+        hashes = census.get("request_sha256", [])
+        if stage not in {"mlb", "wnba", "mls", "nba", "nhl"}:
+            raise ValueError("EMPTY_PROVIDER_STAGE_SCOPE")
+        captured, events = captured_schedule(operational, stage, day, instant(receipt["started_at_utc"]))
+        if (hashes != [r["raw_sha256"] for r in captured]
+                or any(instant(r["event"]["date"]).astimezone(PACIFIC).date().isoformat() == day
+                       for r in events.values())
+                or receipt.get("observed_provider_events") != 0
+                or receipt.get("independent_full_slate_census_verified") is not False
+                or receipt.get("source_scope_census_sha256") != stage_hashes["schedule_census.json"]
+                or (census.get("league"), census.get("date"), census.get("events"), census.get("scope"))
+                    != (stage, day, [], "CAPTURED_PROVIDER_ONLY")):
+            raise ValueError("EMPTY_PROVIDER_SCOPE_CENSUS")
+    elif status == EMPTY_FBS_STATUS:
+        census = read(inside(root, "cfb_scope_census.json"))
+        retained = inside(root, receipt["retained_empty_card"])
+        card = read(retained)
+        for kind in ("operational", "recovery"):
+            parent = root.parent / f"evidence-raw-{kind}-{attempt}"
+            proof = census.get(kind + "_artifact_binding", {})
+            if (digest(parent / "stage_manifest.json") != proof.get("stage_manifest_sha256")
+                    or digest(parent / day / kind / "report.json") != proof.get("report_sha256")):
+                raise ValueError("EMPTY_FBS_SOURCE_BINDING:" + kind)
+        if (stage != "cfb" or receipt.get("source_scope_census") != "cfb_scope_census.json"
+                or receipt.get("source_scope_census_sha256") != stage_hashes["cfb_scope_census.json"]
+                or census.get("source_scope_zero_verified") is not True
+                or census.get("independent_full_slate_census_verified") is not False
+                or (census.get("status"), census.get("date"), census.get("run_id"), census.get("run_attempt"))
+                    != (status, day, receipt["run_id"], receipt["run_attempt"])
+                or stage_hashes[receipt["retained_empty_card"]] != census.get("native_card_sha256")
+                or census["native_card_sha256"] != receipt.get("card_sha256")
+                or card.get("league") != "cfb" or card.get("card_date") != day
+                or card.get("scheduled_game_count") != 0 or card.get("forecasts") != []):
+            raise ValueError("EMPTY_FBS_SCOPE_CENSUS")
+    else:
+        census = read(inside(root, "schedule.json"))
+        games, _, _, _, verified = nfl_schedule(operational, day, cutoff=instant(receipt["started_at_utc"]))
+        if (stage != "nfl" or games or census != {"date": day, "games": [], **verified}
+                or any(receipt.get(k) != v for k, v in verified.items())):
+            raise ValueError("EMPTY_NFL_SCOPE_CENSUS")
+
+
+def check_generated_ids(receipt, card):
+    """Bind the ordered native rows, receipt counts and unique verified pregame identities."""
+    rows = card["forecasts"]
+    ids = [r.get("event_id") for r in rows]
+    verified = receipt.get("verified_event_ids")
+    if (not isinstance(verified, list) or any(not isinstance(i, str) or not i.strip() for i in ids + verified)
+            or len(ids) != len(set(ids)) or len(verified) != len(set(verified))):
+        raise ValueError("MISSING_OR_DUPLICATE_NATIVE_EVENT_ID")
+    generated = {i for i, row in zip(ids, rows) if row.get("forecast_status") == "FORECAST_GENERATED"}
+    if receipt["status"] == "VERIFIED_NATIVE_OUTPUT":
+        scheduled = card.get("scheduled") if receipt["stage"] == "cbb" else card.get("scheduled_game_count")
+        if (not generated or generated != set(verified)
+                or len(rows) != scheduled or scheduled != receipt.get("native_scheduled")
+                or len(generated) != receipt.get("native_forecast_count")):
+            raise ValueError("VERIFIED_EVENT_SET_OR_COUNT")
 
 
 def build_aggregate(day, inputs, output):
@@ -970,9 +1100,11 @@ def build_aggregate(day, inputs, output):
     from scripts.card_admission import AdmissionError
     from scripts.card_summary_evidence import event_reviews, summary_row
     from scripts.card_simulation_view import panel, render
-    from scripts.visible_card import write_visible_card
+    from scripts.visible_card import visible_values, write_visible_card
 
     output.mkdir(parents=True, exist_ok=False)
+    from scripts import forecast_provenance as provenance
+    findings, pending_files, producer_records = [], [], {}
     stages = {}
     panels = []
     board = []
@@ -1000,79 +1132,130 @@ def build_aggregate(day, inputs, output):
                     or r["run_attempt"] != attempt or r["action_authority"] is not False):
                 raise ValueError("STAGE_RECEIPT_IDENTITY")
             stages[label] = {**r, "artifact": name, "stage_manifest_sha256": digest(root / "stage_manifest.json")}
+            findings.extend(provenance.stage_findings(label, root, r))
+            check_stage_status(root, r, stage_hashes)
             if r.get("card"):
                 path = inside(root, r["card"])
                 if digest(path) != r["card_sha256"]:
                     raise ValueError("CARD_READBACK_HASH")
                 # Copy only exact native card bytes, not a second copy of huge raw/draw artifacts.
                 native = output / "native" / label / path.name
-                native.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(path, native)
+                pending_files.append((path, native, r["card_sha256"]))
                 card = read(path)
                 research_only(card)
+                if label == "mls":
+                    verify_mls_provider_slate(r, card)
+                check_generated_ids(r, card)
+                try:
+                    saved = read(inside(root, "stage-provenance.json"))
+                    if (digest(root / "stage-provenance.json") != r["provenance_sha256"]
+                            or r["producer"]["commit"] != r["code_sha"]
+                            or (r["producer"]["run_id"], r["producer"]["run_attempt"]) != (run_id, attempt)
+                            or (os.getenv("GITHUB_ACTIONS") == "true" and
+                                (r["code_sha"] != os.getenv("GITHUB_SHA") or r["producer"]["execution"] != "github_actions"))
+                            or saved != provenance.stage_evidence(root, r, card)):
+                        raise ValueError("STAGE_PROVENANCE_BINDING")
+                    producer_records[label] = saved
+                except (KeyError, OSError, ValueError, TypeError) as exc:
+                    findings.extend({**f, "stage": label} for f in (getattr(exc, "findings", None) or [
+                        {"gate": "provenance", "reason": str(exc)}]))
                 review_path = path.with_name("forecast_review.json")
                 if label in {"nfl","cbb"} and (root / "forecast_review.json").is_file():
                     review_path=root / "forecast_review.json"
                 supplement = read(review_path) if review_path.is_file() else None
                 review_by_event = event_reviews(card, supplement)
                 if supplement is not None:
-                    shutil.copyfile(review_path, native.with_name("forecast_review.json"))
+                    pending_files.append((review_path, native.with_name("forecast_review.json"), digest(review_path)))
                 eligible = set(r.get("verified_event_ids", []))
                 from scripts.nfl_contract_products import rendered_products, display_products
-                issued = rendered_products(root, r, output) if label == "nfl" else {}
+                issued = rendered_products(root, r, output, pending_files=pending_files) if label == "nfl" else {}
+                generated_ids = {row["event_id"] for row in card["forecasts"] if row.get("forecast_status") == "FORECAST_GENERATED"}
+                if generated_ids != eligible or len(eligible) != len(r["verified_event_ids"]):
+                    findings.append({"stage": label, "gate": "coverage", "reason": "VERIFIED_EVENT_SET",
+                                     "missing": sorted(generated_ids - eligible), "unexpected": sorted(eligible - generated_ids)})
                 stage_panels = []
                 stage_board = []
                 for row in card["forecasts"]:
-                    research_only(row)
-                    p = row.get("model_p")
-                    sim = row.get("sim_p")
-                    winner = row.get("model_winner")
-                    margin = row.get("projected_margin")
-                    total = row.get("projected_total")
-                    if label == "cbb" and row.get("p_home_win") is not None:
-                        home = row["p_home_win"] >= .5
-                        p = row["p_home_win"] if home else 1 - row["p_home_win"]
-                        sim = row["p_home_win_sim"] if home else 1 - row["p_home_win_sim"]
-                        winner = row["home_team"] if home else row["away_team"]
-                        margin = row.get("home_margin")
-                        margin = margin if home else -margin
-                        total = row.get("total")
-                    verified = row["event_id"] in eligible
-                    item=review_by_event.get(row["event_id"],{}) if verified else {}
-                    visible = summary_row(label, row, item, path.parent, verified, card.get("as_of_utc"))
-                    visible = display_products(visible, issued.get(row["event_id"], []), item.get("contracts", []))
-                    stage_panels.append(panel(label, row, item, card, r, root, stage_hashes))
-                    contract_refs = issued.get(row["event_id"], [])
-                    distributions = set(item.get("products", {})) | {v["product"] for v in contract_refs if v.get("law_path")}
-                    stage_board.append({**visible, "forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
-                                  "exact_contracts": json.dumps(item.get("contracts",[]),separators=(",",":")),
-                                  "available_distributions": ", ".join(sorted(distributions)),
-                                  "native_status": row.get("forecast_status"),
-                                  "model_id": row.get("model_id"), "winner": winner if verified else None,
-                                  "winner_probability": p if verified else None,
-                                  "simulated_winner_probability": sim if verified else None,
-                                  "projected_winner_margin": margin if verified else None,
-                                  "projected_total": total if verified else None,
-                                  "market_status": ("SAVED_RESEARCH_CONTRACTS" if (item.get("contracts") or contract_refs)
-                                                    else "NO_AUTHENTIC_EXACT_LINE_COMPARISON"), "qualification": "NO_PICK"})
+                    try:
+                        try:
+                            research_only(row)
+                        except ValueError as exc:
+                            findings.append({"stage": label, "gate": "authority",
+                                             "event_id": row.get("event_id"), "reason": str(exc)})
+                        p = row.get("model_p")
+                        sim = row.get("sim_p")
+                        winner = row.get("model_winner")
+                        margin = row.get("projected_margin")
+                        total = row.get("projected_total")
+                        if label == "cbb" and row.get("p_home_win") is not None:
+                            home = row["p_home_win"] >= .5
+                            p = row["p_home_win"] if home else 1 - row["p_home_win"]
+                            sim = row["p_home_win_sim"] if home else 1 - row["p_home_win_sim"]
+                            winner = row["home_team"] if home else row["away_team"]
+                            margin = row.get("home_margin")
+                            margin = margin if home else -margin
+                            total = row.get("total")
+                        verified = row["event_id"] in eligible
+                        item=review_by_event.get(row["event_id"],{}) if verified else {}
+                        visible = summary_row(label, row, item, path.parent, verified, card.get("as_of_utc"))
+                        visible = display_products(visible, issued.get(row["event_id"], []), item.get("contracts", []))
+                        visible_values(visible)
+                        stage_panels.append(panel(label, row, item, card, r, root, stage_hashes))
+                        contract_refs = issued.get(row["event_id"], [])
+                        distributions = set(item.get("products", {})) | {v["product"] for v in contract_refs if v.get("law_path")}
+                        stage_board.append({**visible, "forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
+                                      "exact_contracts": json.dumps(item.get("contracts",[]),separators=(",",":")),
+                                      "available_distributions": ", ".join(sorted(distributions)),
+                                      "native_status": row.get("forecast_status"),
+                                      "model_id": row.get("model_id"), "winner": winner if verified else None,
+                                      "winner_probability": p if verified else None,
+                                      "simulated_winner_probability": sim if verified else None,
+                                      "projected_winner_margin": margin if verified else None,
+                                      "projected_total": total if verified else None,
+                                      "market_status": ("SAVED_RESEARCH_CONTRACTS" if (item.get("contracts") or contract_refs)
+                                                        else "NO_AUTHENTIC_EXACT_LINE_COMPARISON"), "qualification": "NO_PICK"})
+                    except (KeyError, OSError, ValueError, TypeError, AttributeError) as exc:
+                        details = getattr(exc, "findings", None) or [
+                            {"gate": "display", "event_id": row.get("event_id"), "reason": str(exc)}]
+                        findings.extend({**detail, "stage": label} for detail in details)
                 board.extend(stage_board)
                 panels.extend(stage_panels)
-        except AdmissionError:
-            raise
         except Exception as e:
+            findings.extend({**f, "stage": label} for f in getattr(e, "findings", ()))
             stages[label] = {"status": "MISSING_OR_INVALID_ARTIFACT", "artifact": name, "reason": str(e)}
+    try:
+        weekly, source_findings = provenance.weekly_nfl_readback(inputs, stages, day, run_id, attempt)
+        stages["nfl"]["weekly_capture_readback"] = weekly
+        findings.extend(source_findings)
+    except (KeyError, OSError, ValueError, TypeError) as exc:
+        findings.append({"stage": "nfl", "gate": "official_injuries", "reason": str(exc),
+                         "evidence": "nfl-weekly-status"})
     jobs = json.loads(os.getenv("JOB_RESULTS", "{}"))
     accepted = {"ACQUIRED", "VERIFIED_NATIVE_OUTPUT", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", EMPTY_FBS_STATUS, EMPTY_PROVIDER}
     failed = [k for k in ("raw-operational", "raw-recovery", *LEAGUES) if (stages[k]["status"] not in accepted
               or stages[k].get("provider_card_census", {}).get("identity_match") is False)]
-    required_failures = sorted(set(failed) & {"nba", "nhl", "nfl"})
-    if required_failures:
-        raise AdmissionError("REQUIRED_INPUT_STAGE_INCOMPLETE:" + ",".join(required_failures))
+    for label in failed:
+        stage = stages[label]
+        findings.append({"stage": label, "gate": "coverage", "reason": stage.get("reason") or stage["status"],
+                         "provider_census": stage.get("provider_card_census")})
     failed_jobs = [k for k, v in jobs.items() if v.get("result") != "success"]
+    if failed_jobs or os.getenv("DOWNLOAD_OUTCOME") != "success":
+        findings.append({"gate": "execution", "reason": "INCOMPLETE_WORKFLOW_OR_DOWNLOAD", "jobs": failed_jobs})
+    if findings:
+        required = sorted(set(failed) & {"nba", "nfl", "nhl"})
+        message = "REQUIRED_INPUT_STAGE_INCOMPLETE:" + ",".join(required) if required else "PUBLICATION_REFUSED"
+        raise AdmissionError(message, findings)
     status = "NATIVE_EVIDENCE_AVAILABLE_FULL_SLATE_NOT_CERTIFIED"
-    if failed or failed_jobs or os.getenv("DOWNLOAD_OUTCOME") != "success":
-        status = "PARTIAL_OR_BLOCKED"
+    publication = provenance.publication(day, provenance.execution(), producer_records, board, stages)
+    write(output / "provenance.json", publication)
+    for source_file, target, expected_hash in pending_files:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.exists():
+            shutil.copyfile(source_file, target)
+        if digest(target) != expected_hash:
+            raise AdmissionError("PUBLISHED_SOURCE_BYTE_MISMATCH:" + str(target))
     report = {"schema": "sports.daily_card_aggregate.v1", "date": day, "status": status,
+              "assembled_at_utc": publication["assembled_at_utc"],
               "job_results": {k: v.get("result") for k, v in jobs.items()}, "stage_results": stages,
               "failed_stages": failed, "failed_jobs": failed_jobs, "board_rows": len(board),
               "full_slate_certified": False, "durable_archive_verified": False,
@@ -1118,7 +1301,8 @@ def verify_aggregate_display(inputs, output, day):
         raise ValueError("DISPLAY_DATE_MISMATCH")
     expected = []
     panels = []
-    sources = {}
+    from scripts import forecast_provenance as provenance
+    sources, producer_records = {}, {}
     for league in LEAGUES:
         stage = report["stage_results"][league]
         stage_name = f"evidence-{league}-{day}-{os.getenv('GITHUB_RUN_ID')}-{os.getenv('GITHUB_RUN_ATTEMPT')}"
@@ -1161,6 +1345,10 @@ def verify_aggregate_display(inputs, output, day):
                 or digest(native) != receipt["card_sha256"]):
             raise ValueError("DISPLAY_NATIVE_HASH_MISMATCH")
         card = read(card_path)
+        producer_records[league] = provenance.stage_evidence(root, receipt, card)
+        if (producer_records[league] != read(inside(root, "stage-provenance.json")) or
+                digest(root / "stage-provenance.json") != receipt["provenance_sha256"]):
+            raise ValueError("DISPLAY_PRODUCER_PROVENANCE_MISMATCH")
         review_path = card_path.with_name("forecast_review.json")
         if league in {"nfl", "cbb"} and (root / "forecast_review.json").is_file():
             review_path = root / "forecast_review.json"
@@ -1193,6 +1381,14 @@ def verify_aggregate_display(inputs, output, day):
         raise ValueError("DISPLAY_SIMULATION_VIEW_MISMATCH")
     if report.get("quote_clock_counts") != {k: sum(r[k] for r in expected) for k in ("quoted_sides", "untimed_quote_sides")}:
         raise ValueError("DISPLAY_QUOTE_CLOCK_CENSUS_MISMATCH")
+    weekly, weekly_findings = provenance.weekly_nfl_readback(inputs, report["stage_results"], day,
+            os.getenv("GITHUB_RUN_ID"), os.getenv("GITHUB_RUN_ATTEMPT"))
+    if weekly_findings or weekly != report["stage_results"]["nfl"].get("weekly_capture_readback"):
+        raise ValueError("DISPLAY_WEEKLY_NFL_SOURCE_READBACK")
+    saved = read(output / "provenance.json")
+    if saved != provenance.publication(day, provenance.assembler_for_readback(saved), producer_records, expected,
+                                        report["stage_results"], assembled_at=report["assembled_at_utc"]):
+        raise ValueError("DISPLAY_PUBLICATION_PROVENANCE_MISMATCH")
     stats = verify_visible_card(output, expected)
     board = read(output / "board.json")
     from scripts.slate_research_monitor import enroll
@@ -1209,7 +1405,7 @@ def verify_aggregate_display(inputs, output, day):
                 raise ValueError(f"DISPLAY_EXPORT_MISMATCH: {source['event_id']} {key}")
     return {"schema": "sports.visible_card_verification.v1", "date": day, "sources": sources,
             "rows": len(expected), "rendered": stats, "files": {
-                name: digest(output / name) for name in ("board.json", "board.csv", "board.html", "board-summary.md", "simulation-view.json", "simulation-view.html")},
+                name: digest(output / name) for name in ("provenance.json", "board.json", "board.csv", "board.html", "board-summary.md", "simulation-view.json", "simulation-view.html")},
             "action_authority": False}
 
 

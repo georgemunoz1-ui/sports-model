@@ -1,7 +1,7 @@
 """Bind the public card's five forecast columns to saved event-level evidence."""
 
 from models.common.discrete_research import digest
-from scripts.card_admission import AdmissionError, input_gate, reject_graded_pregame, score_comparison
+from scripts.card_admission import AdmissionError, capture, input_gate, reject_graded_pregame, score_comparison
 from scripts.quote_clock_counts import quote_counts
 from scripts.card_favorites import favorite_cells
 from scripts.card_market_directions import market_cells
@@ -39,15 +39,18 @@ def event_reviews(card, supplement):
 
 
 def summary_row(league, row, review, stage_root, verified, cutoff=None):
-    input_gate(league, row, review, stage_root, verified, cutoff=cutoff)
-    reject_graded_pregame(row)
-    try:
-        model, simulation = favorite_cells(league, row, stage_root, verified)
-        market, spread, total = market_cells(league, row, review, verified, cutoff)
-    except AdmissionError:
-        raise
-    except (ValueError, KeyError, TypeError) as exc:
-        raise AdmissionError(f"INVALID_CARD_EVIDENCE:{row.get('event_id')}:{exc}") from exc
+    checks = []
+    event = row.get("event_id")
+    capture(checks, "availability", event, input_gate, league, row, review, stage_root, verified, cutoff=cutoff)
+    capture(checks, "display", event, reject_graded_pregame, row)
+    favorites = capture(checks, "display", event, favorite_cells, league, row, stage_root, verified)
+    markets = capture(checks, "display", event, market_cells, league, row, review, verified, cutoff)
+    comparison = capture(checks, "winner_score", event, score_comparison, league, row, verified)
+    failures = [check for check in checks if check["status"] == "FAIL"]
+    if failures:
+        raise AdmissionError("INVALID_CARD_EVIDENCE", failures)
+    model, simulation = favorites
+    market, spread, total = markets
     location = review.get("total_location_check") if league == "nfl" and verified else None
     if location and location["status"] == "REVIEW":
         total += (f" · REVIEW: combined total mean {location['law_mean_points']:.2f}, QB direct "
@@ -60,5 +63,5 @@ def summary_row(league, row, review, stage_root, verified, cutoff=None):
         "model_favorite": model, "simulation_favorite": simulation,
         "market_favorite": market, "spread_forecast": spread, "total_forecast": total,
         **quote_counts(review.get("contracts", []) if verified else []),
-        "score_comparison": score_comparison(league, row, verified),
+        "score_comparison": comparison,
     }

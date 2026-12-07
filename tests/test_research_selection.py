@@ -67,6 +67,14 @@ def test_missing_registry_preserves_raw_and_emits_no_pick(forecast, config):
     assert result["wagering_status"] == "OFF"
 
 
+def test_favorable_comparable_price_cannot_override_a_hold(forecast, config):
+    result = decide(forecast, config, price=quote(forecast, 3))
+    assert result["price_status"] == "VALID_PRICE"
+    assert result["decisive_probability"] > result["price_break_even"]["value"]
+    assert result["selection_decision"] == "NO_PICK"
+    assert result["publication_allowed"] is False and result["action_authority"] is False
+
+
 def test_empty_real_registry_does_not_qualify(tmp_path, forecast, config):
     result = decide(forecast, config, registry=ValidationRegistry(ArtifactStore(tmp_path)))
     assert result["decision_class"] == "BLOCKED"

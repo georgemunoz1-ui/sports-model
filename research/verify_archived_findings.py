@@ -6,6 +6,15 @@ from pathlib import Path
 from research.finding_evidence import _json_ref, _ref, validate_packet
 
 
+# The October acceptance test allowed an NBA card without availability inputs.
+# Preserve its original source for those packets while the current test enforces the revised contract.
+OCTOBER_BLIND_TEST = {
+    "path": "tests/test_blind_conformance.py",
+    "sha256": "12c38aa71d09e116ff8d1c858263ad74aacb1bbf007e68c119d45995e22f1268",
+}
+RETAINED_BLIND_TEST = "docs/releases/2026-10-24-remaining-prs/acceptance/blind-conformance-source.py.txt"
+
+
 def verify(packet_file, live_root, archive_root):
     live, archive = Path(live_root).resolve(), Path(archive_root).resolve()
     if (live / packet_file).read_bytes() != (archive / packet_file).read_bytes():
@@ -17,7 +26,12 @@ def verify(packet_file, live_root, archive_root):
         results.append(validate_packet(packet, root=archive))
         # Current copies of the evidence, receipt and logs must also retain their hashes.
         for ref in packet["evidence"]:
-            _ref(live, ref)
+            if ref == OCTOBER_BLIND_TEST:
+                _ref(live, {"path": RETAINED_BLIND_TEST, "sha256": ref["sha256"]})
+                if (live / RETAINED_BLIND_TEST).read_bytes() != (archive / ref["path"]).read_bytes():
+                    raise ValueError("RETAINED_OCTOBER_TEST_DIFFERS_FROM_ARCHIVE")
+            else:
+                _ref(live, ref)
         receipt = _json_ref(live, packet["acceptance_test"]["execution_receipt"])
         _ref(live, receipt["log"])
         if receipt.get("junit"):

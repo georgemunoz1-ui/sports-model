@@ -1,0 +1,226 @@
+name: Forecast incident review
+on:
+  push:
+    branches: [review/dec06-forecast-production]
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements-consolidated.txt
+            requirements-nfl-context.txt
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Exercise producer, registry and presentation contracts
+        run: |
+          python -m pytest -q tests/test_daily_nfl_recovery.py tests/test_register_daily_card.py \
+            tests/test_canonical_cbb.py tests/test_canonical_forecasts.py tests/test_daily_card_workflow.py \
+            tests/test_visible_card.py tests/test_aggregate_display.py tests/test_single_card_display.py \
+            tests/test_daily_fixture_coverage.py tests/test_incident_admission.py \
+            tests/test_daily_nfl_status_capture.py tests/test_nfl_recovery_scope.py \
+            tests/test_compare_archived_forecasts.py
+      - name: Check out the pinned NFL runtime for interruption tests
+        uses: actions/checkout@v4
+        with:
+          ref: 4b6422951165834aa2216a332fc5a4849222ca20
+          path: nfl-replay-test
+          persist-credentials: false
+      - name: Test real interruption and deterministic replay in the pinned native runtime
+        run: |
+          native_root="$GITHUB_WORKSPACE/nfl-replay-test"
+          native_sha=$(python -c 'from scripts.daily_nfl_recovery import CHECKOUT_SHA; print(CHECKOUT_SHA)')
+          test "$(git -C "$native_root" rev-parse HEAD)" = "$native_sha"
+          cp scripts/daily_nfl_verified_inference.py "$native_root/scripts/"
+          cp tests/test_nfl_inference_resume.py "$native_root/tests/"
+          cd "$native_root"
+          python -m unittest discover -s tests -p test_nfl_inference_resume.py -v
+      - name: Kill the outer controller and verify real fixture clocks and receipts on resume
+        env:
+          NFL_STAGE_FAULT_CHECKOUT: ${{ github.workspace }}/nfl-replay-test
+          NFL_STAGE_FAULT_REPORT: ${{ runner.temp }}/nfl-controller-interruption.json
+        run: |
+          cp tests/nfl_stage_fault_native.py "$NFL_STAGE_FAULT_CHECKOUT/tests/"
+          python -m unittest discover -s tests -p test_nfl_stage_control.py -v
+          test -s "$NFL_STAGE_FAULT_REPORT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-controller-interruption-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/nfl-controller-interruption.json
+          if-no-files-found: error
+          retention-days: 30
+  archived-admission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Read back the frozen scheduled output
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16007768378/zip" > "$RUNNER_TEMP/dec06.zip"
+          printf '%s  %s\n' c4b3f9c0bc5c4ec4c88a1a99259693187facdcfb48e8d1d8b33acfb65c71ca7a "$RUNNER_TEMP/dec06.zip" | sha256sum -c -
+          python - <<'PY'
+          import json
+          import os
+          from collections import Counter
+          from pathlib import Path
+          from scripts.audit_archived_card_admission import audit
+
+          receipt = audit(Path(os.environ["RUNNER_TEMP"]) / "dec06.zip")
+          failed = Counter(row["league"] for row in receipt["events"]
+                           if row["status"] != "NO_BLOCK_FROM_THIS_INPUT_GATE")
+          if failed != {"nba": 6, "nhl": 5} or receipt["evaluated"] != 23 or receipt["produced_card_bytes"]:
+              raise RuntimeError(f"Unexpected dated artifact admission: {failed}, {receipt}")
+          receipt.update(review_sha=os.environ["GITHUB_SHA"], run_id=os.environ["GITHUB_RUN_ID"],
+                         run_attempt=os.environ["GITHUB_RUN_ATTEMPT"], original_run_id="47698217559")
+          Path("dated-admission.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archived-admission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dated-admission.json
+          if-no-files-found: error
+          retention-days: 30
+  grader-replay:
+    name: December 6 canonical grader replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt pytest==8.3.5
+      - name: Test canonical result acquisition and grade accounting
+        run: python -m pytest -q tests/test_canonical_results.py tests/test_canonical_forecasts.py
+      - name: Grade a copy of the frozen registry twice
+        run: python scripts/replay_dec6_grader.py --output "$RUNNER_TEMP/dec6-grader-replay"
+      - name: Verify the source registry and historical ledgers stayed unchanged
+        if: always()
+        run: |
+          test -z "$(git status --porcelain --untracked-files=all -- data/grading/canonical)"
+      - name: Retain replay report and both grade attempts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dec06-grader-replay-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dec6-grader-replay/
+          if-no-files-found: error
+          retention-days: 30
+  forecast-controls:
+    name: Consumed features, frozen laws and source receipts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements-consolidated.txt
+            requirements-nfl-context.txt
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Exercise pregame invariants and postgame diagnostics
+        run: |
+          mkdir -p "$RUNNER_TEMP/controls"
+          python -m pytest -q tests/test_card_market_directions.py tests/test_card_simulation_view.py \
+            tests/test_compare_archived_forecasts.py tests/test_historical_quote_timing.py tests/test_research_selection.py \
+            tests/test_forecast_control_audit.py tests/test_dated_postgame_laws.py tests/test_postgame_law_diagnostics.py
+      - name: Change a designation and read back the selected NFL total
+        run: |
+          SPORTS_FEATURE_CANARY_REPORT="$RUNNER_TEMP/controls/availability-canary.json" \
+            python -m unittest discover -s tests -p test_consumed_total_canary.py -v
+          test -s "$RUNNER_TEMP/controls/availability-canary.json"
+      - name: Read original dated artifacts and preserve diagnostic denominators
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16007768378/zip" > "$RUNNER_TEMP/card.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16007898284/zip" > "$RUNNER_TEMP/op.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16039856147/zip" > "$RUNNER_TEMP/grader.zip"
+          cd "$RUNNER_TEMP"
+          sha256sum -c <<'SUMS'
+          c4b3f9c0bc5c4ec4c88a1a99259693187facdcfb48e8d1d8b33acfb65c71ca7a  card.zip
+          ac3ce938d4ff1dae15ae997bee2f79533a62c38e905763a30c6ba19451121fc5  op.zip
+          dccbea1fdb3ec3e3108a2474479e7fca0b7339d3de2863afc879d5cc132e7f90  grader.zip
+          SUMS
+          unzip -q grader.zip 'capture-first/*' -d grader
+          cd "$GITHUB_WORKSPACE"
+          python scripts/replay_dec06_source_comparison.py --hosted-archive "$RUNNER_TEMP/card.zip" \
+            --output "$RUNNER_TEMP/controls/dec06-source-comparison.json"
+          python scripts/postgame_law_diagnostics.py --fixture tests/fixtures/dec06_postgame_laws.zip \
+            --output "$RUNNER_TEMP/controls/dec06-postgame-laws.json"
+          python scripts/postgame_law_diagnostics.py --date 2026-12-06 --hosted-aggregate "$RUNNER_TEMP/card.zip" \
+            --canonical-results "$RUNNER_TEMP/grader/capture-first/results.json" --output "$RUNNER_TEMP/controls/dated-results.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from scripts.forecast_control_audit import audit
+          root = Path(os.environ["RUNNER_TEMP"])
+          report = audit(root / "card.zip", json.loads(Path("data/grading/canonical/registry.json").read_bytes()),
+                         47698217559, root / "op.zip")
+          report.update(review_commit=os.environ["GITHUB_SHA"], review_run=os.environ["GITHUB_RUN_ID"])
+          (root / "controls/lineage.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+          counts = report["issue_counts"]
+          assert (report["verified_pregame_fixtures"], report["measured_rows"],
+                  counts["EXACT_WINNER_RECEIPT_UNVERIFIED"], counts["PROVIDER_OBSERVATION_TIME_MISSING"],
+                  counts["QUOTE_BYTES_UNVERIFIED_IN_AVAILABLE_SOURCE_ARCHIVE"]) == (23, 226, 12, 134, 68)
+          dated = json.loads((root / "controls/dated-results.json").read_bytes())
+          assert dated["report_status"] == "PARTIAL"
+          assert dated["result_dispositions"] == {"FINAL": 11, "MISSING_RESULT": 41}
+          print("Dec 6 verified fixture and provenance counts", report["verified_pregame_fixtures"], counts)
+          PY
+      - name: Test versioned NBA and NHL research procedures and prewrite holds
+        if: ${{ !cancelled() }}
+        run: |
+          SPORTS_PRO_AVAILABILITY_REPORT="$RUNNER_TEMP/controls/pro-availability.json" python -m pytest -q tests/test_pro_availability.py
+          test -s "$RUNNER_TEMP/controls/pro-availability.json"
+      - name: Exercise three NFL product issuers, registration readback and independent grading
+        if: ${{ !cancelled() }}
+        run: |
+          SPORTS_NFL_PRODUCTS_REPORT="$RUNNER_TEMP/controls/nfl-contracts.json" python -m pytest -q tests/test_scheduled_nfl_contracts.py
+          test -s "$RUNNER_TEMP/controls/nfl-contracts.json"
+      - name: Exercise independent delivery and audit 28 days of dated aggregates
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SPORTS_ALERT_EXERCISE="$RUNNER_TEMP/controls/isolated-alert.json" python -m pytest -q tests/test_followup_controls.py
+          python scripts/forecast_control_audit.py gap-history --through 2026-12-06 --lookback-days 28 --output "$RUNNER_TEMP/controls/gap-history.json"
+      - name: Retain source-bound canaries and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forecast-controls-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/controls/
+          if-no-files-found: error
+          retention-days: 30

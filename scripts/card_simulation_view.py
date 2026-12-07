@@ -11,6 +11,8 @@ import numpy as np
 
 from models.common import discrete_research as D
 from pipelines.cards.rolling_rows import digest_quote, paired_price, quote_labels_compatible
+from pipelines.cards.forecast_review import cbb_products, score_contract
+from scripts.card_admission import AdmissionError
 from scripts.card_market_directions import _validate_snapshot
 from scripts.card_cutoff_evidence import admitted_snapshots
 
@@ -87,8 +89,47 @@ def settlement(values, threshold, sign):
     delta = sign * (values - threshold)
     w, p, l = (int(np.count_nonzero(mask)) for mask in (delta > 0, delta == 0, delta < 0))
     n = len(values)
+    if n == 0 or w + p + l != n:
+        raise AdmissionError("DRAW_SETTLEMENT_COUNT")
     return dict(win=w, push=p, loss=l, p_win=w/n, p_push=p/n, p_loss=l/n,
                 p_decisive=w/(w+l) if w+l else None)
+
+
+def native_law_checks(league, row, review, home, away):
+    """Only CBB's saved residual PMFs and authenticated paired draws share this law."""
+    if league != "cbb" or not review.get("products"):
+        return []
+    if review.get("parent_row_sha256") != D.digest(row) or review["products"] != cbb_products(row):
+        raise AdmissionError("CBB_SAMPLE_LAW_PARENT_MISMATCH")
+    if len(home) != len(away) or len(home) != row["simulation"]["n"]:
+        raise AdmissionError("DRAW_SETTLEMENT_COUNT")
+    n = len(home)
+    # Two-sided Hoeffding bound with a union bound over win, push and loss per contract.
+    tolerance = math.sqrt(math.log(6 / 1e-6) / (2 * n))
+    values = {"margin": home - away, "total": home + away}
+    checks = []
+    for contract in review.get("contracts", []):
+        q = contract["snapshot"]
+        product = q["product"]
+        if product not in values:
+            continue
+        _validate_snapshot(q, row, league)
+        exact = score_contract(review["products"][product], q)
+        side, line = q["side"], q["line"]
+        sign = 1 if side in ("HOME", "OVER") else -1
+        empirical = settlement(values[product], -sign * line if product == "margin" else line, sign)
+        for state in ("win", "push", "loss"):
+            if (exact[state] == 0 and empirical[state] or
+                    abs(empirical["p_" + state] - exact[state]) > tolerance):
+                raise AdmissionError(f"CBB_DRAW_LAW_DIVERGENCE:{row['event_id']}:{side}:{line}:{state}")
+        decisive = exact["win"] + exact["loss"]
+        flip = (exact["win"] - exact["loss"]) * (empirical["win"] - empirical["loss"]) < 0
+        checks.append(dict(product=product, side=side, line=line, snapshot_sha256=D.digest(q),
+                           law_decisive=exact["win"] / decisive if decisive else None,
+                           sample_decisive=empirical["p_decisive"], law_push=exact["push"],
+                           sample_push=empirical["p_push"], absolute_tolerance=tolerance,
+                           status="FINITE_SAMPLE_SIDE_FLIP" if flip else "WITHIN_SAMPLING_BOUND"))
+    return checks
 
 
 def exact_lines(league, row, review, product, values, cutoff, scope, verified_snapshots):
@@ -135,7 +176,11 @@ def panel(league, row, review, card, receipt, root, hashes):
                 start=row["start_time_utc"], parent_card_sha256=receipt["card_sha256"],
                 parent_row_sha256=D.digest(row), qualification="NO_PICK")
     if row["event_id"] not in receipt.get("verified_event_ids", []):
-        return dict(base, status="NO_VERIFIED_FORECAST", reason="STAGE_DID_NOT_VERIFY_EVENT")
+        disposition = next((item["disposition"] for item in receipt.get("fixture_dispositions", [])
+                            if item["event_id"] == row["event_id"]), None)
+        return dict(base, status="NO_VERIFIED_FORECAST",
+                    reason=disposition or (row.get("reason") if row.get("evaluated_at_utc") else None)
+                    or "STAGE_DID_NOT_VERIFY_EVENT")
     def finite(value):
         return value if type(value) in (float, int) and math.isfinite(value) else None
 
@@ -154,7 +199,9 @@ def panel(league, row, review, card, receipt, root, hashes):
         home, away, n, seed, version, scope, files = samples(league, row, receipt, root, hashes, cutoff)
         require(type(n) is int and 0 < n <= 1_000_000 and type(seed) is int and seed >= 0,
                 "DRAW_COUNT_OR_SEED_INVALID")
-        require(all(a.shape == (n,) and a.dtype.kind in "iu" and a.min() >= 0 and a.max() <= 2**30
+        if any(a.shape != (n,) for a in (home, away)):
+            raise AdmissionError("DRAW_SETTLEMENT_COUNT")
+        require(all(a.dtype.kind in "iu" and a.min() >= 0 and a.max() <= 2**30
                     for a in (home, away)), "INVALID_SCORE_ARRAY")
         h, a = home.astype("int64"), away.astype("int64")
         proofs = admitted_snapshots(root, hashes, row["event_id"], base["parent_row_sha256"], cutoff,
@@ -166,7 +213,10 @@ def panel(league, row, review, card, receipt, root, hashes):
                                      central_95=[q[0],q[6]], contracts=exact_lines(
                                          league, row, review, product, values, cutoff, scope, proofs))
         return dict(base, status="VERIFIED_SCORE_DRAWS", seed=seed, version=version, count=n,
-                    files=files, settlement=scope, products=products)
+                    files=files, settlement=scope, products=products,
+                    contract_law_checks=native_law_checks(league, row, review, h, a))
+    except AdmissionError:
+        raise
     except (ValueError, KeyError, TypeError, OSError, EOFError, BadZipFile) as exc:
         return dict(base, status="POINT_ONLY" if points else "NO_SCORE_PROJECTION", reason=str(exc))
 
@@ -208,6 +258,11 @@ def render(day, rows):
             parts.append(f'<p>{e(row["status"].replace("_"," "))}: {e(row["reason"])}. No score distribution shown.</p></article>')
             continue
         parts.append(f'<p>{row["count"]:,} stored score pairs · {e(row["version"])} · seed {row["seed"]} · {e(row["settlement"])}</p><div class="pair">')
+        for check in row.get("contract_law_checks", []):
+            if check["status"] == "FINITE_SAMPLE_SIDE_FLIP":
+                parts.append(f'<p>Finite sample changes side at {e(check["side"])} {check["line"]:g}. '
+                             f'Exact decisive {check["law_decisive"]:.2%}, sample {check["sample_decisive"]:.2%}. '
+                             'The exact distribution drives the displayed direction.</p>')
         for product, p in row["products"].items():
             title = "Home margin (home − away)" if product == "margin" else "Total (home + away)"
             parts.append(f'<section><h3>{title}</h3>{_zones(p)}<b>Median {p["median"]:g}</b><p>'

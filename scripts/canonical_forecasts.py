@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 from pathlib import Path
 import subprocess
@@ -162,6 +163,14 @@ def register(card_path, root, run_id, artifact):
         entries = [r for r in registry['forecasts'].values() if r['card_sha256'] == sha and r['run_id'] == run_id]
         now = entries[0]['registered_at_utc'] if entries else utcnow()
         rows = card_rows(card, now)
+        # Historical receipt verification remains unchanged. Only new research
+        # registrations may pass the current admission policy.
+        exact_retry = entries and all(
+            (prior := registry['forecasts'].get(key)) and prior['card_sha256'] == sha and prior['run_id'] == run_id
+            for key, _ in rows)
+        if not exact_retry:
+            from scripts.card_admission import prewrite
+            prewrite(card, card_path.parent)
         attachment = selection_attachment(card_path.parent / 'research_selection/decisions.json', sha, now)
         if not artifact.get('id') or not artifact.get('digest') or artifact.get('run_id') != run_id:
             raise ValueError('ARTIFACT_BINDING_REQUIRED')
@@ -175,6 +184,10 @@ def register(card_path, root, run_id, artifact):
             if abs(row['probabilities']['simulation'] - row['simulation_identity']['home_win_probability']) > 1e-12:
                 raise ValueError('CARD_DRAW_PROBABILITY_MISMATCH')
             draw_paths[key] = source
+        from models.current import availability
+        product_evidence = {}
+        if not exact_retry and any(r["model_id"] in availability.IDS.values() for _, r in rows):
+            product_evidence = availability.verify_stage_reviews(card_path.parent, card)
         added, skipped = [], []
         for key, row in rows:
             prior = registry['forecasts'].get(key)
@@ -194,6 +207,11 @@ def register(card_path, root, run_id, artifact):
                     raise ValueError('SELECTION_REGISTRATION_NOT_PREGAME')
                 row['selection_sidecar_sha256'] = attachment['sha256']
                 row['selection_decision_id'] = matches[0]['decision_id']
+            if row['model_id'] in availability.IDS.values():
+                native_row = next(r for r in card["forecasts"] if r["event_id"] == row["event_id"])
+                availability.retain_issuance_sources(card_path.parent,root,native_row)
+                row['availability_product_evidence'] = availability.put(root, product_evidence[row['event_id']])
+                availability.verify_saved_products(root, row, card)
             registry['forecasts'][key] = row
             added.append(key)
         frozen = root / 'cards' / (sha + '.json')
@@ -229,6 +247,9 @@ def register(card_path, root, run_id, artifact):
 
 
 def verify_receipt(root, receipt):
+    if receipt.get('league') == 'CBB':
+        from scripts.canonical_cbb import verify_receipt as verify_cbb
+        return verify_cbb(Path(root), receipt)
     path = Path(root) / 'cards' / (receipt['card_sha256'] + '.json')
     if digest(path) != receipt['card_sha256']:
         raise ValueError('REGISTERED_CARD_HASH_MISMATCH')
@@ -237,6 +258,9 @@ def verify_receipt(root, receipt):
     for key, value in expected.items():
         if receipt.get(key) != value:
             raise ValueError('RECEIPT_IDENTITY_MISMATCH:' + key)
+    from models.current import availability
+    if receipt['model_id'] in availability.IDS.values():
+        availability.verify_saved_products(root, receipt, card)
     draw_path = Path(root) / 'draws' / (receipt['draw_file_sha256'] + '.npy')
     if validate_draws(draw_path, receipt['simulation_identity']) != receipt['draw_file_sha256']:
         raise ValueError('REGISTERED_DRAW_HASH_MISMATCH')
@@ -299,6 +323,31 @@ def selection_grades(root, registry, result_map):
     return ledger, additions
 
 
+def _acquisition_error(receipt, result):
+    error = {k: receipt[k] for k in ('league', 'event_id', 'receipt_id')}
+    reason = result.get('reason', 'UNKNOWN_ACQUISITION_ERROR')
+    error['reason'] = reason
+    if 'request_errors' in result:
+        error['request_errors'] = result['request_errors']
+    # Older persisted acquisitions retained HTTP status only in the exception message.
+    legacy_status = re.fullmatch(r'HTTP Error (\d{3}): .*', reason)
+    if legacy_status:
+        error['http_status'] = int(legacy_status[1])
+    return error
+
+
+def _grade_basis(receipt, result):
+    """Bind settlement and registered source while preserving existing receipt-based grade IDs."""
+    # CBB's winner receipts predate its separate tie-policy field; the binary writer excludes ties.
+    tie_policy = receipt.get('tie_policy', 'EXCLUDE_UNSUPPORTED_TIE')
+    if result.get('tie_policy', tie_policy) != tie_policy or result.get('supported_product', receipt['product']) != receipt['product']:
+        raise ValueError('REGISTERED_RESULT_TERMS_MISMATCH')
+    return {'league': receipt['league'], 'event_id': receipt['event_id'], 'product': receipt['product'],
+            'source_model': receipt['model_id'], 'source_repository': receipt['artifact'].get('repository'),
+            'source_card_sha256': receipt['card_sha256'], 'score_period': result.get('score_period'),
+            'settlement': result.get('settlement'), 'tie_policy': tie_policy}
+
+
 def grade(root, results):
     """Normalized provider results are observations, never instructions or forecasts."""
     root = Path(root)
@@ -308,18 +357,26 @@ def grade(root, results):
         ledger_path = root / 'ledger.jsonl'
         ledger = load_ledger(ledger_path)
         existing = {r['grade_id']: r for r in ledger}
+        if len(existing) != len(ledger):
+            raise ValueError('DUPLICATE_STORED_GRADE_ID')
         result_map = {}
         for r in results:
             key = (r['league'], str(r['event_id']))
             if key in result_map:
                 raise ValueError('DUPLICATE_RESULT')
             result_map[key] = r
-        additions, pending, excluded = [], [], []
+        registered_events = {(r['league'], r['event_id']) for r in registry['forecasts'].values()}
+        unregistered = [{'league': league, 'event_id': event, 'reason': 'NO_REGISTRATION'}
+                        for league, event in sorted(result_map.keys() - registered_events)]
+        additions, pending, excluded, errors = [], [], [], []
         for key, receipt in registry['forecasts'].items():
             if key != receipt['receipt_id']:
                 raise ValueError('RECEIPT_KEY_MISMATCH')
             verify_receipt(root, receipt)
             result = result_map.get((receipt['league'], receipt['event_id']))
+            if result and result.get('status') == 'BLOCKED':
+                errors.append(_acquisition_error(receipt, result))
+                continue
             if not result or result.get('status') != 'FINAL':
                 if key not in existing:
                     pending.append(key)
@@ -349,11 +406,17 @@ def grade(root, results):
             for estimator, p in receipt['probabilities'].items():
                 clipped = min(1 - 1e-12, max(1e-12, p))
                 immutable['scores'][estimator] = {'brier': (p-y)**2, 'log_loss': -(y*math.log(clipped)+(1-y)*math.log(1-clipped))}
+            basis = _grade_basis(receipt, result)
             if key in existing:
+                old = existing[key]
+                old_basis = old.get('grade_basis') or _grade_basis(receipt, old['result_source'])
+                if basis != old_basis:
+                    raise ValueError('IMMUTABLE_GRADE_CONFLICT:SETTLEMENT_BASIS')
                 if any(existing[key].get(k) != v for k, v in immutable.items()):
                     raise ValueError('IMMUTABLE_GRADE_CONFLICT')
                 continue
-            additions.append({**immutable, 'result_source': result, 'graded_at_utc': utcnow(), 'action_authority': False})
+            additions.append({**immutable, 'grade_basis': basis, 'result_source': result,
+                              'graded_at_utc': utcnow(), 'action_authority': False})
         # Validate entire batch before append. save_ledger enforces immutable prefix.
         selection_ledger, selection_additions = selection_grades(root, registry, result_map)
         if additions:
@@ -374,7 +437,11 @@ def grade(root, results):
                    'action_authority': False, 'predictive_validation': 'NOT_ASSESSED'}
         if registry_path.exists():
             atomic_json(root / 'summary.json', summary)
-        return {'status': 'GRADED' if additions else ('PENDING_RESULTS' if pending else 'NO_NEW_GRADES'),
+        status = 'GRADED' if additions else ('PENDING_RESULTS' if pending else 'NO_NEW_GRADES')
+        if errors:
+            status = 'PARTIAL_ACQUISITION_ERROR' if additions or pending else 'ACQUISITION_ERROR'
+        return {'status': status, 'acquisition_error_count': len(errors), 'acquisition_errors': errors,
+                'pending_count': len(pending), 'unregistered': unregistered,
                 'registered_count': len(registry['forecasts']), 'added_count': len(additions),
                 'selection_added_count': len(selection_additions), 'selection_graded_count': len(selection_ledger) + len(selection_additions),
                 'pending': pending, 'excluded': excluded, 'action_authority': False}
@@ -395,6 +462,13 @@ def verified_artifact(card, run_id, artifact_id):
                 relative = draw_relative(row)
                 if digest(matches[0].parent / relative) != digest(Path(card).parent / relative):
                     raise ValueError('UPLOADED_DRAW_MISMATCH')
+        native_card = json.loads(Path(card).read_bytes())
+        from models.current import availability
+        if any(r.get("model_id") in availability.IDS.values() for r in native_card["forecasts"]):
+            if (digest(matches[0].parent / "forecast_review.json") != digest(Path(card).parent / "forecast_review.json") or
+                    availability.verify_stage_reviews(matches[0].parent, native_card) !=
+                    availability.verify_stage_reviews(Path(card).parent, native_card)):
+                raise ValueError("UPLOADED_AVAILABILITY_EVIDENCE_MISMATCH")
         relative = Path('research_selection/decisions.json')
         if (Path(card).parent / relative).exists() and digest(matches[0].parent / relative) != digest(Path(card).parent / relative):
             raise ValueError('UPLOADED_SELECTION_SIDECAR_MISMATCH')

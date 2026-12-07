@@ -3,6 +3,8 @@ import gzip
 import hashlib
 import importlib.util
 import json
+import os
+import signal
 from pathlib import Path
 import shutil
 import sys
@@ -41,6 +43,33 @@ class ReviewedSeedTests(unittest.TestCase):
         self.assertEqual(seed["schedule_source"]["receipt"]["sha256"], provenance["seed_schedule_sha256"])
         self.assertEqual(len(seed["starter_adjudications"]), 11)
         self.assertFalse(seed["action_authority"])
+
+    def test_week12_review_only_applies_to_the_known_schedule_error(self):
+        header = "game_id,away_team,home_team,away_qb_id\n"
+        stale = "2026_12_NE_LAC,NE,LAC,00-0039851\n"
+        corrected = "2026_12_NE_LAC,NE,LAC,00-0038476\n"
+        self.assertFalse(recovery.requires_week12_review(12, ""))
+        self.assertTrue(recovery.requires_week12_review(13, header + stale))
+        self.assertFalse(recovery.requires_week12_review(13, header + corrected))
+        for rows, error in [(stale + stale, "EVENT"), ("", "EVENT"),
+                            (stale.replace(",NE,LAC,", ",LAC,NE,"), "EVENT"),
+                            (stale.replace("00-0039851", "other"), "STARTER")]:
+            with self.subTest(rows=rows):
+                with self.assertRaisesRegex(ValueError, "NFL_WEEK12_" + error):
+                    recovery.requires_week12_review(13, header + rows)
+
+    def test_week12_review_is_derived_from_the_original_and_independently_pinned(self):
+        original = recovery.restore_seed(self.seed_dir, self.root / "original")
+        result = recovery.restore_seed(self.seed_dir, self.root / "reviewed", week12_review=True)
+        self.assertEqual(result["parent_seed_id"], original["seed_id"])
+        self.assertEqual(result["seed_id"], recovery.WEEK12_SEED_ID)
+        object_file = self.root / "reviewed/objects" / (result["seed_id"] + ".json")
+        self.assertEqual(hashlib.sha256(object_file.read_bytes()).hexdigest(), result["seed_id"])
+        self.assertEqual(len(json.loads(object_file.read_bytes())["starter_adjudications"]), 12)
+        (self.seed_dir / "week12-adjudication.json.gz").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "REVIEW_PIN"):
+            recovery.restore_seed(self.seed_dir, self.root / "bad", week12_review=True)
+        self.assertFalse((self.root / "bad").exists())
 
     def test_archive_tamper_refuses_before_store_creation(self):
         path = self.seed_dir / "reviewed-seed.json.gz"
@@ -110,6 +139,102 @@ class RuntimeBindingTests(unittest.TestCase):
                           side_effect=[recovery.CHECKOUT_SHA + "\n", " M models/nfl/contextual/runtime.py\n"]):
             with self.assertRaisesRegex(ValueError, "NATIVE_CHECKOUT_MODIFIED"):
                 recovery.verify_checkout(Path("/tmp"))
+
+
+class RecoveryCheckpointTests(unittest.TestCase):
+    def test_snapshot_copies_commits_and_leaves_staging_in_the_parent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prior, fresh = Path(tmp) / 'prior', Path(tmp) / 'fresh'
+            fresh.mkdir()
+            for name in ('pending-event/partial', 'session/header', 'events/game/draw'):
+                path = prior / 'inference-checkpoints' / name
+                path.parent.mkdir(parents=True)
+                path.write_text(name)
+            recovery.copy_resume_snapshot(prior, fresh)
+            files = {str(p.relative_to(fresh)) for p in fresh.rglob('*') if p.is_file()}
+            self.assertEqual(files, {'inference-checkpoints/session/header', 'inference-checkpoints/events/game/draw'})
+            self.assertTrue((prior / 'inference-checkpoints/pending-event/partial').is_file())
+
+    def test_snapshot_preserves_sealed_card_for_worker_reverification(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prior, fresh = Path(tmp) / 'prior', Path(tmp) / 'fresh'
+            fresh.mkdir()
+            journal = prior / 'inference-checkpoints'
+            (journal / 'session').mkdir(parents=True)
+            sealed = journal / 'assemblies-test/pending-test/card'
+            sealed.mkdir(parents=True)
+            (sealed / 'diagnostic_card.json').write_bytes(b'frozen')
+            (sealed / 'manifest.json').write_bytes(b'{}')
+            recovery.copy_resume_snapshot(prior, fresh)
+            self.assertEqual((fresh / 'retained-card/diagnostic_card.json').read_bytes(), b'frozen')
+            self.assertFalse((fresh / 'card').exists())
+            self.assertEqual((sealed / 'diagnostic_card.json').read_bytes(), b'frozen')
+
+    def test_verified_legacy_card_and_overlapping_outputs_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prior, fresh = Path(tmp) / 'prior', Path(tmp) / 'fresh'
+            fresh.mkdir()
+            recovery.write_json(prior / 'card/fresh_run_receipt.json', {'forecast_consumption_verified': True})
+            with self.assertRaisesRegex(ValueError, 'LEGACY_CARD_ALREADY_VERIFIED'):
+                recovery.copy_resume_snapshot(prior, fresh)
+            for path in (prior, prior / 'new', prior.parent):
+                with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'DISTINCT_RESUME_STAGE'):
+                    recovery.distinct_stage(prior, path)
+            self.assertEqual(list(fresh.iterdir()), [])
+
+    def test_signal_timeout_and_regular_failure_have_distinct_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for label, code, timeout, error, rc, failure in (
+                    ('signalled', 'import os, signal; os.kill(os.getpid(), signal.SIGKILL)',
+                     10, recovery.InferenceInterrupted, -signal.SIGKILL, 'NATIVE_COMMAND_SIGNAL'),
+                    ('deadline', 'import time; time.sleep(30)',
+                     0.15, recovery.InferenceInterrupted, None, 'NATIVE_COMMAND_TIMEOUT'),
+                    ('refused', 'raise SystemExit(2)', 10, RuntimeError, 2, None)):
+                with self.subTest(label=label), self.assertRaises(error) as caught:
+                    recovery.run_command(label, [sys.executable, '-c', code], root, root, os.environ, timeout)
+                self.assertIs(type(caught.exception), error)
+                receipt = json.loads((root / 'commands' / (label + '.receipt.json')).read_text())
+                self.assertEqual(receipt['returncode'], rc)
+                self.assertEqual(receipt.get('failure'), failure)
+                self.assertEqual(receipt['timeout_seconds'], timeout)
+                self.assertGreater(receipt['elapsed_seconds'], 0)
+
+    def test_start_evidence_survives_worker_kill_and_oom_counter_is_scoped(self):
+        import signal
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for label, samples, delta in (
+                    ("counters", [{"cgroup": "/job", "oom_kill": 2}, {"cgroup": "/job", "oom_kill": 3}], 1),
+                    ("no_counters", [None, None], None)):
+                with self.subTest(label=label), patch.object(recovery, "memory_snapshot", side_effect=samples):
+                    # Require a durable start record to exist inside the child before the injected kill.
+                    program = ("from pathlib import Path; import os,signal; "
+                               f"assert Path('commands/{label}.start.json').is_file(); "
+                               "os.kill(os.getpid(),signal.SIGKILL)")
+                    with self.assertRaises(recovery.InferenceInterrupted):
+                        recovery.run_command(label, [sys.executable, "-c", program], root, root, os.environ)
+                    end = json.loads((root / "commands" / (label + ".receipt.json")).read_text())
+                    self.assertEqual(end["signal"], signal.SIGKILL)
+                    self.assertEqual(end["cgroup_oom_kill_delta"], delta)
+
+    def test_retry_is_bounded_and_preserves_original_deadline(self):
+        interrupted = recovery.InferenceInterrupted('signal')
+        with patch.object(recovery.time, 'monotonic', side_effect=[100, 140]), \
+                patch.object(recovery, 'run_command', side_effect=[interrupted, interrupted]) as command:
+            with self.assertRaises(recovery.InferenceInterrupted):
+                recovery.run_inference([], '.', '.', {}, 90)
+            self.assertEqual([c.kwargs['timeout'] for c in command.call_args_list], [90, 50])
+            self.assertEqual([c.args[0] for c in command.call_args_list], ['fresh-native-inference', 'resume-native-inference'])
+        with patch.object(recovery.time, 'monotonic', side_effect=[100, 191]), \
+                patch.object(recovery, 'run_command', side_effect=interrupted) as command:
+            with self.assertRaises(recovery.InferenceInterrupted):
+                recovery.run_inference([], '.', '.', {}, 90)
+            self.assertEqual(command.call_count, 1)
+        with patch.object(recovery, 'run_command', side_effect=RuntimeError('identity conflict')) as command:
+            with self.assertRaisesRegex(RuntimeError, 'identity conflict'):
+                recovery.run_inference([], '.', '.', {}, 90)
+            self.assertEqual(command.call_count, 1)
 
 
 if __name__ == "__main__":

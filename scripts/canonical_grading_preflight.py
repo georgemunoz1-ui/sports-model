@@ -33,6 +33,10 @@ def prior_evidence(root):
         return evidence
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root)
+        # The NFL priced-contract ledger has its own membership, receipts and independent hard-failing preflight.
+        # Never infer registration of a legacy winner from artifacts belonging to that distinct product.
+        if relative.parts[0] == "nfl_products" and not (root / "nfl_products").is_symlink():
+            continue
         if path.is_symlink():
             evidence.append(str(relative)); continue
         if not path.is_file() or str(relative) == "registry.json.lock":

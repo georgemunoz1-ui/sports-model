@@ -335,6 +335,11 @@ class WorkflowContracts(unittest.TestCase):
                          "VALIDATED_ATTEMPT": "1", "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}):
                     self.assertEqual(d.stage(output, day, "cfb", lambda dest: d.shared("cfb", day, root / "sources", dest)), 2)
                     receipt = d.read(output / "stage_receipt.json")
+                    for league in ("nba", "nhl", "nfl"):
+                        required = inputs / f"evidence-{league}-{day}-1-1"
+                        d.write(required / "stage_receipt.json", {"stage": league, "date": day, "run_id": "1",
+                            "run_attempt": "1", "status": "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", "action_authority": False})
+                        d.write(required / "stage_manifest.json", d.manifest(required, "stage_manifest.json"))
                     self.assertEqual(d.finalize(day, inputs, root / "aggregate"), 2)
                     board = d.read(root / "aggregate/board.json")
                 if native_rc == 2 and not invalid_probability:
@@ -355,12 +360,12 @@ class WorkflowContracts(unittest.TestCase):
             root = Path(folder)
             with patch.dict(os.environ, {"GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1",
                                         "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "failure"}):
-                self.assertEqual(d.finalize("2026-11-28", root / "missing", root / "final"), 2)
-            report = d.read(root / "final/report.json")
-            self.assertEqual(report["status"], "PARTIAL_OR_BLOCKED")
-            self.assertEqual(len(report["failed_stages"]), 10)
+                with self.assertRaisesRegex(ValueError, "REQUIRED_INPUT_STAGE_INCOMPLETE"):
+                    d.finalize("2026-11-28", root / "missing", root / "final")
+            report = d.read(root / "final-admission-refusal.json")
+            self.assertEqual(report["status"], "BLOCKED")
             self.assertFalse(report["action_authority"])
-            d.verify_manifest(root / "final")
+            self.assertFalse((root / "final").exists())
 
     def test_finalize_nhl_transport_refusal_is_not_forecast(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -375,10 +380,28 @@ class WorkflowContracts(unittest.TestCase):
             })
             with patch.dict(os.environ, {"GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1",
                                         "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}):
-                self.assertEqual(d.finalize("2026-11-29", inputs, root / "final"), 2)
-            report = d.read(root / "final/report.json")
-            self.assertEqual(report["stage_results"]["nhl"]["status"], "TRANSPORT_REFUSED")
-            self.assertEqual(report["board_rows"], 0)
+                with self.assertRaisesRegex(ValueError, "REQUIRED_INPUT_STAGE_INCOMPLETE"):
+                    d.finalize("2026-11-29", inputs, root / "final")
+            self.assertEqual(d.read(stage / "transport_gate.json")["status"], "TRANSPORT_REFUSED")
+            self.assertFalse((root / "final").exists())
+
+    def test_scheduled_job_preserves_first_attempt_and_propagates_unrecovered_failure(self):
+        workflow = yaml.safe_load((d.ROOT / ".github/workflows/daily-card.yml").read_text())
+        steps = workflow["jobs"]["nfl_card"]["steps"]
+        by_id = {step["id"]: step for step in steps if "id" in step}
+        self.assertIn("nfl_stage_control.py run", by_id["nfl_first"]["run"])
+        self.assertTrue(by_id["nfl_first"]["continue-on-error"])
+        self.assertIn("steps.nfl_first.outcome == 'failure'", by_id["nfl_probe"]["if"])
+        self.assertIn("steps.nfl_probe.outputs.retry == 'true'", by_id["nfl_resume"]["if"])
+        self.assertIn("--prior artifact", by_id["nfl_resume"]["run"])
+        original = next(s for s in steps if str(s.get("with", {}).get("name", "")).startswith("nfl-interrupted-stage-"))
+        self.assertLess(steps.index(original), steps.index(by_id["nfl_resume"]))
+        self.assertEqual(original["with"]["path"], "artifact")
+        published = next(s for s in steps if str(s.get("with", {}).get("name", "")).startswith("evidence-nfl-"))
+        self.assertIn("steps.nfl_resume.outcome == 'success'", published["with"]["path"])
+        self.assertIn("artifact-resumed", published["with"]["path"])
+        self.assertTrue(any(step.get("run") == "exit 1" and "nfl_resume.outcome != 'success'" in step["if"]
+                            for step in steps))
 
     def test_workflow_shell_and_paths(self):
         wf = yaml.load((d.ROOT / ".github/workflows/daily-card.yml").read_text(), Loader=yaml.BaseLoader)

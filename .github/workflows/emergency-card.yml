@@ -22,6 +22,7 @@ on:
         default: '100000'
         type: string
 permissions:
+  actions: read
   contents: read
 jobs:
   diagnostic-card:
@@ -35,7 +36,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install runtime
-        run: python -m pip install --disable-pip-version-check numpy
+        run: python -m pip install --disable-pip-version-check -r requirements-consolidated.txt
       - name: Generate diagnostic card
         shell: bash
         run: |
@@ -49,10 +50,28 @@ jobs:
         if: ${{ always() && hashFiles('output/card/diagnostic_card.json') != '' }}
         run: python scripts/review_frozen_card.py output/card/diagnostic_card.json output/card/forecast_review.json
       - name: Verify visible favorites, spreads and totals against the frozen forecast
-        id: display
+        id: candidate_ready
         if: ${{ always() && steps.forecast_review.outcome == 'success' }}
         run: |
           python scripts/verify_single_card_display.py output/card/diagnostic_card.json output/card/forecast_review.json output/card/verified-display
+      - name: Stage locally validated candidate for hosted readback
+        id: smoke_candidate
+        if: ${{ !cancelled() && steps.candidate_ready.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unverified-emergency-card-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/card/verified-display
+          retention-days: 1
+          if-no-files-found: error
+      - name: Read back the immutable hosted candidate
+        id: display
+        if: ${{ !cancelled() && steps.smoke_candidate.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_ARTIFACT_ID: ${{ steps.smoke_candidate.outputs.artifact-id }}
+          CANDIDATE_ARTIFACT_DIGEST: ${{ steps.smoke_candidate.outputs.artifact-digest }}
+        run: |
+          python scripts/hosted_card_smoke.py emergency-card output/card/verified-display --card output/card/diagnostic_card.json --review output/card/forecast_review.json --receipt output/card/hosted-smoke.json
           cp output/card/verified-display/board-summary.md output/card/diagnostic_card.md
           cmp output/card/diagnostic_card.md output/card/verified-display/board-summary.md
           cp output/card/verified-display/board-summary.md output/console_card.md
@@ -71,6 +90,7 @@ jobs:
             output/card/diagnostic_card.json
             output/card/diagnostic_card.csv
             output/card/verified-display/
+            output/card/hosted-smoke.json
             output/card/diagnostic_card.md
             output/card/forecast_review.json
             output/console_card.md

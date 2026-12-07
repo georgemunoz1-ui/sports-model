@@ -44,7 +44,15 @@ class FreshNFLTests(unittest.TestCase):
         (directory / 'manifest.json').write_text(json.dumps(files))
         if self.mutate_draw:
             (directory / 'winner_draws.npy').write_bytes(b'changed')
-        return {'forecasts': [{'forecast_status': 'FORECAST_GENERATED', 'event_id': 'FIXTURE_ONLY', 'model_id': 'fixture-model', 'simulation': {'draw_directory': str(directory)}, 'model_input_snapshot': diag['features'], 'input_snapshot_hash': hashlib.sha256(json.dumps(diag['features'], sort_keys=True, separators=(',', ':')).encode()).hexdigest(), 'model_state_config_hash': 'fixture-model-digest', 'diagnostics': diag}], 'incidents': []}
+        row = {
+            'forecast_status': 'FORECAST_GENERATED', 'event_id': 'FIXTURE_ONLY', 'model_id': 'fixture-model',
+            'home_team': 'Fixture Home', 'away_team': 'Fixture Away', 'model_winner': 'Fixture Home',
+            'model_p': 0.6, 'sim_p': 0.6, 'simulation': {'draw_directory': str(directory)},
+            'model_input_snapshot': diag['features'],
+            'input_snapshot_hash': hashlib.sha256(json.dumps(diag['features'], sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
+            'model_state_config_hash': 'fixture-model-digest', 'diagnostics': diag,
+        }
+        return {'league': league.upper(), 'as_of_utc': cutoff, 'generated_at_utc': cutoff, 'forecasts': [row], 'incidents': []}
 
     def execute(self, date='2026-10-11'):
         with patch.dict(sys.modules, {'scripts.prepare_nfl_weekly_events': self.fake}), patch.dict(os.environ, {'NFL_WEEKLY_STATE_SEED_SHA256': 'seed'}), patch('scripts.generate_card_force.generate', self.generate):

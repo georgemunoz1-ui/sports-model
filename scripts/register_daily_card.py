@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Register exact current-run research cards on main; Git persistence is separate.
 
-This delegates every canonical admission decision to canonical_forecasts.py.
-It neither changes forecast bytes nor creates a CBB registration contract.
+Shared and CBB writers retain their respective native formats and clocks.
 """
 from __future__ import annotations
 
@@ -22,7 +21,7 @@ from scripts import daily_card_workflow as daily
 
 REPOSITORY = "georgemunoz1-ui/sports-model"
 LEAGUES = ("cfb", "nba", "nhl", "nfl")
-SUCCESS = {"REGISTERED", "ALREADY_REGISTERED", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", daily.EMPTY_FBS_STATUS}
+SUCCESS = {"REGISTERED", "ALREADY_REGISTERED", "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", daily.EMPTY_FBS_STATUS, "ONLY_OUTSIDE_VERIFIED_D1_PAIRS"}
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
@@ -83,6 +82,9 @@ def discover_artifact(league, context):
 
 
 def download_artifact(artifact, destination, context):
+    if destination.name in {"cbb", "nfl"}:
+        from scripts.canonical_cbb import download
+        return download(artifact, destination, context)
     destination.mkdir(parents=True, exist_ok=False)
     subprocess.run(["gh", "run", "download", context["run_id"], "--repo", REPOSITORY,
                     "--name", artifact["name"], "--dir", str(destination)], check=True)
@@ -101,6 +103,11 @@ def validate_stage(stage, league, context):
             or receipt.get("action_authority") is not False
             or receipt.get("official_units") != 0 or receipt.get("qualification") != "NO_PICK"):
         raise ValueError("REGISTRATION_STAGE_IDENTITY")
+    if league == "cbb":
+        from scripts.canonical_cbb import validate_stage as validate_cbb
+        if receipt.get("status") not in {"VERIFIED_NATIVE_OUTPUT", "PARTIAL_NATIVE_OUTPUT"}:
+            raise ValueError("CBB_NATIVE_STAGE_REQUIRED")
+        return validate_cbb(stage, receipt, context["date"]), receipt
     if receipt.get("status") in {"NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", daily.EMPTY_FBS_STATUS}:
         if receipt.get("native_scheduled") != 0 or receipt.get("native_forecast_count") != 0 or receipt.get("card"):
             raise ValueError("REGISTRATION_EMPTY_SCOPE_CONFLICT")
@@ -156,6 +163,12 @@ def validate_stage(stage, league, context):
 
 
 def invoke_writer(card, artifact, context, registry, report, log):
+    if card.parent.name == "native" and card.name == "card.json":
+        from scripts.canonical_cbb import register
+        writer = register(card, artifact, context, registry)
+        daily.write(report, writer)
+        log.write_text(writer["status"] + "\n")
+        return 0
     command = [sys.executable, str(ROOT / "scripts/canonical_forecasts.py"), "register",
                "--root", str(registry), "--card", str(card), "--run-id", context["run_id"],
                "--artifact-id", str(artifact["id"]), "--report", str(report)]
@@ -172,11 +185,11 @@ def blocked_attempt(path, context, league, reason):
                           "observed_at_utc": daily.now().isoformat(), "action_authority": False})
 
 
-def register_all(context, inputs, reports, registry):
+def register_all(context, inputs, reports, registry, leagues=LEAGUES):
     """Continue independent leagues; this function never pushes or rewrites cards."""
     inputs.mkdir(parents=True, exist_ok=False)
     outcomes = {}
-    for league in LEAGUES:
+    for league in leagues:
         report = registry / "attempts" / "register-daily-{}-{}-{}.json".format(
             context["run_id"], context["run_attempt"], league)
         outcome = {"league": league, "status": "BLOCKED", "action_authority": False,
@@ -197,17 +210,42 @@ def register_all(context, inputs, reports, registry):
                 daily.write(report, {**context, **outcome})
             else:
                 outcome["card_sha256"] = daily.digest(card)
+                if league == "nfl":
+                    from scripts.nfl_contract_products import PRODUCTS
+                    from scripts.nfl_product_registry import enroll
+                    try:
+                        if not receipt.get("nfl_product_index"):
+                            raise ValueError("NFL_PRODUCT_INDEX_MISSING")
+                        contracts = enroll(stage,receipt,artifact,context,registry)
+                    except (KeyError, ValueError, OSError, RuntimeError, TypeError) as exc:
+                        contracts = {"status":"BLOCKED", "reason":type(exc).__name__ + ":" + str(exc),
+                                     "added":[], "existing":[], "coverage":{}, "readback_files":{}}
+                    expected = set(receipt["verified_event_ids"]) | set(contracts["coverage"])
+                    registered = sum(len(v["registered"]) for v in contracts["coverage"].values())
+                    contracts.update(expected_products=len(expected) * len(PRODUCTS), readback_products=registered,
+                                     unverified_products=len(expected) * len(PRODUCTS) - registered)
+                    outcome["research_contracts"] = contracts
                 rc = invoke_writer(card, artifact, context, registry, report, reports / (league + "-writer.log"))
                 outcome["writer_exit_code"] = rc
                 if not report.is_file():
                     raise ValueError("CANONICAL_WRITER_REPORT_MISSING")
                 writer = daily.read(report)
-                if rc != 0 or writer.get("status") not in {"REGISTERED", "ALREADY_REGISTERED"}:
+                if league == "cbb":
+                    outcome.update({key: writer[key] for key in ("product", "first_registration_retained",
+                                   "late_event_ids", "held_or_excluded")})
+                admitted = {"REGISTERED", "ALREADY_REGISTERED"}
+                if league == "cbb":
+                    admitted.update(("PARTIAL_REGISTRATION", "NO_GENERATED_WINNERS", "ONLY_OUTSIDE_VERIFIED_D1_PAIRS"))
+                if rc != 0 or writer.get("status") not in admitted:
                     raise ValueError("CANONICAL_WRITER_REFUSED:" + str(writer.get("reason", writer.get("status"))))
                 if writer.get("action_authority") is not False:
                     raise ValueError("CANONICAL_WRITER_AUTHORITY_CONFLICT")
                 outcome.update(status=writer["status"], added=writer.get("added", []),
                                existing=writer.get("existing", []))
+                if league == "nfl":
+                    outcome["native_winner_registration_status"] = writer["status"]
+                    if contracts["status"] != "THREE_CONTRACTS_READ_BACK" or contracts["unverified_products"]:
+                        outcome["status"] = "PARTIAL_REGISTRATION"
         except Exception as exc:
             outcome.update(status="BLOCKED", reason=type(exc).__name__ + ":" + str(exc))
             if not protected_report_exists:
@@ -219,9 +257,7 @@ def register_all(context, inputs, reports, registry):
             outcome["writer_report_sha256"] = daily.digest(report)
         daily.write(reports / (league + ".json"), outcome)
         outcomes[league] = outcome
-    outcomes["cbb"] = {"status": "NOT_SUPPORTED", "reason": "NO_REGISTERED_CBB_CANONICAL_WRITER",
-                       "action_authority": False}
-    failed = [league for league in LEAGUES if outcomes[league]["status"] not in SUCCESS]
+    failed = [league for league in leagues if outcomes[league]["status"] not in SUCCESS]
     summary = {"schema": "sports.daily_canonical_registration.v1", **context,
                "status": "PARTIAL_OR_BLOCKED" if failed else "WRITER_COMPLETED_PENDING_GIT_PERSISTENCE",
                "failed_leagues": failed, "leagues": outcomes,
@@ -230,6 +266,9 @@ def register_all(context, inputs, reports, registry):
                "certified_calibration_eligible": False, "publication_eligibility": "NOT_EVALUATED",
                "wagering_authority": "OFF", "action_authority": False, "official_units": 0,
                "observed_at_utc": daily.now().isoformat()}
+    if contracts := outcomes.get("nfl", {}).get("research_contracts"):
+        summary["nfl_contract_coverage"] = {k:contracts[k] for k in (
+            "status", "expected_products", "readback_products", "unverified_products")}
     daily.write(reports / "report.json", summary)
     daily.write(reports / "manifest.json", daily.manifest(reports))
     return 2 if failed else 0
@@ -240,6 +279,7 @@ def main():
     parser.add_argument("--date", required=True)
     parser.add_argument("--inputs", type=Path, required=True, help="New directory for exact stage downloads")
     parser.add_argument("--report", type=Path, required=True, help="New directory for independent receipts")
+    parser.add_argument("--group", choices=("shared", "cbb"), default="shared")
     parser.add_argument("--source-sha")
     parser.add_argument("--root", type=Path, default=ROOT / "data/grading/canonical")
     args = parser.parse_args()
@@ -250,7 +290,8 @@ def main():
         checkout_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         context = runtime_context(args.date, args.source_sha, env=os.environ,
                                   event=event, checkout_sha=checkout_sha)
-        return register_all(context, args.inputs.resolve(), reports, args.root.resolve())
+        leagues = ("cbb",) if args.group == "cbb" else LEAGUES
+        return register_all(context, args.inputs.resolve(), reports, args.root.resolve(), leagues)
     except Exception as exc:
         daily.write(reports / "report.json", {"schema": "sports.daily_canonical_registration.v1",
                     "status": "BLOCKED", "reason": type(exc).__name__ + ":" + str(exc),

@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import urllib.error
 import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import canonical_results as R
@@ -115,8 +116,67 @@ def test_independent_provider_failure(tmp_path):
     assert json.loads((tmp_path / 'capture/report.json').read_text())['status'] == 'PARTIAL'
 
 
-def test_date_range_crosses_utc_calendar():
-    assert 'dates=20251231-20260102' in R.source_url(forecast())
+def test_calendar_union_binds_rollover_and_rejects_conflicting_finals(tmp_path):
+    f = forecast()
+    urls = R.source_urls(f)
+    assert [url.split('dates=')[1].split('&')[0] for url in urls] == ['20251231', '20260101', '20260102']
+    body = json.dumps(espn(f)).encode()
+    empty = b'{"events":[]}'
+    calls = []
+    def fetch(url):
+        calls.append(url)
+        return (body if url == urls[0] else empty, '2026-01-02T00:00:00Z')
+    row, = R.acquire_results([f, f], tmp_path / 'rollover', fetch)
+    assert calls == list(urls)
+    assert row['source_url'] == urls[0] and row['fetched_at_utc'] == '2026-01-02T00:00:00Z'
+    assert R.verify_result_source(row)
+    legacy = dict(row, source_url=urls[0].replace('dates=20251231', 'dates=20251231-20260102'))
+    assert R.verify_result_source(legacy)
+    other = espn(f)
+    other['events'][0]['competitions'][0]['competitors'][0]['score'] = '104'
+    def conflict(url):
+        return json.dumps(other).encode() if url == urls[1] else body
+    row, = R.acquire_results([f], tmp_path / 'conflict', conflict)
+    assert row['status'] == 'BLOCKED' and row['reason'] == 'CONFLICTING_PROVIDER_FINALS'
+
+
+def test_failed_calendar_dates_are_cached_and_reported_per_request_and_per_event(tmp_path):
+    nba = forecast()
+    other = dict(nba, event_id='NBA:124')
+    nhl = forecast('NHL')
+    def fetch(url):
+        if '/nba/' in url:
+            raise urllib.error.HTTPError(url, 400, 'Bad Request', {}, None)
+        return json.dumps(espn(nhl)).encode()
+    root = tmp_path / 'capture'
+    rows = R.acquire_results([nba, other, nhl], root, fetch)
+    assert [row['status'] for row in rows] == ['BLOCKED', 'BLOCKED', 'FINAL']
+    report = json.loads((root / 'report.json').read_text())
+    assert report['request_count'] == 6 and len(report['request_errors']) == 3
+    assert {failure['http_status'] for failure in report['request_errors']} == {400}
+    assert all(row['request_errors'] == report['request_errors'] for row in rows[:2])
+
+
+def test_card_day_census_and_partial_transport_keep_verified_finals(tmp_path):
+    f = dict(forecast(), card_date='2025-12-31')
+    missing = dict(f, event_id='NBA:456')
+    urls = R.source_urls(f)
+    def fetch(url):
+        if url == urls[-1]:
+            raise urllib.error.HTTPError(url, 404, 'Not Found', {}, None)
+        board = espn(f)
+        extra = copy.deepcopy(board['events'][0])
+        extra['id'] = '789' if url == urls[0] else '987'
+        board['events'].append(extra)
+        return json.dumps(board).encode()
+    root = tmp_path / 'partial'
+    final, blocked, unregistered = R.acquire_results([f, missing], root, fetch)
+    assert R.verify_result_source(final) and final['status'] == 'FINAL'
+    assert blocked['status'] == 'BLOCKED' and blocked['request_errors'][0]['http_status'] == 404
+    assert unregistered['event_id'] == 'NBA:789' and unregistered['status'] == 'NO_REGISTRATION'
+    assert unregistered['source_url'] == urls[0]
+    report = json.loads((root / 'report.json').read_text())
+    assert report['status'] == 'PARTIAL' and len(report['request_errors']) == 1
 
 
 def test_cfb_requires_id_and_names():

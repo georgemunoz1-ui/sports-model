@@ -184,3 +184,47 @@ def test_separate_snapshots_keep_distinct_spreads_totals_and_timestamps():
     assert "Buffalo +7 (-110)" in spread and "Toledo +3 (+100)" in spread
     assert "Under 43 " in total and "Under 47.5 " in total
     assert all(RETRIEVED in cell and later in cell for cell in (spread, total))
+
+
+def test_scored_refunding_moneyline_binds_decisive_native_head_and_push():
+    row, review = fixture("nfl")
+    row.update(model_p=.6, model_winner="Buffalo")
+    review["parent_row_sha256"] = D.digest(row)
+    quote(review, "moneyline", "AWAY", None, -110, tie_policy="REFUND")
+    product = review["contracts"][0]
+    product["probabilities"] = {"win":.38, "push":.05, "loss":.57}
+    market_cells("nfl", row, review, True)
+    product["probabilities"].update(win=.4, loss=.55)
+    with pytest.raises(ValueError, match="MONEYLINE_WINNER_PROBABILITY_BINDING"):
+        market_cells("nfl", row, review, True)
+
+
+def test_no_vig_mass_checked_for_the_paired_snapshot(monkeypatch):
+    row, review = fixture("nba")
+    for side in ("HOME", "AWAY"):
+        quote(review, "moneyline", side, None, -110)
+    monkeypatch.setattr("scripts.card_market_directions.paired_price", lambda *args: {"p":.51})
+    with pytest.raises(ValueError, match="PAIRED_NO_VIG_MASS"):
+        market_cells("nba", row, review, True)
+
+
+def test_aligned_external_range_review_and_missing_evidence():
+    row, review = fixture("nfl")
+    row.update(model_winner="Buffalo", model_p=.821)
+    def cell():
+        review["parent_row_sha256"] = D.digest(row)
+        return market_cells("nfl", row, review, True, RETRIEVED)[0]
+    quote(review, "moneyline", "HOME", None, -110, tie_policy="REFUND")
+    q = review["contracts"][0]["snapshot"]
+    a = dict(q, kind="external_forecast", provider="ESPN", observed=RETRIEVED, p_decisive=.872, clock_basis="PROVIDER")
+    b = dict(a, provider="nfelo", p_decisive=1-.745, side="AWAY", source_sha256="c"*64)
+    review["comparisons"] = [a,b]
+    assert "Within review threshold" in cell()
+    row["model_p"] = .922
+    assert "Within review threshold" in cell()
+    row["model_p"] = .93
+    assert "OUTLIER" in cell() and "nfelo 74.5%" in cell()
+    for change in (dict(provider="ESPN", p_decisive=1-.872), dict(observed=None),
+                   dict(retrieved=START), dict(home="Other team"), dict(settlement="MISMATCH")):
+        review["comparisons"] = [a,dict(b, **change)]
+        assert "requires two comparable sources" in cell()

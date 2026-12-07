@@ -131,7 +131,7 @@ def normalize(event, raw):
         "action_authority": False,
         "action_status": "SHADOW_ONLY",
     }
-    for key in ("identity_semantics", "numerical_identity", "forecast_procedure_id",
+    for key in ("availability_execution", "identity_semantics", "numerical_identity", "forecast_procedure_id",
                 "feature_procedure_id", "calibration_procedure_id"):
         if key in raw:
             result[key] = raw[key]
@@ -336,7 +336,7 @@ def attach_state_receipt(raw, event, context, league):
     return result
 
 
-def generate(card_date, league, as_of, simulations, overrides, roster_bundle=None, require_roster_aware=False, *, identity_semantics="legacy.v1"):
+def generate(card_date, league, as_of, simulations, overrides, roster_bundle=None, require_roster_aware=False, *, identity_semantics="legacy.v1", availability_bundle=None):
     from sports.rosters import attach, assess, load_bundle
     roster = load_bundle(roster_bundle) if roster_bundle else None
     adapter = load_adapter(league)
@@ -344,7 +344,9 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
     context = adapter.build_context(schedule, as_of, True, overrides)
     if league.lower() == "nfl":
         context["retain_draws"] = True
-    rows = []
+    from scripts.daily_fixture_coverage import held_rows, observed_coverage
+    schedule_only = held_rows(league, card_date, schedule, context.get('package', {}).get('schedule_holds', []))
+    rows = list(schedule_only)
     incidents = []
     requested_cutoff = dt(as_of)
 
@@ -371,18 +373,32 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
                 coverage = assess(league.lower(), event, as_of, roster)
                 if not coverage['roster_aware_forecast_eligible']:
                     raise ValueError('ROSTER_AWARE_FORECAST_UNAVAILABLE:' + ';'.join(coverage['reasons']))
-            if identity_semantics == "legacy.v1":
+            if availability_bundle is not None:
+                from models.current.availability import stage_event
+                raw = stage_event(availability_bundle, Path(os.environ["SPORTS_RESEARCH_DRAW_OUTPUT"]).parent,
+                                  league.lower(), event, as_of, simulations, context["package"])
+            elif league.lower() == "nfl":
+                from scripts.nfl_official_status import forecast_with_designations
+                raw = forecast_with_designations(adapter, event, context, simulations, semantics=identity_semantics)
+            elif identity_semantics == "legacy.v1":
                 raw = adapter.forecast_event(event, context, simulations)
             else:
                 from pipelines.cards.semantic_identity import forecast_with_identity
                 raw = forecast_with_identity(adapter, event, context, simulations, semantics=identity_semantics)
             from pipelines.cards.selected import apply_default
-            raw = apply_default(league,event,raw)
+            if availability_bundle is None:
+                raw = apply_default(league,event,raw)
             if league.lower() == 'nfl':
                 from pipelines.cards.nfl_flip_integration import attach_diagnostic
                 raw['diagnostics'] = attach_diagnostic(raw.get('diagnostics', {}), context.get('model'))
             raw = attach_state_receipt(raw, event, context, league)
             raw = attach(raw, league.lower(), event, as_of, roster)
+            if availability_bundle is not None:
+                from sports.rosters import digest
+                member_info = raw["roster_coverage"]
+                member_info.pop("coverage_sha256")
+                member_info["existing_parent_scope"] = "TEAM_HISTORY_AND_REPORTED_PLAYER_STATUS_COUNTS"
+                member_info["coverage_sha256"] = digest(member_info)
             # Guard the rare case where network/simulation time crosses first pitch.
             if now_utc() >= event_start:
                 rows.append({
@@ -422,7 +438,7 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
         "simulation_count": simulations,
         "authority": "SHADOW_ONLY",
         "actionable": False,
-        "scheduled_game_count": len(schedule),
+        "scheduled_game_count": len(schedule) + len(schedule_only),
         "forecast_count": len(generated),
         "pregame_coverage": 1.0 if not pregame else len(generated) / len(pregame),
         "coverage_breach_event_ids": missing,
@@ -433,6 +449,8 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
                           "current_roster_is_not_numerical_consumption": True},
         "forecasts": rows,
     }
+    if schedule_only:
+        card.update(observed_coverage(schedule, schedule_only, generated, actual_cutoff))
     return attach_grading(card)
 
 
@@ -449,10 +467,12 @@ def _delta_text(seconds):
 def render_md(card, disclosures=None):
     pit = card.get("pit_provenance") or {}
     grading = card.get("grading_policy") or {}
+    coverage = card["pregame_coverage"]
+    coverage_text = f"{coverage:.1%}" if coverage is not None else "N/A (no remaining pregame fixtures)"
     lines = [
         f"# {card['league']} Diagnostic Card — {card['card_date']}",
         "",
-        f"Pregame coverage: **{card['pregame_coverage']:.1%}** · Action authority: **OFF**",
+        f"Pregame coverage: **{coverage_text}** · Action authority: **OFF**",
         f"Prospective grading eligible: **{grading.get('eligible_forecast_count', 0)}**",
         "",
         "## Point-in-time provenance",
@@ -528,6 +548,12 @@ def render_md(card, disclosures=None):
             f"{row.get('projected_margin', '—')} | {row.get('projected_total', '—')} | {grade} | "
             f"{', '.join(row.get('warnings', [])) or 'None'} |"
         )
+    from scripts.card_admission import score_comparison
+    lines += ["", "## Winner model and projected score", ""]
+    for row in card["forecasts"]:
+        if row.get("forecast_status") == "FORECAST_GENERATED":
+            lines.append(f"- {row['away_team']} at {row['home_team']}: "
+                         + score_comparison(card["league"].lower(), row, True))
     if card["incidents"]:
         lines += ["", "## Coverage incidents", "", "```json", json.dumps(card["incidents"], indent=2), "```"]
     from pipelines.cards.disclosures import build_report, render_md as render_disclosures
@@ -548,6 +574,7 @@ def main():
     parser.add_argument("--date", required=True)
     parser.add_argument("--league", required=True, choices=["mlb", "cfb", "nfl", "wnba", "nba", "nhl", "mls"])
     parser.add_argument("--as-of-utc")
+    parser.add_argument("--availability-bundle", type=Path, help="NBA/NHL source-bound research candidate, requires an enrolled fitted artifact")
     parser.add_argument("--initial-research-baselines",action="store_true",help="Explicit NBA/NHL/MLS research models; does not change tested defaults")
     parser.add_argument("--simulations", type=int, default=100000)
     parser.add_argument("--manual-overrides")
@@ -560,15 +587,37 @@ def main():
     parser.add_argument("--selection-config", type=Path, help="Frozen research selector configuration; absent config emits unqualified diagnostic NO_PICK")
     parser.add_argument("--output-dir", default="output")
     args = parser.parse_args()
-    if args.initial_research_baselines:os.environ['SPORTS_INITIAL_BASELINES']='1'
+    if args.availability_bundle is not None and args.league not in ("nba", "nhl"):
+        parser.error("--availability-bundle supports NBA or NHL")
+    if args.initial_research_baselines or args.availability_bundle is not None:
+        os.environ["SPORTS_INITIAL_BASELINES"] = "1"
     as_of = args.as_of_utc or now_utc().isoformat().replace("+00:00", "Z")
 
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=False)
     os.environ['SPORTS_RESEARCH_DRAW_OUTPUT']=str((output/'draws').resolve())
+    if args.league in {"nba","nhl"} and args.availability_bundle is None:
+        # Legacy adapters can replay retained diagnostics. A new card needs the
+        # availability evidence before the first draw or selection is produced.
+        schedule = load_adapter(args.league).load_schedule(args.date,as_of)
+        clock = max(dt(as_of),now_utc())
+        held = [{"event_id":event["event_id"],"start_time_utc":event["start_time_utc"],"reason":"AVAILABILITY_MISSING"}
+                for event in schedule if dt(event["start_time_utc"]) > clock]
+        if held:
+            from scripts.prepare_rosters import write_once
+            write_once(output/"availability-holds.json", {"league":args.league,"date":args.date,
+                       "cutoff_utc":as_of,"events":held,"action_authority":False})
+            print(f"AVAILABILITY_MISSING: held {len(held)} eligible {args.league.upper()} fixtures")
+            raise SystemExit(2)
     if args.league == "mlb":
         os.environ["MLB_DRAW_OUTPUT"] = str((output / "draws").resolve())
-    card = generate(args.date, args.league, as_of, args.simulations, args.manual_overrides, args.roster_bundle, args.require_roster_aware, identity_semantics=args.identity_semantics)
+    card = generate(args.date, args.league, as_of, args.simulations, args.manual_overrides, args.roster_bundle, args.require_roster_aware, identity_semantics=args.identity_semantics, availability_bundle=args.availability_bundle)
+    if args.availability_bundle is not None and card["incidents"]:
+        from scripts.prepare_rosters import write_once
+        write_once(output / "availability-holds.json", {"date": args.date, "league": args.league,
+                   "incidents": card["incidents"], "action_authority": False})
+    from scripts.card_admission import prewrite, score_comparison
+    prewrite(card, output)
     (output / "diagnostic_card.json").write_text(json.dumps(card, indent=2, sort_keys=True) + "\n")
     from pipelines.cards.selection_integration import write_card_selection
     selection_config = json.loads(args.selection_config.read_text()) if args.selection_config else None
@@ -592,13 +641,14 @@ def main():
         "analytic_p_home", "stochastic_sim_p_home", "grading_eligible",
         "base_home_probability", "qb_home_probability", "base_qb_gap_pp",
         "base_qb_pick_flip", "base_qb_comparison_status",
-        "model_p", "probability_estimator",
+        "model_p", "probability_estimator", "score_comparison",
     ]
     with (output / "diagnostic_card.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         for row in card["forecasts"]:
             csv_row = dict(row)
+            csv_row["score_comparison"] = score_comparison(args.league, row, row.get("forecast_status") == "FORECAST_GENERATED")
             grading = row.get("grading") or {}
             csv_row["warnings"] = ";".join(csv_row.get("warnings", []))
             csv_row["analytic_p_home"] = grading.get("analytic_p_home")

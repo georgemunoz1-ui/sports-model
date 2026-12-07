@@ -1,6 +1,7 @@
 """Render and read back the two user-facing summaries of a saved research card."""
 from html import escape, unescape
 from pathlib import Path
+from scripts.quote_clock_counts import clock_notice
 from xml.etree import ElementTree as ET
 
 
@@ -10,9 +11,10 @@ COLUMNS = (
     ("verified_pregame", "Verified pregame"), ("model_favorite", "Model favors"),
     ("simulation_favorite", "Simulation favors"), ("market_favorite", "Market favors"),
     ("spread_forecast", "Spread / handicap forecast"), ("total_forecast", "Total forecast"),
+    ("score_comparison", "Winner model and projected score"),
 )
 FORECAST_FIELDS = {key for key, _ in COLUMNS[6:]}
-NOTICE = "Research forecasts. Wagering authority OFF. Official units 0.0."
+NOTICE = "Locally validated only until this exact artifact has hosted verification. Research forecasts. Wagering authority OFF. Official units 0.0."
 PANEL_HTML = '<p><a href="simulation-view.html">View verified score draws and exact-line settlements</a></p>'
 PANEL_MD = '[View verified score draws and exact-line settlements](simulation-view.html)'
 SUMMARY = "Winner, spread and total comparisons"
@@ -66,10 +68,11 @@ def write_visible_card(output, day, status, fields, board):
     heading = f"{day} — {status}"
     labels = [label for _, label in COLUMNS]
     summary_rows = [_values(row) for row in board]
+    notice = NOTICE + " " + clock_notice(board)
     parts = [
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>',
         f"<title>Research daily card</title><style>{CSS}</style></head><body>",
-        f"<h1>{escape(heading)}</h1><p>{NOTICE}</p>",
+        f"<h1>{escape(heading)}</h1><p>{escape(notice)}</p>",
         PANEL_HTML if (output / "simulation-view.html").is_file() else "",
         _table(SUMMARY, labels, summary_rows),
     ]
@@ -83,7 +86,7 @@ def write_visible_card(output, day, status, fields, board):
                              ([_plain(row.get(key)) for key in keys] for row in board)),
                       "</details>"])
     (output / "board.html").write_text("".join(parts) + "</body></html>\n", encoding="utf-8")
-    lines = [f"# {_md_text(heading)}", "", NOTICE, "", "## " + SUMMARY, "",
+    lines = [f"# {_md_text(heading)}", "", notice, "", "## " + SUMMARY, "",
              _md_row(labels), _md_row("---" for _ in labels), *map(_md_row, summary_rows)]
     if (output / "simulation-view.html").is_file():
         lines.append(PANEL_MD)
@@ -95,7 +98,7 @@ def _require(check, reason):
         raise ValueError("VISIBLE_CARD: " + reason)
 
 
-def _html_rows(path):
+def _html_rows(path, notice):
     # The emitter owns this static HTML dialect. Only its known stylesheet and
     # structural attributes are allowed: hidden CSS or wrappers cannot silently
     # change which of two competing tables a reader sees.
@@ -125,7 +128,7 @@ def _html_rows(path):
         if len(el):
             _require(not (el.text or "").strip(), "unexpected text before a child element")
     _require(not len(head[0]) and not len(head[1]) and not len(head[2]), "unexpected head content")
-    _require(not len(body[0]) and not len(body[1]) and body[1].text == NOTICE, "missing status")
+    _require(not len(body[0]) and not len(body[1]) and body[1].text == notice, "missing status")
     if len(body) == 4:
         detail = body[3]
         _require([el.tag for el in detail] == ["summary", "table"] and detail[0].text == "Native forecast details"
@@ -142,11 +145,11 @@ def _html_rows(path):
     return cells(table[1][0], "th"), [cells(row, "td") for row in table[2]]
 
 
-def _markdown_rows(path):
+def _markdown_rows(path, notice):
     lines = path.read_text(encoding="utf-8").splitlines()
     if path.with_name("simulation-view.html").is_file():
         _require(lines and lines.pop() == PANEL_MD, "simulation view link")
-    prefix = ["", NOTICE, "", "## " + SUMMARY, ""]
+    prefix = ["", notice, "", "## " + SUMMARY, ""]
     _require(len(lines) >= 8 and lines[0].startswith("# ") and
              _md_text(unescape(lines[0][2:])) == lines[0][2:] and lines[1:6] == prefix,
              "missing or obscured Markdown summary")
@@ -172,8 +175,9 @@ def verify_visible_card(output, expected):
         key = values[:2]
         _require(key not in wanted, f"duplicate saved event {key}")
         wanted[key] = values
+    notice = NOTICE + " " + clock_notice(expected)
     for filename, read_rows in (("board.html", _html_rows), ("board-summary.md", _markdown_rows)):
-        headers, rows = read_rows(output / filename)
+        headers, rows = read_rows(output / filename, notice)
         _require(headers == labels, f"{filename} comparison headers")
         seen = set()
         for values in rows:

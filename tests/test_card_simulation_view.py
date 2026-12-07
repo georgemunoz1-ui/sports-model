@@ -195,3 +195,26 @@ def test_independently_bound_contract_does_not_survive_changes(tmp_path, monkeyp
     else:monkeypatch.setattr(evidence,"REVIEWED_RECEIPTS",frozenset())
     p=view.panel("cbb",*args)
     assert p["status"]=="VERIFIED_SCORE_DRAWS" and p["products"]["margin"]["contracts"]==[]
+
+
+def test_cbb_exact_push_and_side_flip_share_row_and_contract():
+    r = fixture()
+    r.update(simulation={"n":100}, distributions=dict(
+        margin=dict(support=[1], masses=[1]), total=dict(support=[6,7,8], masses=[.399,.2,.401])))
+    review = dict(products=view.cbb_products(r), parent_row_sha256=D.digest(r),
+                  contracts=[quote("OVER", product="total", line=7)])
+    home = np.array([6]*41 + [7]*20 + [8]*39)
+    away = np.zeros_like(home)
+    audit, = view.native_law_checks("cbb", r, review, home, away)
+    assert audit["status"] == "FINITE_SAMPLE_SIDE_FLIP" and audit["law_push"] == audit["sample_push"] == .2
+    assert audit["law_decisive"] > .5 > audit["sample_decisive"]
+    with pytest.raises(view.AdmissionError, match="COUNT"):
+        view.native_law_checks("cbb", r, review, home[:-1], away[:-1])
+    with pytest.raises(view.AdmissionError, match="DIVERGENCE"):
+        view.native_law_checks("cbb", r, review, np.full_like(home, 7), away)
+    assert view.native_law_checks("nfl", r, review, home, away) == []
+
+
+def test_missing_draw_settlement_fails_closed():
+    with pytest.raises(view.AdmissionError, match="COUNT"):
+        view.settlement(np.array([2, np.nan]), 2, 1)

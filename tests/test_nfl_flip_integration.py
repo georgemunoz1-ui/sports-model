@@ -69,9 +69,14 @@ class FlipIntegrationTests(unittest.TestCase):
         np.testing.assert_array_equal(self.draws, draws)
 
     def row(self):
-        p = self.bundle['prediction']['home_win']
-        return cards.normalize(self.event, {'model_p': p, 'sim_p': p, 'dose': 0,
-            'model_winner': self.event['home_team'], 'diagnostics': copy.deepcopy(self.bundle)})
+        home_probability = self.bundle['prediction']['home_win']
+        simulated_home = float(np.mean(self.draws))
+        favors_home = home_probability >= 0.5
+        return cards.normalize(self.event, {
+            'model_winner': self.event['home_team' if favors_home else 'away_team'],
+            'model_p': home_probability if favors_home else 1 - home_probability,
+            'sim_p': simulated_home if favors_home else 1 - simulated_home,
+            'dose': 0, 'diagnostics': copy.deepcopy(self.bundle)})
 
     def test_fitted_reference_values_replay_and_do_not_alias_artifact(self):
         bundle = copy.deepcopy(self.bundle)

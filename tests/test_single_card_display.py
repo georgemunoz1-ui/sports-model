@@ -14,10 +14,10 @@ def sources(tmp_path):
                home_team="Home", away_team="Away", start_time_utc="2026-12-05T20:00:00Z",
                model_winner="Away", model_p=.55, sim_p=.48)
     card = dict(authority="SHADOW_ONLY", actionable=False, card_date="2026-12-05",
-                league="NBA", forecasts=[row])
+                league="WNBA", forecasts=[row])
     item = dict(event_id=row["event_id"], home=row["home_team"], away=row["away_team"],
                 start=row["start_time_utc"], parent_row_sha256=digest(row), contracts=[], products={})
-    review = dict(schema="sports.cross_league_forecast_review.v1", league="nba",
+    review = dict(schema="sports.cross_league_forecast_review.v1", league="wnba",
                   phase="pregame", slate=card["card_date"], action_authority=False,
                   parent_card_sha256=digest(card), rows=[item])
     card_path = tmp_path / "diagnostic_card.json"
@@ -52,7 +52,9 @@ def test_manual_workflows_gate_summary_and_card_upload(name):
     workflow = (root / ".github/workflows" / (name + ".yml")).read_text()
     steps = workflow.split("      - name: ")
     display = next(step for step in steps if "id: display\n" in step)
-    assert "scripts/verify_single_card_display.py" in display
+    assert "scripts/hosted_card_smoke.py" in display
+    assert "steps.smoke_candidate.outcome" in display
+    assert any("scripts/verify_single_card_display.py" in s and "id: candidate_ready" in s for s in steps)
     publish = next(step for step in steps if "cat output/card/verified-display/board-summary.md" in step)
     assert "steps.display.outcome == 'success'" in publish
     upload = next(step for step in steps if step.startswith(("Upload diagnostic card artifact", "Upload card artifacts")))

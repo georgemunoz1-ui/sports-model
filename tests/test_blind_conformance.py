@@ -855,25 +855,33 @@ def test_source_card_retrospective_replay_is_labeled_and_immutable(tmp_path):
     assert receipt["original_source_unchanged"] and receipt["decisions_sha256"] == hashlib.sha256((tmp_path/"decisions/decisions.json").read_bytes()).hexdigest()
 
 
-def test_shared_card_cli_emits_bound_decisions_while_publication_is_blocked(tmp_path):
+@pytest.mark.parametrize("league",["mls","nba","nhl"])
+def test_shared_card_cli_emits_bound_decisions_while_publication_is_blocked(tmp_path,league):
     import os
     import subprocess
     import sys
     from pipelines.cards.selection_integration import verify_sidecar
-    event, package = synthetic_nba_package()
+    event, package = synthetic_nba_package(league)
     now = datetime.now(timezone.utc)-timedelta(minutes=1)
     future = now+timedelta(days=1)
     event.update(start_time_utc=future.isoformat(), slate_date=future.date().isoformat())
     package.update(captured_at_utc=now.isoformat(), source_fetches=[{"fetched_at_utc": now.isoformat()}],
                    covered_dates=[future.date().isoformat()], code_pins={})
-    package_root = tmp_path/"packages/nba"
+    package_root = tmp_path/"packages"/league
     package_root.mkdir(parents=True)
     (package_root/"package.json").write_text(json.dumps(package))
     output = tmp_path/"shared-card-run"
     env = {**os.environ, "SPORTS_RESEARCH_PACKAGE_DIR": str(package_root.parent)}
-    command = [sys.executable, "scripts/generate_card_force.py", "--date", future.date().isoformat(), "--league", "nba",
+    command = [sys.executable, "scripts/generate_card_force.py", "--date", future.date().isoformat(), "--league", league,
                "--initial-research-baselines", "--simulations", "257", "--output-dir", str(output)]
     completed = subprocess.run(command, cwd=Path(__file__).resolve().parents[1], env=env, capture_output=True, text=True, timeout=45)
+    if league in {"nba","nhl"}:
+        assert completed.returncode == 2, completed.stdout+completed.stderr
+        assert {p.name for p in output.iterdir()} == {"availability-holds.json"}
+        held = json.loads((output/"availability-holds.json").read_bytes())
+        assert held["events"] == [{"event_id":event["event_id"],"start_time_utc":event["start_time_utc"],"reason":"AVAILABILITY_MISSING"}]
+        assert held["action_authority"] is False
+        return
     assert completed.returncode == 0, completed.stdout[-2000:]+completed.stderr[-2000:]
     card_bytes = (output/"diagnostic_card.json").read_bytes()
     card = json.loads(card_bytes)

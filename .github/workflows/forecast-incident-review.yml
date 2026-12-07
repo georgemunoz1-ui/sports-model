@@ -109,14 +109,11 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements.txt
-      - run: python -m pip install -r requirements.txt pytest==8.3.5
+      - uses: ./.github/actions/setup-research-grader
       - name: Test canonical result acquisition and grade accounting
-        run: python -m pytest -q tests/test_canonical_results.py tests/test_canonical_forecasts.py
+        run: |
+          python scripts/nfl_product_registry.py --help
+          python -m pytest -q tests/test_canonical_results.py tests/test_canonical_forecasts.py tests/test_canonical_grading_preflight.py
       - name: Grade a copy of the frozen registry twice
         run: python scripts/replay_dec6_grader.py --output "$RUNNER_TEMP/dec6-grader-replay"
       - name: Verify the source registry and historical ledgers stayed unchanged

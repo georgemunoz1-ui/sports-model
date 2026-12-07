@@ -7,6 +7,7 @@ This helper grants no canonical registration, publication, promotion or wagering
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime as dt
 import gzip
 import hashlib
@@ -81,15 +82,52 @@ def verified_seed(seed_dir):
     return raw, record
 
 
-def restore_seed(seed_dir, destination):
+WEEK12_SEED_ID = "35fc61cd06b1feace7d482bc7f2e2ec35b3000d6158f3b72105296ded7d96108"
+WEEK12_REVIEW_SHA256 = "d16387fd6e47f9f1c3b6993a8ef77847bd95adcc5f8c82119ccad0172e8c3aac"
+
+
+def requires_week12_review(week, schedule_text):
+    """Apply the evidence only to the unresolved Week 12 New England away starter."""
+    if week <= 12:
+        return False
+    rows = [row for row in csv.DictReader(io.StringIO(schedule_text))
+            if row["game_id"] == "2026_12_NE_LAC"]
+    if len(rows) != 1 or (rows[0]["away_team"], rows[0]["home_team"]) != ("NE", "LAC"):
+        raise ValueError("NFL_WEEK12_EVENT_SOURCE_CHANGED")
+    starter = rows[0]["away_qb_id"]
+    if starter == "00-0039851":
+        return True
+    if starter == "00-0038476":
+        return False
+    raise ValueError("NFL_WEEK12_STARTER_SOURCE_CHANGED")
+
+
+def restore_seed(seed_dir, destination, *, week12_review=False):
     raw, record = verified_seed(seed_dir)
+    if week12_review:
+        source = Path(seed_dir) / "week12-adjudication.json.gz"
+        if source.is_symlink() or not source.is_file():
+            raise ValueError("NFL_WEEK12_REVIEW_PIN")
+        review_bytes = source.read_bytes()
+        if sha256(review_bytes) != WEEK12_REVIEW_SHA256:
+            raise ValueError("NFL_WEEK12_REVIEW_PIN")
+        review = json.loads(gzip.decompress(review_bytes))
+        seed = json.loads(raw)
+        seed["starter_adjudications"].append(review)
+        seed["cutoff_utc"] = review["reviewed_at_utc"]
+        raw = json.dumps(seed, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+        if sha256(raw) != WEEK12_SEED_ID:
+            raise ValueError("NFL_WEEK12_SEED_PIN")
+        record = {"seed_id": WEEK12_SEED_ID, "parent_seed_id": SEED_ID,
+                  "adjudication_sha256": WEEK12_REVIEW_SHA256,
+                  "reviewed_at_utc": review["reviewed_at_utc"], "action_authority": False}
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=False)
     (destination / "objects").mkdir()
-    with (destination / "objects" / (SEED_ID + ".json")).open("xb") as stream:
+    with (destination / "objects" / (record["seed_id"] + ".json")).open("xb") as stream:
         stream.write(raw)
     with (destination / "HEAD").open("x") as stream:
-        stream.write(SEED_ID + "\n")
+        stream.write(record["seed_id"] + "\n")
     (destination / "LOCK").touch(exist_ok=False)
     return record
 
@@ -198,18 +236,21 @@ def execute(day, inputs, output, checkout):
         raise ValueError("NFL_PACIFIC_EASTERN_OR_WEEK_SCOPE_CONFLICT")
     if season != 2026:
         raise ValueError("NFL_REVIEWED_SEED_SEASON_REVIEW_REQUIRED")
+    week = future[0]["week"]
+    use_review = requires_week12_review(week, schedule["text"])
+    seed_id = WEEK12_SEED_ID if use_review else SEED_ID
     configured_seed = os.getenv("NFL_WEEKLY_STATE_SEED_SHA256")
-    if configured_seed and configured_seed != SEED_ID:
+    if configured_seed and configured_seed != seed_id:
         raise ValueError("NFL_INDEPENDENT_SEED_PIN_CONFLICT")
     seed_dir = ROOT / "data/nfl/recovery_seed_20261122"
-    provenance = restore_seed(seed_dir, output / "state")
+    provenance = restore_seed(seed_dir, output / "state", week12_review=use_review)
     write_json(output / "seed_provenance.json", provenance)
     wrapper_bytes = verified_wrapper(ROOT / "scripts/daily_nfl_verified_inference.py")
     wrapper = checkout / "scripts/daily_nfl_verified_inference.py"
     # A distinct reviewed wrapper; no existing native file is replaced.
     with wrapper.open("xb") as stream:
         stream.write(wrapper_bytes)
-    env = {**os.environ, "NFL_WEEKLY_STATE_SEED_SHA256": SEED_ID,
+    env = {**os.environ, "NFL_WEEKLY_STATE_SEED_SHA256": seed_id,
            "PYTHONPATH": str(checkout), "PYTHONDONTWRITEBYTECODE": "1"}
     for label, script in (("advance-help", checkout / "scripts/advance_nfl_weekly_state.py"),
                           ("prepare-help", checkout / "scripts/prepare_nfl_weekly_events.py"),
@@ -224,9 +265,8 @@ def execute(day, inputs, output, checkout):
     if digest(model) != MODEL_SHA256 or select("nfl")["default_model_id"] != MODEL_ID:
         raise ValueError("NFL_SELECTED_MODEL_IDENTITY_CONFLICT")
     store = output / "state"
-    state_id = SEED_ID
-    state = ws.load_verified(store, state_id, model, d.now().isoformat(), SEED_ID)
-    week = future[0]["week"]
+    state_id = seed_id
+    state = ws.load_verified(store, state_id, model, d.now().isoformat(), seed_id)
     if week <= state["completed_week"] + 1:
         raise ValueError("NFL_FRESH_PRIOR_WEEK_ADVANCE_REQUIRED")
     filename = "play_by_play_" + str(season) + ".csv"
@@ -240,7 +280,7 @@ def execute(day, inputs, output, checkout):
         "schedule_sha256": schedule_receipt["sha256"], "pbp_sha256": pbp_receipt["sha256"],
         "schedule_retrieved_at_utc": schedule_receipt["retrieved_at_utc"],
         "pbp_retrieved_at_utc": pbp_receipt["retrieved_at_utc"],
-        "seed_id": SEED_ID, "native_code_sha": CHECKOUT_SHA,
+        "seed_id": seed_id, "native_code_sha": CHECKOUT_SHA,
         "chain_policy": "NEW_DESCENDANTS_FROM_RETAINED_REVIEWED_SEED_WITH_FRESH_PRIOR_WEEK_SOURCES"})
     # The native CLI verifies the full independent week census, source chronology,
     # finals, starter adjudications and every preceding transition. No partial week.
@@ -249,7 +289,7 @@ def execute(day, inputs, output, checkout):
             sys.executable, str(checkout / "scripts/advance_nfl_weekly_state.py"),
             "--store", str(store), "--schedule", str(schedule_path),
             "--schedule-receipt", str(receipts / "schedule.json"),
-            "--parent-id", state_id, "--seed-id", SEED_ID,
+            "--parent-id", state_id, "--seed-id", seed_id,
             "--pbp", str(pbp_path), "--pbp-receipt", str(receipts / "pbp.json"),
             "--week", str(completed_week)], checkout, output, env)
         response = json.loads(log.read_text().strip().splitlines()[-1])
@@ -257,22 +297,23 @@ def execute(day, inputs, output, checkout):
         if (response.get("action_authority") is not False or response.get("research_only") is not True
                 or (store / "HEAD").read_text().strip() != state_id):
             raise ValueError("NFL_ADVANCE_RECEIPT_BINDING")
-    state = ws.load_verified(store, state_id, model, d.now().isoformat(), SEED_ID)
+    state = ws.load_verified(store, state_id, model, d.now().isoformat(), seed_id)
     if state["completed_week"] != week - 1 or state["season"] != season:
         raise ValueError("NFL_STATE_WRONG_SEASON_OR_WEEK")
     d.retain_nfl_schedule(state, root, output / "state_source")
-    write_json(output / "state_binding.json", {"state_id": state_id, "seed_id": SEED_ID,
+    write_json(output / "state_binding.json", {"state_id": state_id, "seed_id": seed_id,
                "completed_week": state["completed_week"], "consumed_games": len(state["consumed_game_ids"]),
                "native_code_sha": CHECKOUT_SHA, "new_descendant_chain": True,
                "continued_nov22_week10_tip": False, "selected_model_changed": False})
     run_command("fresh-native-inference", [sys.executable, str(wrapper),
-        "--store", str(store), "--state-id", state_id, "--seed-id", SEED_ID,
+        "--store", str(store), "--state-id", state_id, "--seed-id", seed_id,
         "--source-bundles", str(output / "state_source"), "--date", day,
-        "--output", str(output / "card"), "--simulations", str(d.DRAWS)], checkout, output, env)
+        "--output", str(output / "card"), "--simulations", str(d.DRAWS)], checkout, output, env,
+        timeout=1200 + 180 * len(future))
     path = output / "card/diagnostic_card.json"
     native = d.read(output / "card/fresh_run_receipt.json")
     if (native.get("forecast_consumption_verified") is not True or native.get("state_id") != state_id
-            or native.get("seed_id") != SEED_ID or native.get("model_refitted") is not False
+            or native.get("seed_id") != seed_id or native.get("model_refitted") is not False
             or native.get("defaults_changed") is not False or native.get("action_authority") is not False
             or native.get("market_overlay_enabled") is not False):
         raise ValueError("NFL_NATIVE_CONSUMPTION_OR_AUTHORITY_UNVERIFIED")
@@ -285,7 +326,7 @@ def execute(day, inputs, output, checkout):
     verify_runtime_origins(checkout)
     verify_checkout(checkout)
     result.update(status=d.native_status(result), card="card/diagnostic_card.json", state_id=state_id,
-                  seed_id=SEED_ID, native_schedule_census=len(games), post_start_event_ids=already_started,
+                  seed_id=seed_id, native_schedule_census=len(games), post_start_event_ids=already_started,
                   scope="NFL_REGULAR_SEASON_SELECTED_QB_REVIEWED_RECOVERY", **identity, **census)
     return result
 

@@ -42,6 +42,33 @@ class ReviewedSeedTests(unittest.TestCase):
         self.assertEqual(len(seed["starter_adjudications"]), 11)
         self.assertFalse(seed["action_authority"])
 
+    def test_week12_review_only_applies_to_the_known_schedule_error(self):
+        header = "game_id,away_team,home_team,away_qb_id\n"
+        stale = "2026_12_NE_LAC,NE,LAC,00-0039851\n"
+        corrected = "2026_12_NE_LAC,NE,LAC,00-0038476\n"
+        self.assertFalse(recovery.requires_week12_review(12, ""))
+        self.assertTrue(recovery.requires_week12_review(13, header + stale))
+        self.assertFalse(recovery.requires_week12_review(13, header + corrected))
+        for rows, error in [(stale + stale, "EVENT"), ("", "EVENT"),
+                            (stale.replace(",NE,LAC,", ",LAC,NE,"), "EVENT"),
+                            (stale.replace("00-0039851", "other"), "STARTER")]:
+            with self.subTest(rows=rows):
+                with self.assertRaisesRegex(ValueError, "NFL_WEEK12_" + error):
+                    recovery.requires_week12_review(13, header + rows)
+
+    def test_week12_review_is_derived_from_the_original_and_independently_pinned(self):
+        original = recovery.restore_seed(self.seed_dir, self.root / "original")
+        result = recovery.restore_seed(self.seed_dir, self.root / "reviewed", week12_review=True)
+        self.assertEqual(result["parent_seed_id"], original["seed_id"])
+        self.assertEqual(result["seed_id"], recovery.WEEK12_SEED_ID)
+        object_file = self.root / "reviewed/objects" / (result["seed_id"] + ".json")
+        self.assertEqual(hashlib.sha256(object_file.read_bytes()).hexdigest(), result["seed_id"])
+        self.assertEqual(len(json.loads(object_file.read_bytes())["starter_adjudications"]), 12)
+        (self.seed_dir / "week12-adjudication.json.gz").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "REVIEW_PIN"):
+            recovery.restore_seed(self.seed_dir, self.root / "bad", week12_review=True)
+        self.assertFalse((self.root / "bad").exists())
+
     def test_archive_tamper_refuses_before_store_creation(self):
         path = self.seed_dir / "reviewed-seed.json.gz"
         raw = bytearray(path.read_bytes())

@@ -38,6 +38,26 @@
       },
       "registered_at_utc": "2026-12-07T17:01:19.697668+00:00",
       "run_id": "47871560494"
+    },
+    "f366011f1ae3440772d5f47a88a78e4e7d202ed2949d56dea0c0ea9fb4d3c450": {
+      "artifact_digest": "sha256:bcdcbadc938f70010cd6ba1d2105da01f73fd189f731f637db2762860390b409",
+      "artifact_id": 16087449791,
+      "code_sha": "3feb947193aaf4111161c0ea0301ac6d0595067c",
+      "evidence": {
+        "evidence/2026_13_DAL_SEA/margin/selected_law.json": "a9f566c62201282f6f2d89a7a4be191cce3d4decb73c9c31cc1444dc9be3be78",
+        "evidence/2026_13_DAL_SEA/margin/selected_parent.json": "92f1f8dbd0c5fead38e2bb7a03f1976e19fc9cea8be23639db121ee452f15810",
+        "operational-source/manifest.json": "a6aea412b179724297922cbd792272e1829727e769016c9efc1903581efb2731",
+        "operational-source/report.json": "5cb6c80a62d2b2202654b9aa5e49d94bcba655fffc2ebf388738f3b1d4770aa4",
+        "quote-sources/459653e8b3abb402edb1cd684757eac2eac9b43cc766a1b9cb65b2f42a277037.json": "459653e8b3abb402edb1cd684757eac2eac9b43cc766a1b9cb65b2f42a277037"
+      },
+      "ref": {
+        "event_id": "2026_13_DAL_SEA",
+        "product": "margin",
+        "product_key": "f366011f1ae3440772d5f47a88a78e4e7d202ed2949d56dea0c0ea9fb4d3c450",
+        "receipt_sha256": "77f22812b51b6ab92a63169a230c39324eb7ec975070806cab4d089ae044edb5"
+      },
+      "registered_at_utc": "2026-12-07T18:06:56.251782+00:00",
+      "run_id": "47884467751"
     }
   },
   "schema": "nfl.contract_registry.v1"

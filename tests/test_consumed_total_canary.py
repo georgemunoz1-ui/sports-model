@@ -63,10 +63,10 @@ class ConsumptionTests(unittest.TestCase):
                  "package": package, "cutoff": CUTOFF}
         with patch.dict(os.environ, {"NFL_CONTEXT_PACKAGE": str(self.root / "package.json"),
                                       "SPORTS_RESEARCH_DRAW_OUTPUT": str(self.root / "draws")}):
-            from pipelines.cards.semantic_identity import LEGACY, SEMANTIC, forecast_with_identity
+            from pipelines.cards.semantic_identity import LEGACY, SEMANTIC
             original = json.dumps(packet, sort_keys=True)
-            result = forecast_with_identity(nfl, event, state, semantics=SEMANTIC if semantic_child else LEGACY,
-                                            model_id=gate.COMBINED)
+            result = official.forecast_with_designations(nfl, event, state, semantics=SEMANTIC if semantic_child else LEGACY,
+                                                        model_id=gate.COMBINED)
             self.assertEqual(original, json.dumps(packet, sort_keys=True))
             row = normalize(event, result)
         card = {"league": "NFL", "as_of_utc": CUTOFF, "generated_at_utc": FIXTURE_ISSUE, "forecasts": [row]}

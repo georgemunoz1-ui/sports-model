@@ -377,7 +377,10 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
                 from models.current.availability import stage_event
                 raw = stage_event(availability_bundle, Path(os.environ["SPORTS_RESEARCH_DRAW_OUTPUT"]).parent,
                                   league.lower(), event, as_of, simulations, context["package"])
-            elif identity_semantics == "legacy.v1" and league.lower() != "nfl":
+            elif league.lower() == "nfl":
+                from scripts.nfl_official_status import forecast_with_designations
+                raw = forecast_with_designations(adapter, event, context, simulations, semantics=identity_semantics)
+            elif identity_semantics == "legacy.v1":
                 raw = adapter.forecast_event(event, context, simulations)
             else:
                 from pipelines.cards.semantic_identity import forecast_with_identity

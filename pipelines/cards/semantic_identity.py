@@ -372,13 +372,7 @@ def forecast_with_identity(adapter, event, context, simulations=100000, *, seman
         raise ValueError("SEMANTIC_IDENTITY_INDEPENDENT_NFL_PREGAME_ONLY")
     if semantics == SEMANTIC and not os.environ.get("SPORTS_RESEARCH_DRAW_OUTPUT"):
         raise ValueError("SPORTS_RESEARCH_DRAW_OUTPUT_REQUIRED_FOR_SEMANTIC_CHILD")
-    if (getattr(adapter, "__name__", None) == "pipelines.cards.adapters.nfl"
-            and forecast_kwargs.get("mode", "research_pregame") == "research_pregame"
-            and context.get("package", {}).get("event_inputs", {}).get(event["event_id"], {}).get("official_game_status")):
-        from scripts.nfl_official_status import forecast_with_report
-        raw = forecast_with_report(adapter, event, context, simulations, **forecast_kwargs)
-    else:
-        raw = adapter.forecast_event(event, context, simulations, **forecast_kwargs)
+    raw = adapter.forecast_event(event, context, simulations, **forecast_kwargs)
     if semantics == LEGACY:
         return raw
     league = context["package"].get("league") or ("nfl" if adapter.__name__.endswith(".nfl") else None)

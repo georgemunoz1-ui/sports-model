@@ -78,6 +78,11 @@ jobs:
           ref: a8c5d2340228f5e850fd720cc72aea8c7301f3cb
           path: october-acceptance
           persist-credentials: false
+      - name: Replay the October shared card test with its original source and writer
+        working-directory: october-acceptance
+        run: >-
+          python -m pytest -q
+          tests/test_blind_conformance.py::test_shared_card_cli_emits_bound_decisions_while_publication_is_blocked
       - name: Verify finding closure evidence
         run: >-
           python -m research.verify_archived_findings

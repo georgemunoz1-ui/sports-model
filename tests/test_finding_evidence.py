@@ -110,3 +110,37 @@ def test_historical_finding_keeps_current_receipt_log_and_packet_binding(tmp_pat
     (live / "packet.json").write_text("[]")
     with pytest.raises(ValueError, match="HISTORICAL_PACKET_CHANGED"):
         verify("packet.json", live, archive)
+
+
+def test_historical_blind_test_requires_its_exact_retained_source(tmp_path):
+    import shutil
+    from pathlib import Path
+    from research.verify_archived_findings import OCTOBER_BLIND_TEST, RETAINED_BLIND_TEST, verify
+
+    live, archive = tmp_path / "live", tmp_path / "archive"
+    live.mkdir()
+    packet = fixture(live)
+    packet["evidence"].append(dict(OCTOBER_BLIND_TEST))
+    (live / "packet.json").write_text(json.dumps([packet]))
+    shutil.copytree(live,archive)
+    source = Path(__file__).resolve().parents[1] / RETAINED_BLIND_TEST
+    retained = live / RETAINED_BLIND_TEST
+    original = archive / OCTOBER_BLIND_TEST["path"]
+    for target in (original,retained):
+        target.parent.mkdir(parents=True)
+        shutil.copyfile(source,target)
+    current = live / OCTOBER_BLIND_TEST["path"]
+    current.parent.mkdir()
+    current.write_text("# current incident requirement supersedes the October test")
+    assert verify("packet.json", live, archive)[0]["packet_valid"]
+
+    retained.write_text("# replaced with current test")
+    with pytest.raises(ValueError,match="EVIDENCE_HASH_MISMATCH"):
+        verify("packet.json", live, archive)
+    retained.unlink()
+    with pytest.raises(ValueError,match="MISSING_OR_ESCAPING_EVIDENCE"):
+        verify("packet.json", live, archive)
+    shutil.copyfile(source,retained)
+    original.write_text("# corrupt archive")
+    with pytest.raises(ValueError,match="EVIDENCE_HASH_MISMATCH:tests/test_blind_conformance.py"):
+        verify("packet.json", live, archive)

@@ -88,9 +88,8 @@ def designation_child(package, event, cutoff, status, root, seed, quote):
     from models.nfl.contextual.model import load_artifact
     from pipelines.cards import forecast_review
     from pipelines.cards.adapters import nfl
-    from pipelines.cards.semantic_identity import forecast_with_identity
     from scripts.generate_card_force import normalize
-    from scripts.nfl_official_status import attach_capture
+    from scripts.nfl_official_status import attach_capture, forecast_with_designations
 
     local = copy.deepcopy(package)
     packet = local["event_inputs"][event["event_id"]]
@@ -100,7 +99,7 @@ def designation_child(package, event, cutoff, status, root, seed, quote):
     model = load_artifact(nfl.DATA/"model_packed.json")
     state = {"model":model, "recovered":daily.read(nfl.DATA/"recovered_parameters.json"), "package":local, "cutoff":cutoff}
     with producer_environment(root, seed):
-        row = normalize(event, forecast_with_identity(nfl, event, state, model_id=gate.COMBINED))
+        row = normalize(event, forecast_with_designations(nfl, event, state, model_id=gate.COMBINED))
     created = daily.now().isoformat()
     card = {"league":"NFL", "as_of_utc":cutoff, "generated_at_utc":created, "forecasts":[row]}
     context = {"league":"nfl", "phase":"pregame", "events":{event["event_id"]:[quote]}}

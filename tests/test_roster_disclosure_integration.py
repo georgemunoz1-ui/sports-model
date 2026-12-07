@@ -75,18 +75,22 @@ def test_shared_cli_keeps_both_contracts(tmp_path, monkeypatch, sport, case, sta
             '--identity-semantics', 'legacy.v1', '--roster-bundle', str(tmp_path/'rosters/bundle.json'), '--disclosures', str(p), '--output-dir', str(out)]
     monkeypatch.setattr(sys, 'argv', argv)
     if sport in {'nba', 'nhl'}:
-        from scripts.card_admission import AdmissionError
-        with pytest.raises(AdmissionError, match=f"^{sport.upper()}_AVAILABILITY_CONSUMING_PRIMARY_REQUIRED$"):
+        with pytest.raises(SystemExit) as held:
             runner.main()
-        assert list(out.iterdir()) == []
-        simulation.assert_called_once()
-        simulation.reset_mock()
+        assert held.value.code == 2
+        assert {p.name for p in out.iterdir()} == {"availability-holds.json"}
+        hold_bytes = (out/"availability-holds.json").read_bytes()
+        assert json.loads(hold_bytes) == {
+            "date":"2026-10-20", "league":sport, "cutoff_utc":cutoff, "action_authority":False,
+            "events":[{"event_id":EVENT["event_id"], "start_time_utc":EVENT["start_time_utc"], "reason":"AVAILABILITY_MISSING"}]}
+        simulation.assert_not_called()
         # The synthetic research fixture can still test roster and disclosure semantics in memory.
         parent = runner.generate('2026-10-20', sport, cutoff, 10, None, tmp_path/'rosters/bundle.json')
         before = digest(parent)
         report = C.build_report(parent, json.loads(p.read_text()), root=p.parent)
         assert digest(parent) == before
-        assert list(out.iterdir()) == []
+        assert {p.name for p in out.iterdir()} == {"availability-holds.json"}
+        assert (out/"availability-holds.json").read_bytes() == hold_bytes
     else:
         with pytest.raises(SystemExit) as exc:
             runner.main()

@@ -126,6 +126,20 @@ def forecast_with_report(adapter, event, context, simulations, **forecast_kwargs
     return dict(row, availability_execution=trace)
 
 
+def forecast_with_designations(adapter, event, context, simulations=100000, *, semantics="legacy.v1", **forecast_kwargs):
+    """Run the pinned identity procedure, with report binding on its native parent when available."""
+    from functools import partial
+    from types import SimpleNamespace
+    from pipelines.cards.semantic_identity import forecast_with_identity
+
+    parent = adapter
+    if forecast_kwargs.get("mode", "research_pregame") == "research_pregame":
+        packet = context.get("package", {}).get("event_inputs", {}).get(event["event_id"], {})
+        if packet.get("official_game_status"):
+            parent = SimpleNamespace(__name__=adapter.__name__, forecast_event=partial(forecast_with_report, adapter))
+    return forecast_with_identity(parent, event, context, simulations, semantics=semantics, **forecast_kwargs)
+
+
 def retain(root, blob):
     digest = hashlib.sha256(blob).hexdigest()
     relative = "availability/" + digest

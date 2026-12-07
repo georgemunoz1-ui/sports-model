@@ -2,8 +2,149 @@
   "action_authority": false,
   "certified_calibration_count": 0,
   "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
-  "graded_count": 0,
-  "groups": {},
+  "graded_count": 64,
+  "groups": {
+    "CFB|cfb.fbs.elo_form_logit_ridge.v1_0.shadow|d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063|home_win_binary|analytic": {
+      "brier": 0.13610356181421865,
+      "log_loss": 0.4350835519094196,
+      "n": 8
+    },
+    "CFB|cfb.fbs.elo_form_logit_ridge.v1_0.shadow|d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063|home_win_binary|simulation": {
+      "brier": 0.13669686591250002,
+      "log_loss": 0.4366300578931083,
+      "n": 8
+    },
+    "NBA|nba.initial_causal_score.research.v1|41e6c6d1cbc28ffeba70c3da25c0d6ae3f69c19ebbb703fada345512d004e7fd|home_win_binary|analytic": {
+      "brier": 0.2606968556114443,
+      "log_loss": 0.708168802746744,
+      "n": 9
+    },
+    "NBA|nba.initial_causal_score.research.v1|41e6c6d1cbc28ffeba70c3da25c0d6ae3f69c19ebbb703fada345512d004e7fd|home_win_binary|simulation": {
+      "brier": 0.2603006959333334,
+      "log_loss": 0.7072452593622542,
+      "n": 9
+    },
+    "NBA|nba.initial_causal_score.research.v1|6376f715423fda61d3b8d29024b66d17855d56722d5d9113c800cef6ad8910a3|home_win_binary|analytic": {
+      "brier": 0.15263348217327663,
+      "log_loss": 0.49541720029446806,
+      "n": 1
+    },
+    "NBA|nba.initial_causal_score.research.v1|6376f715423fda61d3b8d29024b66d17855d56722d5d9113c800cef6ad8910a3|home_win_binary|simulation": {
+      "brier": 0.15348373289999998,
+      "log_loss": 0.49720217907570907,
+      "n": 1
+    },
+    "NBA|nba.initial_causal_score.research.v1|70d4a6c8c2c63b55a8e0cb7f097fc050f6117531485d2dba3a8ffca9b93c5ac8|home_win_binary|analytic": {
+      "brier": 0.2459398220937753,
+      "log_loss": 0.6901151423229066,
+      "n": 11
+    },
+    "NBA|nba.initial_causal_score.research.v1|70d4a6c8c2c63b55a8e0cb7f097fc050f6117531485d2dba3a8ffca9b93c5ac8|home_win_binary|simulation": {
+      "brier": 0.2458212628363636,
+      "log_loss": 0.6897061623382313,
+      "n": 11
+    },
+    "NBA|nba.initial_causal_score.research.v1|87ecca73266a599505f1848bd41ff20d2a955f98dd28b73e11a5dd651c02ef4a|home_win_binary|analytic": {
+      "brier": 0.3641296938400098,
+      "log_loss": 0.9260062733294192,
+      "n": 2
+    },
+    "NBA|nba.initial_causal_score.research.v1|87ecca73266a599505f1848bd41ff20d2a955f98dd28b73e11a5dd651c02ef4a|home_win_binary|simulation": {
+      "brier": 0.36459992545,
+      "log_loss": 0.92699227022784,
+      "n": 2
+    },
+    "NBA|nba.initial_causal_score.research.v1|97c79752684bba747c386a037677e11b6a1ebea9842fc929a52b96f1ffb741e7|home_win_binary|analytic": {
+      "brier": 0.10678148113889088,
+      "log_loss": 0.39566593579136516,
+      "n": 2
+    },
+    "NBA|nba.initial_causal_score.research.v1|97c79752684bba747c386a037677e11b6a1ebea9842fc929a52b96f1ffb741e7|home_win_binary|simulation": {
+      "brier": 0.10621812925,
+      "log_loss": 0.3943886961044992,
+      "n": 2
+    },
+    "NBA|nba.initial_causal_score.research.v1|fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f|home_win_binary|analytic": {
+      "brier": 0.22584552721876835,
+      "log_loss": 0.6409932182740646,
+      "n": 6
+    },
+    "NBA|nba.initial_causal_score.research.v1|fff3eefe5dace6e306c7b09922931a6a75044e33fc4b64ea9edeb442fe1c2b2f|home_win_binary|simulation": {
+      "brier": 0.22620240153333335,
+      "log_loss": 0.6419041575910039,
+      "n": 6
+    },
+    "NFL|nfl.integrated_context.qb.v1.research|c1cdf49dbb1a98bbf2b3d4286042a316c132dc7d472f3138c3bbbb1e0cb1c3cd|home_win_binary|analytic": {
+      "brier": 0.2155209597810273,
+      "log_loss": 0.6197289701276218,
+      "n": 4
+    },
+    "NFL|nfl.integrated_context.qb.v1.research|c1cdf49dbb1a98bbf2b3d4286042a316c132dc7d472f3138c3bbbb1e0cb1c3cd|home_win_binary|simulation": {
+      "brier": 0.216566802675,
+      "log_loss": 0.6222619122349282,
+      "n": 4
+    },
+    "NHL|nhl.initial_causal_score.research.v1|010eb63e135d2e23148fe6002ce28dfa9cfcced0d7b488079fd69635d7986486|home_win_binary|analytic": {
+      "brier": 0.10067601951384315,
+      "log_loss": 0.3816922056481683,
+      "n": 1
+    },
+    "NHL|nhl.initial_causal_score.research.v1|010eb63e135d2e23148fe6002ce28dfa9cfcced0d7b488079fd69635d7986486|home_win_binary|simulation": {
+      "brier": 0.10071102250000001,
+      "log_loss": 0.3817729958513764,
+      "n": 1
+    },
+    "NHL|nhl.initial_causal_score.research.v1|564cdf3daaf70430171dcdad231c95502183d6dfbeb051979fb34277cdae13ba|home_win_binary|analytic": {
+      "brier": 0.24227308707673162,
+      "log_loss": 0.6776222530696124,
+      "n": 5
+    },
+    "NHL|nhl.initial_causal_score.research.v1|564cdf3daaf70430171dcdad231c95502183d6dfbeb051979fb34277cdae13ba|home_win_binary|simulation": {
+      "brier": 0.24239401927999996,
+      "log_loss": 0.6778751355438946,
+      "n": 5
+    },
+    "NHL|nhl.initial_causal_score.research.v1|6158a1b5081757f6cd51c54061400b20ced8f3abe26a85260138304e01ec0887|home_win_binary|analytic": {
+      "brier": 0.1883123852801027,
+      "log_loss": 0.5690724233023979,
+      "n": 1
+    },
+    "NHL|nhl.initial_causal_score.research.v1|6158a1b5081757f6cd51c54061400b20ced8f3abe26a85260138304e01ec0887|home_win_binary|simulation": {
+      "brier": 0.1885383241,
+      "log_loss": 0.5695322943606431,
+      "n": 1
+    },
+    "NHL|nhl.initial_causal_score.research.v1|6f055707bd17e1b251f3f58e52c878d719b818a286ae0cccbdfe91b24bc28435|home_win_binary|analytic": {
+      "brier": 0.2366620054743513,
+      "log_loss": 0.6675737944662299,
+      "n": 4
+    },
+    "NHL|nhl.initial_causal_score.research.v1|6f055707bd17e1b251f3f58e52c878d719b818a286ae0cccbdfe91b24bc28435|home_win_binary|simulation": {
+      "brier": 0.236553804975,
+      "log_loss": 0.6673652383905795,
+      "n": 4
+    },
+    "NHL|nhl.initial_causal_score.research.v1|ba2f907498bb15e85af60f52a341b7978257fa482ce9e3e93256b8ad8aa527f2|home_win_binary|analytic": {
+      "brier": 0.14960778893562995,
+      "log_loss": 0.4856881789973474,
+      "n": 7
+    },
+    "NHL|nhl.initial_causal_score.research.v1|ba2f907498bb15e85af60f52a341b7978257fa482ce9e3e93256b8ad8aa527f2|home_win_binary|simulation": {
+      "brier": 0.15018727047142857,
+      "log_loss": 0.48698818434836305,
+      "n": 7
+    },
+    "NHL|nhl.initial_causal_score.research.v1|fe052b9ec2c19378dd0862dfcfe801659990bb401a9d18333018f39ed23dc60a|home_win_binary|analytic": {
+      "brier": 0.28596183432965955,
+      "log_loss": 0.7659601329934155,
+      "n": 3
+    },
+    "NHL|nhl.initial_causal_score.research.v1|fe052b9ec2c19378dd0862dfcfe801659990bb401a9d18333018f39ed23dc60a|home_win_binary|simulation": {
+      "brier": 0.28871281126666665,
+      "log_loss": 0.7715843256075132,
+      "n": 3
+    }
+  },
   "predictive_validation": "NOT_ASSESSED",
   "registered_count": 64,
   "schema": "canonical.prospective_research.v1"

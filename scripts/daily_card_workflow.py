@@ -1067,7 +1067,7 @@ def check_stage_status(root, receipt, stage_hashes):
                     != (status, day, receipt["run_id"], receipt["run_attempt"])
                 or stage_hashes[receipt["retained_empty_card"]] != census.get("native_card_sha256")
                 or census["native_card_sha256"] != receipt.get("card_sha256")
-                or card.get("league") != "cfb" or card.get("card_date") != day
+                or card.get("league") not in ("CFB", "cfb") or card.get("card_date") != day
                 or card.get("scheduled_game_count") != 0 or card.get("forecasts") != []):
             raise ValueError("EMPTY_FBS_SCOPE_CENSUS")
     else:

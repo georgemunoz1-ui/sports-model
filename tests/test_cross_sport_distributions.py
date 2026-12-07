@@ -350,13 +350,18 @@ class CardTests(unittest.TestCase):
         from scripts import generate_card_force as G
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp); card = self.card("nfl"); card["coverage_breach_event_ids"] = []
+            parent = card["forecasts"][0]
+            source = {"source": "https://fixtures.invalid/inputs", "fetched_at_utc": CUTOFF,
+                      "sha256": D.digest(parent["model_input_snapshot"])}
+            parent.update(input_snapshot_hash=D.digest(parent["model_input_snapshot"]),
+                          simulation={"seed": 17}, provenance={"source_fetches": [source]})
             for name, config in [("base", []), ("bad", ["--distribution-research-config", str(p/"missing.json")])]:
                 args = ["generate_card_force", "--date", "2026-10-01", "--league", "nfl", "--output-dir", str(p/name)] + config
                 with patch.object(sys, "argv", args), patch.object(G, "generate", return_value=card), patch.object(G, "render_md", return_value="fixture"), patch("builtins.print"):
                     with self.assertRaises(SystemExit) as exc:
                         G.main()
                     self.assertEqual(exc.exception.code, 2 if config else 0)
-            for name in ["diagnostic_card.json", "diagnostic_card.md", "diagnostic_card.csv"]:
+            for name in ["diagnostic_card.json", "diagnostic_card.md", "diagnostic_card.csv", "forecast-provenance.json"]:
                 self.assertEqual((p/"base"/name).read_bytes(), (p/"bad"/name).read_bytes())
             self.assertTrue((p/"bad/distribution_research_failure.json").exists())
 

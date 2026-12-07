@@ -168,6 +168,14 @@ def register(card_path, root, run_id, artifact):
         exact_retry = entries and all(
             (prior := registry['forecasts'].get(key)) and prior['card_sha256'] == sha and prior['run_id'] == run_id
             for key, _ in rows)
+        if not exact_retry and artifact.get("repository"):
+            kind = artifact.get("producer_proof")
+            if kind not in {"stage-provenance.json", "forecast-provenance.json"}:
+                raise ValueError("UPLOADED_PRODUCER_PROVENANCE_REQUIRED")
+            proof_source = (card_path.parents[1] if kind == "stage-provenance.json" else card_path.parent) / kind
+            sha_proof = artifact["producer_proof_sha256"]
+            if digest(proof_source) != sha_proof:
+                raise ValueError("UPLOADED_PRODUCER_PROVENANCE_CHANGED")
         if not exact_retry:
             from scripts.card_admission import prewrite
             prewrite(card, card_path.parent)
@@ -216,6 +224,9 @@ def register(card_path, root, run_id, artifact):
             added.append(key)
         frozen = root / 'cards' / (sha + '.json')
         if added:
+            if artifact.get("producer_proof"):
+                from scripts.canonical_cbb import freeze
+                freeze(proof_source, root / "producer-proof" / (sha_proof + ".json"))
             frozen.parent.mkdir(parents=True, exist_ok=True)
             if frozen.exists() and digest(frozen) != sha:
                 raise ValueError('FROZEN_CARD_CONFLICT')
@@ -265,6 +276,14 @@ def verify_receipt(root, receipt):
     if validate_draws(draw_path, receipt['simulation_identity']) != receipt['draw_file_sha256']:
         raise ValueError('REGISTERED_DRAW_HASH_MISMATCH')
     artifact = receipt['artifact']
+    if artifact.get("producer_proof"):
+        sha = artifact["producer_proof_sha256"]
+        proof = Path(root) / "producer-proof" / (sha + ".json")
+        if not re.fullmatch(r"[0-9a-f]{64}", sha) or digest(proof) != sha:
+            raise ValueError("REGISTERED_PRODUCER_PROVENANCE_HASH")
+        saved = json.loads(proof.read_bytes())
+        if saved["card_content_sha256"] != identity(card) or saved["producer"]["commit"] != artifact["code_commit"]:
+            raise ValueError("REGISTERED_PRODUCER_PROVENANCE_BINDING")
     if not artifact.get('id') or not artifact.get('digest') or artifact['run_id'] != receipt['run_id']:
         raise ValueError('ARTIFACT_BINDING_REQUIRED')
     if not dt(card['generated_at_utc']) <= dt(artifact['created_at']) <= dt(receipt['registered_at_utc']):
@@ -463,6 +482,32 @@ def verified_artifact(card, run_id, artifact_id):
                 if digest(matches[0].parent / relative) != digest(Path(card).parent / relative):
                     raise ValueError('UPLOADED_DRAW_MISMATCH')
         native_card = json.loads(Path(card).read_bytes())
+        from scripts import forecast_provenance as provenance
+        local, uploaded = Path(card), matches[0]
+        proof = {}
+        if (uploaded.parents[1] / "stage_receipt.json").is_file():
+            from scripts.register_daily_card import verify_stage_provenance
+            stage = uploaded.parents[1]
+            provenance_name = "stage-provenance.json"
+            if (stage / provenance_name).is_file():
+                receipt = json.loads((stage / "stage_receipt.json").read_bytes())
+                context = {"source_sha": meta["workflow_run"]["head_sha"], "run_id": str(run_id),
+                           "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"]}
+                verify_stage_provenance(stage, uploaded, receipt, context)
+                if digest(stage / provenance_name) != digest(local.parents[1] / provenance_name):
+                    raise ValueError("UPLOADED_STAGE_PROVENANCE_MISMATCH")
+                proof = {"producer_proof": provenance_name, "producer_proof_sha256": digest(stage / provenance_name)}
+        elif (uploaded.parent / "forecast-provenance.json").is_file():
+            document = provenance.verify_native(native_card, uploaded.parent)
+            producer = document["producer"]
+            if (producer["execution"] != "github_actions" or producer.get("code_changes_sha256") is not None
+                    or (producer["commit"], producer["run_id"], producer["run_attempt"]) !=
+                       (meta["workflow_run"]["head_sha"], str(run_id), os.environ["GITHUB_RUN_ATTEMPT"])):
+                raise ValueError("UPLOADED_NATIVE_PRODUCER_MISMATCH")
+            name = "forecast-provenance.json"
+            if digest(uploaded.parent / name) != digest(local.parent / name):
+                raise ValueError("UPLOADED_NATIVE_PROVENANCE_MISMATCH")
+            proof = {"producer_proof": name, "producer_proof_sha256": digest(uploaded.parent / name)}
         from models.current import availability
         if any(r.get("model_id") in availability.IDS.values() for r in native_card["forecasts"]):
             if (digest(matches[0].parent / "forecast_review.json") != digest(Path(card).parent / "forecast_review.json") or
@@ -472,7 +517,7 @@ def verified_artifact(card, run_id, artifact_id):
         relative = Path('research_selection/decisions.json')
         if (Path(card).parent / relative).exists() and digest(matches[0].parent / relative) != digest(Path(card).parent / relative):
             raise ValueError('UPLOADED_SELECTION_SIDECAR_MISMATCH')
-    return {**{k: meta[k] for k in ('id', 'name', 'digest', 'created_at')}, 'run_id': run_id,
+    return {**proof, **{k: meta[k] for k in ('id', 'name', 'digest', 'created_at')}, 'run_id': run_id,
             'code_commit': meta['workflow_run']['head_sha'], 'repository': repo}
 
 

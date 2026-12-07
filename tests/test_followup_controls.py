@@ -32,6 +32,8 @@ class FollowupControls(unittest.TestCase):
                    spread_forecast="Unavailable", score_comparison="Unavailable")
         with TemporaryDirectory() as tmp:
             base = Path(tmp)
+            from test_visible_card import admit_display
+            admit_display(base, "2026-12-06", [row])
             write_visible_card(base, "2026-12-06", "RESEARCH", [], [row])
             verify_visible_card(base, [row])
             for name in ("board.html", "board-summary.md"):

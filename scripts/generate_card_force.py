@@ -616,8 +616,9 @@ def main():
         from scripts.prepare_rosters import write_once
         write_once(output / "availability-holds.json", {"date": args.date, "league": args.league,
                    "incidents": card["incidents"], "action_authority": False})
-    from scripts.card_admission import prewrite, score_comparison
-    prewrite(card, output)
+    from scripts.card_admission import score_comparison
+    from scripts.forecast_provenance import native_prewrite
+    native_prewrite(card, output)
     (output / "diagnostic_card.json").write_text(json.dumps(card, indent=2, sort_keys=True) + "\n")
     from pipelines.cards.selection_integration import write_card_selection
     selection_config = json.loads(args.selection_config.read_text()) if args.selection_config else None

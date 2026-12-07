@@ -5095,3 +5095,13 @@ The weekly CSVs now separate `push_recorded` from unknown `push_verified`. Each 
 ## 2026-12-06 — Keep quote vintage and operator settlement separate in retrospective scoring
 
 The dated scorer, simulation display and two authenticated cross-sport price routes now reject quote labels incompatible with their vintage. A closing label on either side cannot supply a cutoff benchmark. The November 27, November 30 and December 4 retrospective panel retains 111 sporting outcomes and their displayed prices, but none of those rows has independently authenticated operator terms; their successor does not score them as matched contracts. The frozen parent is unchanged. This correction does not affect the 2,338-game published-consensus comparison or establish CLV.
+
+## 2026-12-07 — Daily card admission and registration review
+
+The review patch is based on `e6ef6398f045404721a5ae7f453335a5ad359c9a`. The daily and manual renderers require producer provenance. The aggregate checks positive stage coverage against original sources and records independent refusal reasons before it exposes a card. The canonical research writer has a separate path for priced spread and total receipts with original quote bytes, cutoff checks, settlement and remote readback. NBA/NHL totals remain held because the primary availability model supplies no total distribution.
+
+Read-only replay of the December 7 evidence from hosted run `47800696576` validated the retained Dallas–Seattle winner draws and independently established that the weekly NFL report was 51h14m old at kickoff. The reviewed CBB matcher resolves ESPN event `401925052` to NCAA contest `6652941`. The original archive contains 13 issued CBB winners. The identity correction creates no historical forecast or receipt.
+
+Five paired December 6 NHL analytic winner probabilities agree. Comparing the retained native fits identifies 24 unequal coefficients with maximum absolute difference below 2.18e-15. The original hashes, fits, clocks, draws and receipts remain the historical record. The cause of the coefficient differences and prospective predictive quality remain unverified.
+
+Verification for this patch uses local unit tests, archived source bytes and synthetic failure controls. Hosted execution of the patch, ordinary scheduled issuance, permanent readback for a new slate and predictive qualification remain open. Research HOLD, 0 official units.

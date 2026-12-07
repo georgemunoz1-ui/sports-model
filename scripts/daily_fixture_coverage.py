@@ -128,7 +128,7 @@ def observed_coverage(schedule, held, generated, cutoff):
             "coverage_breach_event_ids": sorted(future - generated)}
 
 
-def cbb_dispositions(slate, native, day, division_members, issued_at):
+def cbb_dispositions(slate, native, day, division_members, issued_at, *, coverage_rows=None):
     """Account for native holds against the verified Division I directory and schedule."""
     if (slate["date"] != day.replace("-", "") or slate["timezone"] != PACIFIC.key):
         raise ValueError("CBB_FIXTURE_SCOPE")
@@ -136,6 +136,9 @@ def cbb_dispositions(slate, native, day, division_members, issued_at):
     by_id = {r["event_id"]: r for r in native}
     if len(capture) != len(slate["events"]) or len(native) != len(by_id):
         raise ValueError("DUPLICATE_CBB_FIXTURE")
+    evidence = {row["event_id"]: row for row in coverage_rows or []}
+    if coverage_rows is not None and (len(evidence) != len(coverage_rows) or set(evidence) != set(capture)):
+        raise ValueError("CBB_RECONCILIATION_EVENT_CENSUS")
     results = []
     for eid in sorted(capture.keys() | by_id.keys()):
         source = capture.get(eid)
@@ -161,7 +164,14 @@ def cbb_dispositions(slate, native, day, division_members, issued_at):
             disposition = reason or row["forecast_status"]
         if row and row["forecast_status"] == "FORECAST_GENERATED" and disposition != "FORECAST_GENERATED":
             raise ValueError("CBB_FORECAST_OUTSIDE_RECONCILED_SCOPE")
+        fixture = source or row
+        identity = evidence.get(eid, {})
         results.append({"event_id": eid, "disposition": disposition, "native_reason": reason,
-                        "start_time_utc": (source or row)["start_time_utc"],
+                        "home_team": fixture["home_team"], "away_team": fixture["away_team"],
+                        "home_id": fixture.get("home_id"), "away_id": fixture.get("away_id"),
+                        "ncaa_contest_id": identity.get("ncaa_contest_id"),
+                        "candidate_contest_ids": identity.get("candidate_contest_ids"),
+                        "identity_hold_reason": identity.get("identity_hold_reason"),
+                        "start_time_utc": fixture["start_time_utc"],
                         "pregame_cutoff_utc": deadline.isoformat() if deadline else None})
     return results

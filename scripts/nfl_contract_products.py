@@ -345,7 +345,7 @@ def build_stage(day, inputs, stage, card, qb_review, prior=None):
             "nfl_product_count":len(refs),"nfl_held_product_count":len(holds)}
 
 
-def rendered_products(root, stage, archive=None, *, verify_only=False):
+def rendered_products(root, stage, archive=None, *, verify_only=False, pending_files=None):
     if not stage.get("nfl_product_index"):
         return {}
     path = daily.inside(root,stage["nfl_product_index"])
@@ -357,6 +357,9 @@ def rendered_products(root, stage, archive=None, *, verify_only=False):
     check(index["binding"]["native_card_sha256"] == daily.digest(root/"card/diagnostic_card.json"), "NFL_BOARD_NATIVE_CARD")
     def archive_member(source, required_sha, relative):
         check(daily.digest(source) == required_sha, "NFL_CONTRACT_ARCHIVE_SOURCE")
+        if pending_files is not None:
+            pending_files.append((source, archive / relative, required_sha))
+            return
         if not verify_only:
             write_once(archive/relative,source.read_bytes())
         check(daily.digest(daily.inside(archive,relative)) == required_sha, "NFL_CONTRACT_ARCHIVE_READBACK")
@@ -380,6 +383,11 @@ def rendered_products(root, stage, archive=None, *, verify_only=False):
                 fields.update(law_path=f"native/nfl/contracts/laws/{sha}.json", law_sha256=sha)
                 archive_member(daily.inside(path.parent,rel),sha,fields["law_path"])
         if r["product"] == "total":
+            selected = daily.read(daily.inside(path.parent, f'evidence/{r["event_id"]}/total/selected_parent.json'))
+            team_sources = {t["normalized"]["sha256"]: t["source_url"] for t in selected["availability_execution"]["teams"]}
+            consumed = r["model_parent"]["provenance"]
+            fields["consumed_inputs"] = {**consumed, "observations": [
+                {**obs, "source_url": team_sources[obs["observation_id"]]} for obs in consumed["observations"]]}
             fields["total_location_check"] = r["model_parent"]["total_location_check"]
         by_event.setdefault(r["event_id"],[]).append(fields)
     return by_event

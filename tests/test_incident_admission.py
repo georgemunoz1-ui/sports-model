@@ -52,6 +52,18 @@ class AdmissionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "NFL_OFFICIAL_TEAM_SECTION"):
             self.ingest(self.source(self.section.split("<h3>BUCCANEERS")[0]))
 
+    def test_affirmative_empty_is_preserved_but_not_misfed_to_the_fit(self):
+        body = self.section.replace("QUESTIONABLE: WR Fixture Home (foot)", "No game status designations.")
+        with self.assertRaisesRegex(ValueError, "NFL_AFFIRMATIVE_EMPTY_FITTED_ADAPTER_REQUIRED:TB"):
+            self.ingest(self.source(sections=body))
+        records = [json.loads(p.read_bytes()) for p in (self.root / "evidence/availability").iterdir()
+                   if p.read_bytes().startswith(b"{")]
+        groups = {r["team"]:r for r in records if "affirmative_no_designations" in r}
+        self.assertEqual(set(groups), {"LAC", "TB"})
+        self.assertEqual(groups["TB"]["players"], [])
+        self.assertTrue(groups["TB"]["affirmative_no_designations"])
+        self.assertFalse(groups["LAC"]["affirmative_no_designations"])
+
     def test_reject_foreign_source(self):
         with self.assertRaisesRegex(ValueError, "NFL_OFFICIAL_GAME_WEEK"):
             self.ingest(self.source(url="https://example.org/elsewhere"))
@@ -59,6 +71,11 @@ class AdmissionTests(unittest.TestCase):
     def test_reject_old_edition_new_download(self):
         with self.assertRaisesRegex(ValueError, "NFL_REPORT_EDITION_STALE"):
             self.ingest(self.source(issued="2026-12-03T19:00:00Z"))
+
+    def test_edition_fresh_at_cutoff_expires_at_kickoff(self):
+        self.ingest(self.source(issued="2026-12-05T21:00:00Z"))
+        with self.assertRaisesRegex(ValueError, "NFL_REPORT_EDITION_STALE"):
+            self.ingest(self.source(issued="2026-12-05T20:59:59Z"))
 
     def test_reject_future_fetch(self):
         with self.assertRaisesRegex(ValueError, "REPORT_STALE_OR_FUTURE"):

@@ -865,7 +865,12 @@ def test_shared_card_cli_emits_bound_decisions_while_publication_is_blocked(tmp_
     now = datetime.now(timezone.utc)-timedelta(minutes=1)
     future = now+timedelta(days=1)
     event.update(start_time_utc=future.isoformat(), slate_date=future.date().isoformat())
-    package.update(captured_at_utc=now.isoformat(), source_fetches=[{"fetched_at_utc": now.isoformat()}],
+    schedule = tmp_path / "synthetic-schedule.json"
+    schedule.write_text(json.dumps([event], sort_keys=True))
+    package["events"] = json.loads(schedule.read_bytes())
+    receipt = {"source": "https://fixture.invalid/synthetic-schedule.json",
+               "fetched_at_utc": now.isoformat(), "sha256": hashlib.sha256(schedule.read_bytes()).hexdigest()}
+    package.update(captured_at_utc=now.isoformat(), source_fetches=[receipt],
                    covered_dates=[future.date().isoformat()], code_pins={})
     package_root = tmp_path/"packages"/league
     package_root.mkdir(parents=True)
@@ -887,6 +892,9 @@ def test_shared_card_cli_emits_bound_decisions_while_publication_is_blocked(tmp_
     card = json.loads(card_bytes)
     assert card["forecast_count"] == 1 and card["actionable"] is False
     assert card["forecasts"][0]["identity_semantics"] == "market_blind_numeric.v2"
+    provenance = json.loads((output/"forecast-provenance.json").read_bytes())
+    refs = provenance["fixtures"][0]["source_ids"]
+    assert [provenance["sources"][ref]["sha256"] for ref in refs] == [receipt["sha256"]]
     report = json.loads((output/"research_selection/decisions.json").read_text())
     verify_sidecar(report, source_card_sha256=hashlib.sha256(card_bytes).hexdigest())
     assert report["decisions"][0]["decision_class"] == "BLOCKED"

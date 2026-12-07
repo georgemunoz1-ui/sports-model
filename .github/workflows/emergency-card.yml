@@ -87,6 +87,7 @@ jobs:
         with:
           name: diagnostic-card-${{ inputs.card_date }}-${{ inputs.league }}-${{ github.run_id }}
           path: |
+            output/card/forecast-provenance.json
             output/card/diagnostic_card.json
             output/card/diagnostic_card.csv
             output/card/verified-display/
@@ -103,6 +104,9 @@ jobs:
         with:
           name: emergency-card-source-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
+            output/card/admission-refusal.json
+            output/card/availability-holds.json
+            output/card/forecast-provenance.json
             output/card/diagnostic_card.json
             output/card/diagnostic_card.csv
             output/card/forecast_review.json

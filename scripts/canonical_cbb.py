@@ -153,13 +153,20 @@ def verify_receipt(root, receipt):
     card_path = root / "cards" / (card_sha + ".json")
     card = daily.read(card_path)
     source = {k: root / "cbb-proof" / (v + ".json") for k, v in receipt["proof_sha256"].items() if SHA.fullmatch(v)}
-    if (set(source) != set(PROOF_FILES) or daily.digest(card_path) != card_sha
+    if (set(source) not in (set(PROOF_FILES), {*PROOF_FILES, "stage-provenance.json"}) or daily.digest(card_path) != card_sha
             or any(daily.digest(path) != receipt["proof_sha256"][k] for k, path in source.items())):
         raise ValueError("CBB_REGISTERED_PROOF_HASH")
     manifest = daily.read(source["stage_manifest.json"])
     stage = daily.read(source["stage_receipt.json"])
     verifier = daily.read(source["verification.json"])
     artifact = receipt["artifact"]
+    if stage.get("provenance_sha256") or "stage-provenance.json" in source:
+        sha = stage.get("provenance_sha256")
+        if not sha or sha != receipt["proof_sha256"].get("stage-provenance.json") or manifest.get("stage-provenance.json") != sha:
+            raise ValueError("CBB_REGISTERED_STAGE_PROVENANCE_HASH")
+        saved = daily.read(source["stage-provenance.json"])
+        if saved["producer"] != stage["producer"] or saved["card_content_sha256"] != canonical.identity(card):
+            raise ValueError("CBB_REGISTERED_STAGE_PROVENANCE_BINDING")
     if (artifact.get("repository") != "georgemunoz1-ui/sports-model" or stage["stage"] != "cbb"
             or stage["scope"] != "CBB_MENS_D1_NATIVE_RECONCILIATION"
             or receipt["card_date"] != stage["date"] or card["date"] != stage["date"]
@@ -182,7 +189,7 @@ def verify_receipt(root, receipt):
 
 
 def register(card_path, artifact, context, root):
-    from scripts.register_daily_card import select_artifact
+    from scripts.register_daily_card import select_artifact, verify_stage_provenance
     select_artifact({"artifacts": [artifact], "total_count": 1}, "cbb", context)
     stage = card_path.parents[1]
     card = daily.read(card_path)
@@ -221,9 +228,14 @@ def register(card_path, artifact, context, root):
             elif dt(utcnow()) >= dt(record["pregame_cutoff_utc"]):
                 late.append(record["event_id"])
             else:
-                freeze(draws, root / "draws" / (record["draw_file_sha256"] + ".npz"))
                 candidates[key] = record
         if candidates:
+            stage_receipt = daily.read(stage / "stage_receipt.json")
+            verify_stage_provenance(stage, card_path, stage_receipt, context)
+            proof["stage-provenance.json"] = stage_receipt["provenance_sha256"]
+            for record, draws in records:
+                if record["receipt_id"] in candidates:
+                    freeze(draws, root / "draws" / (record["draw_file_sha256"] + ".npz"))
             freeze(card_path, root / "cards" / (pin + ".json"))
             for k, sha in proof.items():
                 freeze(stage / k, root / "cbb-proof" / (sha + ".json"))

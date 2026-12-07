@@ -55,9 +55,6 @@ def run(store, state_id, seed_id, source_bundles, date, output, simulations=1000
             card = generate(date, 'nfl', cutoff, simulations, None)
         if hashlib.sha256(package_path.read_bytes()).hexdigest() != package_hash:
             raise ValueError('PACKAGE_CHANGED_DURING_INFERENCE')
-        from scripts.card_admission import prewrite
-        prewrite(card, output)
-        save_json(output / 'diagnostic_card.json', card)
         rows = [r for r in card['forecasts'] if r.get('forecast_status') == 'FORECAST_GENERATED']
         if card.get('incidents') or {r['event_id'] for r in rows} != {e['event_id'] for e in selected}:
             raise ValueError('FRESH_INFERENCE_COVERAGE_INCOMPLETE')
@@ -94,6 +91,9 @@ def run(store, state_id, seed_id, source_bundles, date, output, simulations=1000
                            'input_snapshot_hash': row['input_snapshot_hash'],
                            'model_state_config_hash': row['model_state_config_hash'],
                            'draw_manifest_sha256': hashlib.sha256((draw_dir / 'manifest.json').read_bytes()).hexdigest()})
+        from scripts.forecast_provenance import native_prewrite
+        native_prewrite(card, output)
+        save_json(output / 'diagnostic_card.json', card)
         report.update(status='FRESH_RESEARCH_INFERENCE_GENERATED',
                       forecast_consumption_verified=True, inference_traces=traces,
                       card_sha256=hashlib.sha256((output / 'diagnostic_card.json').read_bytes()).hexdigest())

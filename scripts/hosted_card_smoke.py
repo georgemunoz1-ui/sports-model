@@ -84,8 +84,8 @@ def smoke(name, candidate, inputs=None, day=None, card=None, review=None):
         sources = checked["sources"]
     else:
         checked = check(card, review, candidate, verify_only=True)
-        files = {k:checked[k] for k in ("html_sha256","summary_sha256")}
-        sources = {k:checked[k] for k in ("native_card_sha256","forecast_review_sha256")}
+        files = {k:checked[k] for k in ("html_sha256","summary_sha256","provenance_sha256")}
+        sources = {k:checked[k] for k in ("native_card_sha256","forecast_review_sha256","native_provenance_sha256")}
     return {"schema":"sports.hosted_card_smoke.v1", "scope":"Hosted immutable candidate readback",
             "candidate_artifact":readback(name, run, candidate),
             "run":run, "source_hashes":sources, "file_hashes":files, "wagering_authority":"OFF"}

@@ -15,6 +15,20 @@ on:
     paths:
       - '.github/workflows/daily-card.yml'
       - 'scripts/daily_card_workflow.py'
+      - 'scripts/forecast_provenance.py'
+      - 'scripts/compare_native_fit_archives.py'
+      - 'scripts/run_fresh_nfl_research.py'
+      - 'scripts/nfl_contract_products.py'
+      - 'models/current/availability.py'
+      - 'scripts/capture_availability_reports.py'
+      - 'tests/test_forecast_provenance.py'
+      - 'tests/test_forecast_provenance_adapters.py'
+      - 'tests/test_weekly_nfl_readback.py'
+      - 'tests/fixtures/dec07_nfl_weekly_capture.zip'
+      - 'tests/test_compare_native_fit_archives.py'
+      - 'tests/fixtures/dec07_nfl_verifier.zip'
+      - 'tests/fixtures/dec06_nhl_native_fits.zip'
+      - 'tests/test_pro_availability.py'
       - 'scripts/card_summary_evidence.py'
       - 'scripts/card_admission.py'
       - 'scripts/nfl_official_status.py'
@@ -55,9 +69,15 @@ on:
       - 'scripts/canonical_forecasts.py'
       - 'scripts/canonical_results.py'
       - 'tests/test_canonical_cbb.py'
+      - 'scripts/canonical_market_contracts.py'
+      - 'tests/test_canonical_market_contracts.py'
       - 'scripts/register_daily_card.py'
       - 'tests/test_register_daily_card.py'
       - 'scripts/daily_fixture_coverage.py'
+      - 'scripts/cbb_identity_checkout.py'
+      - 'scripts/cbb_reviewed_identity.patch'
+      - 'tests/test_cbb_reviewed_identity.py'
+      - 'tests/fixtures/cbb_identity_20261207.json'
       - 'scripts/capture_operational_inputs.py'
       - 'scripts/prepare_initial_baselines.py'
       - 'scripts/generate_card_force.py'
@@ -75,6 +95,9 @@ permissions:
 
 jobs:
   checks:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -121,12 +144,14 @@ jobs:
           python -m unittest discover -s tests -p test_daily_nfl_status_capture.py -v
           python -m unittest discover -s tests -p test_daily_fixture_coverage.py -v
           python -m pytest -q tests/test_card_favorites.py tests/test_card_market_directions.py tests/test_visible_card.py tests/test_aggregate_display.py tests/test_single_card_display.py
+          python -m pytest -q tests/test_forecast_provenance.py tests/test_forecast_provenance_adapters.py tests/test_weekly_nfl_readback.py tests/test_pro_availability.py tests/test_compare_native_fit_archives.py tests/test_daily_nfl_recovery.py::test_dec07_verifier_reads_retained_winner_without_pro_availability
           python -m unittest discover -s tests -p test_forecast_review.py -v
           python -m unittest discover -s tests -p 'test_daily_card_workflow.py' -v
           python -m unittest discover -s tests -p 'test_daily_cfb_scope.py' -v
           python -m unittest discover -s tests -p 'test_daily_nfl_recovery.py' -v
           python -m unittest discover -s tests -p 'test_register_daily_card.py' -v
           python -m unittest discover -s tests -p 'test_canonical_cbb.py' -v
+          python -m unittest discover -s tests -p 'test_canonical_market_contracts.py' -v
           python -m unittest discover -s tests -p 'test_nhl_atomic_capture.py' -v
           python scripts/daily_card_workflow.py nfl-recovery --help >/dev/null
           python scripts/daily_nfl_recovery.py --help >/dev/null
@@ -160,6 +185,10 @@ jobs:
       - name: Verify native CBB capture and immutable replay contracts
         working-directory: cbb-checks
         run: python -m pytest -q tests/test_cbb_daily_capture.py tests/test_cbb_nov29_reviewed_aliases.py
+      - name: Verify the effective CBB identity matcher on the pinned checkout
+        env:
+          CBB_PINNED_CHECKOUT: ${{ github.workspace }}/cbb-checks
+        run: python -m pytest -q tests/test_cbb_reviewed_identity.py
       - name: Build preserved native-lock artifact regression fixture
         run: |
           python - <<'PY'
@@ -186,6 +215,7 @@ jobs:
           d.verify_nhl_transport(root)
           PY
       - name: Upload verified regression fixture with preserved native lock
+        id: lock_upload
         uses: actions/upload-artifact@v4
         with:
           name: contract-lockfile-${{ github.run_id }}-${{ github.run_attempt }}
@@ -193,11 +223,33 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
-      - name: Download regression fixture
-        uses: actions/download-artifact@v4
-        with:
-          name: contract-lockfile-${{ github.run_id }}-${{ github.run_attempt }}
-          path: artifact-contract-readback
+      - name: Download the exact uploaded regression fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.lock_upload.outputs.artifact-id }}
+          ARCHIVE_SHA256: ${{ steps.lock_upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          test -n "$ARTIFACT_ID"
+          archive="$RUNNER_TEMP/lockfile-fixture.zip"
+          for delay in 0 2 4 8 16; do
+            sleep "$delay"
+            if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$archive"; then
+              break
+            fi
+          done
+          echo "$ARCHIVE_SHA256  $archive" | sha256sum --check --strict
+          python - "$archive" <<'PYTHON'
+          from pathlib import Path
+          import sys
+          from zipfile import ZipFile
+          from scripts.hosted_card_smoke import verify_zip
+
+          archive = Path(sys.argv[1])
+          verify_zip(archive, Path("artifact-contract-fixture"))
+          with ZipFile(archive) as handle:
+              handle.extractall("artifact-contract-readback")
+          PYTHON
       - name: Verify downloaded fixture and nested native manifest
         run: |
           python - <<'PY'
@@ -674,6 +726,12 @@ jobs:
           pattern: evidence-*-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: final_card
           merge-multiple: false
+      - name: Download independent NFL weekly status for aggregate readback
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: nfl-weekly-game-status-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: final_card/nfl-weekly-status
       - name: Validate artifact manifests and publish explicit coverage
         env:
           DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}

@@ -320,8 +320,10 @@ class WorkflowContracts(unittest.TestCase):
                         "coverage_breach_event_ids": [], "forecasts": [{
                             "event_id": "test:cfb:event", "forecast_status": "FORECAST_GENERATED",
                             "action_authority": False, "dose": 0, "model_id": "synthetic.cfb.v1",
-                            "input_snapshot_hash": "test-input", "model_state_config_hash": "test-state",
-                            "simulation": {"draw_directory": str(draws)}, "home_team": "TEST_HOME",
+                            "input_snapshot_hash": "1"*64, "model_state_config_hash": "2"*64,
+                            "provenance": {"source_fetches": [{"source": "https://test.invalid/schedule",
+                                "fetched_at_utc": clock.isoformat(), "sha256": "3"*64}]},
+                            "simulation": {"draw_directory": str(draws), "seed": 4}, "home_team": "TEST_HOME",
                             "away_team": "TEST_AWAY", "model_winner": "TEST_HOME", "model_p": .75,
                             "sim_p": .74 if invalid_probability else .75,
                             "identity_semantics": "market_blind_numeric.v2",
@@ -330,29 +332,26 @@ class WorkflowContracts(unittest.TestCase):
 
                 with patch.object(d, "now", return_value=clock), \
                      patch.object(d.subprocess, "run", side_effect=native), \
-                     patch.object(d.subprocess, "check_output", return_value="test-code\n"), \
+                     patch.object(d.subprocess, "check_output", side_effect=lambda cmd, **kw: "a" * 40 + "\n" if kw.get("text") else b""), \
                      patch.dict(os.environ, {"GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1",
-                         "VALIDATED_ATTEMPT": "1", "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}):
+                         "VALIDATED_ATTEMPT": "1", "GITHUB_ACTIONS": "false", "JOB_RESULTS": "{}", "DOWNLOAD_OUTCOME": "success"}):
                     self.assertEqual(d.stage(output, day, "cfb", lambda dest: d.shared("cfb", day, root / "sources", dest)), 2)
                     receipt = d.read(output / "stage_receipt.json")
-                    for league in ("nba", "nhl", "nfl"):
-                        required = inputs / f"evidence-{league}-{day}-1-1"
-                        d.write(required / "stage_receipt.json", {"stage": league, "date": day, "run_id": "1",
-                            "run_attempt": "1", "status": "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", "action_authority": False})
-                        d.write(required / "stage_manifest.json", d.manifest(required, "stage_manifest.json"))
-                    self.assertEqual(d.finalize(day, inputs, root / "aggregate"), 2)
-                    board = d.read(root / "aggregate/board.json")
+                    with self.assertRaisesRegex(ValueError, "REQUIRED_INPUT_STAGE_INCOMPLETE|PUBLICATION_REFUSED"):
+                        d.finalize(day, inputs, root / "aggregate")
+                    self.assertFalse((root / "aggregate").exists())
+                    refusal = d.read(root / "aggregate-admission-refusal.json")
+                    self.assertTrue(any(f["gate"] == "coverage" and f["stage"] == "cfb" for f in refusal["failures"]))
                 if native_rc == 2 and not invalid_probability:
                     self.assertEqual(receipt["status"], "PARTIAL_NATIVE_OUTPUT")
                     self.assertEqual(receipt["native_exit_code"], 2)
                     self.assertEqual(receipt["verified_event_ids"], ["test:cfb:event"])
-                    self.assertEqual(len(board), 1)
-                    self.assertTrue(board[0]["verified_pregame"])
-                    self.assertEqual(board[0]["simulated_winner_probability"], .75)
+                    source = output / receipt["card"]
+                    self.assertEqual(receipt["card_sha256"], d.digest(source))
+                    self.assertEqual(d.read(source)["forecasts"][0]["sim_p"], .75)
                 else:
                     self.assertEqual(receipt["status"], "BLOCKED_OR_FAILED")
                     self.assertNotIn("card", receipt)
-                    self.assertEqual(board, [])
                     self.assertIn("DRAW_PROBABILITY_MISMATCH" if invalid_probability else "EXIT_1", receipt["reason"])
 
     def test_finalize_missing_artifacts_is_partial_and_keeps_receipt(self):
@@ -445,9 +444,11 @@ class WorkflowContracts(unittest.TestCase):
         self.assertIn("steps.nhl_transport.outcome != 'success'", refusal["if"])
         self.assertEqual(refusal["with"]["path"], "transport_gate.json")
         downloads = [s for s in wf["jobs"]["finalize"]["steps"] if s.get("uses") == "actions/download-artifact@v4"]
-        self.assertEqual(len(downloads), 1)
-        self.assertNotIn("name", downloads[0]["with"])
-        self.assertEqual(downloads[0]["with"]["merge-multiple"], "false")
+        inputs, weekly = downloads
+        self.assertNotIn("name", inputs["with"])
+        self.assertEqual(inputs["with"]["merge-multiple"], "false")
+        self.assertIn("nfl-weekly-game-status-", weekly["with"]["name"])
+        self.assertEqual(weekly["with"]["path"], "final_card/nfl-weekly-status")
 
 
 if __name__ == "__main__":

@@ -54,7 +54,7 @@ def bind_weekly_report(descriptor, source_dir, archive, event, packet, cutoff, m
     """Build the fitted personnel input and retain the exact report used to build it."""
     from copy import deepcopy
 
-    from scripts.card_admission import bound_file, verify_observations, NFL_EDITION_TTL
+    from scripts.card_admission import bound_file, verify_observations, require_fresh_nfl_edition
 
     event = dict(event, season=packet["base"]["season"], week=packet["base"]["week"])
     key = event["event_id"]
@@ -64,14 +64,16 @@ def bind_weekly_report(descriptor, source_dir, archive, event, packet, cutoff, m
     receipt_bytes = bound_file(source_dir, descriptor["receipt"])
     receipt = json.loads(receipt_bytes)
     issued = issued_at(raw)
-    require(stamp(cutoff) - stamp(issued) <= NFL_EDITION_TTL, "NFL_REPORT_EDITION_STALE")
+    require_fresh_nfl_edition(issued, cutoff, event["start_time_utc"])
 
     source, capture = retain(archive, raw), retain(archive, receipt_bytes)
     trace = {"event": event, "event_id": key, "model_id": model_id, "cutoff_utc": cutoff, "teams": []}
     observations = []
+    affirmative_empty = []
     for team in (event["away_team"], event["home_team"]):
         players = decode(raw, team, event, receipt["url"], issued)
-        require(bool(players), "NFL_AFFIRMATIVE_EMPTY_FITTED_ADAPTER_REQUIRED")
+        if not players:
+            affirmative_empty.append(team)
         envelope = {"event_id": key, "team": team, "issued_utc": issued, "start_utc": event["start_time_utc"],
                     "source_url": receipt["url"]}
         normalized = dict(envelope, players=players, raw_sha256=source["sha256"],
@@ -82,6 +84,9 @@ def bind_weekly_report(descriptor, source_dir, archive, event, packet, cutoff, m
         observations.extend({"team": team, "position": p["position"], "player": p["full_name"],
                              "game_status": p["report_status"], "practice": p["practice_status"]} for p in players)
     verify_observations(dict(event, model_id=model_id), trace, archive)
+    # Keep the affirmative observation. The pinned fitted adapter builds its team map
+    # from player rows and would otherwise treat the empty group as a missing report.
+    require(not affirmative_empty, "NFL_AFFIRMATIVE_EMPTY_FITTED_ADAPTER_REQUIRED:" + ",".join(affirmative_empty))
     context = deepcopy(packet["context"])
     personnel = context["personnel"]
     state = personnel["state"]

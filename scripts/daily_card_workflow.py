@@ -998,7 +998,7 @@ def build_aggregate(day, inputs, output):
                         total = row.get("total")
                     verified = row["event_id"] in eligible
                     item=review_by_event.get(row["event_id"],{}) if verified else {}
-                    visible = summary_row(label, row, item, path.parent, verified)
+                    visible = summary_row(label, row, item, path.parent, verified, card.get("as_of_utc"))
                     stage_panels.append(panel(label, row, item, card, r, root, stage_hashes))
                     stage_board.append({**visible, "forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
                                   "exact_contracts": json.dumps(item.get("contracts",[]),separators=(",",":")),
@@ -1125,7 +1125,7 @@ def verify_aggregate_display(inputs, output, day):
         for row in card["forecasts"]:
             event = row["event_id"]
             panels.append(panel(league, row, reviews.get(event, {}), card, receipt, root, file_hashes))
-            expected.append(summary_row(league, row, reviews.get(event, {}), card_path.parent, event in eligible))
+            expected.append(summary_row(league, row, reviews.get(event, {}), card_path.parent, event in eligible, card.get("as_of_utc")))
         sources[league] = {"native_card_sha256": receipt["card_sha256"], "review_sha256": review_sha,
                            "stage_manifest_sha256": stage["stage_manifest_sha256"]}
         if league == "mls":

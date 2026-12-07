@@ -273,7 +273,7 @@ def scoreboard_context(league, captured, events):
     return packet
 
 
-def build(card, *, context=None, phase="pregame"):
+def build(card, *, context=None, phase="pregame", source_root=None):
     league = card["league"].lower()
     rows = []
     context = context or {}
@@ -330,6 +330,16 @@ def build(card, *, context=None, phase="pregame"):
                 and math.isclose(sum(values), 1)
             ):
                 item["winner_1x2"] = dict(zip(("AWAY", "DRAW", "HOME"), values))
+        from scripts.card_admission import COMBINED, total_location_check, verify_nfl_total
+        selected_total = None
+        if league == "nfl" and phase == "pregame" and row.get("model_id") == COMBINED:
+            if source_root is None:
+                raise ValueError("NFL_TOTAL_BOUND_SOURCE_DIRECTORY_REQUIRED")
+            selected_total = verify_nfl_total(row, {}, Path(source_root), cutoff=card["as_of_utc"],
+                                              issued_utc=card["generated_at_utc"])
+            item["total_location_check"] = total_location_check(
+                row["diagnostics"]["arms"]["qb"]["prediction"]["total_points"], row["projected_total"])
+            item["parent_issued_utc"] = card["generated_at_utc"]
         try:
             if phase != "pregame":
                 raise ValueError("LIVE_REQUIRES_SEPARATE_CONDITIONAL_LAW")
@@ -337,6 +347,8 @@ def build(card, *, context=None, phase="pregame"):
                 raise ValueError("PARENT_POST_START")
             if league == "cbb":
                 item["products"] = cbb_products(row)
+            elif selected_total is not None:
+                item["products"] = {"total": selected_total}
             elif league == "nfl":
                 from models.nfl.contextual import margin_distribution as nfl
 
@@ -452,9 +464,12 @@ def build(card, *, context=None, phase="pregame"):
                     probabilities = score_contract(
                         item["products"][record["product"]], record
                     )
-                    item["contracts"].append(
-                        dict(snapshot=record, probabilities=probabilities)
-                    )
+                    contract = dict(snapshot=record, probabilities=probabilities)
+                    if selected_total is not None and record["product"] == "total":
+                        from scripts.card_admission import total_contract_receipt
+                        contract["total_receipt"] = total_contract_receipt(
+                            selected_total, record, probabilities, card["generated_at_utc"])
+                    item["contracts"].append(contract)
                 elif record["kind"] == "live_state_scenario":
                     if (
                         phase != "live"
@@ -583,7 +598,7 @@ def build(card, *, context=None, phase="pregame"):
     )
 
 
-def write_review(card, path, *, context_path=None, phase="pregame"):
+def write_review(card, path, *, context_path=None, phase="pregame", source_root=None):
     context = json.loads(Path(context_path).read_bytes()) if context_path else None
     packets = []
     if context_path:
@@ -616,7 +631,7 @@ def write_review(card, path, *, context_path=None, phase="pregame"):
                 for eid, extra in packet["events"].items():
                     events.setdefault(eid, []).extend(extra)
             packets.append(file_hash(supplemental_path))
-    report = build(card, context=context, phase=phase)
+    report = build(card, context=context, phase=phase, source_root=source_root or Path(path).parent)
     report["context_packet_sha256"] = packets
     with Path(path).open("x") as out:
         json.dump(report, out, allow_nan=False, separators=(",", ":"))

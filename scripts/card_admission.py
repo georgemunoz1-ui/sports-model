@@ -13,6 +13,9 @@ CAPTURE_TTL = timedelta(hours=6)
 # NFL personnel freshness in models/nfl/contextual/capabilities.py.
 NFL_EDITION_TTL = timedelta(hours=24)
 COMBINED = "nfl.integrated_context.combined.v1.research"
+DESIGNATION_TOTAL = COMBINED + ".official_designations.total.v1"
+QB_DIRECT = "nfl.integrated_context.qb.v1.research"
+TOTAL_LOCATION_REVIEW_POINTS = 5.0
 
 
 class AdmissionError(ValueError):
@@ -74,16 +77,73 @@ def verify_observations(row, trace, root):
     return reports
 
 
-def verify_nfl_total(row, review, root):
+def total_location_check(qb_direct, exact_mean):
+    """Cross-arm diagnostic. Only the exact reconstructed total law supplies the contract."""
+    require(all(type(x) in (int, float) and math.isfinite(x) for x in (qb_direct, exact_mean)),
+            "NFL_NONFINITE_TOTAL_LOCATION")
+    delta = exact_mean - qb_direct
+    return {"reference_model_id": QB_DIRECT, "qb_direct_points": qb_direct, "law_mean_points": exact_mean,
+            "law_minus_qb_points": delta, "review_at_absolute_points": TOTAL_LOCATION_REVIEW_POINTS,
+            "status": "REVIEW" if abs(delta) >= TOTAL_LOCATION_REVIEW_POINTS else "WITHIN_THRESHOLD"}
+
+
+def verify_total_run(row, trace, root, artifact, inputs, values):
+    from models.nfl.contextual.margin_distribution import RUNTIME_FILES
+    from pipelines.cards import semantic_identity as semantic
+
+    diagnostics = row["diagnostics"]
+    native_event = diagnostics["event"]
+    require(dict(native_event, season=trace["event"]["season"], week=trace["event"]["week"]) == trace["event"],
+            "NFL_NATIVE_EVENT_BINDING")
+    hashes = {name: hashlib.sha256((ROOT / "models/nfl/contextual" / name).read_bytes()).hexdigest()
+              for name in RUNTIME_FILES}
+    require(diagnostics["code_hashes"] == hashes and diagnostics["mode"] == "research_pregame",
+            "NFL_NATIVE_RUNTIME_BINDING")
+    context = json.loads(bound_file(root, trace["runtime_context"]))
+    expected = digest({"event": native_event, "features": inputs, "artifact": artifact, "context": context,
+                       "runtime": "nfl.integrated_context.v1", "model_id": COMBINED, "mode": "research_pregame",
+                       "code_hashes": hashes})
+    require(trace["native_run_id"] == expected, "NFL_NATIVE_RUN_ID")
+    if row.get("identity_semantics") == semantic.SEMANTIC:
+        numeric = semantic.validate_numeric_parent(row, league="nfl", cutoff=trace["cutoff_utc"])
+        arm = artifact["arms"]["combined"]
+        model = {"feature_names": arm["feature_names"],
+                 "heads": {key: semantic._pick(head, semantic._NFL_HEAD) for key, head in arm["heads"].items()},
+                 "engine_code": semantic._code(["models/nfl/contextual/recovered_inference.py", "models/nfl/contextual/model.py"]),
+                 "residual_pairs": artifact["final_score_residuals"], "tie_rate": artifact["simulation_v2"]["tie_rate"]}
+        config = semantic._components("nfl", COMBINED, values, feature_configuration={"selected_arm": "combined"})
+        selected = semantic._identity("nfl", native_event, trace["cutoff_utc"], COMBINED, values, model, 100000,
+                                      "NFL_BINARY_AND_COMBINED_JOINT_KERNEL", config)
+        require(numeric == selected and selected["identity_sha256"] == diagnostics["identity"], "NFL_NUMERIC_RUN_ID")
+    else:
+        require(diagnostics["identity"] == expected, "NFL_NATIVE_RUN_ID")
+
+
+def total_contract_receipt(law, snapshot, probabilities, issued_utc):
+    """The research quote, its numerical parent and the exact displayed probabilities."""
+    return {
+        "procedure_id": DESIGNATION_TOTAL,
+        "event_id": law["provenance"]["event_id"],
+        "native_run_id": law["provenance"]["native_run_id"], "selected_run_id": law["provenance"]["selected_run_id"],
+        "distribution_sha256": law["distribution_sha256"],
+        "issued_utc": issued_utc,
+        "side": snapshot["side"], "line": snapshot["line"], "settlement": snapshot["settlement"],
+        "quote_sha256": digest(snapshot), "probabilities_sha256": digest(probabilities),
+    }
+
+
+def verify_nfl_total(row, review, root, *, cutoff=None, issued_utc=None):
     """Admit only a producer-bound fitted total and reproduced final designation features."""
     trace = row.get("availability_execution")
     require(isinstance(trace, dict), "NFL_TOTAL_MISSING_AVAILABILITY_EXECUTION")
     require(row["model_id"] == COMBINED, "NFL_TOTAL_UNSUPPORTED_PRIMARY_OR_CHILD")
+    require(cutoff is not None and stamp(trace["cutoff_utc"]) == stamp(cutoff), "NFL_TOTAL_PARENT_CUTOFF")
     reports = verify_observations(row, trace, root)
     event = trace["event"]
     require((event["event_id"], event["away_team"], event["home_team"], stamp(event["start_time_utc"])) ==
             (row["event_id"], row["away_team"], row["home_team"], stamp(row["start_time_utc"])), "NFL_EVENT_BINDING")
-    require(event["event_id"].split("_")[:2] == [str(event["season"]), f'{int(event["week"]):02d}'], "NFL_GAME_WEEK_IDENTITY")
+    require(event["event_id"].split("_") == [str(event["season"]), f'{int(event["week"]):02d}', event["away_team"],
+                                             event["home_team"]], "NFL_GAME_WEEK_IDENTITY")
     from scripts.nfl_official_status import decode
 
     by_team = {}
@@ -106,6 +166,10 @@ def verify_nfl_total(row, review, root):
             and row["model_state_config_hash"] == row["diagnostics"]["model_artifact_sha256"] == digest(artifact)
             and row["input_snapshot_hash"] == digest(inputs) and inputs == row["diagnostics"]["features"],
             "NFL_SELECTED_INPUT_OR_FIT_BINDING")
+    # The 12 frozen designation-only parents uniformly used the missing-weather baseline.
+    # The weather+designations scenario has its own inputs and cannot mint this procedure.
+    require(inputs["temperature_f"] is None and inputs["wind_mph"] is None and inputs["weather_missing"] == 1,
+            "NFL_TOTAL_DESIGNATION_ONLY_WEATHER_SCOPE")
     require(features["report_missing_count"] == 0 and all(inputs.get(k) == v for k, v in features.items()),
             "NFL_AVAILABILITY_NOT_CONSUMED")
     arm = artifact["arms"]["combined"]
@@ -116,14 +180,61 @@ def verify_nfl_total(row, review, root):
             and replay["prediction"] == row["diagnostics"]["prediction"], "NFL_TOTAL_NUMERICAL_REPLAY")
     # The native adapter displays the joint weighted mean, not the Ridge center.
     pred = replay["prediction"]
-    joint = summary(*kernel(pred["home_margin"], pred["total_points"], pred["home_win"],
-                            artifact["final_score_residuals"], artifact["simulation_v2"]["tie_rate"]))
+    support, weights = kernel(pred["home_margin"], pred["total_points"], pred["home_win"],
+                              artifact["final_score_residuals"], artifact["simulation_v2"]["tie_rate"])
+    joint = summary(support, weights)
     require(joint == row["diagnostics"]["joint_distribution"]
             and row["projected_total"] == joint["mean_total"]
             and row["projected_home_points"] == joint["mean_home_score"]
             and row["projected_away_points"] == joint["mean_away_score"], "NFL_TOTAL_DISPLAY_BINDING")
-    # A native point estimate is not settlement proof for a new total distribution.
-    require("total" not in review.get("products", {}), "REGISTERED_NFL_TOTAL_DISTRIBUTION_ADAPTER_REQUIRED")
+    from models.common import discrete_research as D
+    from models.nfl.contextual.margin_distribution import _regular_season
+
+    _regular_season(event)
+    require(trace.get("total_procedure_id") == DESIGNATION_TOTAL, "NFL_SELECTED_TOTAL_PROCEDURE")
+    verify_total_run(row, trace, root, artifact, inputs, values)
+    qb = artifact["arms"]["qb"]
+    qb_replay = predict(qb, {name: inputs[name] for name in qb["feature_names"]})
+    require(qb["model_id"] == QB_DIRECT and qb_replay == row["diagnostics"]["arms"]["qb"], "NFL_QB_REFERENCE_REPLAY")
+    observations = []
+    for team, (item, _, _) in sorted(reports.items()):
+        observations.append({"team": team, "observation_id": item["normalized"]["sha256"],
+                             "source_sha256": item["source"]["sha256"], "receipt_sha256": item["receipt"]["sha256"],
+                             "effective_utc": item["issued_utc"], "captured_utc": item["captured_utc"]})
+    provenance = {"event_id": row["event_id"], "parent_model_id": COMBINED,
+                  "native_run_id": trace["native_run_id"], "selected_run_id": row["diagnostics"]["identity"],
+                  "cutoff_utc": trace["cutoff_utc"],
+                  "fit_sha256": trace["fit_sha256"], "feature_vector_sha256": trace["feature_vector_sha256"],
+                  "weather_rule": "FROZEN_MISSING_WEATHER_BASELINE",
+                  "observations": observations}
+    law = D.make_distribution(support[:, 0] + support[:, 1], weights, league="nfl", product="total",
+                              settlement="FULL_GAME_OT_REGULAR", model_id=DESIGNATION_TOTAL,
+                              provenance=provenance)
+    weighted_mean = math.fsum(v * p for v, p in zip(law["support"], law["masses"], strict=True))
+    require(math.isclose(weighted_mean, joint["mean_total"], rel_tol=0, abs_tol=1e-9), "NFL_TOTAL_LAW_MEAN")
+    location = total_location_check(qb_replay["prediction"]["total_points"], joint["mean_total"])
+    if issued_utc is not None:
+        require(stamp(trace["cutoff_utc"]) <= stamp(issued_utc) < stamp(row["start_time_utc"]),
+                "NFL_TOTAL_ISSUANCE_CLOCK")
+    if review:
+        require(review.get("products", {}).get("total") == law, "NFL_TOTAL_SELECTED_LAW_MISMATCH")
+        require(review.get("total_location_check") == location, "NFL_TOTAL_LOCATION_REVIEW_MISSING_OR_CHANGED")
+        issue = review["parent_issued_utc"]
+        require(stamp(trace["cutoff_utc"]) <= stamp(issue) < stamp(row["start_time_utc"]), "NFL_TOTAL_ISSUANCE_CLOCK")
+        for contract in review.get("contracts", []):
+            quote = contract["snapshot"]
+            if quote.get("product") != "total":
+                continue
+            require(quote.get("kind") == "contract" and quote["home"] == row["home_team"] and quote["away"] == row["away_team"]
+                    and stamp(quote["event_start"]) == stamp(row["start_time_utc"]) and stamp(quote["retrieved"]) <= stamp(cutoff)
+                    and ((quote.get("observed") is None and quote.get("clock_basis") == "RETRIEVAL_ONLY")
+                         or (quote.get("observed") is not None and stamp(quote["observed"]) <= stamp(quote["retrieved"]))),
+                    "NFL_TOTAL_QUOTE_IDENTITY_OR_CUTOFF")
+            probabilities = D.price(law, quote["line"], quote["side"])
+            require(quote["settlement"] == law["settlement"] and probabilities == contract["probabilities"]
+                    and contract.get("total_receipt") == total_contract_receipt(law, quote, probabilities, issue),
+                    "NFL_TOTAL_CONTRACT_RECEIPT_MISMATCH")
+    return law
 
 
 def carries_total(row, review):
@@ -136,7 +247,7 @@ def carries_total(row, review):
             or any(c.get("snapshot", {}).get("product") == "total" for c in review.get("contracts", [])))
 
 
-def input_gate(league, row, review, root, generated):
+def input_gate(league, row, review, root, generated, *, cutoff=None, issued_utc=None):
     if not generated and row.get("forecast_status") != "FORECAST_GENERATED":
         return
     if league in {"nba", "nhl"}:
@@ -145,7 +256,7 @@ def input_gate(league, row, review, root, generated):
         raise AdmissionError(league.upper() + "_AVAILABILITY_CONSUMING_PRIMARY_REQUIRED")
     if league == "nfl" and carries_total(row, review):
         try:
-            verify_nfl_total(row, review, root)
+            verify_nfl_total(row, review, root, cutoff=cutoff, issued_utc=issued_utc)
         except (AttributeError, KeyError, TypeError, OSError, ValueError) as exc:
             raise AdmissionError("NFL_TOTAL_INPUT_REJECTED: " + str(exc)) from exc
 
@@ -199,7 +310,7 @@ def prewrite(card, source_root):
         research_only(row)
         reject_graded_pregame(row)
         generated = row.get("forecast_status") == "FORECAST_GENERATED"
-        input_gate(league, row, {}, source_root, generated)
+        input_gate(league, row, {}, source_root, generated, cutoff=card.get("as_of_utc"), issued_utc=card.get("generated_at_utc"))
         if generated:
             favorite_cells(league, row, source_root, True)
             score_comparison(league, row, True)

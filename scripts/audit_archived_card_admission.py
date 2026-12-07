@@ -40,7 +40,7 @@ def audit(archive):
                 if row["event_id"] not in ids:
                     continue
                 try:
-                    input_gate(league, row, reviews.get(row["event_id"],{}), Path(tmp), True)
+                    input_gate(league, row, reviews.get(row["event_id"],{}), Path(tmp), True, cutoff=card["as_of_utc"], issued_utc=card["generated_at_utc"])
                     status = "NO_BLOCK_FROM_THIS_INPUT_GATE"
                 except AdmissionError as e:
                     status = str(e)

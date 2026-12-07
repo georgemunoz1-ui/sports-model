@@ -345,6 +345,8 @@ def grade(root, results):
         ledger_path = root / 'ledger.jsonl'
         ledger = load_ledger(ledger_path)
         existing = {r['grade_id']: r for r in ledger}
+        if len(existing) != len(ledger):
+            raise ValueError('DUPLICATE_STORED_GRADE_ID')
         result_map = {}
         for r in results:
             key = (r['league'], str(r['event_id']))

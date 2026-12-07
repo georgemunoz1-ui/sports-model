@@ -77,6 +77,13 @@ def forecast_event(event,context,simulations=100000,*,model_id=None,mode='resear
     total=joint['mean_total'] if joint else None
     points={'home':joint['mean_home_score'],'away':joint['mean_away_score']} if joint else {'home':None,'away':None}
     if trace is not None:
+        if result["selected_arm"] == "combined":
+            from scripts.card_admission import DESIGNATION_TOTAL
+            trace["total_procedure_id"] = DESIGNATION_TOTAL
+            from scripts.nfl_official_status import retain
+            trace["native_run_id"] = result["identity"]
+            trace["runtime_context"] = retain(Path(archive).parent,
+                json.dumps(run_context, sort_keys=True, separators=(",", ":"), allow_nan=False).encode())
         features = result["features"]
         trace["fit_sha256"] = result["model_artifact_sha256"]
         names = context["model"]["arms"][result["selected_arm"]]["feature_names"]

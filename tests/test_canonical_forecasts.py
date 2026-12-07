@@ -136,6 +136,16 @@ class CanonicalForecastTests(unittest.TestCase):
         self.assertEqual(c.grade(self.root, [self.results(), self.results('CFB:2')])['added_count'], 1)
         self.assertTrue((self.root / 'ledger.jsonl').read_bytes().startswith(prefix))
 
+    def test_existing_duplicate_grade_ids_are_rejected_before_retry(self):
+        self.register()
+        c.grade(self.root, [self.results()])
+        ledger = self.root / 'ledger.jsonl'
+        ledger.write_bytes(ledger.read_bytes() * 2)
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError, 'DUPLICATE_STORED_GRADE_ID'):
+            c.grade(self.root, [self.results()])
+        self.assertEqual(before, self.snapshot())
+
     def test_conflicting_final_batch_never_mutates(self):
         self.add_event('CFB:2'); self.register(); c.grade(self.root, [self.results()]); before = self.snapshot()
         with self.assertRaisesRegex(ValueError, 'CONFLICT'):

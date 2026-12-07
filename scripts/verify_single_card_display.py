@@ -33,7 +33,7 @@ def source_rows(card_path, review_path):
     for row in card["forecasts"]:
         research_only(row)
         generated = row["forecast_status"] == "FORECAST_GENERATED"
-        item = summary_row(league, row, reviews[row["event_id"]], card_path.parent, generated)
+        item = summary_row(league, row, reviews[row["event_id"]], card_path.parent, generated, card.get("as_of_utc"))
         # The standalone runner saved a diagnostic forecast. It did not run the daily pregame verifier.
         item.update(verified_pregame=False, native_status=row["forecast_status"])
         board.append(item)

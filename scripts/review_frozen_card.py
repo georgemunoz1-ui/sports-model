@@ -20,4 +20,5 @@ if __name__ == "__main__":
         args.output,
         context_path=args.context,
         phase=args.phase,
+        source_root=args.card.parent,
     )

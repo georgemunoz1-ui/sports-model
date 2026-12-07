@@ -200,6 +200,24 @@ class RecoveryCheckpointTests(unittest.TestCase):
                 self.assertEqual(receipt['timeout_seconds'], timeout)
                 self.assertGreater(receipt['elapsed_seconds'], 0)
 
+    def test_start_evidence_survives_worker_kill_and_oom_counter_is_scoped(self):
+        import signal
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for label, samples, delta in (
+                    ("counters", [{"cgroup": "/job", "oom_kill": 2}, {"cgroup": "/job", "oom_kill": 3}], 1),
+                    ("no_counters", [None, None], None)):
+                with self.subTest(label=label), patch.object(recovery, "memory_snapshot", side_effect=samples):
+                    # Require a durable start record to exist inside the child before the injected kill.
+                    program = ("from pathlib import Path; import os,signal; "
+                               f"assert Path('commands/{label}.start.json').is_file(); "
+                               "os.kill(os.getpid(),signal.SIGKILL)")
+                    with self.assertRaises(recovery.InferenceInterrupted):
+                        recovery.run_command(label, [sys.executable, "-c", program], root, root, os.environ)
+                    end = json.loads((root / "commands" / (label + ".receipt.json")).read_text())
+                    self.assertEqual(end["signal"], signal.SIGKILL)
+                    self.assertEqual(end["cgroup_oom_kill_delta"], delta)
+
     def test_retry_is_bounded_and_preserves_original_deadline(self):
         interrupted = recovery.InferenceInterrupted('signal')
         with patch.object(recovery.time, 'monotonic', side_effect=[100, 140]), \

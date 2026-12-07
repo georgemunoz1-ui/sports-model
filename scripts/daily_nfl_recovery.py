@@ -212,6 +212,37 @@ class InferenceInterrupted(RuntimeError):
     """A terminated worker may resume only within the original inference budget."""
 
 
+def memory_snapshot():
+    """Read the worker's inherited cgroup v2 counters. They cover its entire cgroup."""
+    try:
+        membership = next(line[3:] for line in Path("/proc/self/cgroup").read_text().splitlines()
+                          if line.startswith("0::"))
+        group = Path(membership)
+        if ".." in group.parts or not group.is_absolute():
+            return None
+        for entry in Path("/proc/self/mountinfo").read_text().splitlines():
+            mount, _, fs = entry.partition(" - ")
+            if not fs.startswith("cgroup2 "):
+                continue
+            _, _, _, mount_root, mount_point, *_ = mount.split()
+            if not group.is_relative_to(mount_root):
+                continue
+            directory = Path(mount_point) / group.relative_to(mount_root)
+            events = dict(line.split() for line in (directory / "memory.events").read_text().splitlines())
+            sample = {"cgroup": membership, "event_scope": "cgroup_and_descendants",
+                      "oom_kill": int(events["oom_kill"])}
+            for key in ("memory.current", "memory.max", "memory.peak"):
+                try:
+                    value = (directory / key).read_text().strip()
+                    sample[key] = value if value == "max" else int(value)
+                except (OSError, ValueError):
+                    pass
+            return sample
+    except (OSError, ValueError, KeyError, StopIteration):
+        pass
+    return None
+
+
 def run_command(label, args, checkout, output, env, timeout=1200):
     commands = output / "commands"
     commands.mkdir(exist_ok=True)
@@ -219,6 +250,9 @@ def run_command(label, args, checkout, output, env, timeout=1200):
     started = time.monotonic()
     record = {"argv": list(map(str, args)), "cwd": str(checkout), "started_at_utc": utc_now(),
               "timeout_seconds": timeout}
+    record["memory_before"] = memory_snapshot()
+    # A SIGKILL of the orchestrator itself cannot execute its finally block.
+    write_json(commands / (label + ".start.json"), record)
     print("NFL_NATIVE", json.dumps(record["argv"]), flush=True)
     try:
         with stdout.open("x") as out, stderr.open("x") as err:
@@ -230,6 +264,13 @@ def run_command(label, args, checkout, output, env, timeout=1200):
     except subprocess.TimeoutExpired:
         record.update(returncode=None, failure="NATIVE_COMMAND_TIMEOUT")
     finally:
+        before = record["memory_before"]
+        after = memory_snapshot()
+        record["memory_after"] = after
+        record["cgroup_oom_kill_delta"] = (
+            after["oom_kill"] - before["oom_kill"]
+            if before and after and before["cgroup"] == after["cgroup"]
+            and after["oom_kill"] >= before["oom_kill"] else None)
         record.update(finished_at_utc=utc_now(), elapsed_seconds=time.monotonic() - started,
                       stdout_sha256=sha256(stdout.read_bytes()),
                       stderr_sha256=sha256(stderr.read_bytes()))

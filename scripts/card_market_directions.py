@@ -6,6 +6,94 @@ import math
 from models.common import discrete_research as D
 from pipelines.cards.forecast_review import BINARY_SETTLEMENT, cbb_products, score_contract
 from pipelines.cards.rolling_rows import digest_quote, paired_price
+from scripts.card_admission import AdmissionError
+
+
+# Diagnostic display threshold, fixed in code before the next slate. No selection or price authority.
+COMPARATOR_REVIEW_GAP = 0.05
+
+
+def _native_side_probability(league, row, side):
+    if league == "mls":
+        from scripts.card_favorites import _soccer_vector
+        vector = _soccer_vector(row, "analytic_probabilities")
+        return None if vector is None else vector[("AWAY", "DRAW", "HOME").index(side)]
+    if league == "cbb":
+        home = row.get("p_home_win")
+        return None if home is None else home if side == "HOME" else 1 - home
+    p = row.get("model_p")
+    winner = row.get("model_winner")
+    if p is None or winner not in (row["home_team"], row["away_team"]):
+        return None
+    return p if winner == row[side.lower() + "_team"] else 1 - p
+
+
+def _check_ml(league, row, q, saved):
+    if not saved:  # Price-only quotes, including legitimate unsupported winner products.
+        return
+    if set(saved) != {"win", "push", "loss"} or any(
+            type(v) not in (float, int) or not math.isfinite(v) or not 0 <= v <= 1
+            for v in saved.values()) or not math.isclose(math.fsum(saved.values()), 1, abs_tol=1e-10, rel_tol=0):
+        raise AdmissionError("MONEYLINE_SETTLEMENT_MASS")
+    if league == "nfl" and q.get("tie_policy") != "REFUND":
+        return
+    p = _native_side_probability(league, row, q["side"])
+    if p is None:
+        raise AdmissionError("MONEYLINE_PROBABILITY_SUBJECT_UNAVAILABLE")
+    if league != "nfl" and saved["push"] != 0:
+        raise AdmissionError("UNEXPECTED_MONEYLINE_PUSH")
+    if not math.isclose(saved["win"], p * (1 - saved["push"]), abs_tol=1e-10, rel_tol=0):
+        raise AdmissionError("MONEYLINE_WINNER_PROBABILITY_BINDING")
+
+
+def comparator_range(model_probability, observations):
+    """Input is already oriented to one contract. Multiple vintages from a provider are not votes."""
+    if model_probability is None or len(observations) < 2:
+        return "External range unavailable (requires two comparable sources)"
+    lo, hi = min(observations.values()), max(observations.values())
+    gap = max(lo - model_probability, model_probability - hi, 0)
+    label = "OUTLIER" if gap > COMPARATOR_REVIEW_GAP + 1e-12 else "Within review threshold"
+    names = ", ".join(f"{provider} {p:.1%}" for provider, p in sorted(observations.items()))
+    return f"{label} · model {model_probability:.1%}, {names} · outside range by {gap:.1%} (review threshold 5 pp)"
+
+
+def _comparison(league, row, review, q, cutoff, market):
+    if league == "mls":
+        # A two-way decisive prediction does not identify a regulation three-outcome vector.
+        return "External comparison unavailable (three-way target)"
+    if league == "nfl" and q.get("tie_policy") != "REFUND":
+        return "External comparison unavailable (tie handling differs)"
+    side = q["side"]
+    vintages = defaultdict(dict)
+    cutoff_clock = D.stamp(cutoff)
+    for c in review.get("comparisons", []):
+        if (c.get("kind") != "external_forecast" or c.get("product") != "moneyline"
+                or c.get("line") is not None or c.get("settlement") != q["settlement"]
+                or c.get("side") not in ("HOME", "AWAY") or not c.get("observed")
+                or c.get("clock_basis") == "RETRIEVAL_ONLY" or not c.get("event_start")
+                or not c.get("retrieved") or c.get("p_decisive") is None):
+            continue
+        if (c.get("home"), c.get("away")) != (row["home_team"], row["away_team"]):
+            continue
+        if (D.stamp(c["event_start"]) != D.stamp(row["start_time_utc"])
+                or not D.stamp(c["observed"]) <= D.stamp(c["retrieved"]) <= cutoff_clock):
+            continue
+        D.source_hash(c["source_sha256"])
+        provider = D.identity(c["provider"], "COMPARATOR_PROVIDER")
+        p = D.finite(c["p_decisive"])
+        if not 0 <= p <= 1:
+            raise AdmissionError("INVALID_EXTERNAL_PROBABILITY")
+        p = p if c["side"] == side else 1 - p
+        clock = D.stamp(c["observed"])
+        if clock in vintages[provider] and not math.isclose(vintages[provider][clock], p, rel_tol=0, abs_tol=1e-12):
+            raise AdmissionError("CONFLICTING_EXTERNAL_SAME_PROVIDER_VINTAGE")
+        vintages[provider][clock] = p
+    observations = {provider: by_time[max(by_time)] for provider, by_time in vintages.items()}
+    if (market is not None and q.get("observed") and q.get("clock_basis") != "RETRIEVAL_ONLY"
+            and D.stamp(q["observed"]) == cutoff_clock and D.stamp(q["retrieved"]) <= cutoff_clock):
+        if q["provider"] not in observations:
+            observations[q["provider"]] = market
+    return _label(side, row) + " · " + comparator_range(_native_side_probability(league, row, side), observations)
 
 
 def _label(side, row):
@@ -55,11 +143,9 @@ def _stamp_label(q):
     return f"{q['provider']}, observed {q['observed']}, retrieved {q['retrieved']}"
 
 
-def _moneyline(group, row, league):
+def _moneyline(group, row, league, probabilities):
     # paired_price requires the exact book, settlement, clocks and source hash on all sides.
     expected = ("AWAY", "DRAW", "HOME") if league == "mls" else ("AWAY", "HOME")
-    quotes = {digest_quote(q): q for q in group.values()}
-    probabilities = {side: paired_price(q, quotes)["p"] for side, q in group.items()}
     if set(probabilities) != set(expected) or any(p is None for p in probabilities.values()):
         return "Unavailable (incomplete moneyline prices)"
     largest = max(probabilities.values())
@@ -123,7 +209,7 @@ def _retained_contracts(review, league, row):
         yield {"snapshot": q}
 
 
-def market_cells(league, row, review, verified):
+def market_cells(league, row, review, verified, cutoff=None):
     """Return market ML favorite, modeled exact spread and total for every retained snapshot."""
     if not verified:
         return ("Unavailable (unverified forecast)",) * 3
@@ -145,7 +231,9 @@ def market_cells(league, row, review, verified):
         _validate_snapshot(q, row, league)
         key = digest_quote(q)
         provider, product, settlement, sha, retrieved, observed, line, side = key
-        if product != "moneyline":
+        if product == "moneyline":
+            _check_ml(league, row, q, contract.get("probabilities"))
+        else:
             law = products.get(product)
             if not law or law.get("league") != league or law.get("product") != product:
                 raise ValueError("QUOTED_CONTRACT_WITHOUT_MATCHING_LAW")
@@ -165,14 +253,22 @@ def market_cells(league, row, review, verified):
     rendered = defaultdict(list)
     for (product, _, settlement, _, _, _, line, _), group in sorted(groups.items()):
         q = next(iter(group.values()))
+        prices = {digest_quote(snap): snap for snap in group.values()}
+        paired = {side: paired_price(snap, prices)["p"] for side, snap in group.items()}
+        if paired and all(p is not None for p in paired.values()):
+            if not math.isclose(math.fsum(paired.values()), 1, abs_tol=1e-10, rel_tol=0):
+                raise AdmissionError("PAIRED_NO_VIG_MASS")
         if product == "moneyline":
-            selection = _moneyline(group, row, league)
+            selection = _moneyline(group, row, league, paired)
         else:
             selection = _direction(group, products[product], line, row)
         detail = f"{_stamp_label(q)}, {settlement}"
         if review.get("timing") == "POST_START_REPLAY":
             detail += ", review after start"
-        rendered[product].append(f"{selection} [{detail}]")
+        text = f"{selection} [{detail}]"
+        if product == "moneyline" and cutoff:
+            text += " · " + _comparison(league, row, review, q, cutoff, paired[q["side"]])
+        rendered[product].append(text)
 
     def cell(product):
         if rendered[product]:

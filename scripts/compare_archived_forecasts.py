@@ -88,7 +88,8 @@ def local_read(row, f):
     if row is None:
         return {"status": "NO_LOCAL_ROW"}
     evidence = {k: row.get(k) or None for k in ("event", "model", "state_sha256", "vintage", "settlement",
-                                                "reason", "cutoff", "created", "source_url")}
+                                                "reason", "cutoff", "created", "source_url", "model_state_config_hash",
+                                                "input_snapshot_hash", "winner_target")}
     try:
         same_event(row, "home", "away", "start", f)
         require(row["league"].upper() == f["league"], "LEAGUE_MISMATCH")
@@ -187,9 +188,72 @@ def hosted_read(row, stages, f):
         require(math.isclose(max(values["probabilities"].values()), probability(row["winner_probability"]),
                              rel_tol=0, abs_tol=1e-12), "DISPLAYED_WINNER_PROBABILITY")
         return {**evidence, **values, "status": "ISSUED_PREGAME", "model": n["model_id"],
-                "input_snapshot_hash": n.get("input_snapshot_hash"), "model_state_config_hash": n.get("model_state_config_hash")}
+                "input_snapshot_hash": n.get("input_snapshot_hash"), "model_state_config_hash": n.get("model_state_config_hash"),
+                "winner_target": n.get("winner_target")}
     except (ValueError, KeyError, TypeError) as exc:
         return {**evidence, "status": "SOURCE_CONFLICT", "conflict": str(exc)}
+
+
+def winner_parity(local, hosted):
+    if local["status"] != "ISSUED_PREGAME" or hosted["status"] != "ISSUED_PREGAME":
+        return "UNAVAILABLE"
+    keys = ("model", "model_state_config_hash", "input_snapshot_hash", "winner_target")
+    if any(not item.get(k) for item in (local, hosted) for k in keys):
+        return "LINEAGE_INCOMPLETE"
+    for k in ("model_state_config_hash", "input_snapshot_hash"):
+        if any(not re.fullmatch(r"[0-9a-f]{64}", item[k]) for item in (local, hosted)):
+            return "LINEAGE_INCOMPLETE"
+    if (any(local[k] != hosted[k] for k in keys)
+            or daily.instant(local["cutoff"]) != daily.instant(hosted["cutoff"])):
+        return "DIFFERENT_MODEL_INPUT_TARGET_OR_CUTOFF"
+    lp, hp = local["probabilities"], hosted["probabilities"]
+    if lp.keys() != hp.keys() or any(not math.isclose(p, hp[k], rel_tol=0, abs_tol=1e-12) for k, p in lp.items()):
+        return "MATCHED_LINEAGE_PROBABILITY_CONFLICT"
+    return "MATCHED_LINEAGE_AGREEMENT"
+
+
+def archived_contracts(local, board, fixture):
+    """Report the actually displayed direction on each archived line. Quote changes matter."""
+    if not local or not board:
+        return []
+    contracts = json.loads(board.get("exact_contracts") or "[]")
+    grouped = {}
+    for contract in contracts:
+        q, saved = contract["snapshot"], contract.get("probabilities", {})
+        product = q["product"]
+        if product not in ("margin", "total") or not saved:
+            continue
+        same_event(q, "home", "away", "event_start", fixture)
+        side, line = q["side"], number(q["line"])
+        oriented_line = -line if product == "margin" and side == "AWAY" else line
+        key = (product, q["provider"], q["source_sha256"], q.get("observed"), q["retrieved"],
+               q["settlement"], oriented_line)
+        group = grouped.setdefault(key, {})
+        require(side not in group, "DUPLICATE_ARCHIVED_CONTRACT")
+        group[side] = probability(saved["win"])
+    checks = []
+    for (product, provider, source, observed, retrieved, settlement, quote_line), sides in grouped.items():
+        headline = local.get("spread_direction" if product == "margin" else "total_direction", "")
+        name, _, raw_line = (headline or "").rpartition(" ")
+        labels = {fixture["home"]: "HOME", fixture["away"]: "AWAY"} if product == "margin" else {"Over":"OVER", "Under":"UNDER"}
+        entry = dict(product=product, local_direction=headline, hosted_line_home_or_total=quote_line,
+                     provider=provider, source_sha256=source, observed=observed, retrieved=retrieved,
+                     settlement=settlement, status="UNAVAILABLE")
+        checks.append(entry)
+        if name not in labels or set(sides) != set(labels.values()):
+            continue
+        local_line, local_side = number(raw_line), labels[name]
+        if local_side == "AWAY":
+            local_line = -local_line
+        leaders = [side for side in sides if sides[side] == max(sides.values())]
+        if len(leaders) > 1:
+            entry["status"] = "HOSTED_TIED"
+            continue
+        diff_side, diff_line = local_side != leaders[0], local_line != quote_line
+        entry.update(hosted_side=leaders[0], local_side=local_side, local_line_home_or_total=local_line,
+                     status={(True, True): "SIDE_AND_THRESHOLD_SPLIT", (True, False): "SIDE_SPLIT",
+                             (False, True): "THRESHOLD_SPLIT", (False, False): "SAME_SIDE_AND_THRESHOLD"}[(diff_side, diff_line)])
+    return checks
 
 
 def compare(census, local, archive, hosted_digest):
@@ -207,13 +271,16 @@ def compare(census, local, archive, hosted_digest):
         disposition = f.get("fixture_disposition") or f.get("dated_disposition") or None
         outside = disposition == "OUTSIDE_D1_SCOPE" or f.get("scope") == "OUTSIDE_SCOPE"
         lp, hp = (s["status"] == "ISSUED_PREGAME" for s in (l, h))
-        conflict = "SOURCE_CONFLICT" in (l["status"], h["status"]) or (outside and (lp or hp))
+        parity = winner_parity(l, h)
+        conflict = parity == "MATCHED_LINEAGE_PROBABILITY_CONFLICT" or "SOURCE_CONFLICT" in (l["status"], h["status"]) or (outside and (lp or hp))
         coverage = ("SOURCE_CONFLICT" if conflict else "OUTSIDE_SCOPE" if outside else "BOTH" if lp and hp
                     else "LOCAL_ONLY" if lp else "HOSTED_ONLY" if hp else "NEITHER")
         counts[coverage] += 1
         paired = lp and hp and not conflict
         rows.append({"event_id": event, "league": f["league"], "home": f["home"], "away": f["away"],
                      "start": f["start_pacific"], "census_disposition": disposition, "coverage": coverage, "local": l, "hosted": h,
+                     "winner_probability_parity": parity,
+                     "contract_comparisons": archived_contracts(local_rows.get(event), board.get(event), f) if paired else [],
                      "winner_disagreement": l["model_favorite"] != h["model_favorite"] if paired else None,
                      "home_probability_delta_hosted_minus_local": h["probabilities"]["home"] - l["probabilities"]["home"] if paired else None})
     return {"schema": "sports.archived_forecast_comparison.v1", "date": day, "fixtures": len(rows),

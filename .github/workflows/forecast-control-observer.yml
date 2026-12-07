@@ -1,0 +1,48 @@
+name: Research forecast control observer
+on:
+  schedule:
+    - cron: '37 12 * * *'
+    - cron: '47 10 * * *'
+    - cron: '0 23 * * 5'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Read-only research audit
+        type: choice
+        required: true
+        options: [clock, postgame, weekly]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read the daily schedule, issued contracts or provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_MODE: ${{ inputs.mode }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          case "$SCHEDULE" in
+            '37 12 * * *') mode=clock ;;
+            '47 10 * * *') mode=postgame ;;
+            '0 23 * * 5') mode=weekly ;;
+            '') mode="$REQUESTED_MODE" ;;
+            *) exit 2 ;;
+          esac
+          python scripts/forecast_control_audit.py "$mode" --output "$RUNNER_TEMP/forecast-controls/observer.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: research-observer-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/forecast-controls/
+          if-no-files-found: error
+          retention-days: 30

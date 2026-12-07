@@ -105,8 +105,17 @@ def check_ledger(ledger, receipts, finals):
     records = [json.loads(line) for line in ledger.read_text().splitlines()]
     check(len(records) == 11 and {r['grade_id'] for r in records} == set(receipts),
           'Expected exactly one winner grade per dated registered receipt ID')
+    # Legacy grade IDs are immutable. Verify the complete registered subject independently.
+    semantic_keys = set()
     for row in records:
         receipt = receipts[row['grade_id']]
+        terms = row['grade_basis']
+        key = (receipt['league'], receipt['event_id'], receipt['product'], receipt['artifact']['repository'],
+               receipt['model_id'], receipt['card_sha256'], terms['score_period'], terms['settlement'], receipt['tie_policy'])
+        check(tuple(terms[k] for k in ('league', 'event_id', 'product', 'source_repository', 'source_model',
+                                      'source_card_sha256', 'score_period', 'settlement', 'tie_policy')) == key
+              and all(key) and key not in semantic_keys, 'Missing or duplicated registered settlement identity')
+        semantic_keys.add(key)
         expected = finals[row['event_id']]
         check(row['receipt_id'] == receipt['receipt_id'] and row['event_id'] == receipt['event_id'] and
               row['product'] == receipt['product'] == 'home_win_binary' and not row['action_authority'],

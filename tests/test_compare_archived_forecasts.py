@@ -130,3 +130,40 @@ class ComparisonTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_murray_state_different_side_and_threshold():
+    from scripts.compare_archived_forecasts import archived_contracts
+    local = dict(spread_direction="Murray State Racers -9.5")
+    fixture = dict(home="Georgia Tech Yellow Jackets", away="Murray State Racers", start_pacific="2026-12-06T21:00Z")
+    q = dict(home=fixture["home"], away=fixture["away"], event_start=fixture["start_pacific"],
+             product="margin", provider="example", settlement="FULL_GAME_INCLUDING_OVERTIME",
+             retrieved="2026-12-06T20:34Z", source_sha256="b"*64, observed=None)
+    board = dict(exact_contracts=json.dumps([dict(snapshot=dict(q, side=side, line=line), probabilities=dict(win=prob))
+                        for side,line,prob in [("HOME",10.5,.518), ("AWAY",-10.5,.482)]]))
+    entry, = archived_contracts(local, board, fixture)
+    assert (entry["status"], entry["local_side"], entry["hosted_side"]) == ("SIDE_AND_THRESHOLD_SPLIT", "AWAY", "HOME")
+    assert (entry["local_line_home_or_total"], entry["hosted_line_home_or_total"]) == (9.5, 10.5)
+
+
+def test_probability_parity_requires_bound_lineage():
+    from scripts.compare_archived_forecasts import winner_parity
+    a = dict(status="ISSUED_PREGAME", model="a", model_state_config_hash="a"*64, input_snapshot_hash="b"*64,
+             winner_target="home_win_binary", cutoff="2026-12-06T22:00Z", probabilities=dict(home=.51,away=.49))
+    assert winner_parity(a,dict(a)) == "MATCHED_LINEAGE_AGREEMENT"
+    assert winner_parity(a,dict(a, input_snapshot_hash="")) == "LINEAGE_INCOMPLETE"
+    assert winner_parity(a,dict(a, model="b")) == "DIFFERENT_MODEL_INPUT_TARGET_OR_CUTOFF"
+    assert winner_parity(a,dict(a, probabilities=dict(home=.49,away=.51))) == "MATCHED_LINEAGE_PROBABILITY_CONFLICT"
+
+
+def test_dec06_saved_contract_census_and_changed_draw_count_rejected():
+    import pytest
+    from scripts.replay_dec06_source_comparison import board_bytes, contract_counts, FIXTURES
+    data = board_bytes(FIXTURES / "dec06_nfl_total_sources.zip")["board/contracts.csv"]
+    result = contract_counts(data)
+    assert (result["rows_with_declared_draws"], result["rows_without_declared_draws"]) == (375, 42)
+    assert result["american_ucf"]["wins"] == 49_951 and result["american_ucf"]["losses"] == 50_049
+    mutated = data.replace(b",100000,", b",99999,", 1)
+    assert mutated != data
+    with pytest.raises(ValueError, match="FROZEN_DRAW_SETTLEMENT_COUNT"):
+        contract_counts(mutated)

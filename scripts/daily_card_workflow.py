@@ -900,7 +900,13 @@ def nfl_recovery(day, inputs, output, checkout, resume_from=None):
     if result.get("card"):
         from pipelines.cards.forecast_review import write_review
         path = inside(output, result["card"])
-        write_review(read(path), output / "forecast_review.json")
+        from scripts.nfl_contract_products import build_stage
+        card = read(path)
+        supplement = write_review(card, output / "forecast_review.json")
+        products = build_stage(day, inputs, output, card, supplement, prior=resume_from)
+        result.update(products)
+        if products["nfl_held_product_count"] and result["status"] == "VERIFIED_NATIVE_OUTPUT":
+            result["status"] = "PARTIAL_NATIVE_OUTPUT"
     result["recovery_schema"] = result.pop("schema")
     result["recovery_result_sha256"] = digest(output / "recovery_result.json")
     return result
@@ -979,6 +985,8 @@ def build_aggregate(day, inputs, output):
                 if supplement is not None:
                     shutil.copyfile(review_path, native.with_name("forecast_review.json"))
                 eligible = set(r.get("verified_event_ids", []))
+                from scripts.nfl_contract_products import rendered_products, display_products
+                issued = rendered_products(root, r) if label == "nfl" else {}
                 stage_panels = []
                 stage_board = []
                 for row in card["forecasts"]:
@@ -999,6 +1007,7 @@ def build_aggregate(day, inputs, output):
                     verified = row["event_id"] in eligible
                     item=review_by_event.get(row["event_id"],{}) if verified else {}
                     visible = summary_row(label, row, item, path.parent, verified, card.get("as_of_utc"))
+                    visible = display_products(visible, issued.get(row["event_id"], []), item.get("contracts", []))
                     stage_panels.append(panel(label, row, item, card, r, root, stage_hashes))
                     stage_board.append({**visible, "forecast_review": str(native.with_name("forecast_review.json").relative_to(output)) if item else None,
                                   "exact_contracts": json.dumps(item.get("contracts",[]),separators=(",",":")),
@@ -1033,13 +1042,16 @@ def build_aggregate(day, inputs, output):
               "failed_stages": failed, "failed_jobs": failed_jobs, "board_rows": len(board),
               "full_slate_certified": False, "durable_archive_verified": False,
               "official_release": "RED/HOLD", "action_authority": False, "official_units": 0, "qualification": "NO_PICK"}
+    report["quote_clock_counts"] = {k: sum(row[k] for row in board) for k in ("quoted_sides", "untimed_quote_sides")}
     write(output / "report.json", report)
     board.sort(key=lambda row: (instant(row["start_utc"]), row["league"], row["event_id"]))
+    from scripts.slate_research_monitor import enroll
+    write(output / "slate-research-monitor.json", enroll(day, board, lambda name: read(inside(output, name))))
     write(output / "board.json", board)
     fields = ["league", "event_id", "away", "home", "start_utc", "native_status", "verified_pregame",
               "model_favorite", "simulation_favorite", "market_favorite", "spread_forecast", "total_forecast",
               "model_id", "winner", "winner_probability", "simulated_winner_probability",
-              "projected_winner_margin", "projected_total", "score_comparison", "available_distributions", "exact_contracts", "forecast_review", "market_status", "qualification"]
+              "projected_winner_margin", "projected_total", "score_comparison", "quoted_sides", "untimed_quote_sides", "available_distributions", "exact_contracts", "nfl_contract_receipts", "forecast_review", "market_status", "qualification"]
     with (output / "board.csv").open("x", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
@@ -1121,11 +1133,14 @@ def verify_aggregate_display(inputs, output, day):
                 raise ValueError("DISPLAY_REVIEW_HASH_MISMATCH")
             supplement = read(review_path)
         reviews = event_reviews(card, supplement)
+        from scripts.nfl_contract_products import rendered_products, display_products
+        issued = rendered_products(root, receipt) if league == "nfl" else {}
         eligible = set(receipt.get("verified_event_ids", []))
         for row in card["forecasts"]:
             event = row["event_id"]
             panels.append(panel(league, row, reviews.get(event, {}), card, receipt, root, file_hashes))
-            expected.append(summary_row(league, row, reviews.get(event, {}), card_path.parent, event in eligible, card.get("as_of_utc")))
+            visible = summary_row(league, row, reviews.get(event, {}), card_path.parent, event in eligible, card.get("as_of_utc"))
+            expected.append(display_products(visible, issued.get(event, []), reviews.get(event, {}).get("contracts", [])))
         sources[league] = {"native_card_sha256": receipt["card_sha256"], "review_sha256": review_sha,
                            "stage_manifest_sha256": stage["stage_manifest_sha256"]}
         if league == "mls":
@@ -1137,8 +1152,13 @@ def verify_aggregate_display(inputs, output, day):
     if (panels != read(output / "simulation-view.json") or
             render(day, panels).encode() != (output / "simulation-view.html").read_bytes()):
         raise ValueError("DISPLAY_SIMULATION_VIEW_MISMATCH")
+    if report.get("quote_clock_counts") != {k: sum(r[k] for r in expected) for k in ("quoted_sides", "untimed_quote_sides")}:
+        raise ValueError("DISPLAY_QUOTE_CLOCK_CENSUS_MISMATCH")
     stats = verify_visible_card(output, expected)
     board = read(output / "board.json")
+    from scripts.slate_research_monitor import enroll
+    if enroll(day, board, lambda name: read(inside(output, name))) != read(output / "slate-research-monitor.json"):
+        raise ValueError("PREGAME_MONITOR_READBACK_MISMATCH")
     with (output / "board.csv").open(newline="") as f:
         csv_rows = list(csv.DictReader(f))
     if not len(expected) == len(board) == len(csv_rows):

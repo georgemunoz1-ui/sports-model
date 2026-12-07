@@ -2,6 +2,7 @@
 
 from models.common.discrete_research import digest
 from scripts.card_admission import AdmissionError, input_gate, reject_graded_pregame, score_comparison
+from scripts.quote_clock_counts import quote_counts
 from scripts.card_favorites import favorite_cells
 from scripts.card_market_directions import market_cells
 
@@ -58,5 +59,6 @@ def summary_row(league, row, review, stage_root, verified, cutoff=None):
         "start_utc": row["start_time_utc"], "verified_pregame": verified,
         "model_favorite": model, "simulation_favorite": simulation,
         "market_favorite": market, "spread_forecast": spread, "total_forecast": total,
+        **quote_counts(review.get("contracts", []) if verified else []),
         "score_comparison": score_comparison(league, row, verified),
     }

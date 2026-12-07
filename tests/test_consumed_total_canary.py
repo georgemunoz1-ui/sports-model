@@ -89,7 +89,12 @@ class ConsumptionTests(unittest.TestCase):
         same, unchanged = self.run_edition("QUESTIONABLE", edition="2026-09-14T09:31:00Z")
         inputs = before["model_input_snapshot"]
         changed = {key for key in inputs if inputs[key] != after["model_input_snapshot"][key]}
-        self.assertTrue({"RB_out_sum", "RB_questionable_sum"} <= changed <= set(AVAIL_FEATURES))
+        # The affected back is on the away team. Counts and home-minus-away
+        # orientation have known signs. The fitted game total has no prescribed sign.
+        deltas = {k: after["model_input_snapshot"][k] - inputs[k] for k in changed}
+        self.assertEqual(deltas, {"RB_out_sum": 1, "RB_questionable_sum": -1, "RB_out_diff": -1,
+                                  "RB_questionable_diff": 1, "out_role_unknown_count": 1})
+        self.assertTrue(changed <= set(AVAIL_FEATURES))
         self.assertEqual(inputs, same["model_input_snapshot"])
         old_law, new_law = old["products"]["total"], new["products"]["total"]
         self.assertEqual(old_law["masses"], unchanged["products"]["total"]["masses"])
@@ -135,7 +140,8 @@ class ConsumptionTests(unittest.TestCase):
                                    for row in self.reconcile_original_members(archive)]
             Path(target).write_text(json.dumps(dict(scope="Synthetic intervention on archived Week 1 context",
                 github_run_id=os.getenv("GITHUB_RUN_ID"), github_sha=os.getenv("GITHUB_SHA"),
-                changed_features=sorted(changed), arms=summaries, withdrawn_dec06_pregame_comparison=frozen_location,
+                changed_features=sorted(changed), signed_feature_changes=deltas,
+                total_response_sign="MEASURED_WITHOUT_DIRECTIONAL_HYPOTHESIS", arms=summaries, withdrawn_dec06_pregame_comparison=frozen_location,
                 research_only=True, prospective_eligible=False),
                 sort_keys=True, indent=2) + "\n")
 

@@ -184,6 +184,10 @@ def register(card_path, root, run_id, artifact):
             if abs(row['probabilities']['simulation'] - row['simulation_identity']['home_win_probability']) > 1e-12:
                 raise ValueError('CARD_DRAW_PROBABILITY_MISMATCH')
             draw_paths[key] = source
+        from models.current import availability
+        product_evidence = {}
+        if not exact_retry and any(r["model_id"] in availability.IDS.values() for _, r in rows):
+            product_evidence = availability.verify_stage_reviews(card_path.parent, card)
         added, skipped = [], []
         for key, row in rows:
             prior = registry['forecasts'].get(key)
@@ -203,6 +207,9 @@ def register(card_path, root, run_id, artifact):
                     raise ValueError('SELECTION_REGISTRATION_NOT_PREGAME')
                 row['selection_sidecar_sha256'] = attachment['sha256']
                 row['selection_decision_id'] = matches[0]['decision_id']
+            if row['model_id'] in availability.IDS.values():
+                row['availability_product_evidence'] = availability.put(root, product_evidence[row['event_id']])
+                availability.verify_saved_products(root, row, card)
             registry['forecasts'][key] = row
             added.append(key)
         frozen = root / 'cards' / (sha + '.json')
@@ -249,6 +256,9 @@ def verify_receipt(root, receipt):
     for key, value in expected.items():
         if receipt.get(key) != value:
             raise ValueError('RECEIPT_IDENTITY_MISMATCH:' + key)
+    from models.current import availability
+    if receipt['model_id'] in availability.IDS.values():
+        availability.verify_saved_products(root, receipt, card)
     draw_path = Path(root) / 'draws' / (receipt['draw_file_sha256'] + '.npy')
     if validate_draws(draw_path, receipt['simulation_identity']) != receipt['draw_file_sha256']:
         raise ValueError('REGISTERED_DRAW_HASH_MISMATCH')
@@ -450,6 +460,13 @@ def verified_artifact(card, run_id, artifact_id):
                 relative = draw_relative(row)
                 if digest(matches[0].parent / relative) != digest(Path(card).parent / relative):
                     raise ValueError('UPLOADED_DRAW_MISMATCH')
+        native_card = json.loads(Path(card).read_bytes())
+        from models.current import availability
+        if any(r.get("model_id") in availability.IDS.values() for r in native_card["forecasts"]):
+            if (digest(matches[0].parent / "forecast_review.json") != digest(Path(card).parent / "forecast_review.json") or
+                    availability.verify_stage_reviews(matches[0].parent, native_card) !=
+                    availability.verify_stage_reviews(Path(card).parent, native_card)):
+                raise ValueError("UPLOADED_AVAILABILITY_EVIDENCE_MISMATCH")
         relative = Path('research_selection/decisions.json')
         if (Path(card).parent / relative).exists() and digest(matches[0].parent / relative) != digest(Path(card).parent / relative):
             raise ValueError('UPLOADED_SELECTION_SIDECAR_MISMATCH')

@@ -46,6 +46,21 @@ jobs:
           cp tests/test_nfl_inference_resume.py "$native_root/tests/"
           cd "$native_root"
           python -m unittest discover -s tests -p test_nfl_inference_resume.py -v
+      - name: Kill the outer controller and verify real fixture clocks and receipts on resume
+        env:
+          NFL_STAGE_FAULT_CHECKOUT: ${{ github.workspace }}/nfl-replay-test
+          NFL_STAGE_FAULT_REPORT: ${{ runner.temp }}/nfl-controller-interruption.json
+        run: |
+          cp tests/nfl_stage_fault_native.py "$NFL_STAGE_FAULT_CHECKOUT/tests/"
+          python -m unittest discover -s tests -p test_nfl_stage_control.py -v
+          test -s "$NFL_STAGE_FAULT_REPORT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-controller-interruption-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/nfl-controller-interruption.json
+          if-no-files-found: error
+          retention-days: 30
   archived-admission:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -184,6 +199,23 @@ jobs:
           assert dated["result_dispositions"] == {"FINAL": 11, "MISSING_RESULT": 41}
           print("Dec 6 verified fixture and provenance counts", report["verified_pregame_fixtures"], counts)
           PY
+      - name: Test versioned NBA and NHL research procedures and prewrite holds
+        if: ${{ !cancelled() }}
+        run: |
+          SPORTS_PRO_AVAILABILITY_REPORT="$RUNNER_TEMP/controls/pro-availability.json" python -m pytest -q tests/test_pro_availability.py
+          test -s "$RUNNER_TEMP/controls/pro-availability.json"
+      - name: Exercise three NFL product issuers, registration readback and independent grading
+        if: ${{ !cancelled() }}
+        run: |
+          SPORTS_NFL_PRODUCTS_REPORT="$RUNNER_TEMP/controls/nfl-contracts.json" python -m pytest -q tests/test_scheduled_nfl_contracts.py
+          test -s "$RUNNER_TEMP/controls/nfl-contracts.json"
+      - name: Exercise independent delivery and read the prior seven dated aggregates
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SPORTS_ALERT_EXERCISE="$RUNNER_TEMP/controls/isolated-alert.json" python -m pytest -q tests/test_followup_controls.py
+          python scripts/forecast_control_audit.py gap-history --through 2026-12-06 --output "$RUNNER_TEMP/controls/gap-history.json"
       - name: Retain source-bound canaries and diagnostics
         if: always()
         uses: actions/upload-artifact@v4

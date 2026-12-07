@@ -59,6 +59,13 @@ jobs:
           python scripts/canonical_forecasts.py grade \
             --results "data/grading/canonical/results/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/results.json" \
             --report "data/grading/canonical/attempts/grade-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+      - name: Grade registered NFL contracts by their own settlement terms
+        id: nfl_contracts
+        if: ${{ always() && hashFiles('data/grading/canonical/nfl_products/registry.json') != '' }}
+        continue-on-error: true
+        run: |
+          python scripts/nfl_product_registry.py \
+            --output "data/grading/canonical/results/nfl-contracts-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
       - name: Persist source evidence, grades and failure reports
         if: always()
         run: |
@@ -83,5 +90,5 @@ jobs:
             if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
           done
       - name: Fail incomplete acquisition or rejected grades
-        if: ${{ steps.preflight.outcome == 'failure' || steps.acquire.outcome == 'failure' || steps.current_results.outcome == 'failure' || steps.grade.outcome == 'failure' || (steps.preflight.outputs.state == 'READY_TO_ACQUIRE' && steps.grade.outcome == 'skipped') }}
+        if: ${{ steps.preflight.outcome == 'failure' || steps.acquire.outcome == 'failure' || steps.current_results.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.nfl_contracts.outcome == 'failure' || (steps.preflight.outputs.state == 'READY_TO_ACQUIRE' && steps.grade.outcome == 'skipped') }}
         run: exit 1

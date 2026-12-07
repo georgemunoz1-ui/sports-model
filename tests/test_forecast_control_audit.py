@@ -42,7 +42,7 @@ class ForecastControlTests(unittest.TestCase):
         self.assertEqual(report["measured_trend"], [])
 
     def test_provenance_audit_detects_missing_times_and_changed_teams(self):
-        row = {"verified_pregame": True, "event_id": "NBA:1", "model_id": "v1", "winner": "B",
+        row = {"league": "nba", "verified_pregame": True, "event_id": "NBA:1", "model_id": "v1", "winner": "B",
                "away": "A", "home": "B", "start_utc": "2026-12-06T21:00Z", "winner_probability": .6,
                "forecast_review": "native/review.json", "exact_contracts": [{"snapshot": {
                    "product": "total", "settlement": "incl_ot", "line": 201.5, "side": "over",

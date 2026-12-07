@@ -210,7 +210,7 @@ def reference_ladder(law):
 def scoreboard_context(league, captured, events):
     """Retained pre-start ESPN board. Provider update time and execution authority are unknown."""
     packet = {"league": league, "phase": "pregame", "events": {}}
-    settlement = BINARY_SETTLEMENT[league]
+    settlement = "FULL_GAME_OT_REGULAR" if league == "nfl" else BINARY_SETTLEMENT[league]
     for event in events:
         eid = event["event_id"]
         source = captured.get(eid.split(":")[-1])
@@ -364,6 +364,9 @@ def build(card, *, context=None, phase="pregame", source_root=None):
                 item["margin_simulation"] = overlay["margin_report"]["simulation"]
             elif league == "wnba":
                 item["products"] = wnba_products(row, card["as_of_utc"])
+            elif league in ("nba", "nhl") and row.get("model_id") == f"{league}.availability.final_margin.research.v1":
+                from models.current.availability import verify
+                item["products"] = {"margin": verify(row, {}, source_root, card["as_of_utc"])}
             elif league in ("nba", "nhl", "mls", "cfb"):
                 if package is None:
                     package = common.load(league)
@@ -551,6 +554,11 @@ def build(card, *, context=None, phase="pregame", source_root=None):
                 item.setdefault("exclusions", []).append(
                     dict(record=record, reason=str(exc))
                 )
+        if (phase == "pregame" and league in ("nba", "nhl")
+                and row.get("model_id") == f"{league}.availability.final_margin.research.v1"):
+            from models.current.availability import product_receipts
+            item["parent_issued_utc"] = card["generated_at_utc"]
+            item["availability_receipts"] = product_receipts(row, item, item["parent_issued_utc"])
         for scenario in item.get("scenarios", []):
             for key, law in scenario["result"].get("products", {}).items():
                 for q in scenario_quotes:

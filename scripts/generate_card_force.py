@@ -336,7 +336,7 @@ def attach_state_receipt(raw, event, context, league):
     return result
 
 
-def generate(card_date, league, as_of, simulations, overrides, roster_bundle=None, require_roster_aware=False, *, identity_semantics="legacy.v1"):
+def generate(card_date, league, as_of, simulations, overrides, roster_bundle=None, require_roster_aware=False, *, identity_semantics="legacy.v1", availability_bundle=None):
     from sports.rosters import attach, assess, load_bundle
     roster = load_bundle(roster_bundle) if roster_bundle else None
     adapter = load_adapter(league)
@@ -373,13 +373,18 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
                 coverage = assess(league.lower(), event, as_of, roster)
                 if not coverage['roster_aware_forecast_eligible']:
                     raise ValueError('ROSTER_AWARE_FORECAST_UNAVAILABLE:' + ';'.join(coverage['reasons']))
-            if identity_semantics == "legacy.v1":
+            if availability_bundle is not None:
+                from models.current.availability import stage_event
+                raw = stage_event(availability_bundle, Path(os.environ["SPORTS_RESEARCH_DRAW_OUTPUT"]).parent,
+                                  league.lower(), event, as_of, simulations, context["package"])
+            elif identity_semantics == "legacy.v1":
                 raw = adapter.forecast_event(event, context, simulations)
             else:
                 from pipelines.cards.semantic_identity import forecast_with_identity
                 raw = forecast_with_identity(adapter, event, context, simulations, semantics=identity_semantics)
             from pipelines.cards.selected import apply_default
-            raw = apply_default(league,event,raw)
+            if availability_bundle is None:
+                raw = apply_default(league,event,raw)
             if league.lower() == 'nfl':
                 from pipelines.cards.nfl_flip_integration import attach_diagnostic
                 raw['diagnostics'] = attach_diagnostic(raw.get('diagnostics', {}), context.get('model'))
@@ -560,6 +565,7 @@ def main():
     parser.add_argument("--date", required=True)
     parser.add_argument("--league", required=True, choices=["mlb", "cfb", "nfl", "wnba", "nba", "nhl", "mls"])
     parser.add_argument("--as-of-utc")
+    parser.add_argument("--availability-bundle", type=Path, help="NBA/NHL source-bound research candidate, requires an enrolled fitted artifact")
     parser.add_argument("--initial-research-baselines",action="store_true",help="Explicit NBA/NHL/MLS research models; does not change tested defaults")
     parser.add_argument("--simulations", type=int, default=100000)
     parser.add_argument("--manual-overrides")
@@ -572,7 +578,10 @@ def main():
     parser.add_argument("--selection-config", type=Path, help="Frozen research selector configuration; absent config emits unqualified diagnostic NO_PICK")
     parser.add_argument("--output-dir", default="output")
     args = parser.parse_args()
-    if args.initial_research_baselines:os.environ['SPORTS_INITIAL_BASELINES']='1'
+    if args.availability_bundle is not None and args.league not in ("nba", "nhl"):
+        parser.error("--availability-bundle supports NBA or NHL")
+    if args.initial_research_baselines or args.availability_bundle is not None:
+        os.environ["SPORTS_INITIAL_BASELINES"] = "1"
     as_of = args.as_of_utc or now_utc().isoformat().replace("+00:00", "Z")
 
     output = Path(args.output_dir)
@@ -580,7 +589,11 @@ def main():
     os.environ['SPORTS_RESEARCH_DRAW_OUTPUT']=str((output/'draws').resolve())
     if args.league == "mlb":
         os.environ["MLB_DRAW_OUTPUT"] = str((output / "draws").resolve())
-    card = generate(args.date, args.league, as_of, args.simulations, args.manual_overrides, args.roster_bundle, args.require_roster_aware, identity_semantics=args.identity_semantics)
+    card = generate(args.date, args.league, as_of, args.simulations, args.manual_overrides, args.roster_bundle, args.require_roster_aware, identity_semantics=args.identity_semantics, availability_bundle=args.availability_bundle)
+    if args.availability_bundle is not None and card["incidents"]:
+        from scripts.prepare_rosters import write_once
+        write_once(output / "availability-holds.json", {"date": args.date, "league": args.league,
+                   "incidents": card["incidents"], "action_authority": False})
     from scripts.card_admission import prewrite, score_comparison
     prewrite(card, output)
     (output / "diagnostic_card.json").write_text(json.dumps(card, indent=2, sort_keys=True) + "\n")

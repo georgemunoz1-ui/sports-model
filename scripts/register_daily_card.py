@@ -82,7 +82,7 @@ def discover_artifact(league, context):
 
 
 def download_artifact(artifact, destination, context):
-    if destination.name == "cbb":
+    if destination.name in {"cbb", "nfl"}:
         from scripts.canonical_cbb import download
         return download(artifact, destination, context)
     destination.mkdir(parents=True, exist_ok=False)
@@ -210,6 +210,9 @@ def register_all(context, inputs, reports, registry, leagues=LEAGUES):
                 daily.write(report, {**context, **outcome})
             else:
                 outcome["card_sha256"] = daily.digest(card)
+                if league == "nfl" and receipt.get("nfl_product_index"):
+                    from scripts.nfl_product_registry import enroll
+                    outcome["research_contracts"] = enroll(stage,receipt,artifact,context,registry)
                 rc = invoke_writer(card, artifact, context, registry, report, reports / (league + "-writer.log"))
                 outcome["writer_exit_code"] = rc
                 if not report.is_file():

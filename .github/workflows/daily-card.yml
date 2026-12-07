@@ -45,6 +45,8 @@ on:
       - 'tests/fixtures/daily_cfb_scope/**'
       - 'scripts/daily_nfl_recovery.py'
       - 'scripts/daily_nfl_verified_inference.py'
+      - 'scripts/nfl_stage_control.py'
+      - 'tests/test_nfl_stage_control.py'
       - 'data/nfl/recovery_seed_20261122/**'
       - 'tests/test_daily_nfl_recovery.py'
       - 'tests/test_nfl_inference_resume.py'
@@ -508,7 +510,7 @@ jobs:
           if-no-files-found: error
 
   nfl_card:
-    needs: [validate, operational]
+    needs: [validate, operational, nfl_weekly_status]
     if: ${{ always() && !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.attempt == format('{0}', github.run_attempt) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -533,6 +535,12 @@ jobs:
         with:
           name: evidence-raw-operational-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: inputs
+      - name: Download the independent weekly designation source for the total
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: nfl-weekly-game-status-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: official-status
       - name: Check out the reviewed NFL state procedure
         uses: actions/checkout@v4
         with:
@@ -542,12 +550,48 @@ jobs:
       - name: Install pinned NFL environment
         run: python -m pip install -r nfl-research/requirements-consolidated.txt
       - name: Advance reviewed NFL seed and verify native forecast consumption
-        run: python scripts/daily_card_workflow.py nfl-recovery --date "$DATE" --inputs "inputs/$DATE" --output artifact --checkout nfl-research
+        id: nfl_first
+        continue-on-error: true
+        run: |
+          python scripts/nfl_stage_control.py run --date "$DATE" --inputs "inputs/$DATE" --stage artifact \
+            --checkout nfl-research --controls nfl-control --label first
+      - name: Capture kernel, cgroup and supervisor evidence for the failed stage
+        id: nfl_probe
+        if: ${{ !cancelled() && (steps.nfl_first.outcome == 'failure' || steps.nfl_first.outputs.worker_interrupted == 'true') }}
+        run: python scripts/nfl_stage_control.py diagnose --date "$DATE" --stage artifact --controls nfl-control --label first
+      - name: Preserve the interrupted first stage before retry
+        if: ${{ !cancelled() && steps.nfl_probe.outputs.retry == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: nfl-interrupted-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifact
+          if-no-files-found: error
+          retention-days: 7
+      - name: Resume once from verified original inputs and event checkpoints
+        id: nfl_resume
+        if: ${{ success() && steps.nfl_probe.outputs.retry == 'true' }}
+        run: |
+          python scripts/nfl_stage_control.py run --date "$DATE" --inputs "inputs/$DATE" --stage artifact-resumed \
+            --checkout nfl-research --controls nfl-control --label retry --prior artifact
+      - name: Capture failed retry evidence
+        if: ${{ !cancelled() && (steps.nfl_resume.outcome == 'failure' || steps.nfl_resume.outputs.worker_interrupted == 'true') }}
+        run: python scripts/nfl_stage_control.py diagnose --date "$DATE" --stage artifact-resumed --controls nfl-control --label retry
+      - name: Retain interruption observations
+        if: ${{ always() && (steps.nfl_first.outcome == 'failure' || steps.nfl_first.outputs.worker_interrupted == 'true') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: nfl-interruption-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: nfl-control
+          if-no-files-found: error
+          retention-days: 7
+      - name: Report an unrecovered first-stage failure
+        if: ${{ !cancelled() && steps.nfl_first.outcome == 'failure' && steps.nfl_resume.outcome != 'success' }}
+        run: exit 1
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: evidence-nfl-${{ needs.validate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: artifact
+          path: ${{ steps.nfl_resume.outcome == 'success' && 'artifact-resumed' || 'artifact' }}
           retention-days: 7
           if-no-files-found: error
 

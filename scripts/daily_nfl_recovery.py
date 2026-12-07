@@ -256,11 +256,18 @@ def run_command(label, args, checkout, output, env, timeout=1200):
     print("NFL_NATIVE", json.dumps(record["argv"]), flush=True)
     try:
         with stdout.open("x") as out, stderr.open("x") as err:
-            result = subprocess.run(args, cwd=checkout, env=env, stdout=out, stderr=err,
-                                    timeout=timeout, check=False)
-        record["returncode"] = result.returncode
-        if result.returncode < 0:
-            record.update(failure="NATIVE_COMMAND_SIGNAL", signal=-result.returncode)
+            with subprocess.Popen(args, cwd=checkout, env=env, stdout=out, stderr=err) as proc:
+                record["pid"] = proc.pid
+                write_json(commands / (label + ".pid.json"), {"pid": proc.pid, "started_at_utc": record["started_at_utc"]})
+                try:
+                    proc.wait(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+                    raise
+        record["returncode"] = proc.returncode
+        if proc.returncode < 0:
+            record.update(failure="NATIVE_COMMAND_SIGNAL", signal=-proc.returncode)
     except subprocess.TimeoutExpired:
         record.update(returncode=None, failure="NATIVE_COMMAND_TIMEOUT")
     finally:
@@ -320,12 +327,26 @@ def verify_resume_sources(ws, store, state_id, seed_id, week, schedule_receipt, 
         raise ValueError("NFL_RESUME_SEED_CONFLICT")
 
 
+def lock_snapshot(fd, timeout=30):
+    # A killed writer releases flock in the kernel. A still-running writer owns
+    # its lock; do not clear it or wait past the bounded recovery window.
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            if time.monotonic() >= deadline:
+                raise TimeoutError("NFL_CHECKPOINT_WRITER_STILL_ACTIVE")
+            time.sleep(0.05)
+
+
 def copy_resume_snapshot(prior, output):
     """Copy only atomic commits under the worker's lock. Leave the source read-only."""
     journal = prior / "inference-checkpoints"
     fd = os.open(prior, os.O_RDONLY | os.O_DIRECTORY)
     try:
-        fcntl.flock(fd, fcntl.LOCK_SH)
+        lock_snapshot(fd)
         card = prior / "card"
         if not journal.exists() and not journal.is_symlink():
             # A legacy SIGKILL can leave a partial card at the final path.
@@ -400,14 +421,20 @@ def prepare_state(day, inputs, output, checkout, prior):
                 "native_forecast_count": 0, "scope": "NFL_REGULAR_SEASON", **identity, **census}
     future = [g for g in games if d.instant(g["start_time_utc"]) > d.now()]
     already_started = sorted(g["event_id"] for g in games if g not in future)
-    if not future:
+    # A completed original card can be verified after kickoff. Never compute a
+    # fresh row under this exception, even if a candidate disappears during copy.
+    sealed_candidate = prior is not None and (
+        any((prior / name / "manifest.json").is_file() for name in ("card", "retained-card"))
+        or any((prior / "inference-checkpoints").glob("assemblies-*/pending-*/card/manifest.json")))
+    selected = games if sealed_candidate else future
+    if not selected:
         return {"status": "POST_START_NO_NEW_FORECAST", "native_scheduled": len(games),
                 "native_forecast_count": 0, "post_start_event_ids": already_started, **identity, **census}
-    if {g["gameday"] for g in future} != {day} or len({g["week"] for g in future}) != 1:
+    if {g["gameday"] for g in selected} != {day} or len({g["week"] for g in selected}) != 1:
         raise ValueError("NFL_PACIFIC_EASTERN_OR_WEEK_SCOPE_CONFLICT")
     if season != 2026:
         raise ValueError("NFL_REVIEWED_SEED_SEASON_REVIEW_REQUIRED")
-    week = future[0]["week"]
+    week = selected[0]["week"]
     use_review = requires_week12_review(week, schedule["text"])
     seed_id = WEEK12_SEED_ID if use_review else SEED_ID
     configured_seed = os.getenv("NFL_WEEKLY_STATE_SEED_SHA256")
@@ -481,10 +508,12 @@ def prepare_state(day, inputs, output, checkout, prior):
                      "selected_model_changed": False}
     if prior is not None:
         copy_resume_snapshot(prior, output)
+        if sealed_candidate and not (output / "retained-card/manifest.json").is_file():
+            raise ValueError("NFL_SEALED_RESUME_CARD_REQUIRED")
         state_binding.update(reused_state_store=str(store), resumed_from=str(prior))
     write_json(output / "state_binding.json", state_binding)
     return {"store": str(store), "state_id": state_id, "seed_id": seed_id, "wrapper": str(wrapper),
-            "future": sorted(g["event_id"] for g in future), "native_schedule_census": len(games),
+            "future": sorted(g["event_id"] for g in selected), "native_schedule_census": len(games),
             "post_start_event_ids": already_started, **identity, **census}
 
 
@@ -548,6 +577,16 @@ def execute(day, inputs, output, checkout, prior=None):
         "--output", str(card_dir), "--simulations", str(d.DRAWS),
         "--checkpoint-dir", str(checkpoints)]
     timeout = 1200 + 180 * len(expected)
+    if prior and card_dir != retained and os.getenv("NFL_AUTOMATIC_STAGE_RETRY") == "1":
+        start = prior / "commands/fresh-native-inference.start.json"
+        if start.is_file():
+            issued = json.loads(start.read_bytes())
+            elapsed = (d.now() - d.instant(issued["started_at_utc"])).total_seconds()
+            if elapsed < 0:
+                raise ValueError("NFL_RETRY_CLOCK_CONFLICT")
+            timeout = min(timeout, issued["timeout_seconds"] - elapsed)
+            if timeout <= 0:
+                raise ValueError("NFL_ORIGINAL_INFERENCE_BUDGET_EXHAUSTED")
     run_inference(args, checkout, output, env, timeout)
     path = card_dir / "diagnostic_card.json"
     native = d.read(card_dir / "fresh_run_receipt.json")
@@ -586,6 +625,8 @@ def main():
     if output.is_symlink() or not output.is_dir() or any(output.iterdir()):
         raise ValueError("NFL_EMPTY_PRECREATED_STAGE_ROOT_REQUIRED")
     started = utc_now()
+    write_json(output / "controller.start.json", {"pid": os.getpid(), "parent_pid": os.getppid(),
+               "process_group": os.getpgrp(), "started_at_utc": started, "memory": memory_snapshot()})
     try:
         result = execute(args.date, args.inputs, output, args.checkout.resolve(), prior)
     except Exception as exc:

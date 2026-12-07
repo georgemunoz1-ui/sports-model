@@ -115,6 +115,7 @@ def add_hosted(packet, path):
                 add_product(packet, 'hosted', row['event_id'], row['home'], row['away'], product,
                             s['side'], s['line'], s['settlement'], law['model_id'],
                             probabilities['win'], probabilities['push'], law['support'], law['masses'])
+                packet['contracts'][-1]['quote_digest'] = sha(json.dumps(s, sort_keys=True, separators=(',', ':')).encode())
         packet['source_hashes']['hosted_aggregate_zip'] = sha(path.read_bytes())
 
 

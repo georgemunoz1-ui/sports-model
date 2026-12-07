@@ -62,16 +62,22 @@ runs:
             registry_path = "data/grading/canonical/registry.json"
             if (ledger / registry_path).is_file():
                 expected[registry_path] = hashlib.sha256((ledger / registry_path).read_bytes()).hexdigest()
+            writer = json.loads((reports / "writer/report.json").read_text())
+            contracts = writer.get("leagues", {}).get("nfl", {}).get("research_contracts", {})
+            for rel, sha in contracts.get("readback_files", {}).items():
+                if not rel.startswith("nfl_products/") or ".." in pathlib.Path(rel).parts:
+                    raise ValueError("NFL_PRODUCT_READBACK_PATH")
+                expected["data/grading/canonical/" + rel] = sha
             for path, sha in expected.items():
                 if hashlib.sha256(git("show", remote + ":" + path)).hexdigest() != sha:
                     raise ValueError("REMOTE_CANONICAL_READBACK_MISMATCH:" + path)
-            writer = json.loads((reports / "writer/report.json").read_text())
             count = sum(len(row.get("added", [])) + len(row.get("existing", []))
                         for row in writer.get("leagues", {}).values()
                         if row.get("status") in {"REGISTERED", "ALREADY_REGISTERED", "PARTIAL_REGISTRATION"})
             receipt.update(status="REMOTE_GIT_READBACK_VERIFIED", persisted_commit=commit,
                            remote_commit=remote, verified_files=expected, registered_event_models=count,
-                           remote_receipts_verified=True, remote_registration_verified=count > 0)
+                           remote_receipts_verified=True, remote_registration_verified=count > 0,
+                           verified_nfl_contracts=len(contracts.get("added", [])) + len(contracts.get("existing", [])))
         except Exception as exc:
             receipt.update(status="PERSISTENCE_BLOCKED", reason=type(exc).__name__ + ":" + str(exc))
             raise

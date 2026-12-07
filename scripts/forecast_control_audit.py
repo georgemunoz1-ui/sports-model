@@ -15,6 +15,10 @@ from urllib.parse import urlencode
 from zipfile import ZipFile
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.quote_clock_counts import clock_class
+from scripts.slate_research_monitor import enroll, gap_summary, prospective_cbb
+
 REPO = "georgemunoz1-ui/sports-model"
 ROOT = Path(__file__).resolve().parents[1]
 PACIFIC = ZoneInfo("America/Los_Angeles")
@@ -79,7 +83,31 @@ def read_member(z, manifest, name):
     return json.loads(raw)
 
 
-def audit(archive, registry, run_id, source_archive=None):
+def registered_nfl_contract(root, ref, event, run_id):
+    key = ref["product_key"]
+    if not re.fullmatch(r"[0-9a-f]{64}", key):
+        raise ValueError("INVALID_NFL_PRODUCT_KEY")
+    file = root / "registry.json"
+    if not file.is_file():
+        return False
+    entry = json.loads(file.read_bytes())["products"].get(key)
+    if not entry or str(entry["run_id"]) != str(run_id):
+        return False
+    record = root / "receipts" / (key + ".json")
+    if not record.is_file():
+        return False
+    raw = record.read_bytes()
+    if sha(raw) != ref["receipt_sha256"] or entry["ref"]["receipt_sha256"] != ref["receipt_sha256"]:
+        raise ValueError("NFL_REGISTRY_AND_BOARD_HASH_MISMATCH")
+    data = json.loads(raw)
+    if (data["event_id"] != event or any(data[k] != ref[k] for k in
+            ("product_key", "product", "terms", "quote", "probabilities", "input_cutoff_utc", "issued_utc"))
+            or data["source"]["procedure"] != ref["model_id"]):
+        raise ValueError("NFL_RENDERED_CONTRACT_DIFFERS_FROM_RECEIPT")
+    return True
+
+
+def audit(archive, registry, run_id, source_archive=None, product_root=None):
     """Count disclosures per visible pregame winner and exact quoted contract side."""
     entries = registry["forecasts"]
     indexed = {}
@@ -170,6 +198,21 @@ def audit(archive, registry, run_id, source_archive=None):
             contracts = row.get("exact_contracts") or []
             if isinstance(contracts, str):
                 contracts = json.loads(contracts)
+            refs = row.get("nfl_contract_receipts") or []
+            if isinstance(refs, str):
+                refs = json.loads(refs)
+            product_root = product_root or ROOT / "data/grading/canonical/nfl_products"
+            matched = {}
+            quote_key = lambda q: tuple(q.get(k) for k in ("product", "side", "line", "settlement", "provider",
+                                                             "source_sha256", "observed", "retrieved", "american_odds"))
+            for ref in refs:
+                identity = quote_key(ref["quote"])
+                if identity in matched:
+                    raise ValueError("DUPLICATE_DISPLAYED_NFL_PRODUCT")
+                matched[identity] = (ref, registered_nfl_contract(product_root, ref, event, run_id))
+            existing_quotes = {quote_key(c["snapshot"]) for c in contracts}
+            contracts = [*contracts, *({"snapshot": ref["quote"]} for key, (ref, _) in matched.items()
+                                       if key not in existing_quotes)]
             for contract in contracts:
                 quote = contract["snapshot"]
                 product = quote["product"]
@@ -177,21 +220,29 @@ def audit(archive, registry, run_id, source_archive=None):
                 gaps = list(common)
                 if not terms:
                     gaps.append("SETTLEMENT_MISSING")
-                if not quote.get("observed"):
+                timing = clock_class(quote)
+                if timing != "provider_observed":
                     gaps.append("PROVIDER_OBSERVATION_TIME_MISSING")
                 if not quote.get("source_sha256") or quote["source_sha256"] not in raw_hashes:
                     gaps.append("QUOTE_BYTES_UNVERIFIED_IN_AVAILABLE_SOURCE_ARCHIVE")
-                # A binary forecast receipt alone cannot identify a priced contract or its settlement.
-                # The current schema registers binary winner forecasts; it has no exact-price receipt.
-                gaps.append("EXACT_CONTRACT_RECEIPT_UNVERIFIED")
-                findings.append({**binding, "product": product, "side": quote.get("side"),
+                ref, verified = matched.get(quote_key(quote), (None, False))
+                if not verified:
+                    gaps.append("EXACT_CONTRACT_RECEIPT_UNVERIFIED")
+                findings.append({**binding, "product_receipt_sha256": ref["receipt_sha256"] if verified else None,
+                                 "product": product, "side": quote.get("side"),
                                  "line": quote.get("line"), "settlement": terms,
+                                 "quote_time_class": timing,
+                                 "close_source": "retrieval_only" if timing == "retrieval_only" else "missing",
+                                 "clv": None,
                                  "observed_at": quote.get("observed"), "retrieved_at": quote.get("retrieved"),
                                  "source_sha256": quote.get("source_sha256"), "issues": gaps})
-    return {"day": report["date"], "run_id": run_id, "verified_pregame_fixtures": len(seen),
+        monitoring = enroll(report["date"], board, lambda name: read_member(z, manifest, name))
+    return {"day": report["date"], "run_id": run_id,
+            "nfl_gap_measurements": monitoring["nfl"], "nfl_gap_summary": monitoring["nfl_gap_summary"], "verified_pregame_fixtures": len(seen),
             "measured_rows": len(findings), "unresolved_rows": sum(bool(r["issues"]) for r in findings),
             "by_product": dict(Counter(r["product"] for r in findings)),
             "issue_counts": dict(Counter(k for r in findings for k in r["issues"])),
+            "quote_time_counts": dict(Counter(r["quote_time_class"] for r in findings if "quote_time_class" in r)),
             "source_archive_checked": source_archive is not None, "rows": findings}
 
 
@@ -239,9 +290,45 @@ def weekly(last):
         results.append({"date": str(day), "state": "MEASURED" if captures else "NO_VERIFIABLE_DATED_CARD",
                         "run_ids": [r["id"] for r in events], "reports": captures})
     trend = [{"date": day["date"], "run_id": report["run_id"], "rows": report["measured_rows"],
-              "unresolved_rows": report["unresolved_rows"], "issue_counts": report["issue_counts"]}
+              "unresolved_rows": report["unresolved_rows"], "issue_counts": report["issue_counts"],
+              "quote_time_counts": report["quote_time_counts"], "nfl_gap_summary": report["nfl_gap_summary"]}
              for day in results for report in day["reports"]]
-    return {"start": str(first), "end": str(last), "days": results, "measured_trend": trend, "action_authority": False}
+    # Multiple attempts for one date must not multiply its weight.
+    unambiguous = [day["reports"][0] for day in results if len(day["reports"]) == 1]
+    gaps = [r for sheet in unambiguous for r in sheet["nfl_gap_measurements"]]
+    return {"dates_with_one_verified_aggregate": len(unambiguous), "nfl_gap_summary": gap_summary(gaps),
+            "start": str(first), "end": str(last), "days": results, "measured_trend": trend, "action_authority": False}
+
+
+def gap_history(last_day):
+    """Read prior hosted aggregates, leaving each missing comparison outside the rate."""
+    first = last_day - timedelta(days=6)
+    runs = runs_between(first, last_day + timedelta(days=1))
+    days, observed = [], []
+    for offset in range(7):
+        day = first + timedelta(days=offset)
+        events = [r for r in runs if instant(r["created_at"]).astimezone(PACIFIC).date() == day]
+        candidates = dated_artifacts(day, events)
+        if len(candidates) != 1:
+            days.append({"date": str(day), "status": "NO_UNIQUE_ARCHIVE", "archives": len(candidates)})
+            continue
+        run, meta, _ = candidates[0]
+        evidence = {"date": str(day), "run_id": run, "archive_digest": meta["digest"], "archive_id": meta["id"]}
+        try:
+            with tempfile.TemporaryDirectory() as tmp, ZipFile(download(meta, Path(tmp) / "card.zip")) as z:
+                manifest = json.loads(z.read("manifest.json"))
+                report = read_member(z, manifest, "report.json")
+                if report["date"] != str(day):
+                    raise ValueError("WRONG_GAP_ARCHIVE_DATE")
+                rows = [r for r in read_member(z, manifest, "board.json") if r["league"].lower() == "nfl"]
+                summary = enroll(str(day), rows, lambda n: read_member(z, manifest, n))
+                observed.extend(summary["nfl"])
+                evidence.update(status="MEASURED", **summary["nfl_gap_summary"])
+        except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+            evidence.update(status="ARCHIVE_UNVERIFIED", error=str(exc))
+        days.append(evidence)
+    return {"days": days, "combined": gap_summary(observed), "threshold_points": 5.0,
+            "interpretation": "Advisory flag on comparable pregame forecasts. Missing pairs have no measured rate."}
 
 
 def postgame(day, output):
@@ -260,7 +347,18 @@ def postgame(day, output):
     if not (output / "law-diagnostics.json").is_file():
         raise ValueError("MISSING_POSTGAME_PRODUCT")
     diagnostics = json.loads((output / "law-diagnostics.json").read_bytes())
-    return {"day": str(day), "status": diagnostics["report_status"],
+    with ZipFile(archive) as z:
+        name = "slate-research-monitor.json"
+        manifest = json.loads(z.read("manifest.json"))
+        if name in manifest:
+            enrollment = read_member(z, manifest, name)
+            expected = enroll(str(day), read_member(z, manifest, "board.json"), lambda n: read_member(z, manifest, n))
+            if enrollment != expected:
+                raise ValueError("PREGAME_COHORT_READBACK_MISMATCH")
+            prospective = prospective_cbb(enrollment, diagnostics, card.get("created_at"))
+        else:
+            prospective = {"status": "PREGAME_COHORT_RECORD_UNAVAILABLE", "prospective_count": None}
+    return {"day": str(day), "status": diagnostics["report_status"], "cbb_tail_confirmation": prospective,
             "full_slate_certified": diagnostics["dated_aggregate"]["full_slate_certified"],
             "result_dispositions": diagnostics["result_dispositions"], "run_id": run_id, "artifact_id": card["id"],
             "artifact_digest": card["digest"], "action_authority": False}
@@ -268,14 +366,21 @@ def postgame(day, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["clock", "weekly", "postgame"])
+    parser.add_argument("mode", choices=["clock", "weekly", "postgame", "gap-history"])
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--through", type=date.fromisoformat, help="Last completed date for gap-history")
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     now = datetime.now(UTC)
     today = now.astimezone(PACIFIC).date()
     try:
-        if args.mode == "clock":
+        if args.mode == "gap-history":
+            last = args.through or today - timedelta(days=1)
+            if last >= today:
+                raise ValueError("INCOMPLETE_SLATE_DATE")
+            data = gap_history(last)
+            ok = any(d["status"] == "MEASURED" for d in data["days"])
+        elif args.mode == "clock":
             data = watch(today, now, runs_between(today, today + timedelta(days=1)), 15)
             ok = data["status"] in ("START_OBSERVED", "BEFORE_ALERT_DEADLINE")
         elif args.mode == "postgame":

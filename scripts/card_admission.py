@@ -251,9 +251,12 @@ def input_gate(league, row, review, root, generated, *, cutoff=None, issued_utc=
     if not generated and row.get("forecast_status") != "FORECAST_GENERATED":
         return
     if league in {"nba", "nhl"}:
-        # Neither registered daily primary has an availability input in its fitted vector.
-        # Attaching a report, a changed ID or a separately run scenario cannot qualify it.
-        raise AdmissionError(league.upper() + "_AVAILABILITY_CONSUMING_PRIMARY_REQUIRED")
+        from models.current.availability import IDS, verify
+        require(row.get("model_id") == IDS[league], league.upper() + "_AVAILABILITY_CONSUMING_PRIMARY_REQUIRED")
+        try:
+            verify(row, review, root, cutoff)
+        except (AttributeError, KeyError, TypeError, OSError, ValueError) as exc:
+            raise AdmissionError("AVAILABILITY_INPUT_REJECTED: " + str(exc)) from exc
     if league == "nfl" and carries_total(row, review):
         try:
             verify_nfl_total(row, review, root, cutoff=cutoff, issued_utc=issued_utc)

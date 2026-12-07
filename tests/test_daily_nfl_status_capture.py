@@ -23,7 +23,8 @@ class WeeklyStatusCapture(unittest.TestCase):
         wf = yaml.load((daily.ROOT / ".github/workflows/daily-card.yml").read_text(), Loader=yaml.BaseLoader)
         job = wf["jobs"]["nfl_weekly_status"]
         self.assertEqual(set(job["needs"]), {"validate", "operational"})
-        self.assertNotIn("nfl_weekly_status", wf["jobs"]["nfl_card"]["needs"])
+        self.assertIn("nfl_weekly_status", wf["jobs"]["nfl_card"]["needs"])
+        self.assertIn("always()", wf["jobs"]["nfl_card"]["if"])
         self.assertEqual(job["steps"][-1]["if"], "always()")
 
         def stub_capture(season, week, dest):

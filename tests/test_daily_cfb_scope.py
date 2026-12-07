@@ -33,8 +33,8 @@ class EmptyCFBSourceScope(unittest.TestCase):
         self.env = patch.dict(os.environ, self.CONTEXT, clear=True)
         self.env.start()
         self.addCleanup(self.env.stop)
-        self.rec = self.root / "recovery-artifact" / self.DAY / "recovery"
-        self.op = self.root / "operational-artifact" / self.DAY / "operational"
+        self.rec = self.root / f"evidence-raw-recovery-{self.DAY}-123-1" / self.DAY / "recovery"
+        self.op = self.root / f"evidence-raw-operational-{self.DAY}-123-1" / self.DAY / "operational"
         self.rec.mkdir(parents=True)
         self.op.mkdir(parents=True)
         binary = self.rec / "binary/cfb_current.parquet"
@@ -112,6 +112,27 @@ class EmptyCFBSourceScope(unittest.TestCase):
         self.assertEqual(previous["source_fbs_v_fbs_count"], 2)
         self.assertEqual(previous["espn_events_observed"], 1)
         self.assertEqual(previous["source_fbs_ids_not_observed_by_espn"], ["102"])
+
+    def test_aggregate_reads_native_cfb_league_and_refuses_other_leagues(self):
+        for index, league in enumerate(("CFB", "cfb", "NFL")):
+            with self.subTest(league=league):
+                stage = self.root / f"stage-{index}"
+                retained = "card/diagnostic_card.json"
+                d.write(stage / retained, {"league": league, "card_date": self.DAY,
+                                          "scheduled_game_count": 0, "forecasts": []})
+                native = {**self.native, "card_sha256": d.digest(stage / retained)}
+                census = self.verify(native_result=native)
+                census_path = "cfb_scope_census.json"
+                d.write(stage / census_path, census)
+                receipt = {**native, "stage": "cfb", "status": c.STATUS, "date": self.DAY,
+                           "run_id": "123", "run_attempt": "1", "retained_empty_card": retained,
+                           "source_scope_census": census_path,
+                           "source_scope_census_sha256": d.digest(stage / census_path)}
+                if league == "NFL":
+                    with self.assertRaisesRegex(ValueError, "EMPTY_FBS_SCOPE_CENSUS"):
+                        d.check_stage_status(stage, receipt, d.manifest(stage))
+                else:
+                    d.check_stage_status(stage, receipt, d.manifest(stage))
 
     def test_exact_current_runtime_context_is_required(self):
         for key, bad in (("GITHUB_RUN_ID", "124"), ("GITHUB_RUN_ATTEMPT", "2"),

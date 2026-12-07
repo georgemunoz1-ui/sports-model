@@ -28,6 +28,45 @@ TIP = DAY + "T11:00:00Z"
 LATE = DAY + "T12:00:00Z"
 
 
+class ArtifactDownloadRetry(unittest.TestCase):
+    def test_partial_503_is_discarded_before_retry_of_same_id(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "fixture.zip"
+            with zipfile.ZipFile(source, "w") as z:
+                z.writestr("example.txt", "fixed")
+            archive = source.read_bytes()
+            artifact = {"id": 55, "digest": "sha256:" + hashlib.sha256(archive).hexdigest()}
+            context = {"repository": daily_reg.REPOSITORY}
+            calls = []
+
+            def request(cmd, *, stdout, stderr, check):
+                calls.append(cmd)
+                if len(calls) == 1:
+                    stdout.write(b"x" * (len(archive) + 10))
+                    raise cbb.subprocess.CalledProcessError(1, cmd, stderr=b"gh: HTTP 503")
+                stdout.write(archive)
+
+            with patch.object(cbb.subprocess, "run", side_effect=request), patch.object(cbb.time, "sleep") as sleep:
+                cbb.download(artifact, root / "result", context)
+            expected = ["gh", "api", f"repos/{daily_reg.REPOSITORY}/actions/artifacts/55/zip"]
+            self.assertEqual(calls, [expected, expected])
+            sleep.assert_called_once_with(1)
+            self.assertEqual((root / "result/example.txt").read_bytes(), b"fixed")
+
+    def test_non_transient_errors_stop_and_transient_retries_are_bounded(self):
+        for status, attempts in [(403, 1), (404, 1), (503, 3)]:
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp) / "result"
+                error = cbb.subprocess.CalledProcessError(1, ["gh", "api"], stderr=f"gh: HTTP {status}".encode())
+                with patch.object(cbb.subprocess, "run", side_effect=error) as run, patch.object(cbb.time, "sleep") as sleep:
+                    with self.assertRaises(cbb.subprocess.CalledProcessError):
+                        cbb.download({"id": 55, "digest": "sha256:" + "0" * 64}, root, {"repository": daily_reg.REPOSITORY})
+                self.assertEqual(run.call_count, attempts)
+                self.assertEqual(sleep.call_count, attempts - 1)
+                self.assertEqual(list(root.iterdir()), [])
+
+
 class CbbWriter(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -225,7 +264,7 @@ class CbbWriter(unittest.TestCase):
         archive = self.work / "archive.zip"
         with zipfile.ZipFile(archive, "w") as z:
             z.writestr("example.txt", "synthetic")
-        def download(cmd, stdout, check):
+        def download(cmd, stdout, stderr, check):
             self.assertEqual(cmd[-1], "repos/" + daily_reg.REPOSITORY + "/actions/artifacts/55/zip")
             stdout.write(archive.read_bytes())
             stdout.flush()

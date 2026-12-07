@@ -8,7 +8,9 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+import time
 import zipfile
 
 import numpy as np
@@ -28,7 +30,18 @@ def download(artifact, destination, context):
     destination.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryFile() as archive:
         endpoint = f"repos/{context['repository']}/actions/artifacts/{artifact['id']}/zip"
-        subprocess.run(["gh", "api", endpoint], stdout=archive, check=True)
+        for attempt in range(3):
+            archive.seek(0)
+            archive.truncate()
+            try:
+                subprocess.run(["gh", "api", endpoint], stdout=archive, stderr=subprocess.PIPE, check=True)
+                break
+            except subprocess.CalledProcessError as exc:
+                stderr = exc.stderr or b""
+                print(stderr.decode(errors="replace").rstrip(), file=sys.stderr)
+                if attempt == 2 or not re.search(rb"\bHTTP (?:500|502|503|504)\b", stderr):
+                    raise
+                time.sleep(2 ** attempt)
         archive.seek(0)
         if "sha256:" + hashlib.file_digest(archive, "sha256").hexdigest() != artifact["digest"]:
             raise ValueError("CBB_ARTIFACT_ARCHIVE_HASH")

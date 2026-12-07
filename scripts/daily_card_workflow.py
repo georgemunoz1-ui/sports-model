@@ -877,12 +877,14 @@ def finalize(day, inputs, output):
 
 
 def build_aggregate(day, inputs, output):
+    from scripts import daily_card_product_coverage as product_coverage
     from scripts.card_summary_evidence import event_reviews, summary_row
     from scripts.card_simulation_view import panel, render
     from scripts.visible_card import write_visible_card
 
     output.mkdir(parents=True, exist_ok=False)
     stages = {}
+    coverage_by_league = {}
     panels = []
     board = []
     run_id, attempt = os.getenv("GITHUB_RUN_ID"), os.getenv("GITHUB_RUN_ATTEMPT")
@@ -957,6 +959,10 @@ def build_aggregate(day, inputs, output):
                                   "projected_total": total if verified else None,
                                   "market_status": ("SAVED_RESEARCH_CONTRACTS" if item.get("contracts")
                                                     else "NO_AUTHENTIC_EXACT_LINE_COMPARISON"), "qualification": "NO_PICK"})
+                reviews_for_coverage = {event: {**item, "_review_writer": supplement.get("created_at_utc")}
+                                        for event,item in review_by_event.items()}
+                coverage_by_league[label] = product_coverage.assess(
+                    label, day, card, r, reviews_for_coverage, stage_panels)
                 board.extend(stage_board)
                 panels.extend(stage_panels)
         except Exception as e:
@@ -967,13 +973,18 @@ def build_aggregate(day, inputs, output):
               or stages[k].get("provider_card_census", {}).get("identity_match") is False)]
     failed_jobs = [k for k, v in jobs.items() if v.get("result") != "success"]
     status = "NATIVE_EVIDENCE_AVAILABLE_FULL_SLATE_NOT_CERTIFIED"
-    if failed or failed_jobs or os.getenv("DOWNLOAD_OUTCOME") != "success":
+    coverage = product_coverage.receipt(day, run_id, attempt, stages, coverage_by_league, LEAGUES,
+                                        failed or failed_jobs, os.getenv("DOWNLOAD_OUTCOME") == "success")
+    write(output / "product-coverage.json", coverage)
+    if coverage["delivery_status"] == "DELIVERY_INCOMPLETE":
         status = "PARTIAL_OR_BLOCKED"
     report = {"schema": "sports.daily_card_aggregate.v1", "date": day, "status": status,
               "job_results": {k: v.get("result") for k, v in jobs.items()}, "stage_results": stages,
               "failed_stages": failed, "failed_jobs": failed_jobs, "board_rows": len(board),
               "full_slate_certified": False, "durable_archive_verified": False,
               "official_release": "RED/HOLD", "action_authority": False, "official_units": 0, "qualification": "NO_PICK"}
+    report.update(delivery_status=coverage["delivery_status"],
+                  product_coverage_sha256=digest(output / "product-coverage.json"))
     write(output / "report.json", report)
     board.sort(key=lambda row: (instant(row["start_utc"]), row["league"], row["event_id"]))
     write(output / "board.json", board)

@@ -3751,6 +3751,60 @@
         "total"
       ]
     },
+    "d4143a3c0f9ec704c2416a263e830c972df1e5e08491401d9fceb9e1e780476f": {
+      "action_authority": false,
+      "artifact": {
+        "code_commit": "9b9fd8d9f8f0dd496e7bc1df0080642d3583becc",
+        "created_at": "2026-12-07T17:00:29Z",
+        "digest": "sha256:e4bb89cda97c791384929c117e25345e942fd8010a895354f3d209ff3cb88a41",
+        "id": 16084576851,
+        "name": "evidence-nfl-2026-12-07-47871560494-1",
+        "producer_proof": "stage-provenance.json",
+        "producer_proof_sha256": "8a9c2b43ee8559f19984177e8414731b338fbf136ef7f688c6982049960edf64",
+        "repository": "georgemunoz1-ui/sports-model",
+        "run_id": 47871560494
+      },
+      "away_team": "DAL",
+      "card_date": "2026-12-07",
+      "card_sha256": "468d8c65c1cd0b18231aac40433a7bb028d6a26129f58a5f3a9d454f4195ec46",
+      "certified_calibration_eligible": false,
+      "draw_file_sha256": "527ce5f6724b673438b39f4d8a2b78d73c7a8e520efdfbd70aa6c6158b9ebd9c",
+      "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
+      "event_id": "2026_13_DAL_SEA",
+      "home_team": "SEA",
+      "input_snapshot_hash": "858e3b78664c803e9a1fbe69939439638b1570c9b4f1c8a4b330fc2050396771",
+      "league": "NFL",
+      "model_id": "nfl.integrated_context.qb.v1.research",
+      "model_state_config_hash": "c1cdf49dbb1a98bbf2b3d4286042a316c132dc7d472f3138c3bbbb1e0cb1c3cd",
+      "output_hash": "77311b45d6cab551c53b23e6fec6e01ec62e53949343e07b203716b7d7167df1",
+      "pit_status": "PIT_ORDERED",
+      "predictive_validation": "NOT_ASSESSED",
+      "probabilities": {
+        "analytic": 0.42395689770638156,
+        "simulation": 0.42186999999999997
+      },
+      "product": "home_win_binary",
+      "publication_eligibility": "NOT_EVALUATED",
+      "receipt_id": "d4143a3c0f9ec704c2416a263e830c972df1e5e08491401d9fceb9e1e780476f",
+      "registered_at_utc": "2026-12-07T17:01:25.993020Z",
+      "run_id": 47871560494,
+      "selection_hash": "dfef8b94709ad5a1d47d4f652c67ab18813f51c232fc6ea50f2e864dd139b8e9",
+      "simulation_identity": {
+        "count": 100000,
+        "home_win_probability": 0.42187,
+        "mc_standard_error_pp": 0.15627458097642186,
+        "scope": "BINARY_NON_TIE_DIAGNOSTIC_NOT_INDEPENDENT_MODEL_VALIDATION",
+        "seed": 4423164488159363089,
+        "sha256": "cf6234d015f8e73d6e6d95ecf8df0135b62ead495a5253f1ab812ed0170696c9"
+      },
+      "source_provenance": "NOT_INDEPENDENTLY_VERIFIED",
+      "start_time_utc": "2026-12-08T01:15:00+00:00",
+      "tie_policy": "EXCLUDE_UNSUPPORTED_TIE",
+      "unsupported_products": [
+        "cover",
+        "total"
+      ]
+    },
     "d63a9ecfe909480c896d4b0e004a211577a5243ac2e62c71826823ac8c64ea61": {
       "action_authority": false,
       "artifact": {

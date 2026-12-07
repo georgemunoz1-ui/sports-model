@@ -1,0 +1,70 @@
+{
+  "action_authority": false,
+  "card_content_sha256": "887b3b6e6a57aa099f6b5addc9f815a8333a4daa0754dfbb19e10b20841fa478",
+  "date": "2026-12-07",
+  "fixtures": [
+    {
+      "availability_fit_sha256": null,
+      "availability_observations": [],
+      "availability_run_id": null,
+      "cutoff_utc": "2026-12-07T16:59:05.632865Z",
+      "event_id": "2026_13_DAL_SEA",
+      "input_snapshot_hash": "858e3b78664c803e9a1fbe69939439638b1570c9b4f1c8a4b330fc2050396771",
+      "issue_utc": "2026-12-07T17:00:07.818236Z",
+      "model_id": "nfl.integrated_context.qb.v1.research",
+      "numeric_feature_vector_sha256": "1effc393ee8ee32e19e04492fb84b8015638fd274c43bd514a737e426e6fbf01",
+      "reconciled_fixture": null,
+      "source_ids": [
+        "2f3f12b94824d4bdc764e1668628082b982349c16bdb22d569d4ed8daf234ee7"
+      ],
+      "start_utc": "2026-12-08T01:15:00+00:00",
+      "state": {
+        "archived_model_state_config_hash": "c1cdf49dbb1a98bbf2b3d4286042a316c132dc7d472f3138c3bbbb1e0cb1c3cd",
+        "draw_count": 100000,
+        "engine": "BERNOULLI_WINNER_DIAGNOSTIC",
+        "fitted_state_sha256": "c1cdf49dbb1a98bbf2b3d4286042a316c132dc7d472f3138c3bbbb1e0cb1c3cd",
+        "model_id": "nfl.integrated_context.qb.v1.research",
+        "numerical_identity_sha256": null,
+        "rng": null,
+        "runtime": {
+          "numpy": "2.3.5",
+          "pandas": "2.2.3",
+          "python": "3.12.16",
+          "scipy": "1.17.0"
+        },
+        "season": 2026,
+        "seed": 4423164488159363089
+      },
+      "state_and_runtime_sha256": "cf9f15f10e7d150239cfcc5d717947ebac82e17397188121508ff7d44e3b1b67"
+    }
+  ],
+  "league": "nfl",
+  "native_code": {
+    "required_checkout_sha": "4b6422951165834aa2216a332fc5a4849222ca20",
+    "required_trace_wrapper_sha256": "0233c8e6dd12314ce0d67dcb753333501c437fb845c1e2b1959353dd920cafac",
+    "reviewed_seed_id": "72faec9a724ccb04fa3eb90d953a0b884874dc81fb73b9abc0d4ea5548b7ab67"
+  },
+  "producer": {
+    "code_changes_sha256": null,
+    "commit": "9b9fd8d9f8f0dd496e7bc1df0080642d3583becc",
+    "execution": "github_actions",
+    "run_attempt": "1",
+    "run_id": "47871560494",
+    "runtime": {
+      "numpy": "2.3.5",
+      "pandas": "2.2.3",
+      "python": "3.12.16",
+      "scipy": "1.17.0"
+    },
+    "trigger": "workflow_dispatch"
+  },
+  "schema": "sports.forecast_provenance.v1",
+  "sources": {
+    "2f3f12b94824d4bdc764e1668628082b982349c16bdb22d569d4ed8daf234ee7": {
+      "observed_utc": null,
+      "retrieved_utc": "2026-12-07T16:52:08.383950+00:00",
+      "sha256": "f396fc67d4e1c2c11183ae43a1d516f423b45a0ede09fadfe2307a2df4825e06",
+      "source": "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
+    }
+  }
+}

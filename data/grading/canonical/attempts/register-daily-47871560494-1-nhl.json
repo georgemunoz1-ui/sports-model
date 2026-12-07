@@ -1,0 +1,13 @@
+{
+  "action_authority": false,
+  "date": "2026-12-07",
+  "league": "nhl",
+  "observed_at_utc": "2026-12-07T17:01:10.965605+00:00",
+  "reason": "CalledProcessError:Command '['gh', 'api', 'repos/georgemunoz1-ui/sports-model/actions/artifacts/16082029608/zip']' returned non-zero exit status 1.",
+  "repository": "georgemunoz1-ui/sports-model",
+  "run_attempt": "1",
+  "run_id": "47871560494",
+  "schema": "sports.daily_canonical_attempt.v1",
+  "source_sha": "9b9fd8d9f8f0dd496e7bc1df0080642d3583becc",
+  "status": "BLOCKED"
+}

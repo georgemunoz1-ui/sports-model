@@ -1,5 +1,24 @@
 {
   "products": {
+    "049ca69e364227ddeb137d23f85e036bb130a0853f40a32c11771bc1b297da13": {
+      "artifact_digest": "sha256:8dc6d9b2a154884504e361bf566f1cb0eefaecfb55fe9bacb826a6a2f0095224",
+      "artifact_id": 16089852875,
+      "code_sha": "cd3ae18235259e971b925f4937c98fd0a5a1fd38",
+      "evidence": {
+        "evidence/2026_13_DAL_SEA/moneyline/selected_parent.json": "80eca3bdc5b49f895696d6b67c1cbf56e85f04e0e4ef84d9b57d42ecb4e94f30",
+        "operational-source/manifest.json": "9c08514df8e2dc180b4017403f0bb09cfdcf9778672ec22fd7452c74cc86c1c9",
+        "operational-source/report.json": "8d5758214aaecdacd818cd506f1a6342bb5010403183a513a9129bf09ec88e1e",
+        "quote-sources/e26dbf12f76d510ff7df84de7614e52e3209383c880aa3fe67ba8dbc47a2817e.json": "e26dbf12f76d510ff7df84de7614e52e3209383c880aa3fe67ba8dbc47a2817e"
+      },
+      "ref": {
+        "event_id": "2026_13_DAL_SEA",
+        "product": "moneyline",
+        "product_key": "049ca69e364227ddeb137d23f85e036bb130a0853f40a32c11771bc1b297da13",
+        "receipt_sha256": "4275dabd32996e6729473c4e1677a95a4309345ef6c7e00daad8849c7e43fff0"
+      },
+      "registered_at_utc": "2026-12-07T18:18:19.241861+00:00",
+      "run_id": "47885629996"
+    },
     "22e14890c376fdaddd42bd9bcb02c7c3d9c96b5d71f989b163be59aea6f2219f": {
       "artifact_digest": "sha256:e4bb89cda97c791384929c117e25345e942fd8010a895354f3d209ff3cb88a41",
       "artifact_id": 16084576851,
@@ -18,6 +37,26 @@
       },
       "registered_at_utc": "2026-12-07T17:01:19.697668+00:00",
       "run_id": "47871560494"
+    },
+    "e3935444c5964c0e214b59fe5aa9188941499ccbdb401dd0d4046422552b473e": {
+      "artifact_digest": "sha256:8dc6d9b2a154884504e361bf566f1cb0eefaecfb55fe9bacb826a6a2f0095224",
+      "artifact_id": 16089852875,
+      "code_sha": "cd3ae18235259e971b925f4937c98fd0a5a1fd38",
+      "evidence": {
+        "evidence/2026_13_DAL_SEA/margin/selected_law.json": "45f0ed0b249ce4fd1a1966e3975bbe11570725791502b3f32c916785a65ef0f6",
+        "evidence/2026_13_DAL_SEA/margin/selected_parent.json": "80eca3bdc5b49f895696d6b67c1cbf56e85f04e0e4ef84d9b57d42ecb4e94f30",
+        "operational-source/manifest.json": "9c08514df8e2dc180b4017403f0bb09cfdcf9778672ec22fd7452c74cc86c1c9",
+        "operational-source/report.json": "8d5758214aaecdacd818cd506f1a6342bb5010403183a513a9129bf09ec88e1e",
+        "quote-sources/e26dbf12f76d510ff7df84de7614e52e3209383c880aa3fe67ba8dbc47a2817e.json": "e26dbf12f76d510ff7df84de7614e52e3209383c880aa3fe67ba8dbc47a2817e"
+      },
+      "ref": {
+        "event_id": "2026_13_DAL_SEA",
+        "product": "margin",
+        "product_key": "e3935444c5964c0e214b59fe5aa9188941499ccbdb401dd0d4046422552b473e",
+        "receipt_sha256": "4b06121691ad100e19dc367d527639b0fb76463de85c30f922dc3a87b1f2ebe8"
+      },
+      "registered_at_utc": "2026-12-07T18:18:19.241861+00:00",
+      "run_id": "47885629996"
     },
     "eff1ffc1b7cccdca0e79eb04ac970bf34b0875b2467ad11d32e16375b8e52dff": {
       "artifact_digest": "sha256:e4bb89cda97c791384929c117e25345e942fd8010a895354f3d209ff3cb88a41",

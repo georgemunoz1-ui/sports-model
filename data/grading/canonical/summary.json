@@ -2,8 +2,18 @@
   "action_authority": false,
   "certified_calibration_count": 0,
   "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
-  "graded_count": 64,
+  "graded_count": 76,
   "groups": {
+    "CBB|cbb.men.d1.opponent_adjusted_score_residual.v1.research|5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21|home_win_binary|analytic": {
+      "brier": 0.13770421478662057,
+      "log_loss": 0.40854719062176453,
+      "n": 12
+    },
+    "CBB|cbb.men.d1.opponent_adjusted_score_residual.v1.research|5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21|home_win_binary|simulation": {
+      "brier": 0.13751640996666667,
+      "log_loss": 0.4082764561141532,
+      "n": 12
+    },
     "CFB|cfb.fbs.elo_form_logit_ridge.v1_0.shadow|d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063|home_win_binary|analytic": {
       "brier": 0.13610356181421865,
       "log_loss": 0.4350835519094196,
@@ -146,6 +156,6 @@
     }
   },
   "predictive_validation": "NOT_ASSESSED",
-  "registered_count": 77,
+  "registered_count": 79,
   "schema": "canonical.prospective_research.v1"
 }

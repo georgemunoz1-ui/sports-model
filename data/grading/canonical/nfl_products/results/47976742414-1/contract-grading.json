@@ -1,0 +1,36 @@
+{
+  "action_authority": false,
+  "added": [],
+  "existing": [],
+  "holds": [
+    {
+      "product_key": "049ca69e364227ddeb137d23f85e036bb130a0853f40a32c11771bc1b297da13",
+      "reason": "PROVIDER_NOT_FINAL"
+    },
+    {
+      "product_key": "22e14890c376fdaddd42bd9bcb02c7c3d9c96b5d71f989b163be59aea6f2219f",
+      "reason": "PROVIDER_NOT_FINAL"
+    },
+    {
+      "product_key": "e3935444c5964c0e214b59fe5aa9188941499ccbdb401dd0d4046422552b473e",
+      "reason": "PROVIDER_NOT_FINAL"
+    },
+    {
+      "product_key": "eff1ffc1b7cccdca0e79eb04ac970bf34b0875b2467ad11d32e16375b8e52dff",
+      "reason": "PROVIDER_NOT_FINAL"
+    },
+    {
+      "product_key": "f366011f1ae3440772d5f47a88a78e4e7d202ed2949d56dea0c0ea9fb4d3c450",
+      "reason": "PROVIDER_NOT_FINAL"
+    }
+  ],
+  "request_error_count": 0,
+  "request_errors": [],
+  "source_counts": {
+    "BLOCKED": 0,
+    "FINAL": 0,
+    "NO_REGISTRATION": 0,
+    "PENDING": 1
+  },
+  "source_status": "COMPLETED"
+}

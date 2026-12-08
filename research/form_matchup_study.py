@@ -7,7 +7,7 @@ from statistics import fmean
 
 import numpy as np
 from scipy.optimize import minimize
-from scipy.special import expit, logit
+from scipy.special import expit, logit, logsumexp, softmax
 
 WINDOWS = (5, 10, 15)
 ARMS = ("baseline", "form", "defense", "combined")
@@ -61,9 +61,10 @@ def as_of_profiles(games):
         ordered.append((start, boundary, g))
     if len({g["event_id"] for _, _, g in ordered}) != len(ordered):
         raise ValueError("duplicate event ID")
-    team_days = [(g[side], g["date"]) for _, _, g in ordered for side in ("home", "away")]
-    if len(set(team_days)) != len(team_days):
-        raise ValueError("ambiguous team order on the same slate")
+    # A doubleheader needs two distinguishable, original starts and a strict boundary.
+    team_starts = [(g[side], start) for start, _, g in ordered for side in ("home", "away")]
+    if len(set(team_starts)) != len(team_starts):
+        raise ValueError("ambiguous team order at the same start")
 
     def eligible(team, cutoff):
         end = bisect_left(starts[team], cutoff)
@@ -89,7 +90,7 @@ def as_of_profiles(games):
             history[team].append(record)
 
 
-def _fit(training, arm):
+def _fit(training, arm, heads, three_way):
     x = np.array([r["vector"][arm] for r in training], dtype=float)
     center, scale = x.mean(axis=0), x.std(axis=0)
     scale[scale < 1e-10] = 1.0
@@ -99,58 +100,97 @@ def _fit(training, arm):
     total = np.array([r["home_score"] + r["away_score"] for r in training])
     weights = {}
     for key, target in (("margin", margin), ("total", total)):
+        if key not in heads:
+            continue
         residual = target - np.array([r["base_" + key] for r in training])
         weights[key] = np.linalg.solve(x.T @ x + penalty, x.T @ residual)
-    decisive = margin != 0
-    if not decisive.any():
-        raise ValueError("no earlier decisive winner labels")
-    xw = x[decisive]
-    offset = logit([r["base_p"] for r, mask in zip(training, decisive) if mask])
-    yw, w = (margin[decisive] > 0).astype(float), np.zeros(x.shape[1])
-    # Convex penalized likelihood with a fixed coefficient of one on the control logit.
+    if "p" in heads:
+        if three_way:
+            # Multinomial offset on (home, draw, away); away is the reference.
+            prior = np.array([[r["base_p"], r["base_draw_p"], 1-r["base_p"]-r["base_draw_p"]]
+                              for r in training])
+            labels = np.where(margin > 0, 0, np.where(margin == 0, 1, 2))
+            offset = np.log(prior)
+            classes = np.eye(3)[labels]
 
-    def objective(weights):
-        z = offset + xw @ weights
-        loss = np.sum(np.logaddexp(0, z) - yw*z) + RIDGE/2 * (weights @ weights)
-        gradient = xw.T @ (expit(z) - yw) + RIDGE*weights
-        return loss, gradient
+            def objective(flat):
+                w = flat.reshape(x.shape[1], 2)
+                z = offset.copy()
+                z[:, :2] += x @ w
+                loss = np.sum(logsumexp(z, axis=1) - z[np.arange(len(z)), labels]) + RIDGE/2 * (flat @ flat)
+                grad = x.T @ (softmax(z, axis=1) - classes)[:, :2] + RIDGE*w
+                return loss, grad.ravel()
 
-    fit = minimize(objective, w, method="L-BFGS-B", jac=True, options={"maxiter": 300})
-    if not fit.success:
-        raise ValueError(f"winner fit failed: {fit.message}")
-    weights["p"] = fit.x
+            fit = minimize(objective, np.zeros(2*x.shape[1]), method="L-BFGS-B", jac=True)
+            weights["three_way"] = fit.x.reshape(x.shape[1], 2)
+        else:
+            decisive = margin != 0
+            xw = x[decisive]
+            offset = logit([r["base_p"] for r, mask in zip(training, decisive) if mask])
+            yw = (margin[decisive] > 0).astype(float)
+
+            def objective(w):
+                z = offset + xw @ w
+                loss = np.sum(np.logaddexp(0, z) - yw*z) + RIDGE/2 * (w @ w)
+                return loss, xw.T @ (expit(z) - yw) + RIDGE*w
+
+            fit = minimize(objective, np.zeros(x.shape[1]), method="L-BFGS-B", jac=True, options={"maxiter": 300})
+            weights["p"] = fit.x
+        if not fit.success:
+            raise ValueError(f"winner fit failed: {fit.message}")
     return {"center": center.tolist(), "scale": scale.tolist(),
             "weights": {k: v.tolist() for k, v in weights.items()}}
 
 
 def _predict(base, vector, fitted):
     z = (np.array(vector) - fitted["center"]) / fitted["scale"]
-    changes = {key: float(z @ w) for key, w in fitted["weights"].items()}
-    return {"p": float(expit(logit(base["p"]) + changes["p"])),
-            "margin": base["margin"] + changes["margin"], "total": base["total"] + changes["total"]}
+    result = dict(base)
+    for key, w in fitted["weights"].items():
+        change = z @ w
+        if key == "three_way":
+            prior = np.log([base["p"], base["draw_p"], 1-base["p"]-base["draw_p"]])
+            prior[:2] += change
+            result["p"], result["draw_p"], result["away_p"] = map(float, softmax(prior))
+        elif key == "p":
+            result["p"] = float(expit(logit(base["p"]) + change))
+        else:
+            result[key] = float(base[key] + change)
+    return result
 
 
-def evaluate(games, season):
+def evaluate(games, season, heads=HEADS, *, window=None, three_way=False, profiles_by_id=None):
     # Quotes are never forwarded to feature construction, eligibility, fitting or inference.
     keys = ("event_id", "season", "date", "home", "away", "home_score", "away_score",
             "home_rate", "away_rate", "base_p", "base_margin", "base_total")
     clean = [{**{k: g[k] for k in keys}, **{k: g[k] for k in ("start_utc", "history_before_utc") if k in g}}
              for g in games]
-    targets = [g["date"] for g in clean if g["season"] == season]
+    if three_way and "p" in heads:
+        for clean_row, source in zip(clean, games):
+            clean_row["base_draw_p"] = source.get("base_draw_p")
+    def in_fold(g):
+        return window[0] <= g["date"] <= window[1] if window else g["season"] == season
+    targets = [g["date"] for g in clean if in_fold(g)]
     if not targets:
         raise ValueError(f"missing evaluation season {season}")
     first, last = min(targets), max(targets)
     train, test, held = [], [], []
-    for g, profiles in as_of_profiles([r for r in clean if r["date"] <= last]):
-        is_target = g["season"] == season
+    scope = sorted((r for r in clean if r["date"] <= last), key=lambda r: (r["date"], r["event_id"]))
+    profile_rows = (as_of_profiles(scope) if profiles_by_id is None else
+                    ((g, profiles_by_id[g["event_id"]]) for g in scope))
+    for g, profiles in profile_rows:
+        is_target = in_fold(g)
         if not is_target and g["date"] >= first:
             continue
         reasons = []
         if profiles is None:
             reasons.append("incomplete_adjusted_15_game_history")
-        if any(g["base_" + k] is None for k in HEADS):
+        values = [g.get("base_" + k) for k in heads]
+        if three_way and "p" in heads:
+            values.append(g.get("base_draw_p"))
+        if any(v is None for v in values):
             reasons.append("missing_paired_control")
-        elif not (0 < g["base_p"] < 1 and all(np.isfinite(g["base_" + k]) for k in HEADS)):
+        elif (not all(np.isfinite(v) for v in values) or ("p" in heads and
+              (not 0 < g["base_p"] < 1 or (three_way and not 0 < g["base_draw_p"] < 1 - g["base_p"])))):
             reasons.append("invalid_paired_control")
         if reasons:
             held.append({"event_id": g["event_id"], "date": g["date"], "phase": "evaluation" if is_target
@@ -160,13 +200,22 @@ def evaluate(games, season):
         if is_target:
             rec["profiles"] = {"home": profiles[0], "away": profiles[1]}
         (test if is_target else train).append(rec)
+    reason = None
     if not train or not test:
-        raise ValueError(f"no paired training or evaluation records in {season}: {len(train)}/{len(test)}")
-    states = {arm: _fit(train, arm) for arm in ARMS[1:]}
+        reason = "no chronological paired training rows" if not train else "no paired evaluation rows"
+    elif "p" in heads and not three_way and not any(r["home_score"] != r["away_score"] for r in train):
+        reason = "no decisive training games"
+    states = {} if reason else {arm: _fit(train, arm, heads, three_way) for arm in ARMS[1:]}
     scored = []
     for row in test:
+        if reason:
+            held.append({"event_id": row["event_id"], "date": row["date"], "phase": "evaluation", "reasons": [reason]})
+            continue
         vector = row.pop("vector")
-        row["baseline_inputs"] = {k: row["base_" + k] for k in HEADS}
+        row["baseline_inputs"] = {k: row["base_" + k] for k in heads}
+        if three_way and "p" in heads:
+            row["baseline_inputs"]["draw_p"] = row["base_draw_p"]
+            row["baseline_inputs"]["away_p"] = 1 - row["base_p"] - row["base_draw_p"]
         base = row["baseline_inputs"]
         row["preds"] = {"baseline": base, **{arm: _predict(base, vector[arm], state)
                                               for arm, state in states.items()}}
@@ -174,11 +223,12 @@ def evaluate(games, season):
         scored.append(row)
     # Attach archived comparison fields only after all model predictions are fixed.
     markets = {g["event_id"]: {k: v for k, v in g.items()
-                               if k.endswith(("_odds", "_odds_decimal", "_ml_decimal")) or k in ("home_ml", "away_ml", "home_spread", "total_line")}
+                               if k.endswith(("_odds", "_odds_decimal", "_ml_decimal")) or k in ("home_ml", "away_ml", "draw_ml", "home_spread", "recorded_home_spread", "total_line")}
                for g in games}
     for row in scored:
         row.update(markets[row["event_id"]])
-    info = {"training_events": len(train), "training_last_date": max(r["date"] for r in train),
+    info = {"status": "BLOCKED" if reason else "EVALUATED", "reason": reason, "heads": list(heads),
+            "training_events": len(train), "training_last_date": max((r["date"] for r in train), default=None),
             "training_seasons": sorted({r["season"] for r in train}),
             "training_event_id_sha256": sha256("\n".join(r["event_id"] for r in train).encode()).hexdigest(),
             "evaluation_first_date": first, "evaluation_last_date": last, "evaluation_events": len(targets),

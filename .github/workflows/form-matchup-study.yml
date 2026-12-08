@@ -14,9 +14,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        league: [nfl, nba]
+        league: [nfl, cfb, cbb, nba, wnba, nhl, mlb, mls]
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 35
     env:
       OPENBLAS_NUM_THREADS: '1'
     steps:
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -c requirements-nfl-context.txt numpy scipy pytest==8.3.5
+      - run: python -m pip install -c requirements-nfl-context.txt numpy scipy pandas scikit-learn pyarrow==19.0.1 pytest==8.3.5
       - name: Check temporal isolation, source identity and settlement arithmetic
         run: python -m pytest -q tests/test_form_matchup_study.py tests/test_form_matchup_reporting.py tests/test_form_matchup_${{ matrix.league }}*.py
       - name: Evaluate retained forecasts on the later season
@@ -35,4 +35,28 @@ jobs:
         with:
           name: form-matchup-${{ matrix.league }}
           path: study/
+          if-no-files-found: error
+  scorecard:
+    needs: retrospective
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: form-matchup-*
+          path: study
+          merge-multiple: true
+      - run: python -m pip install -c requirements-nfl-context.txt numpy scipy
+      - run: python -m research.form_matchup_scorecard study complete
+      - uses: actions/upload-artifact@v4
+        with:
+          name: all-models-form-matchup-results
+          path: complete/
           if-no-files-found: error

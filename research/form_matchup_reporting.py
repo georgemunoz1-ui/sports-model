@@ -18,6 +18,7 @@ LINE_CUTS = {
     "cbb": ((3, 7, 12), (135, 145, 155)),
     "nhl": ((1.5, 2.5), (5.5, 6.5)),
     "mlb": ((1.5, 2.5), (7.5, 8.5, 9.5)),
+    "mls": ((0.5, 1.5), (2.5, 3.5)),
 }
 LOG_EPSILON = 1e-15
 
@@ -159,7 +160,7 @@ def _paired_change(panel):
     return out
 
 
-def summarize(rows, league):
+def summarize(rows, league, heads=("p","margin","total"), *, three_way=False):
     """Evaluate all four frozen arms on identical events from one league/season."""
     league = league.lower()
     if league not in LINE_CUTS:
@@ -172,7 +173,8 @@ def summarize(rows, league):
     ml_bands = defaultdict(_market_group)
     deltas = defaultdict(list)
     seen = set()
-    decisive = 0
+    decisive = draws = 0
+    line_price_pairs = {"ats":0, "total":0}
     missing_ml = 0
     for row in rows:
         event = row["event_id"]
@@ -185,11 +187,12 @@ def summarize(rows, league):
             raise ValueError("Invalid final score")
         margin, total = home - away, home + away
         y = int(margin > 0) if margin != 0 else None
-        decisive += int(y is not None)
+        draws += int(y is None)
+        decisive += int(y is not None or three_way)
         preds = row["preds"]
         if set(preds) != set(ARMS):
             raise ValueError("All four paired arms are required")
-        line = {"ats": row.get("home_spread"), "total": row.get("total_line")}
+        line = {product: row.get(field) for product, field, head in (("ats","home_spread","margin"), ("total","total_line","total")) if head in heads}
         if any(v is not None and not _number(v) for v in line.values()):
             raise ValueError("Invalid market line")
         available = {}
@@ -199,6 +202,8 @@ def summarize(rows, league):
             # Negative totals are invalid. A zero home spread is a real contract.
             if product == "total" and value < 0:
                 raise ValueError("Negative total line")
+            fields = ("home_spread_odds","away_spread_odds") if product=="ats" else ("over_odds","under_odds")
+            line_price_pairs[product] += int(_paired_decimals(row, fields) is not None)
             cuts = LINE_CUTS[league][0 if product == "ats" else 1]
             band = _line_band(abs(value), cuts)
             available[product] = line_bands[product].setdefault(
@@ -207,14 +212,33 @@ def summarize(rows, league):
         errors = {}
         for arm in ARMS:
             pred = preds[arm]
-            p, m, t = pred["p"], pred["margin"], pred["total"]
-            if not all(_number(v) for v in (p, m, t)) or not 0 <= p <= 1:
+            if not all(_number(pred.get(k)) for k in heads):
                 raise ValueError("Invalid paired prediction")
-            metrics = {"margin_mae": abs(m - margin), "total_mae": abs(t - total)}
-            if y is not None:
-                metrics.update(brier=(p - y) ** 2, log_loss=_loss(p, y))
-                arms[arm]["ml_pass"] += int(p == .5)
-                arms[arm]["ml_correct"] += int(_sign(p - .5) == _sign(margin))
+            m, t = pred.get("margin"), pred.get("total")
+            metrics = {}
+            if "margin" in heads:
+                metrics["margin_mae"] = abs(m - margin)
+            if "total" in heads:
+                metrics["total_mae"] = abs(t - total)
+            if "p" in heads:
+                p = pred["p"]
+                if not 0 <= p <= 1:
+                    raise ValueError("Invalid paired prediction")
+                if three_way:
+                    probs = (p, pred["draw_p"], pred["away_p"])
+                    if any(not _number(v) or not 0 <= v <= 1 for v in probs) or abs(sum(probs)-1)>1e-10:
+                        raise ValueError("invalid three-way probability")
+                    outcome = 0 if margin > 0 else (1 if margin == 0 else 2)
+                    metrics["brier"] = sum((v - int(i == outcome))**2 for i,v in enumerate(probs))
+                    metrics["log_loss"] = -math.log(max(LOG_EPSILON, probs[outcome]))
+                    maximum = max(probs)
+                    unique = probs.count(maximum) == 1
+                    arms[arm]["ml_correct"] += int(unique and probs[outcome] == maximum)
+                    arms[arm]["ml_pass"] += int(not unique)
+                elif y is not None:
+                    metrics.update(brier=(p - y) ** 2, log_loss=_loss(p, y))
+                    arms[arm]["ml_pass"] += int(p == .5)
+                    arms[arm]["ml_correct"] += int(_sign(p - .5) == _sign(margin))
             errors[arm] = metrics
             for key, value in metrics.items():
                 arms[arm][key] += value
@@ -233,27 +257,48 @@ def summarize(rows, league):
                     price_records.setdefault(price_group, {"win": 0, "push": 0, "loss": 0})[result] += 1
         for metric in errors["baseline"]:
             deltas[metric].append((week, errors["combined"][metric] - errors["baseline"][metric]))
-        quote = _moneyline(row)
-        if quote is None:
-            missing_ml += 1
+        if "p" not in heads:
+            continue
+        if three_way:
+            decimal = [row.get(k+"_ml_decimal") for k in ("home","draw","away")]
+            if any(not _number(v) or v <= 1 for v in decimal):
+                missing_ml += 1
+                continue
+            strongest = min(decimal)
+            group = ml_bands[_line_band(strongest, (1.50, 2.00, 2.50))]
+            group["events"] += 1
+            group["decisive"] += 1
+            implied = [1/v for v in decimal]
+            market = [v/sum(implied) for v in implied]
+            group["no_vig_brier"] += sum((v-int(i == outcome))**2 for i,v in enumerate(market))
+            group["no_vig_log_loss"] += -math.log(max(LOG_EPSILON, market[outcome]))
+            for arm in ARMS:
+                for k in ("brier","log_loss"):
+                    group["arms"][arm][k] += errors[arm][k]
         else:
-            band, favorite, market_p = quote
-            _grade_price_band(ml_bands[band], favorite, market_p, y, preds)
+            quote = _moneyline(row)
+            if quote is None:
+                missing_ml += 1
+            else:
+                band, favorite, market_p = quote
+                _grade_price_band(ml_bands[band], favorite, market_p, y, preds)
 
     for stats in arms.values():
         for metric in ("brier", "log_loss", "margin_mae", "total_mae"):
-            stats[metric] = _mean(stats[metric], decisive if metric in ("brier", "log_loss") else len(seen))
+            head = {"brier":"p","log_loss":"p","margin_mae":"margin","total_mae":"total"}[metric]
+            stats[metric] = _mean(stats[metric], decisive if head == "p" else len(seen)) if head in heads else None
     for group in ml_bands.values():
         for metric in ("no_vig_brier", "no_vig_log_loss"):
             group[metric] = _mean(group[metric], group["decisive"])
         for stats in group["arms"].values():
             for metric in ("brier", "log_loss"):
                 stats[metric] = _mean(stats[metric], group["decisive"])
-    return dict(events=len(seen), decisive_winners=decisive, ties=len(seen) - decisive,
+    return dict(events=len(seen), decisive_winners=len(seen)-draws, winner_scoring_events=decisive, ties=draws,
+                line_price_pairs=line_price_pairs, evaluated_heads=list(heads),
                 arms=arms, paired_change_vs_baseline={
                     metric: _paired_change(deltas[metric])
                     for metric in ("brier", "log_loss", "margin_mae", "total_mae")},
-                moneyline_price_bands=dict(available=len(seen) - missing_ml,
+                moneyline_price_bands=dict(available=(len(seen) - missing_ml) if "p" in heads else 0,
                                            missing_or_invalid=missing_ml, bands=dict(ml_bands)),
                 line_bands=line_bands, selected_side_price_bands=selected_price_bands,
                 line_cuts=dict(
@@ -261,8 +306,8 @@ def summarize(rows, league):
                 conventions=dict(prices="Historical diagnostic; quote timestamps and executability unverified",
                                  pairs="Combined minus baseline; negative differences favor combined",
                                  intervals="Descriptive ISO-week CR1 normal interval; at least eight weeks with variation",
-                                 market="Historical two-way no-vig probability, normalized by sum of implied probabilities",
+                                 market="Historical three-way: shortest decimal offer bands, 3-side no-vig" if three_way else "Historical two-way, normalized by sum of implied probabilities",
                                  leans="Exact-line mean projection leans; equality passes before settlement. No payouts.",
                                  price_groups="ATS and total price groups use paired archived quotes on issued leans only",
-                                 ml="Decisive wins only; exact 0.5 passes; probabilities clipped only for log loss",
+                                 ml="Home/draw/away, class-sum Brier; tied maximum passes" if three_way else "Decisive wins only; exact 0.5 passes; probabilities clipped only for log loss",
                                  log_loss_epsilon=LOG_EPSILON))

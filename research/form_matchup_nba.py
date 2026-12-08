@@ -123,7 +123,7 @@ def _prices(row, market):
     return line, first, second
 
 
-def load():
+def _load_primary():
     data = gzip.decompress(_verified(DATA, SOURCES[DATA.relative_to(ROOT).as_posix()]))
     quotes = list(csv.DictReader(io.StringIO(_verified(CACHE, CACHE_SHA).decode())))
     matched = [r for r in quotes if r["crosswalk"] == "MATCHED"]
@@ -167,3 +167,15 @@ def load():
     if Counter(g["season"] for g in games) != {s: 1230 for s in ("2023-24", "2024-25", "2025-26")}:
         raise ValueError("Incomplete NBA regular season")
     return sorted(games, key=lambda g: (g["date"], g["event_id"]))
+
+
+from research import form_matchup_alternate_controls as alternates
+
+BASELINE_ID = NBA_MODELS[0]
+ALTERNATE_IDS = NBA_MODELS[1:]
+ALTERNATE_SOURCE = "data/research/form_matchup/nba_alternate_controls.csv.gz"
+SOURCES[ALTERNATE_SOURCE] = "316926c1b6a54b3a453c5b779847c851c87b28f316cdccf6c0e3bab17bf7470a"
+
+
+def load():
+    return alternates.attach(_load_primary(), ALTERNATE_SOURCE, SOURCES[ALTERNATE_SOURCE], ALTERNATE_IDS)

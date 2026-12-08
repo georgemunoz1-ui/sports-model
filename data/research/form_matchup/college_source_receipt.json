@@ -1,0 +1,118 @@
+{
+  "cbb": {
+    "inputs": {
+      "cbb_oof.csv": {
+        "sha256": "00d288a11d5aa90b84398bbb16a030179349beb39a7b713870d3ea6354e05850",
+        "source": "Early-CBB-Forecast-Freeze-2026-11-23-Evidence.zip#native-parent/historical_rows.csv"
+      },
+      "cbb_verified_finals.json": {
+        "sha256": "98bf4da2fd967e4b45e6b5a56ebefb34656f2285d1ac6ea85de4faa2fb461ae9",
+        "source": "repo:data/research/cbb_calibration_extension_20261205/historical_final_boxes.json"
+      },
+      "dec03-card.json": {
+        "sha256": "82fec3570945b0a343936e8f767015ab270f2dc4bcaed0940b4fb60579d3eca3",
+        "source": "Native-CBB-Forecasts-and-Replay-2026-12-03.zip#route-cbb-retry/native/card.json"
+      },
+      "dec03-scoreboard.json": {
+        "sha256": "1fe7cecab3bea24732daf98026b8f0948df89feb5bac40b704bc63272db6605e",
+        "source": "Native-CBB-Forecasts-and-Replay-2026-12-03.zip#route-cbb/reconciliation/raw/1fe7cecab3bea24732daf98026b8f0948df89feb5bac40b704bc63272db6605e.json"
+      },
+      "dec04-card.json": {
+        "sha256": "3e63bfe0508bcb57e1d19886dd1df312fc7ee29ded65f006753fa7b09d3e7d5c",
+        "source": "Github Actions artifact 15888008179#native/card.json"
+      },
+      "dec04-scoreboard.json": {
+        "sha256": "928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d",
+        "source": "Github Actions artifact 15888008179#reconciliation/raw/928380866b8c4f325fd5bffb23e1d5d02066712f93249f4fbf6c1bc5bb1e106d.json"
+      },
+      "mbb_box_2025.parquet": {
+        "sha256": "d98568f8db4cbcde7c10581380e31bc60e85c2ef6bf60206f6803879b07db992",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/0790e43de19394df681322d21da53e0c77db8ec7/mbb/team_box/parquet/team_box_2025.parquet"
+      },
+      "mbb_box_2026.parquet": {
+        "sha256": "db58650c1a9b2a1b6c8735507b8e922580ea514bb9f2ccbc1d91ae6588a27f42",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/0790e43de19394df681322d21da53e0c77db8ec7/mbb/team_box/parquet/team_box_2026.parquet"
+      },
+      "mbb_box_2027.parquet": {
+        "sha256": "e46cdfe01edade69a8af99d8661efd15ad709891666a2ef746905a50e77fa93e",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/5bd5266c342da7dedd36e5395d3d894e5c2b4605/mbb/team_box/parquet/team_box_2027.parquet"
+      },
+      "mbb_schedule_2025.parquet": {
+        "sha256": "a93af86e371abf74a66ae9040d4c96a000a637a934c369da0b6a03c246ec037d",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/0790e43de19394df681322d21da53e0c77db8ec7/mbb/schedules/parquet/mbb_schedule_2025.parquet"
+      },
+      "mbb_schedule_2026.parquet": {
+        "sha256": "480896940f9502e537513386efa1ece6ed9cac0bcd8bd30f3493aa6254912aec",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/0790e43de19394df681322d21da53e0c77db8ec7/mbb/schedules/parquet/mbb_schedule_2026.parquet"
+      },
+      "mbb_schedule_2027.parquet": {
+        "sha256": "af5d55a4cbc85deee5c1a0b4f4a507e20928eda93d20ad916339f953727cb9a9",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/5bd5266c342da7dedd36e5395d3d894e5c2b4605/mbb/schedules/parquet/mbb_schedule_2027.parquet"
+      },
+      "nov23-card.json": {
+        "sha256": "9d5441670f8aab3fff965c30d52647b38204050c3c185c7a34c22126874caf8b",
+        "source": "Early-CBB-Forecast-Freeze-2026-11-23-Evidence.zip#native-parent/card.json"
+      },
+      "nov23-scoreboard.json": {
+        "sha256": "9893da37bbd2889ca1d67e3583b884c1aad9cf417e565533fa2052e166dedd99",
+        "source": "Early-CBB-Forecast-Freeze-2026-11-23-Evidence.zip#model-inputs/20261123.json"
+      }
+    },
+    "output": "cbb_2025_2027.json.gz",
+    "source_note": "SportsDataverse/hoopR ESPN game schedules and boxes. Historical native sequential OOF rows plus original three pregame cards, original same-capture DraftKings scoreboards and verified D-I finals. Reused historical evidence. December 5 onward is outside this file."
+  },
+  "cfb": {
+    "inputs": {
+      "cfb-bound.json": {
+        "sha256": "2388945bd76e55b2adf97bf388b01912d9236da2a7cd2a34d50df12af401c727",
+        "source": "Sports-Diagnostic-Swarm-Evidence-2026-10-23.tar.zst#retained-inputs/2388945bd76e55b2adf97bf388b01912d9236da2a7cd2a34d50df12af401c727/cfb-bound-v1.json"
+      },
+      "cfb-efficiency.json": {
+        "sha256": "beedfdc10a5513eb50057533125951465f842e5e96228a37731863afd47184fb",
+        "source": "Sports-Diagnostic-Swarm-Evidence-2026-10-23.tar.zst#runs/cfb-efficiency-20261023-v1/efficiency/predictions.json"
+      },
+      "cfb-joint.json": {
+        "sha256": "7ddf573aa26891edd4a6cabeb08135ce32ae0a52ff2bbf6044b26bff781cd9e7",
+        "source": "Sports-Diagnostic-Swarm-Evidence-2026-10-23.tar.zst#runs/cfb-efficiency-20261023-v1/joint/predictions.json"
+      },
+      "cfb-odds.parquet": {
+        "sha256": "0c876488f11feccc10a0ec7e9665ee5700354ee23e72a4abaf876577b3a54262",
+        "source": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/c1af1a0ab26d63dea1be4d3ea730ea48a16d8b43/betting/parquet/cfb_line_odds.parquet"
+      },
+      "cfb_v1_oof.parquet": {
+        "sha256": "de3a1911a7eab70db00ae6c7a684dd788727f775b8d7be1092a6abd1ffe7059e",
+        "source": "repo:data/cfb/model/cfb_v1_oof.parquet"
+      },
+      "fcs-week-1.json": {
+        "sha256": "907c0c610892eb38d43075ae76dc0893ef9c0a4934b2255bf41d3ad2cee85e0b",
+        "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&week=1&seasontype=2&groups=81&limit=300"
+      },
+      "fcs-week-2.json": {
+        "sha256": "a07f0b903a3ccc5734363013efd8b733128742103d4a97ed53c31b674fd729cb",
+        "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&week=2&seasontype=2&groups=81&limit=300"
+      },
+      "fcs-week-3.json": {
+        "sha256": "71d882350b4fbee6def4f4cca21ad035147d6fbef2e99fdb55d827b4f973ae28",
+        "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&week=3&seasontype=2&groups=81&limit=300"
+      },
+      "fcs-week-4.json": {
+        "sha256": "2912f5a9072f87dc59dd6dd66cd499a3434b234fc3610c65ecd3dbc40e03623a",
+        "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&week=4&seasontype=2&groups=81&limit=300"
+      },
+      "fcs-week-5.json": {
+        "sha256": "7e21f99d46ff2c14d97d95a2dc0346ea9cbba80e1ce93a7d02ab7c72e4439d16",
+        "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&week=5&seasontype=2&groups=81&limit=300"
+      },
+      "fcs-week-6.json": {
+        "sha256": "a7b021f8210be6d51f0554a1edd6c308143a1c8a34434661e1972776d0265f02",
+        "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&week=6&seasontype=2&groups=81&limit=300"
+      },
+      "fcs-week-7.json": {
+        "sha256": "5a851febb65d905483de415fcded7e225d56edfa923ccd6535a245c10aa87746",
+        "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&week=7&seasontype=2&groups=81&limit=300"
+      }
+    },
+    "output": "cfb_2021_2026.json.gz",
+    "source_note": "SportsDataverse/cfbfastR-data game scores and book lines; October efficiency study forecasts; ESPN FCS-group completed fixtures through week 7. The supplement preserves stable ESPN event/team IDs, scores and start. Its group membership does not resolve both team subdivisions."
+  }
+}

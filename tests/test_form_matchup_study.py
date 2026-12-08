@@ -73,3 +73,48 @@ def test_parent_embargo_applies_to_both_team_history_and_opponent_adjustments():
     for i in (38, 39, 40, 41):
         expected += fixture[i]["home_rate"] - sum(fixture[j]["home_rate"] for j in range(i-17, i-2))/15
     assert abs(hp["bands"][0]["attack"] - expected / 5) < 1e-10
+
+
+def test_independent_winner_points_and_inseason_holdout_do_not_borrow_missing_heads():
+    games = _fixture()
+    for g in games:
+        g["base_margin"] = g["base_total"] = None
+    window=(games[60]["date"],games[70]["date"])
+    scored, _, meta = evaluate(games,"july",heads=("p",),window=window)
+    assert len(scored) == meta["paired_events"] == 11
+    assert meta["training_last_date"] < window[0]
+    assert all(set(arm)=={"p"} for r in scored for arm in r["preds"].values())
+    scored, holds, meta = evaluate(games,"july",heads=("margin",),window=window)
+    assert not scored and meta["status"]=="BLOCKED"
+    assert len([r for r in holds if r["phase"]=="evaluation"])==11
+
+
+def test_three_way_preserves_draw_class_and_identity():
+    from research.form_matchup_reporting import summarize
+
+    games = _fixture()
+    for i,r in enumerate(games):
+        if i%4==0:
+            r["away_score"] = r["home_score"]
+            r["away_rate"] = r["home_rate"]
+        r["base_p"],r["base_draw_p"] = .48,.29
+        r.update(home_ml_decimal=2.05,draw_ml_decimal=3.15,away_ml_decimal=3.25)
+    out,_,_ = evaluate(games,"late",heads=("p",),three_way=True)
+    for row in out:
+        for arm in row["preds"].values():
+            assert abs(sum(arm.values())-1)<1e-12
+    report = summarize(out,"mls",heads=("p",),three_way=True)
+    assert report["ties"]>0 and report["winner_scoring_events"]==len(out)
+    assert report["decisive_winners"]+report["ties"]==len(out)
+    assert report["moneyline_price_bands"]["available"]==len(out)
+    assert report["arms"]["baseline"]["margin_mae"] is None
+
+
+def test_doubleheader_requires_distinguishable_original_starts():
+    import pytest
+    g=_fixture()[0]
+    twin=dict(g,event_id="twin")
+    with pytest.raises(ValueError,match="ambiguous"): list(as_of_profiles([g,twin]))
+    g.update(start_utc="2020-01-01T13:00:00+00:00", history_before_utc="2020-01-01T00:00:00+00:00")
+    twin.update(start_utc="2020-01-01T20:00:00+00:00", history_before_utc="2020-01-01T00:00:00+00:00")
+    assert len(list(as_of_profiles([g,twin])))==2

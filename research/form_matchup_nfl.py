@@ -104,7 +104,19 @@ def _adapt(records, forecasts):
     return sorted(games, key=lambda item: (item["date"], item["event_id"]))
 
 
-def load():
+def _load_primary():
     records = archive._verified_csv(archive.SCHEDULE, archive.SCHEDULE_SHA)
     forecasts = archive._verified_csv(archive.OOF, archive.OOF_SHA)
     return _adapt(records, [row for row in forecasts if row["season"] in archive.SEASONS])
+
+
+from research import form_matchup_alternate_controls as alternates
+
+BASELINE_ID = archive.MODEL
+ALTERNATE_IDS = alternates.NFL_IDS
+ALTERNATE_SOURCE = "data/research/form_matchup/nfl_alternate_controls.csv.gz"
+SOURCES[ALTERNATE_SOURCE] = "da4344156e8b9ee09851fdfdf30021b71d2ebb690e6137f1524e75381e94bbda"
+
+
+def load():
+    return alternates.attach(_load_primary(), ALTERNATE_SOURCE, SOURCES[ALTERNATE_SOURCE], ALTERNATE_IDS)

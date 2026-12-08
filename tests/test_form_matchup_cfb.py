@@ -10,7 +10,7 @@ from research import form_matchup_cfb as adapter
 class CollegeFootballArchive(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.games = adapter.load()
+        cls.games = adapter.load_sources()
 
     def test_all_scheduled_subdivisions_survive_missing_controls(self):
         sample = [r for r in self.games if r["season"] == "2026"]
@@ -34,3 +34,36 @@ class CollegeFootballArchive(unittest.TestCase):
         self.assertTrue(all(r["home_spread"] is None for r in self.games if "recorded_home_spread" in r))
         self.assertFalse(any(r["home_spread"] is not None and float(r["home_spread"]).is_integer()
                              for r in self.games))
+
+
+class CollegeFootballDistributionArchive(unittest.TestCase):
+    def test_fitted_laws_use_only_completed_residual_season(self):
+        import gzip
+        import json
+        from copy import deepcopy
+        phases=json.loads(gzip.decompress(adapter._pinned(adapter.ROOT / adapter.FIXED)))
+        self.assertEqual({k:len(v) for k,v in phases.items()}, {"residual":698,"calibration":713,"evaluation":714})
+        for variant in ("empirical","conditional_scale"):
+            path=adapter.shared.REPLAY / "cfb" / ("margin_" + variant + ".json")
+            law=json.loads(adapter._pinned(path))
+            adapter.validate_child_fit(law,phases)
+            wrong=deepcopy(law)
+            wrong["fit_as_of_utc"]="2025-01-01T00:00:00+00:00"
+            with self.assertRaisesRegex(ValueError, "chronology"):
+                adapter.validate_child_fit(wrong,phases)
+            shifted=deepcopy(law)
+            shifted["training_event_ids"][0]=phases["evaluation"][0]["event_id"]
+            with self.assertRaisesRegex(ValueError, "membership"):
+                adapter.validate_child_fit(shifted,phases)
+
+
+class OpenerCensus(unittest.TestCase):
+    def test_native_benchmark_cohort_includes_postseason(self):
+        import io
+        import pyarrow.parquet as pq
+        archive=pq.read_table(io.BytesIO(adapter._pinned(adapter.ROOT / adapter.ARCHIVED_OOF)),
+                              columns=["season","week","game_id"]).to_pylist()
+        week_one = {str(r["game_id"]) for r in archive if r["week"]==1}
+        year = {str(r["game_id"]) for r in archive if r["week"]==1 and r["season"]==2025}
+        games = {r["event_id"][4:] for r in adapter.load_sources() if r["season"]=="2025"}
+        self.assertEqual((len(week_one),len(year),len(year & games)), (758,94,48))

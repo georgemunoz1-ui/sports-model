@@ -27,7 +27,7 @@ REPLAY = ROOT / "data/research/distribution_replay_20261007"
 MANIFEST_SHA = "01488d586367af565e278ca11dcc6d81f182563b55d6de6cdd5a692f9a58e5b2"
 HISTORY_FIELDS = ("event_id", "season", "start_time_utc", "neutral_site", "home_id", "away_id",
                   "home_team", "away_team", "home_score", "away_score")
-SETTLEMENT = {"nba": "FULL_GAME_OT", "nhl": "FULL_GAME_OT_SO_PLUS_ONE", "mls": "REGULATION_90_STOPPAGE"}
+SETTLEMENT = {"cfb": "FULL_GAME_OT", "nba": "FULL_GAME_OT", "nhl": "FULL_GAME_OT_SO_PLUS_ONE", "mls": "REGULATION_90_STOPPAGE"}
 
 
 def read_pinned(path, checksum):
@@ -127,7 +127,7 @@ def distribution_controls(league, heads, pinned):
     cases use the existing already-fitted artifact and original inference.
     """
     by_event = {}
-    for head in ("margin", "total"):
+    for head in heads:
         base = REPLAY / league
         frozen = json.loads(gzip.decompress(pinned(base / (head + "_frozen_distributions.json.gz"))))
         for variant, saved_group in zip(("empirical", "conditional_scale"), frozen[:2], strict=True):
@@ -158,7 +158,7 @@ def distribution_controls(league, heads, pinned):
                 control[head] = float(x @ mass)
                 if head == "margin":
                     draw = float(mass[x == 0].sum())
-                    if league == "mls" or draw == 0:
+                    if league == "mls" or (league != "cfb" and draw == 0):
                         control["p"] = float(mass[x > 0].sum())
                     if league == "mls":
                         control["draw_p"] = draw

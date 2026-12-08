@@ -120,3 +120,10 @@ SOURCES[ALTERNATE_SOURCE] = "da4344156e8b9ee09851fdfdf30021b71d2ebb690e6137f1524
 
 def load():
     return alternates.attach(_load_primary(), ALTERNATE_SOURCE, SOURCES[ALTERNATE_SOURCE], ALTERNATE_IDS)
+
+UNAVAILABLE_MODELS = {
+    "nfl.market_ensemble.v1.research": "Registered model uses prices as predictors; independent market-blind comparison would change the parent.",
+    "nfl.live_state_hgb.v1.research": "Requires in-game state and a different prediction time from the pregame study.",
+    "nfl.halftime_joint_ridge.v1.research": "Joint halftime/full-time simulation has a different forecast and residual contract from these standalone full-game parents.",
+    "nfl.halftime_scaled_baseline.v1": "Halftime reference requires a halftime target, outside the full-game study.",
+}

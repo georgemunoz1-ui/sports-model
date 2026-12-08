@@ -51,6 +51,11 @@ def _model_dir(mid):
 
 def _study(adapter, league, root, revision):
     games = adapter.load()
+    proofs = getattr(adapter,"RECONSTRUCTION_EVIDENCE",None)
+    if proofs is not None:
+        evidence_path = root/"reconstruction-evidence.json"
+        evidence_path.parent.mkdir(parents=True,exist_ok=True)
+        write_json(evidence_path,proofs)
     mids = {adapter.BASELINE_ID, *getattr(adapter, "ALTERNATE_IDS", ())}
     mids.update(mid for g in games for mid in g.get("models", {}))
     # Profiles consume an explicit non-market projection of each schedule row.
@@ -96,6 +101,14 @@ def _study(adapter, league, root, revision):
                     if league == "mls" and row.get("home_spread") is not None and (2*row["home_spread"]) % 1:
                         row["home_spread"] = None
                 summary = summarize(scored,league,heads=(head,),three_way=league=="mls")
+                # Some archives also provide publisher closes for the same fixed predictions.
+                # Keep that population distinct from the decision-time board.
+                if head=="p" and any(r.get("closing_prices") for r in scored):
+                    closing_rows = [{**r, "home_ml":None, "away_ml":None, "draw_ml":None,
+                                     "home_ml_decimal":None, "away_ml_decimal":None, "draw_ml_decimal":None,
+                                     **(r.get("closing_prices") or {})} for r in scored]
+                    close_summary = summarize(closing_rows, league, heads=(head,), three_way=league=="mls")
+                    summary["separate_published_closing_prices"] = close_summary["moneyline_price_bands"]
                 metric = METRIC[head]
                 core = {k:info[k] for k in ("status","reason","training_events","evaluation_events",
                                              "paired_events","evaluation_held")}
@@ -106,8 +119,11 @@ def _study(adapter, league, root, revision):
                               arms={k:v[metric] for k,v in summary["arms"].items()}, reasons=reasons,
                               price_pairs=summary["moneyline_price_bands"]["available"] if head=="p" else
                                   summary["line_price_pairs"]["ats" if head=="margin" else "total"],
+                              additional_closing_pairs=summary.get("separate_published_closing_prices",{}).get("available"),
                               exact_lines=None if head=="p" else sum(v["events"] for v in summary["line_bands"]["ats" if head=="margin" else "total"].values()),
                               settlement_held=settlement.get("ats" if head=="margin" else head),
+                              winner_scoring_events=summary["winner_scoring_events"] if head=="p" else None,
+                              correct_winners={k:v["ml_correct"] for k,v in summary["arms"].items()} if head=="p" else None,
                               win_loss_push={k:v["ats" if head=="margin" else "total"] for k,v in summary["arms"].items()}
                                 if head!="p" else None)
                 info.update(league=league, model_id=mid, season=season, code_sha=revision, inputs=adapter.SOURCES,
@@ -132,7 +148,7 @@ def main():
     root.mkdir(parents=True,exist_ok=False)
     revision=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
     runs, unavailable = [], {}
-    modules = [league] + {"nba":["nba_native"], "nfl":["nfl_fusion"]}.get(league, [])
+    modules = [league] + {"nba":["nba_native"], "nfl":["nfl_fusion","nfl_margin"], "nhl":["nhl_cdf"]}.get(league, [])
     for module in modules:
         adapter=importlib.import_module("research.form_matchup_"+module)
         outputs, holds=_study(adapter,league,root/module,revision)
@@ -140,6 +156,7 @@ def main():
         unavailable.update(holds)
     defaults, declared = _inventory(league)
     identities = {r["model"] for r in runs}
+    evaluated_ids = {r["model"] for r in runs if r["status"] == "EVALUATED"}
     # Resolve source-inventory shorthand only where the archived native identity is known.
     aliases = {"cfb_efficiency:efficiency":"cfb.fbs.matchup_efficiency.v1.research",
                "wnba.rs.ff7_logit_ridge.v1_0.shadow:winner_margin":"wnba.rs.ff7_logit_ridge.v1_0.shadow",
@@ -148,10 +165,10 @@ def main():
                "nba_efficiency:joint":"nba.possession_efficiency.joint.research.v2"}
     all_ids = set(defaults) | {a["arm_id"] for a in declared}
     missing = {mid:unavailable.get(mid,"No aligned market-blind, event-level control for this exact scope in the study inputs.")
-               for mid in sorted(all_ids | set(unavailable)) if aliases.get(mid,mid) not in identities}
+               for mid in sorted(all_ids | set(unavailable) | identities) if aliases.get(mid,mid) not in evaluated_ids}
     inventory = dict(league=league, code_sha=revision, registered_defaults=defaults,
                      source_declared_scopes=declared, source_aliases={k:v for k,v in aliases.items() if v in identities},
-                     paired_or_attempted_model_ids=sorted(identities),unavailable_models=missing,
+                     paired_or_attempted_model_ids=sorted(identities),evaluated_model_ids=sorted(evaluated_ids),unavailable_models=missing,
                      evaluations=runs, live_card_active=False, official_units=0)
     write_json(root/"model-coverage.json", inventory)
     write_json(root/"hashes.json",{str(p.relative_to(root)):sha256(p.read_bytes()).hexdigest()

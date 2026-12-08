@@ -223,7 +223,7 @@ def evaluate(games, season, heads=HEADS, *, window=None, three_way=False, profil
         scored.append(row)
     # Attach archived comparison fields only after all model predictions are fixed.
     markets = {g["event_id"]: {k: v for k, v in g.items()
-                               if k.endswith(("_odds", "_odds_decimal", "_ml_decimal")) or k in ("home_ml", "away_ml", "draw_ml", "home_spread", "recorded_home_spread", "total_line")}
+                               if k.endswith(("_odds", "_odds_decimal", "_ml_decimal")) or k in ("home_ml", "away_ml", "draw_ml", "home_spread", "recorded_home_spread", "total_line", "closing_prices")}
                for g in games}
     for row in scored:
         row.update(markets[row["event_id"]])

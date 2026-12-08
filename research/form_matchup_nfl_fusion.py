@@ -24,10 +24,13 @@ PR36 = "data/research/candidate_methods_v1/verified_20260916/predictions.csv"
 FUSION = "data/research/form_matchup/nfl_fusion_oos.csv.gz"
 ZIP_SHA = "0b6ca579775632ffdb84c847b17c52b5420fcd8af65967e24dbc105916a2d983"
 MEMBER_SHA = "5b69e111c508b9ce3581e12e3c84dc4a52900c1022ed3f8d4855d6acb72a6c08"
-BASELINE_ID = "nfl.target_aligned_ensemble.v1"
+PACKED = "data/nfl/fusion_v1/ensemble_packed.json"
+FITTED_SHA = "895713bf221737fbb6ab87ce62289bad672b9e2773aecd634aacb423d75038af"
+BASELINE_ID = "nfl.target_aligned_ensemble.v1.research"
 EVAL_SEASONS = ("2024",)
 ALTERNATE_IDS = (*CANDIDATE_MAP.values(), "UNIFORM_AVAILABLE_COMPATIBLE_ARMS", "LEARNED_RAW")
 SOURCES = {
+    PACKED: "0472c57838f564c26c652fa1194c0e684c255180be97f21d9e3a6a4fea2f5636",
     HISTORY: "7ae62f72bd671365baeb214d06a4fc26353f10efc3e406544328660a8febf388",
     PR36: "211f41e14a6dc6f633fa4c49b262f00388b959700dccd1bba432a9fb3693a5e7",
     FUSION: "733d3fabea72f815d42f32f3a3de4ee61b6a35df2a8d4eb4f11fc2fa3a551c47",
@@ -46,7 +49,8 @@ def rebuild(zip_path, output):
         raise ValueError("unreviewed historical ensemble archive")
     with ZipFile(io.BytesIO(raw)) as z:
         contents = z.read("results/evaluation_predictions.csv")
-        if (sha256(contents).hexdigest() != MEMBER_SHA or
+        if (sha256(z.read("results/ensemble_model.json")).hexdigest() != FITTED_SHA or
+                sha256(contents).hexdigest() != MEMBER_SHA or
                 json.loads(z.read("results/result_manifest.json"))["evaluation_predictions.csv"] != MEMBER_SHA):
             raise ValueError("ensemble output member digest mismatch")
     Path(output).write_bytes(gzip.compress(contents, mtime=0))
@@ -80,6 +84,11 @@ def _warmup(row):
 
 
 def load():
+    raw = (ROOT/PACKED).read_bytes()
+    binding = json.loads(raw)
+    if (sha256(raw).hexdigest() != SOURCES[PACKED] or binding["model_id"] != BASELINE_ID
+            or binding["parent_fitted_artifact_sha256"] != FITTED_SHA):
+        raise ValueError("ensemble model identity drift")
     warmup = [_warmup(r) for r in _records(HISTORY) if r["season"] in ("2021","2022") and r["game_type"] == "REG"]
     records = [r for r in _records(archive.SCHEDULE.relative_to(ROOT).as_posix()) if r["season"] in ("2023","2024")]
     games = nfl._adapt(records, [])

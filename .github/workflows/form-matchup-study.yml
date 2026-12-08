@@ -1,0 +1,38 @@
+name: Recent form and defensive matchup study
+on:
+  pull_request:
+    paths:
+      - 'research/form_matchup_*.py'
+      - 'research/run_form_matchup_study.py'
+      - 'tests/test_form_matchup_*.py'
+      - 'data/research/form_matchup/**'
+      - '.github/workflows/form-matchup-study.yml'
+permissions:
+  contents: read
+jobs:
+  retrospective:
+    strategy:
+      fail-fast: false
+      matrix:
+        league: [nfl, nba]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -c requirements-nfl-context.txt numpy scipy pytest==8.3.5
+      - name: Check temporal isolation, source identity and settlement arithmetic
+        run: python -m pytest -q tests/test_form_matchup_study.py tests/test_form_matchup_reporting.py tests/test_form_matchup_${{ matrix.league }}*.py
+      - name: Evaluate retained forecasts on the later season
+        run: python -m research.run_form_matchup_study --league ${{ matrix.league }} --output study
+      - uses: actions/upload-artifact@v4
+        with:
+          name: form-matchup-${{ matrix.league }}
+          path: study/
+          if-no-files-found: error

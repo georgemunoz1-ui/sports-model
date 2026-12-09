@@ -89,6 +89,48 @@ def source_rows(out):
         rows.append(dict(event_id=eid,season=g["season"],start=instant(g["start"]),home=g["home"],away=g["away"],home_score=g["home_score"],away_score=g["away_score"],possessions=g["possessions"],venue=0 if m["neutral_site"] else 1,base_margin=g.get("base_margin")))
     return rows,excluded,sources
 
+def warmup_rows(out):
+    """One earlier season for feature initialization only, not training labels.
+    Commit-addressed upstream bytes retained and hashed on acquisition."""
+    pin="0790e43de19394df681322d21da53e0c77db8ec7"
+    prefix=f"https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/{pin}/mbb"
+    source={
+        "warmup_schedule_2024.parquet":f"{prefix}/schedules/parquet/mbb_schedule_2024.parquet",
+        "warmup_boxes_2024.parquet":f"{prefix}/team_box/parquet/team_box_2024.parquet",
+    }
+    proof={}
+    for name,url in source.items():
+        with urlopen(url,timeout=60) as f:
+            b=f.read(60*1024*1024+1)
+        if len(b)>60*1024*1024:
+            raise ValueError("WARMUP_SOURCE_TOO_LARGE")
+        (out/name).write_bytes(b)
+        proof[name]=dict(source=url,sha256=sha256(b).hexdigest(),source_revision=pin,role="FEATURE_WARMUP_ONLY")
+    d1={1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,18,19,20,21,22,23,24,25,26,27,29,30,43,44,45,46,49,62}
+    keys=["field_goals_attempted","offensive_rebounds","total_turnovers","free_throws_attempted"]
+    boxes=defaultdict(list)
+    for b in pq.read_table(out/"warmup_boxes_2024.parquet",columns=["game_id","team_id","team_score"]+keys).to_pylist():
+        boxes[str(b["game_id"])].append(b)
+    rows=[]
+    seen=set()
+    for s in pq.read_table(out/"warmup_schedule_2024.parquet").to_pylist():
+        if not (s["season_type"]==2 and s["status_type_name"]=="STATUS_FINAL" and s["status_type_completed"] and s["home_conference_id"] in d1 and s["away_conference_id"] in d1 and type(s["neutral_site"]) is bool):
+            continue
+        eid=str(s["game_id"])
+        if eid in seen:
+            raise ValueError("WARMUP_DUPLICATE_EVENT")
+        seen.add(eid)
+        if s["home_score"] is None or s["away_score"] is None:
+            raise ValueError("WARMUP_FINAL_MISSING")
+        bs=boxes[eid]
+        expected={(str(s["home_id"]),int(s["home_score"])),(str(s["away_id"]),int(s["away_score"]))}
+        valid=len(bs)==2 and all(b["team_score"] is not None for b in bs) and {(str(b["team_id"]),int(b["team_score"])) for b in bs}==expected
+        pos=None
+        if valid and all(b[k] is not None and math.isfinite(b[k]) and b[k]>=0 for b in bs for k in keys):
+            pos=sum(b[keys[0]]-b[keys[1]]+b[keys[2]]+.475*b[keys[3]] for b in bs)/2
+        rows.append(dict(event_id="CBB:"+eid,season="2023-24",start=instant(s["date"]),home=str(s["home_id"]),away=str(s["away_id"]),home_score=int(s["home_score"]),away_score=int(s["away_score"]),possessions=pos if pos and pos>0 else None,venue=0 if s["neutral_site"] else 1,base_margin=None))
+    return rows,proof
+
 def features(rows):
     """Retrospective 48h start embargo, NOT authenticated completion/availability.
     Each adjusted historical rate is frozen using only prior embargo-eligible games.
@@ -164,8 +206,9 @@ def choose(train):
     chunks=np.array_split(np.array(dates[len(dates)//2:]),3)
     folds=[]
     for c in chunks:
-        tr=[r for r in train if r["date"]<c[0]]
         va=[r for r in train if c[0]<=r["date"]<=c[-1]]
+        first=min(instant(r["start"]) for r in va)
+        tr=[r for r in train if r["date"]<c[0] and instant(r["start"])<=first-LAG]
         if len(tr)<50 or len(va)<20:
             raise ValueError("INSUFFICIENT_CHRONOLOGICAL_FOLDS")
         folds.append((tr,va))
@@ -204,7 +247,12 @@ def main():
     dump(root/"protocol.json",meta)
     try:
         rows,held,proof=source_rows(root)
-        profiles=features(rows)
+        warm,wp=warmup_rows(root)
+        if not warm or max(r["start"] for r in warm)>=min(r["start"] for r in rows) or set(r["event_id"] for r in warm)&set(r["event_id"] for r in rows):
+            raise ValueError("INVALID_WARMUP_SCOPE")
+        proof.update(wp)
+        profiles=features(warm+rows)
+        dump(root/"prefit-coverage.json",dict(warmup_n=len(warm),warmup_sources=wp,training_scope_n=sum(r["season"]==TRAIN_SEASON for r in rows),training_eligible_n=sum(r["season"]==TRAIN_SEASON and r["reason"] is None for r in profiles),eligible_training_dates=sorted({r["date"] for r in profiles if r["season"]==TRAIN_SEASON and r["reason"] is None}),holdout_scope_n=sum(r["season"]==TEST_SEASON for r in rows),scope_exclusions=held))
         train=[r for r in profiles if r["season"]==TRAIN_SEASON and r["reason"] is None]
         test=[r for r in profiles if r["season"]==TEST_SEASON and r["reason"] is None and r["base_margin"] is not None and math.isfinite(r["base_margin"])]
         train.sort(key=lambda r:(r["date"],r["event_id"]))
@@ -217,9 +265,10 @@ def main():
         if not paired:
             raise ValueError("NO_PAIRED_HOLDOUT")
         result=summary(paired)
-        result.update(train_n=len(train),selected_lambda=lam,source_rows=len(rows),holdout_source_rows=sum(r["season"]==TEST_SEASON for r in rows),held_reasons=dict(Counter(r["reason"] or "MISSING_INCUMBENT_MARGIN" for r in profiles if r["season"]==TEST_SEASON and r["event_id"] not in {p["event_id"] for p in test})),scope_exclusions=dict(Counter(r["reason"] for r in held if r["season"]==TEST_SEASON)),scope="REGULAR_SEASON_POINT_MARGIN_ONLY",status="EXECUTED_RETROSPECTIVE")
+        test_ids={p["event_id"] for p in test}
+        result.update(train_n=len(train),selected_lambda=lam,source_rows=len(rows),warmup_n=len(warm),holdout_source_rows=sum(r["season"]==TEST_SEASON for r in rows),held_reasons=dict(Counter(r["reason"] or "MISSING_INCUMBENT_MARGIN" for r in profiles if r["season"]==TEST_SEASON and r["event_id"] not in test_ids)),scope_exclusions=dict(Counter(r["reason"] for r in held if r["season"]==TEST_SEASON)),scope="REGULAR_SEASON_POINT_MARGIN_ONLY",status="EXECUTED_RETROSPECTIVE")
         dump(root/"paired.json",paired)
-        dump(root/"exclusions.json",held+[r for r in profiles if r["reason"] is not None])
+        dump(root/"exclusions.json",held+[r for r in profiles if r["reason"] is not None]+[dict(event_id=r["event_id"],season=r["season"],reason="MISSING_INCUMBENT_MARGIN") for r in profiles if r["season"]==TEST_SEASON and r["reason"] is None and r["event_id"] not in test_ids])
         dump(root/"summary.json",result)
         print(json.dumps(result,sort_keys=True))
     except Exception as exc:

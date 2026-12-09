@@ -6,6 +6,7 @@ on:
       - 'research/dec08_recovery_inputs.json'
       - 'scripts/recover_dec08_pro_research.py'
       - 'scripts/replay_dec08_cbb.py'
+      - 'scripts/capture_dec08_cfb_schedule.py'
       - 'scripts/render_dec08_recovery.py'
       - 'scripts/fetch_dec08_recovery_inputs.py'
       - '.github/workflows/dec08-research-recovery.yml'
@@ -85,6 +86,8 @@ jobs:
         with:
           pattern: retrospective-*-${{ github.run_id }}-${{ github.run_attempt }}
           path: replay-artifacts
+      - name: Reconcile the FBS and FCS schedule across the Pacific date boundary
+        run: python scripts/capture_dec08_cfb_schedule.py --output inputs/cfb-schedule
       - name: Assemble available replay outputs and verify the displayed card
         shell: bash
         run: |
@@ -94,6 +97,7 @@ jobs:
             if [[ -d "$result" ]]; then mv "$result" "products/$league"; fi
           done
           python scripts/render_dec08_recovery.py --inputs inputs --products products --output report
+          cp -r inputs/cfb-schedule report/cfb-schedule
       - uses: actions/upload-artifact@v4
         with:
           name: December-08-2026-Retrospective-Card

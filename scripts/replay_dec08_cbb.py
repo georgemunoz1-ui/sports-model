@@ -239,6 +239,29 @@ def earlier_vintage(native, archive_path, afternoon_proof, afternoon_ncaa_ids, o
                    source_status=game["status"], historical_information_cutoff_utc=cutoff.isoformat(),
                    input_scope="December 7 evening lookahead; pre-cutoff history only, no matched price")
         recovered.append(row["event_id"])
+    # Pricing is an independent read of the bound event, after forecast generation.
+    for row in rows:
+        if row["event_id"] not in recovered:
+            continue
+        item, raw_event, receipt = entries[row["event_id"].split(":",1)[1]]
+        try:
+            if native.ts(receipt["retrieved_at_utc"]) > cutoff or native.ts(receipt["retrieved_at_utc"]) >= native.ts(row["schedule_reconciliation"]["pregame_cutoff_utc"]):
+                raise ValueError("EARLY_QUOTE_CLOCK")
+            offers = raw_event["competitions"][0].get("odds", [])
+            for offer in offers:
+                for side in ("away","home"):
+                    if str(offer[side+"TeamOdds"]["team"]["id"]) != item[side+"_id"]:
+                        raise ValueError("EARLY_QUOTE_TEAM_IDENTITY")
+            quote = collector.quote({**item,"pregame_cutoff_utc":row["schedule_reconciliation"]["pregame_cutoff_utc"]},
+                                    {"header":raw_event,"pickcenter":offers}, receipt)
+            if quote["quote_status"] == "CAPTURED_PRETIP":
+                quote.update(source_artifact_id=16126521408, timestamp_basis="ESPN archived scoreboard competition.odds side.close; no provider tick")
+                row["quote"] = quote
+                row["input_scope"] = "December 7 evening lookahead with a separately captured pretip quote from the same archive"
+            else:
+                row["quote_disposition"] = quote["quote_status"]
+        except (KeyError,TypeError,ValueError) as exc:
+            row["quote_disposition"] = "UNAVAILABLE:" + str(exc)
     return dict(source_run=47967227499, source_artifact=16126521408, source_archive_sha256=archive_hash,
                 historical_information_cutoff_utc=cutoff.isoformat(), source_manifest_sha256=manifest_hash,
                 recovered_event_ids=recovered, current_history_commit=previous_pin,
@@ -247,6 +270,107 @@ def earlier_vintage(native, archive_path, afternoon_proof, afternoon_ncaa_ids, o
                 history_counts=Counter(g["season"] for g in games), supplemental_finals=observed,
                 source_vintages=origins, absent_standalone_scoreboards=["2026-12-04","2026-12-05","2026-12-09"],
                 espn_target_count=len(entries), ncaa_target_count=len(ncaa))
+
+
+def checked_preview(path):
+    from html.parser import HTMLParser
+
+    class Articles(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.capturing = False
+            self.articles = []
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "script":
+                self.capturing = dict(attrs).get("type") == "application/ld+json"
+
+        def handle_data(self, data):
+            if self.capturing:
+                payload = json.loads(data)
+                if isinstance(payload, dict) and payload.get("@type") == "NewsArticle":
+                    self.articles.append(payload)
+
+        def handle_endtag(self, tag):
+            if tag == "script":
+                self.capturing = False
+
+    parser = Articles()
+    parser.feed(path.read_text(encoding="utf8"))
+    if len(parser.articles) != 1:
+        raise ValueError("SCHOOL_ARTICLE_IDENTITY")
+    article = parser.articles[0]
+    fields = [article["headline"], article["publisher"]["name"], article["datePublished"],
+              article["dateModified"], article["description"]]
+    return hashlib.sha256(json.dumps(fields, ensure_ascii=False).encode()).hexdigest(), article["datePublished"]
+
+
+def reviewed_utrgv(native, recon, original, output):
+    from scripts import capture_cbb_daily as collector
+
+    eid = "401925110"
+    full_id = "CBB:" + eid
+    if original["records"][full_id]["issues"] != ["IDENTITY_NOT_CROSS_CHECKED"]:
+        raise ValueError("UTRGV_ORIGINAL_DISPOSITION")
+    previews = [
+        ("https://goutrgv.com/news/2026/12/7/mens-basketball-mens-basketball-ready-for-rematch-tuesday-at-texas-state.aspx", "a53428b919ebe380f0980102d209a60d76c0ff80a0997680e4f3b624278601d9"),
+        ("https://txst.com/news/2026/12/7/mens-basketball-texas-state-to-complete-season-series-with-utrgv-at-strahan-arena.aspx", "064a7d51663532b5acbed9e746621ed5f9853f1018aee11d70eefb29062d29d4"),
+    ]
+    receipts = []
+    for i,(url, expected) in enumerate(previews):
+        path = output / f"identity_preview_{i}.html"
+        subprocess.run(["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "2", "--max-time", "20",
+                        "--user-agent", "Mozilla/5.0", "--output", str(path), url], check=True)
+        fingerprint, published = checked_preview(path)
+        if fingerprint != expected or not published.startswith("2026-12-07T"):
+            raise ValueError("SCHOOL_PREVIEW_PUBLICATION_OR_CONTENT_CHANGED")
+        # Both Dec 7 newsrooms named the programs, venue and 7 p.m. local tip.
+        # Retain a structured receipt; articles are corroboration only at replay.
+        receipts.append(dict(url=url, published_local=published, retrieved_at_utc=datetime.now(timezone.utc).isoformat(),
+                             raw_sha256=digest(path), reviewed_fields_sha256=fingerprint))
+        path.unlink()
+    receipts_by_url = original["sources"]
+    entries, contests = {}, {}
+    for url,receipt in receipts_by_url.items():
+        if "/scoreboard?dates=" in url and "basketball" in url:
+            for event in read(recon / receipt["file"])["events"]:
+                if native.ts(event["date"]).astimezone(native.PACIFIC).date() == DAY:
+                    entries[event["id"]] = (collector.normalize(event,set()),event,receipt)
+        elif "sdataprod.ncaa.com" in url:
+            for ncaa in collector.ncaa_events((recon / receipt["file"]).read_bytes()):
+                if datetime.fromtimestamp(ncaa["startTimeEpoch"],native.PACIFIC).date() == DAY:
+                    contests[ncaa["contestId"]] = (ncaa,receipt)
+    before, _ = collector.candidate_claims(entries,contests)
+    if set("CBB:" + k for k in before) != set(original["records"]) or any(
+        sorted(v) != sorted(original["records"]["CBB:" + k]["candidate_contest_ids"]) for k,v in before.items()
+    ):
+        raise ValueError("ORIGINAL_FULL_SLATE_IDENTITY_MISMATCH")
+    previous = collector.REVIEWED_NCAA_ALIASES
+    if "292" in previous or before[eid]:
+        raise ValueError("UTRGV_MAPPING_COLLISION")
+    collector.REVIEWED_NCAA_ALIASES = {**previous, "292": ("UTRGV", "utrgv")}
+    try:
+        after, claims = collector.candidate_claims(entries,contests)
+        contest_id = 6655325
+        if ([k for k in before if before[k] != after[k]] != [eid] or after[eid] != [contest_id]
+                or claims[contest_id] != 1):
+            raise ValueError("UTRGV_ONE_TO_ONE_ONLY")
+        item,event,espn = entries[eid]
+        if (item["home_id"],item["away_id"],item["neutral_site"],native.ts(item["start_time_utc"]).isoformat()) != (
+            "326","292",False,"2026-12-09T01:00:00+00:00"
+        ):
+            raise ValueError("UTRGV_HOST_OR_TIP_CHANGED")
+        record = collector.reconcile_event(event,espn,*contests[contest_id])
+        if record["issues"] or record["ncaa_orientation"] != "DIRECT" or record["tip_policy"] != "EXACT":
+            raise ValueError("UTRGV_RECONCILIATION_FAILED")
+    finally:
+        collector.REVIEWED_NCAA_ALIASES = previous
+    records = {**original["records"], full_id: record}
+    revised = {**original,"records": records,"coverage_sha256": native.digest(records)}
+    return revised, dict(event_id=full_id, independent_previews=receipts, original_disposition="IDENTITY_NOT_CROSS_CHECKED",
+                         decision="RETROSPECTIVE_IDENTITY_CORRECTION", mapping={"espn_team_id":"292", "ncaa_name":"UTRGV",
+                         "ncaa_slug":"utrgv"}, original_coverage_sha256=original["coverage_sha256"],
+                         corrected_coverage_sha256=revised["coverage_sha256"], changed_claims=1, unchanged_siblings=len(before)-1)
 
 
 def produce(native, recon, out, early_archive):
@@ -272,6 +396,11 @@ def produce(native, recon, out, early_archive):
         raise ValueError("CBB_SCHEDULE_CENSUS_DISAGREEMENT")
     games, sources, recent_history = historical_games(native, out / "history", cutoff, recent, recent_sources)
     state, prior, bank, state_hash, cfg, cfg_hash = fitted(native, games)
+    identity_proof = proof
+    try:
+        identity_proof, identity_decision = reviewed_utrgv(native, recon, proof, out)
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        identity_decision = dict(event_id="CBB:401925110", decision="IDENTITY_REVIEW_HELD", reason=str(error))
     rows = []
     for game in sorted(targets, key=lambda x: (x["utc"], x["id"])):
         eid = "CBB:" + game["id"]
@@ -283,7 +412,8 @@ def produce(native, recon, out, early_archive):
         if not event["both_d1"] or not game["d1"] or game["type"] not in (2,3):
             row["reason"] = "OUTSIDE_VERIFIED_D1_PAIR"
             continue
-        hold, timing = native.target_gate(game, proof, cutoff)
+        gate_proof = identity_proof if eid == "CBB:401925110" else proof
+        hold, timing = native.target_gate(game, gate_proof, cutoff)
         if hold or game["status"] != "STATUS_SCHEDULED" or native.ts(game["utc"]) <= cutoff:
             row["reason"] = hold or "ALREADY_STARTED_AT_ARCHIVED_CAPTURE"
             continue
@@ -294,6 +424,10 @@ def produce(native, recon, out, early_archive):
         row.update(schedule_reconciliation=timing, source_artifact_id=16231185228,
                    replay_input_id="CBB_DEC08_AFTERNOON_ARCHIVE", input_scope="December 8 afternoon captured slate and prior-day history",
                    historical_information_cutoff_utc=cutoff.isoformat())
+
+        if eid == "CBB:401925110" and identity_decision["decision"] == "RETROSPECTIVE_IDENTITY_CORRECTION":
+            row.update(original_disposition="IDENTITY_NOT_CROSS_CHECKED", replay_input_id="CBB_DEC08_REVIEWED_UTRGV_IDENTITY",
+                       identity_correction=identity_decision)
 
     # Attach only original, time-bound quote fields after all forecasts are finished.
     quotes = {x["event_id"]: x for x in read(recon / "quotes-20261208.json")["quotes"]}
@@ -312,7 +446,7 @@ def produce(native, recon, out, early_archive):
     all_ncaa = {r["ncaa_contest_id"] for r in afternoon_coverage["events"] if r["ncaa_contest_id"] is not None}
     all_ncaa.update(r["contestId"] for r in afternoon_coverage["unmatched_ncaa"])
     earlier = earlier_vintage(native, early_archive, proof, all_ncaa, out, rows) if early_archive else None
-    output = dict(earlier_vintage=earlier, schema="sports.cbb.reconstructed_card.v1", date=DAY.isoformat(), league="cbb",
+    output = dict(identity_review=identity_decision, earlier_vintage=earlier, schema="sports.cbb.reconstructed_card.v1", date=DAY.isoformat(), league="cbb",
                   classification="RETROSPECTIVE_RECONSTRUCTION", action_authority=False, market_input=False,
                   production_publication=False, canonical_registration=False, official_units=0,
                   historical_information_cutoff_utc=cutoff.isoformat(), generated_at_utc=datetime.now(timezone.utc).isoformat(),

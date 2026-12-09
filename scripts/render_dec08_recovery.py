@@ -293,17 +293,32 @@ def add_forecasts(inventory, products):
 
 
 def cfb_scope(inputs):
+    supplemental=inputs/'cfb-schedule'/'schedule.json'
+    added=''
+    if supplemental.is_file():
+        extra=read(supplemental)
+        valid=(extra.get('date')==DAY and extra.get('timezone')==PT.key
+               and extra.get('run_id')==os.getenv('GITHUB_RUN_ID')
+               and set(extra.get('scopes',{}))=={'FBS','FCS'}
+               and all(c.get('status')=='VERIFIED_PROVIDER_SCOPE' for c in extra['scopes'].values()))
+        if valid:
+            for receipt in extra['requests'].values():
+                raw=safe_path(supplemental.parent,receipt['file'])
+                if digest(raw)!=receipt['sha256']:
+                    raise ValueError('Supplemental college football schedule hash mismatch')
+            counts=[len(extra['scopes'][group]['event_ids']) for group in ('FBS','FCS')]
+            added=f' ESPN’s FBS and FCS feeds separately showed {counts[0]} and {counts[1]} on the Pacific slate.'
     path = inputs/'recovery'/DAY/'recovery'/'binary'/'cfb_current.parquet'
     if not path.is_file():
-        return '0 in the operational feed. Additional schedule evidence unavailable.'
+        return '0 in the original operational feed.'+(added or ' Additional schedule evidence unavailable.')
     try:
         import pandas as pd
         f = pd.read_parquet(path, columns=['start_date','home_division','away_division'])
         days = pd.to_datetime(f['start_date'], utc=True, format='mixed').dt.tz_convert(PT).dt.strftime('%Y-%m-%d')
         n = int((days==DAY).sum())
-        return f'{n} in the cfbfastR season file ({len(f):,} rows). FCS-only schedule coverage is unverified.'
+        return f'{n} in the cfbfastR season file ({len(f):,} rows).'+(added or ' FCS-only schedule coverage is unverified.')
     except (ImportError,ValueError,KeyError,OSError):
-        return '0 in the operational feed. Additional schedule coverage unverified.'
+        return '0 in the original operational feed.'+(added or ' Additional schedule coverage unverified.')
 
 
 def settlement_side(row, side):

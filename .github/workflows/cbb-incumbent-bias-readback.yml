@@ -1,0 +1,31 @@
+name: CBB incumbent bias readback
+on:
+  push:
+    branches: [research/cbb-incumbent-bias-20261208]
+    paths: ['research/cbb_incumbent_bias_diagnostic.py','tests/test_cbb_incumbent_bias_diagnostic.py','.github/workflows/cbb-incumbent-bias-readback.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retained-diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve exact immutable C0 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16252163813/zip > c0-source.zip
+          echo 'dc567ce67bed590ded57107b06b9b7553e5379b3e82d91c29634dc2e13680002  c0-source.zip' | sha256sum -c -
+      - name: Test arithmetic and execute read-only diagnostics
+        run: |
+          python -c 'from tests.test_cbb_incumbent_bias_diagnostic import test_exposed_offset_arithmetic; test_exposed_offset_arithmetic()'
+          python -m research.cbb_incumbent_bias_diagnostic --source c0-source.zip --output bias-result
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cbb-incumbent-bias-readback
+          path: bias-result/
+          if-no-files-found: warn
+          retention-days: 30

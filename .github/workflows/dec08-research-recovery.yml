@@ -1,0 +1,97 @@
+name: December 8 retrospective research card
+on:
+  push:
+    branches: [research/dec08-hosted-card-recovery]
+    paths:
+      - 'research/dec08_recovery_inputs.json'
+      - 'scripts/recover_dec08_pro_research.py'
+      - 'scripts/replay_dec08_cbb.py'
+      - 'scripts/render_dec08_recovery.py'
+      - 'scripts/fetch_dec08_recovery_inputs.py'
+      - '.github/workflows/dec08-research-recovery.yml'
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  replay:
+    if: ${{ github.repository == 'georgemunoz1-ui/sports-model' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        league: [cbb, nba, nhl]
+    env:
+      LEAGUE: ${{ matrix.league }}
+      PYTHONPATH: ${{ github.workspace }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Retrieve and verify the original source archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/fetch_dec08_recovery_inputs.py "$LEAGUE" operational
+      - if: matrix.league == 'cbb'
+        uses: actions/checkout@v4
+        with:
+          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          path: cbb-native
+          persist-credentials: false
+      - name: Recover the college basketball research projections
+        if: matrix.league == 'cbb'
+        run: python scripts/replay_dec08_cbb.py --native cbb-native --evidence inputs/cbb.zip --output products/cbb
+      - name: Recover the professional league baseline
+        if: matrix.league != 'cbb'
+        run: python scripts/recover_dec08_pro_research.py --league "$LEAGUE" --stage "inputs/$LEAGUE" --operational inputs/operational --output "products/$LEAGUE"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && hashFiles('products/**') != '' }}
+        with:
+          name: retrospective-${{ matrix.league }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: products/${{ matrix.league }}
+          retention-days: 30
+          if-no-files-found: error
+  report:
+    if: ${{ !cancelled() }}
+    needs: replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-nfl-context.txt pyarrow==19.0.1
+      - name: Recover the source schedule and original refusal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/fetch_dec08_recovery_inputs.py operational recovery cbb cfb nfl wnba mlb mls refusal
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: retrospective-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: replay-artifacts
+      - name: Assemble available replay outputs and verify the displayed card
+        shell: bash
+        run: |
+          mkdir -p products
+          for league in cbb nba nhl; do
+            result="replay-artifacts/retrospective-$league-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            if [[ -d "$result" ]]; then mv "$result" "products/$league"; fi
+          done
+          python scripts/render_dec08_recovery.py --inputs inputs --products products --output report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: December-08-2026-Retrospective-Card
+          path: report
+          retention-days: 90
+          if-no-files-found: error

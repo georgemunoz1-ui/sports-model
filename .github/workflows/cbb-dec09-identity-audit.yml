@@ -1,0 +1,37 @@
+name: CBB Dec 9 identity reconciliation audit
+on:
+  push:
+    branches: [research/cbb-dec09-identity-reconciliation]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          path: cbb-research
+          persist-credentials: false
+      - name: Retrieve exact original pregame archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16253901516/zip > original.zip
+          echo '0ccb1d71f12125c30f39b9ce1eb98bbbd9ace67fd563b1aa18febcc53ce1fb15  original.zip' | sha256sum -c -
+      - name: Apply reviewed identity patch in private checkout and audit archived rows
+        run: |
+          git -C cbb-research apply --index "$PWD/scripts/cbb_reviewed_identity.patch"
+          python scripts/audit_dec09_cbb_aliases.py --archive original.zip --checkout cbb-research --output evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cbb-dec09-identity-audit
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30

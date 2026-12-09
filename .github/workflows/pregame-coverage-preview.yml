@@ -1,0 +1,60 @@
+name: Pregame coverage research preview
+on:
+  push:
+    branches: [research/pregame-coverage-20261209]
+    paths: ['scripts/availability_fallback_preview.py','tests/test_availability_fallback_preview.py','.github/workflows/pregame-coverage-preview.yml','scripts/daily_card_workflow.py']
+permissions:
+  contents: read
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        league: [cbb,nba,nhl]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATE: '2026-12-09'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - run: python -m pytest -q tests/test_availability_fallback_preview.py
+      - if: matrix.league == 'cbb'
+        uses: actions/checkout@v4
+        with:
+          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          path: cbb-research
+          persist-credentials: false
+      - if: matrix.league == 'cbb'
+        run: python -m pip install -r cbb-research/requirements-consolidated.txt
+      - name: Fresh next-slate research preview (no registry)
+        run: python -m scripts.availability_fallback_preview --league ${{ matrix.league }} --date 2026-12-09 --output artifact --checkout cbb-research
+      - name: Seal NHL preview stage
+        if: always() && matrix.league == 'nhl'
+        run: |
+          python -c 'from pathlib import Path; from scripts import daily_card_workflow as d; p=Path("artifact"); d.write(p/"stage_manifest.json",d.manifest(p,"stage_manifest.json"))'
+      - name: Verify NHL transport
+        id: nhl_transport
+        if: always() && matrix.league == 'nhl'
+        run: python -m scripts.daily_card_workflow verify-nhl-transport --output artifact --receipt transport_gate.json
+      - if: always() && (matrix.league != 'nhl' || steps.nhl_transport.outcome == 'success')
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-preview-${{ matrix.league }}
+          path: artifact/
+          if-no-files-found: warn
+          include-hidden-files: ${{ matrix.league == 'nhl' }}
+          retention-days: 14
+      - name: Retain NHL transport refusal only
+        if: always() && matrix.league == 'nhl' && steps.nhl_transport.outcome != 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-preview-nhl-transport-refusal
+          path: transport_gate.json
+          if-no-files-found: warn
+          retention-days: 14

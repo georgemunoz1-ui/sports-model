@@ -645,9 +645,24 @@ def shared(league, day, inputs, output, operational_inputs=None):
         holds = preflight_holds(bundle, pkg["events"], day, league, fit_enrolled=bool(fit_args))
         if holds:
             write(output / "availability-holds.json", holds)
-            return {"status": "AVAILABILITY_SOURCE_HELD" if fit_args else "AVAILABILITY_FIT_UNENROLLED",
-                    "availability_holds": "availability-holds.json", "source_bundle": "availability/bundle.json",
-                    "native_forecast_count": 0, "action_authority": False}
+            # Separate, non-registerable display lane. Never substitute for the
+            # approved availability model or populate the canonical card field.
+            from scripts.availability_fallback_preview import write_fallback
+            result = {"status": "AVAILABILITY_SOURCE_HELD" if fit_args else "AVAILABILITY_FIT_UNENROLLED",
+                      "availability_holds": "availability-holds.json", "source_bundle": "availability/bundle.json",
+                      "native_forecast_count": 0, "action_authority": False}
+            try:
+                fallback = write_fallback(league, day, packages, operational, captured,
+                                          holds, output / "fallback-preview")
+                result.update(fallback_preview="fallback-preview/preview.json",
+                              fallback_preview_sha256=digest(output / "fallback-preview/preview.json"),
+                              fallback_forecast_count=fallback["forecast_count"],
+                              fallback_registration_eligible=False)
+            except Exception as exc:
+                write(output / "fallback-failure.json", {"reason":type(exc).__name__+":"+str(exc),
+                      "action_authority":False,"registration_eligible":False})
+                result.update(fallback_preview_status="FAILED", fallback_failure="fallback-failure.json")
+            return result
         if fit_args:
             flags = ["--availability-bundle",bundle_path]
             expected_model = availability.IDS[league]

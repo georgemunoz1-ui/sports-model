@@ -13,6 +13,8 @@ jobs:
         league: [cbb,nba,nhl]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      DATE: '2026-12-09'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,13 +34,27 @@ jobs:
         run: python -m pip install -r cbb-research/requirements-consolidated.txt
       - name: Fresh next-slate research preview (no registry)
         run: python -m scripts.availability_fallback_preview --league ${{ matrix.league }} --date 2026-12-09 --output artifact --checkout cbb-research
-      - if: always() && matrix.league == 'nhl'
+      - name: Seal NHL preview stage
+        if: always() && matrix.league == 'nhl'
+        run: |
+          python -c 'from pathlib import Path; from scripts import daily_card_workflow as d; p=Path("artifact"); d.write(p/"stage_manifest.json",d.manifest(p,"stage_manifest.json"))'
+      - name: Verify NHL transport
+        id: nhl_transport
+        if: always() && matrix.league == 'nhl'
         run: python -m scripts.daily_card_workflow verify-nhl-transport --output artifact --receipt transport_gate.json
-      - if: always()
+      - if: always() && (matrix.league != 'nhl' || steps.nhl_transport.outcome == 'success')
         uses: actions/upload-artifact@v4
         with:
           name: research-preview-${{ matrix.league }}
           path: artifact/
           if-no-files-found: warn
-          include-hidden-files: false
+          include-hidden-files: ${{ matrix.league == 'nhl' }}
+          retention-days: 14
+      - name: Retain NHL transport refusal only
+        if: always() && matrix.league == 'nhl' && steps.nhl_transport.outcome != 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-preview-nhl-transport-refusal
+          path: transport_gate.json
+          if-no-files-found: warn
           retention-days: 14

@@ -2,17 +2,17 @@
   "action_authority": false,
   "certified_calibration_count": 0,
   "evaluation_cohort": "PROSPECTIVE_RESEARCH_SOURCE_UNVERIFIED",
-  "graded_count": 76,
+  "graded_count": 79,
   "groups": {
     "CBB|cbb.men.d1.opponent_adjusted_score_residual.v1.research|5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21|home_win_binary|analytic": {
-      "brier": 0.13770421478662057,
-      "log_loss": 0.40854719062176453,
-      "n": 12
+      "brier": 0.11869105777156073,
+      "log_loss": 0.36022992358746825,
+      "n": 14
     },
     "CBB|cbb.men.d1.opponent_adjusted_score_residual.v1.research|5bdaecde1064145094c2f4db2b3cf86892ffe0b3f5821b8a42340ee7cb72bf21|home_win_binary|simulation": {
-      "brier": 0.13751640996666667,
-      "log_loss": 0.4082764561141532,
-      "n": 12
+      "brier": 0.11853820718571427,
+      "log_loss": 0.36006219169378356,
+      "n": 14
     },
     "CFB|cfb.fbs.elo_form_logit_ridge.v1_0.shadow|d43738ee00c8d7ca93453062ac65b70b68b64dec8c699f3548bc686c59b9d063|home_win_binary|analytic": {
       "brier": 0.13610356181421865,
@@ -85,14 +85,14 @@
       "n": 6
     },
     "NFL|nfl.integrated_context.qb.v1.research|c1cdf49dbb1a98bbf2b3d4286042a316c132dc7d472f3138c3bbbb1e0cb1c3cd|home_win_binary|analytic": {
-      "brier": 0.2155209597810273,
-      "log_loss": 0.6197289701276218,
-      "n": 4
+      "brier": 0.23878189896483307,
+      "log_loss": 0.6674078731561794,
+      "n": 5
     },
     "NFL|nfl.integrated_context.qb.v1.research|c1cdf49dbb1a98bbf2b3d4286042a316c132dc7d472f3138c3bbbb1e0cb1c3cd|home_win_binary|simulation": {
-      "brier": 0.216566802675,
-      "log_loss": 0.6222619122349282,
-      "n": 4
+      "brier": 0.24010030152,
+      "log_loss": 0.6704211436434282,
+      "n": 5
     },
     "NHL|nhl.initial_causal_score.research.v1|010eb63e135d2e23148fe6002ce28dfa9cfcced0d7b488079fd69635d7986486|home_win_binary|analytic": {
       "brier": 0.10067601951384315,

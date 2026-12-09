@@ -111,6 +111,26 @@ def expectation(law):
     return support, mass, support[q].tolist()
 
 
+def law_summary(support, mass):
+    """Group the exact mass into at most 15 contiguous integer outcome buckets."""
+    total = len(support)
+    left = int(support[0])
+    width = max(1, math.ceil((int(support[-1]) - left + 1) / 15))
+    index = ((support - left) // width).astype(int)
+    bins = np.bincount(index, weights=mass)
+    histogram = [dict(lo=left + i*width, hi=min(int(support[-1]),left+(i+1)*width-1), mass=float(x))
+                 for i,x in enumerate(bins)]
+    return dict(mean=float(np.dot(support,mass)), bins=histogram, support_size=total)
+
+
+def draw_readback(source, evidence, digest_key):
+    values = np.load(safe_path(source.parent,evidence['draw_file']),allow_pickle=False)
+    if (values.shape != (int(evidence['count']),) or values.dtype.kind not in 'uib'
+            or hashlib.sha256(values.tobytes()).hexdigest() != evidence[digest_key]):
+        raise ValueError('Draw array shape, type or digest differs from producer')
+    return values
+
+
 def settle(vector, margin, line, side):
     if margin:
         return vector + line if side == 'HOME' else -vector + line
@@ -137,6 +157,8 @@ def safe_path(root, name):
 def cbb_values(native, source):
     simulation = native['simulation']
     path = safe_path(source.parent, simulation['file'])
+    if simulation.get('sha256') != digest(path):
+        raise ValueError('CBB score array digest differs from producer')
     with np.load(path, allow_pickle=False) as a:
         home, away = a['home'], a['away']
     count = int(simulation['n'])
@@ -149,12 +171,13 @@ def cbb_values(native, source):
     out = dict(model_id=native['model'], home_win_probability=p, sim_home_win_probability=psim,
                projected_home_score=num(native['projected_home_score']), projected_away_score=num(native['projected_away_score']),
                projected_home_margin=num(native['home_margin']), projected_total=num(native['total']),
-               draw_count=count, contracts=[])
+               draw_count=count, contracts=[], laws={}, settlement=native.get('settlement'))
     quote = native.get('quote') or {}
     for product, samples, sides, prices in [
             ('margin', home.astype(int)-away, ('HOME', 'AWAY'), ('home_spread_price','away_spread_price')),
             ('total', home.astype(int)+away, ('OVER','UNDER'), ('over_price','under_price'))]:
         support, mass, quantiles = expectation(native['distributions'][product])
+        out['laws'][product] = law_summary(support,mass)
         for q,v in zip(('p05','p50','p95'),quantiles):
             out[f'{product}_{q}'] = v
         for side, key in zip(sides, prices):
@@ -175,16 +198,30 @@ def cbb_values(native, source):
     return out
 
 
-def pro_values(native):
+def pro_values(native, source):
     p, psim = prob(native['home_win_probability']), prob(native['sim_home_win_probability'])
     sim = native['winner_simulation']
+    winners = draw_readback(source,sim,'sha256')
+    if not np.isin(winners,[0,1]).all() or int(winners.sum())!=sim['home_wins']:
+        raise ValueError('Winner counts differ from retained array')
     if int(sim['home_wins'])+int(sim['away_wins']) != int(sim['count']) or not math.isclose(sim['home_wins']/sim['count'], psim, abs_tol=1e-10):
         raise ValueError('Inconsistent winner simulation counts')
     out = dict(model_id=native['model_id'], home_win_probability=p, sim_home_win_probability=psim,
                projected_home_margin=num(native['projected_home_margin']), projected_total=num(native['projected_total']),
-               draw_count=int(sim['count']), contracts=native['contracts'], availability_hold=native['availability_hold'])
+               draw_count=int(sim['count']), contracts=native['contracts'], availability_hold=native['availability_hold'], laws={}, settlement=native.get('settlement'))
     for product, info in native['products'].items():
         if product in ('margin','total'):
+            support, mass, quantiles = expectation(info['law'])
+            values = draw_readback(source,info['simulation'],'draw_sha256')
+            if not np.isin(values,support).all():
+                raise ValueError('A retained draw lies outside its stated law')
+            if quantiles != [info['q05'],info['median'],info['q95']]:
+                raise ValueError('Displayed quantiles differ from the retained law')
+            summary = law_summary(support,mass)
+            if not math.isclose(summary['mean'],info['mean'],abs_tol=1e-6):
+                raise ValueError('Displayed mean differs from the retained law')
+            summary.update(draw_count=len(values), model=info['model_id'], draw_sha256=info['simulation']['draw_sha256'])
+            out['laws'][product] = summary
             for key, member in [('p05','q05'),('p50','median'),('p95','q95')]:
                 out[f'{product}_{key}'] = num(info[member])
     return out
@@ -221,7 +258,7 @@ def add_forecasts(inventory, products):
             row['source_file'] = str(path)
             row['source_sha256'] = source_hash
             try:
-                out = cbb_values(native,path) if league=='cbb' else pro_values(native)
+                out = cbb_values(native,path) if league=='cbb' else pro_values(native,path)
                 for c in out['contracts']:
                     if not math.isclose(sum(prob(c['probabilities'][x]) for x in OUTCOMES), 1, abs_tol=1e-7):
                         raise ValueError('Invalid contract probabilities')
@@ -231,11 +268,17 @@ def add_forecasts(inventory, products):
                 generated = payload['generated_at_utc']
                 if stamp(generated) < stamp(row['start_time_utc']):
                     raise ValueError('Reconstruction timestamp precedes start')
-                feature_time = payload.get('feature_cutoff_utc') or payload.get('historical_information_cutoff_utc')
+                feature_time = (native.get('feature_cutoff_utc') or native.get('historical_information_cutoff_utc')
+                                or payload.get('feature_cutoff_utc') or payload.get('historical_information_cutoff_utc'))
                 if not feature_time:
                     raise ValueError('Missing information cutoff')
+                if stamp(feature_time) >= stamp(row['start_time_utc']):
+                    raise ValueError('Feature cutoff reaches event start')
                 row.update(out, status='RETROSPECTIVE', reason='Post-start reconstruction.',
                            feature_cutoff_utc=feature_time, generated_at_utc=generated)
+                for field in ('source_artifact_id','replay_input_id','input_scope','afternoon_disposition'):
+                    if native.get(field) is not None:
+                        row[field] = native[field]
                 row['model_favorite'] = favorite(row['home_team'],row['away_team'],row['home_win_probability'])
                 row['simulation_favorite'] = favorite(row['home_team'],row['away_team'],row['sim_home_win_probability'])
                 prices = {c['side']: c['american_odds'] for c in out['contracts'] if c['product']=='moneyline' and c.get('american_odds') is not None}
@@ -257,8 +300,6 @@ def cfb_scope(inputs):
         import pandas as pd
         f = pd.read_parquet(path, columns=['start_date','home_division','away_division'])
         days = pd.to_datetime(f['start_date'], utc=True, format='mixed').dt.tz_convert(PT).dt.strftime('%Y-%m-%d')
-        divisions = f[['home_division','away_division']].apply(lambda s: sorted(set(s.dropna())), axis=0)
-        del divisions
         n = int((days==DAY).sum())
         return f'{n} in the cfbfastR season file ({len(f):,} rows). FCS-only schedule coverage is unverified.'
     except (ImportError,ValueError,KeyError,OSError):
@@ -296,6 +337,25 @@ def enc(value):
     return html.escape(str(value),quote=True)
 
 
+def distribution_strip(row,product):
+    law = row['laws'][product]
+    bins = law['bins']
+    scale = max(b['mass'] for b in bins)
+    parts = []
+    for b in bins:
+        label = f'{b["lo"]} to {b["hi"]} · {b["mass"]:.2%}'
+        height = 100*b['mass']/scale
+        parts.append(f'<span class="bin" style="height:{height:.4f}%" title="{enc(label)}" aria-label="{enc(label)}"></span>')
+    label = 'Home margin' if product=='margin' else 'Total'
+    units = 'goals' if row['league']=='nhl' else 'points'
+    width = bins[0]['hi']-bins[0]['lo']+1
+    stats = (f'{label} in {units} · mean {law["mean"]:.2f}, median {row[product+"_p50"]:.0f}, '
+             f'central 90% outcome range {row[product+"_p05"]:.0f} to {row[product+"_p95"]:.0f}')
+    return ('<figure><figcaption>'+enc(stats)+'</figcaption><div class="hist">'+''.join(parts)
+            +'</div><div class="axis"><span>'+str(bins[0]['lo'])+'</span><span>'
+            +f'{width}-{units[:-1]} bins'+'</span><span>'+str(bins[-1]['hi'])+'</span></div></figure>')
+
+
 def info(row):
     if row['status']!='RETROSPECTIVE':
         return '<p>'+enc(row['reason'])+'</p>'
@@ -307,8 +367,19 @@ def info(row):
              +f'{fmt(row.get("total_p05"),0)} to {fmt(row.get("total_p95"),0)} ({fmt(row.get("total_p50"),0)}).</p>')
     h.append('<p>'+enc(row['model_id'])+f' · {row["draw_count"]:,} winner draws. '
              +'Inputs cut off '+enc(row['feature_cutoff_utc'])+' · Generated '+enc(row['generated_at_utc'])+'.</p>')
-    if row.get('availability_hold'):
-        h.append('<p>Original availability hold · '+enc(row['availability_hold'])+'</p>')
+    if row.get('settlement'):
+        rule = {'FULL_GAME_OT_SO_PLUS_ONE':'Full game including overtime and the shootout deciding goal.',
+                'FULL_GAME_OT':'Full game including overtime.',
+                'FULL_GAME_INCLUDING_OVERTIME':'Full game including overtime.'}.get(row['settlement'],row['settlement'])
+        h.append('<p>Settlement scope · '+enc(rule)+'</p>')
+    if row.get('source_artifact_id'):
+        h.append('<p>Reconstruction inputs · original artifact '+enc(row['source_artifact_id'])
+                 +' · '+enc(row.get('input_scope') or 'archived inputs')+'.</p>')
+    if row['league'] in ('nba','nhl'):
+        h.append('<p>Player availability was excluded from this reconstructed team-history baseline. The point estimates above come from the native model. The distributions below use separate fixed-parent models for margin and total. Each target has its own draws.</p>')
+    else:
+        h.append('<p>The distributions below use the CBB model’s paired-score law.</p>')
+    h.append('<div class="plots">'+''.join(distribution_strip(row,k) for k in ('margin','total'))+'</div>')
     if row['contracts']:
         h.append('<div class="scroll"><table><thead><tr>'+''.join('<th>'+v+'</th>' for v in
                  ['Product','Side','Line','American odds','Win','Push','Loss','Simulated W / P / L','Price source'])+'</tr></thead><tbody>')
@@ -328,7 +399,7 @@ def info(row):
     return ''.join(h)
 
 
-STYLE = """body{margin:0;color:#1b2734;background:#f3f5f8;font:16px/1.46 system-ui,sans-serif}main{max-width:1360px;margin:auto;padding:28px}header,section{background:#fff;margin-bottom:18px;padding:20px;border:1px solid #d6dee8;border-radius:10px}header{border-top:5px solid #28476a}h1,h2,p{margin:.3em 0 .65em}h1{font-size:2em}h2{font-size:1.25em}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th{text-align:left;background:#e8eef5}th,td{padding:8px;border-bottom:1px solid #d7dfe8;vertical-align:top}tr.detail>td{padding-top:0}details{font-size:14px}summary{cursor:pointer;color:#154870}.detail table{font-variant-numeric:tabular-nums;background:#f9fafb}a{color:#164f82}.note{color:#47586c}"""
+STYLE = """.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.plots figure{margin:8px 0 12px;padding:10px;border:1px solid #cad4df;background:#fff}.plots figcaption,.axis{font-size:12px}.hist{height:58px;display:flex;align-items:flex-end;gap:2px;margin:6px 0 2px;border-bottom:1px solid #9eafbd}.bin{flex:1;background:#366a8c;min-width:1px}.axis{display:flex;justify-content:space-between;color:#4e6271}body{margin:0;color:#1b2734;background:#f3f5f8;font:16px/1.46 system-ui,sans-serif}main{max-width:1360px;margin:auto;padding:28px}header,section{background:#fff;margin-bottom:18px;padding:20px;border:1px solid #d6dee8;border-radius:10px}header{border-top:5px solid #28476a}h1,h2,p{margin:.3em 0 .65em}h1{font-size:2em}h2{font-size:1.25em}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th{text-align:left;background:#e8eef5}th,td{padding:8px;border-bottom:1px solid #d7dfe8;vertical-align:top}tr.detail>td{padding-top:0}details{font-size:14px}summary{cursor:pointer;color:#154870}.detail table{font-variant-numeric:tabular-nums;background:#f9fafb}a{color:#164f82}.note{color:#47586c}"""
 
 
 def render(report):

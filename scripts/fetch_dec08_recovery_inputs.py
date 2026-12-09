@@ -15,7 +15,7 @@ def fetch(name, manifest, output):
     if any(metadata.get(key) != pinned[key] for key in ("id", "name", "digest")):
         raise ValueError(f"Artifact metadata differs from original for {name}")
     run = metadata["workflow_run"]
-    if metadata["expired"] or run["id"] != manifest["run_id"] or run["head_sha"] != manifest["source_commit"]:
+    if metadata["expired"] or run["id"] != pinned.get("run_id", manifest["run_id"]) or run["head_sha"] != pinned.get("source_commit", manifest["source_commit"]):
         raise ValueError(f"Unexpected source run for {name}")
     archive = download(metadata, output / f"{name}.zip")
     dest = output / name

@@ -37,7 +37,12 @@ jobs:
       - name: Retrieve and verify the original source archives
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/fetch_dec08_recovery_inputs.py "$LEAGUE" operational
+        run: |
+          if [[ "$LEAGUE" == cbb ]]; then
+            python scripts/fetch_dec08_recovery_inputs.py cbb cbb-early
+          else
+            python scripts/fetch_dec08_recovery_inputs.py "$LEAGUE" operational
+          fi
       - if: matrix.league == 'cbb'
         uses: actions/checkout@v4
         with:
@@ -46,7 +51,7 @@ jobs:
           persist-credentials: false
       - name: Recover the college basketball research projections
         if: matrix.league == 'cbb'
-        run: python scripts/replay_dec08_cbb.py --native cbb-native --evidence inputs/cbb.zip --output products/cbb
+        run: python scripts/replay_dec08_cbb.py --native cbb-native --evidence inputs/cbb.zip --early-evidence inputs/cbb-early.zip --output products/cbb
       - name: Recover the professional league baseline
         if: matrix.league != 'cbb'
         run: python scripts/recover_dec08_pro_research.py --league "$LEAGUE" --stage "inputs/$LEAGUE" --operational inputs/operational --output "products/$LEAGUE"

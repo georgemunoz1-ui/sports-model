@@ -1,0 +1,26 @@
+name: CBB C0 historical point diagnostic
+on:
+  push:
+    branches: [research/c0-cbb-20261208]
+    paths: ['research/c0_cbb_point.py','tests/test_c0_cbb_point.py','.github/workflows/c0-cbb-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  historical-diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -c requirements-nfl-context.txt numpy pyarrow==19.0.1 pytest==8.3.5
+      - run: python -m pytest -q tests/test_c0_cbb_point.py
+      - run: python -m research.c0_cbb_point --output c0-result
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c0-cbb-historical-diagnostic
+          path: c0-result/
+          if-no-files-found: warn
+          retention-days: 14

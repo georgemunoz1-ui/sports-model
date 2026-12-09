@@ -1,0 +1,35 @@
+name: V3 CBB spread research
+on:
+  push:
+    branches: [research/v3-cbb-spread-engine]
+    paths:
+      - 'scripts/v3_spread_engine.py'
+      - 'research/v3_cbb_spread_study.py'
+      - 'tests/test_v3_spread_engine.py'
+      - '.github/workflows/v3-cbb-spread-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-and-research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-consolidated.txt
+      - name: Research regression tests
+        run: python -m pytest -q tests/test_v3_spread_engine.py
+      - name: Historical research only
+        run: python -m research.v3_cbb_spread_study --output "$RUNNER_TEMP/v3-spread" --pilot-per-year 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3-cbb-spread-evidence
+          path: ${{ runner.temp }}/v3-spread
+          if-no-files-found: warn
+          retention-days: 30

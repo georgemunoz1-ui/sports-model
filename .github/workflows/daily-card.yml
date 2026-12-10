@@ -305,6 +305,10 @@ jobs:
           print("LOCKFILE_ARTIFACT_ROUNDTRIP_PASS")
           PY
 
+      - name: Enforce retained repository health as the final checks verdict
+        if: always()
+        run: python scripts/health_gate_status.py --receipt health-evidence/receipt.json --log health-evidence/healthcheck.txt --expected-sha "$GITHUB_SHA"
+
   source_date:
     # Capture read-only source bytes while offline checks run.
     if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}

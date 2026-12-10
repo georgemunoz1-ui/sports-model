@@ -1,0 +1,36 @@
+name: Task 1 pinned CBB commit metadata
+on:
+  push:
+    branches: [audit/task1-source-snapshot-20261209]
+    paths: ['.github/workflows/task1-pinned-cbb-metadata.yml']
+permissions:
+  contents: read
+jobs:
+  pinned-objects:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          path: pinned
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Seal original pinned Git objects for offline provenance test
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p package
+          test "$(git -C pinned rev-parse HEAD)" = '7efcddbba8d7b5fcc410cb6c4120be1fce44c522'
+          test -z "$(git -C pinned status --porcelain)"
+          tar -czf package/pinned-dotgit.tar.gz -C pinned .git
+          echo '7efcddbba8d7b5fcc410cb6c4120be1fce44c522' > package/commit.txt
+          sha256sum package/pinned-dotgit.tar.gz > package/sha256sum.txt
+          du -h package/pinned-dotgit.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: task1-pinned-git-metadata-${{ github.run_id }}
+          path: package/
+          if-no-files-found: error
+          retention-days: 2

@@ -1,0 +1,35 @@
+name: Task 1 local source audit snapshot
+on:
+  push:
+    branches: [audit/task1-source-snapshot-20261209]
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pack immutable committed sources for offline validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p snapshot
+          git rev-parse HEAD > snapshot/commit.txt
+          git archive --format=tar HEAD | gzip -n -6 > snapshot/project.tar.gz
+          echo '7efcddbba8d7b5fcc410cb6c4120be1fce44c522' > snapshot/pinned-cbb-commit.txt
+          git cat-file -e '7efcddbba8d7b5fcc410cb6c4120be1fce44c522^{commit}'
+          git archive --format=tar 7efcddbba8d7b5fcc410cb6c4120be1fce44c522 scripts/capture_cbb_daily.py scripts/cbb_shadow.py scripts/cbb_reconciliation_gate.py | gzip -n -6 > snapshot/pinned-cbb.tar.gz
+          sha256sum snapshot/*.tar.gz > snapshot/sha256sums.txt
+          du -h snapshot/*.tar.gz
+      - name: Retain verified source-only bundle
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: task1-source-audit-${{ github.run_id }}
+          path: snapshot/
+          if-no-files-found: error
+          retention-days: 2

@@ -42,10 +42,13 @@ def admission(fixture,event,hold,cutoff):
     if any(str(event.get(k))!=str(fixture.get(k)) for k in ("event_id","home_id","away_id","home_team","away_team")) or daily.instant(event["start_time_utc"])!=daily.instant(fixture["start_time_utc"]):
         return "NATIVE_PACKAGE_EVENT_IDENTITY"
     if hold is None:
-        return gate_reason(None, cutoff)
+        raise ValueError(gate_reason(None, cutoff))
     if any(str(hold.get(k))!=str(fixture.get(k)) for k in ("event_id","home_team","away_team")) or daily.instant(hold["start_time_utc"])!=daily.instant(fixture["start_time_utc"]):
         return "AVAILABILITY_HOLD_IDENTITY"
-    return gate_reason(hold, cutoff)
+    refusal = gate_reason(hold, cutoff)
+    if refusal is not None:
+        raise ValueError(refusal)
+    return None
 
 def quantiles(x,p):
     c=np.cumsum(p)

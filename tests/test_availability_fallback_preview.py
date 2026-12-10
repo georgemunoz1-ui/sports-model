@@ -1,4 +1,5 @@
 from datetime import datetime,timezone
+import pytest
 from scripts.availability_fallback_preview import admission
 from models.common import discrete_research as D
 
@@ -9,9 +10,11 @@ def test_held_fixture_clock_and_identity():
     h={**e,"evaluation_utc":"2026-12-09T19:59:00Z","reason":"AVAILABILITY_FIT_UNENROLLED",
        "team_report":{"path":"availability/evidence/"+"a"*64,"sha256":"a"*64},"source_hold":None}
     assert admission(f,e,h,t) is None
-    assert admission(f,e,None,t)=="GATE_1_2_AVAILABILITY_MISSING"
+    with pytest.raises(ValueError, match="GATE_1_2_AVAILABILITY_MISSING"):
+        admission(f,e,None,t)
     assert admission(f,{**e,"home_id":"9"},h,t)=="NATIVE_PACKAGE_EVENT_IDENTITY"
-    assert admission(f,e,{**h,"evaluation_utc":"2026-12-09T20:01:00Z"},t)=="GATE_1_2_AVAILABILITY_HOLD_FROM_FUTURE"
+    with pytest.raises(ValueError, match="GATE_1_2_AVAILABILITY_HOLD_FROM_FUTURE"):
+        admission(f,e,{**h,"evaluation_utc":"2026-12-09T20:01:00Z"},t)
     assert admission(f,e,h,datetime(2026,12,10,tzinfo=timezone.utc))=="POST_START"
     assert admission({**f,"reason":"OUTSIDE_REGULAR_SEASON_MODEL_SCOPE"},e,h,t)=="OUTSIDE_REGULAR_SEASON_MODEL_SCOPE"
 

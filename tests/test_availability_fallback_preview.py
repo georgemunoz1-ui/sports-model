@@ -6,11 +6,12 @@ def test_held_fixture_clock_and_identity():
     t=datetime(2026,12,9,20,tzinfo=timezone.utc)
     e={"event_id":"NHL:1","home_id":"1","away_id":"2","home_team":"H","away_team":"A","start_time_utc":"2026-12-10T00:00:00Z"}
     f={**e,"reason":None}
-    h={**e,"evaluation_utc":"2026-12-09T19:59:00Z","reason":"AVAILABILITY_FIT_UNENROLLED"}
+    h={**e,"evaluation_utc":"2026-12-09T19:59:00Z","reason":"AVAILABILITY_FIT_UNENROLLED",
+       "team_report":{"path":"availability/evidence/"+"a"*64,"sha256":"a"*64},"source_hold":None}
     assert admission(f,e,h,t) is None
-    assert admission(f,e,None,t)=="PRIMARY_STAGE_HELD_NO_FALLBACK_AUTHORIZED_FOR_ROW"
+    assert admission(f,e,None,t)=="GATE_1_2_AVAILABILITY_MISSING"
     assert admission(f,{**e,"home_id":"9"},h,t)=="NATIVE_PACKAGE_EVENT_IDENTITY"
-    assert admission(f,e,{**h,"evaluation_utc":"2026-12-09T20:01:00Z"},t)=="AVAILABILITY_HOLD_FROM_FUTURE"
+    assert admission(f,e,{**h,"evaluation_utc":"2026-12-09T20:01:00Z"},t)=="GATE_1_2_AVAILABILITY_HOLD_FROM_FUTURE"
     assert admission(f,e,h,datetime(2026,12,10,tzinfo=timezone.utc))=="POST_START"
     assert admission({**f,"reason":"OUTSIDE_REGULAR_SEASON_MODEL_SCOPE"},e,h,t)=="OUTSIDE_REGULAR_SEASON_MODEL_SCOPE"
 

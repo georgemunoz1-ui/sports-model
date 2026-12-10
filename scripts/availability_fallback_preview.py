@@ -17,6 +17,7 @@ from models.common import discrete_research as D
 from scripts import daily_card_workflow as daily
 from scripts.daily_fixture_coverage import fixture_disposition
 from pipelines.cards import forecast_review as review
+from scripts.availability_preview_gate import gate_reason, require_verified_source
 
 PREVIEW_IDS={l:f"{l}.availability_fallback.team_history.preview.v1.research" for l in ("nba","nhl")}
 DRAW_COUNT=100000
@@ -41,11 +42,12 @@ def admission(fixture,event,hold,cutoff):
     if any(str(event.get(k))!=str(fixture.get(k)) for k in ("event_id","home_id","away_id","home_team","away_team")) or daily.instant(event["start_time_utc"])!=daily.instant(fixture["start_time_utc"]):
         return "NATIVE_PACKAGE_EVENT_IDENTITY"
     if hold is None:
-        return "PRIMARY_STAGE_HELD_NO_FALLBACK_AUTHORIZED_FOR_ROW"
+        raise ValueError(gate_reason(None, cutoff))
     if any(str(hold.get(k))!=str(fixture.get(k)) for k in ("event_id","home_team","away_team")) or daily.instant(hold["start_time_utc"])!=daily.instant(fixture["start_time_utc"]):
         return "AVAILABILITY_HOLD_IDENTITY"
-    if daily.instant(hold["evaluation_utc"])>cutoff:
-        return "AVAILABILITY_HOLD_FROM_FUTURE"
+    refusal = gate_reason(hold, cutoff)
+    if refusal is not None:
+        raise ValueError(refusal)
     return None
 
 def quantiles(x,p):
@@ -155,6 +157,9 @@ def write_fallback(league,day,packages,current,captured,holds,out):
                     # This arm uses NO player/goalie adjustments. It is not a
                     # probabilistic starter model and does not claim widened/calibrated intervals.
                     if daily.now()>=daily.instant(event["start_time_utc"]):raise ValueError("POST_START")
+                    # Reuse the primary both-team receipt, report-TTL and capture-TTL
+                    # verifier. Missing/stale evidence cannot reach a numerical preview.
+                    require_verified_source(league,event,hold,cutoff,out.parent/"availability")
                     folder=out/"draws"/f["event_id"].replace(":","_")
                     winner,laws,failures=numerical_preview(league,event,package,stamp,folder)
                     issued=daily.now()

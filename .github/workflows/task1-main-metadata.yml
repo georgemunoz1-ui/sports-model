@@ -1,0 +1,32 @@
+name: Task 1 exact source commit metadata
+on:
+  push:
+    branches: [audit/task1-source-snapshot-20261209]
+    paths: ['.github/workflows/task1-main-metadata.yml']
+permissions:
+  contents: read
+jobs:
+  source-git:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 54b6c32356e26b56e96fe68fa9187eeb7749ea97
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Preserve exact Git identity without altering sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 54b6c32356e26b56e96fe68fa9187eeb7749ea97
+          test -z "$(git status --porcelain)"
+          mkdir -p package
+          tar -czf package/source-dotgit.tar.gz .git
+          sha256sum package/source-dotgit.tar.gz > package/sha256sum.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: task1-source-git-objects-${{ github.run_id }}
+          path: package/
+          retention-days: 2
+          if-no-files-found: error

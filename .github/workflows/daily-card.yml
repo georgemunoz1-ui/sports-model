@@ -112,9 +112,19 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-consolidated.txt
       - run: python -m unittest discover -s tests -p test_incident_admission.py -v
+      - name: Restore published pinned MLB pitch archive for health
+        env:
+          SPORTSMODEL_LANCEBROZ_ROOT: ${{ runner.temp }}/verified-pitch-archive
+          SPORTSMODEL_LANCEBROZ_COMMIT: ca4a5216f58cd9c28eee478f2d85c3966c98a963
+        run: |
+          bash scripts/restore_mlb_pitch_archive.sh "$SPORTSMODEL_LANCEBROZ_ROOT"
+          python scripts/verify_mlb_archive_window.py --output "$RUNNER_TEMP/pinned-mlb-window-verification.json"
       - name: Record complete repository health independently
         id: health
         continue-on-error: true
+        env:
+          SPORTSMODEL_LANCEBROZ_ROOT: ${{ runner.temp }}/verified-pitch-archive
+          SPORTSMODEL_LANCEBROZ_COMMIT: ca4a5216f58cd9c28eee478f2d85c3966c98a963
         run: |
           python - <<'PY'
           import datetime, json, os, pathlib, subprocess, sys

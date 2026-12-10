@@ -1,0 +1,31 @@
+name: Task 1 local dependency wheel export
+on:
+  push:
+    branches: [audit/task1-source-snapshot-20261209]
+    paths: ['.github/workflows/task1-local-dependency.yml']
+permissions:
+  contents: read
+jobs:
+  wheel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Retrieve unmodified pinned pyarrow wheel for offline local tests
+        run: |
+          mkdir -p wheels
+          python -m pip download --no-deps --only-binary=:all: 'pyarrow==19.0.1' --dest wheels
+          ls -lh wheels
+          sha256sum wheels/*.whl > wheels/sha256sums.txt
+      - name: Retain pinned dependency only
+        uses: actions/upload-artifact@v4
+        with:
+          name: task1-pyarrow-cp313-${{ github.run_id }}
+          path: wheels/
+          retention-days: 2
+          if-no-files-found: error

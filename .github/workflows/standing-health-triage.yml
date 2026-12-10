@@ -118,3 +118,6 @@ jobs:
           name: verified-published-pitch-window
           path: ${{ runner.temp }}/verified-pitch-archive/data/raw/2026/daily/
           retention-days: 90
+      - name: Enforce recorded health after preserving all evidence
+        if: always()
+        run: python scripts/health_gate_status.py --exit-code-file "$RUNNER_TEMP/health-triage/health-exit-code.txt" --log "$RUNNER_TEMP/health-triage/health.log"

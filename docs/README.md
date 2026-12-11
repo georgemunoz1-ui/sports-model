@@ -15,6 +15,10 @@ No model defaults, weights, release controls, or historical evidence change here
 
 ---
 
+## December 11 successor
+
+[December 11 audit and A–E closure rules](research/DEC11_CARD_AUDIT_AND_V3_CLOSURES_20261211.md) · [V3 plan v2](research/V3_EXECUTION_PLAN_20261211.json). Pure research acceptance helpers and hosted read-only M2a source readiness do not authorize model fitting or deployment.
+
 ## Preserved October navigation (historical)
 
 **Navigation refreshed October 24, 2026 UTC.** The implementation checkpoint is main `cb06cb561a37661b129f79c7d6c19f3a52055725`. The October 23 evaluations and dated reports keep their original scopes.

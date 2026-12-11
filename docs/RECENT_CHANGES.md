@@ -1,5 +1,9 @@
 # Recent changes and integration boundaries
 
+## December 11 successor — research card and residual closure
+
+[PR #183](https://github.com/georgemunoz1-ui/sports-model/pull/183) merged after three successful PR checks at `baee65e6b6db124325ed141139150a3b87bef2ca`; [PR #184](https://github.com/georgemunoz1-ui/sports-model/pull/184) exact CBB identity successor submitted separately. [December 11 card audit](research/DEC11_CARD_AUDIT_AND_V3_CLOSURES_20261211.md) records failed run 48786704716, 13/23 numerical, 10 holds, no canonical registration, verified CBB readback. Updated A–E gates and M2a source preflight remain research-only; no fit, forecast, production promotion or wagering.
+
 ## December 11, 2026 UTC checkpoint
 
 Main inspected at [`bb6453fc5ce728a9f82d769ebb076a37276829e7`](https://github.com/georgemunoz1-ui/sports-model/commit/bb6453fc5ce728a9f82d769ebb076a37276829e7). This section supplements the historical October checkpoint below; it is not a claim that every past PR or full health status was re-audited.

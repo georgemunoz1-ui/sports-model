@@ -25,6 +25,8 @@ The [dashboard](docs/dashboard.html), [model breakdown](docs/model_breakdown.htm
 
 ## Latest inspected operational evidence
 
+December 11 successor: [card audit and V3 residual closures](docs/research/DEC11_CARD_AUDIT_AND_V3_CLOSURES_20261211.md). Hosted research run [48786704716](https://github.com/georgemunoz1-ui/sports-model/actions/runs/48786704716) failed; 23/23 inventory, 13 CBB numerical, 10 holds, 1.3M paired draws verified diagnostically, 0/70 verified quote clocks, 0 canonical registrations. [PR #183](https://github.com/georgemunoz1-ui/sports-model/pull/183) merged after hosted checks. [PR #184](https://github.com/georgemunoz1-ui/sports-model/pull/184) exact CBB identity repair remains a separate draft. M2a source readiness preflight is not a fit or production release; closures A–E specify progression thresholds only.
+
 | Evidence | Outcome / scope |
 |---|---|
 | [Daily Card Generation](https://github.com/georgemunoz1-ui/sports-model/actions/runs/48724075464), Dec 10 Pacific | Failed; RED health (1 failure, 8 warnings), STALE_SNAPSHOT; source acquisition jobs succeeded but native inference, aggregation and registration jobs skipped |

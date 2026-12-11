@@ -1,0 +1,28 @@
+name: V3 closure contracts and M2a source readiness (no fit)
+on:
+  push:
+    branches: [docs/v3-dec11-residual-closures]
+permissions:
+  contents: read
+jobs:
+  static-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test research-only closure arithmetic and fail-closed routes
+        run: python -m unittest discover -s research/tests -p test_v3_acceptance.py -v
+      - name: Read existing bank and fitted-scale evidence only
+        run: python scripts/audit_v3_m2a_readiness.py --output m2a-source-readiness
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3-m2a-source-readiness
+          path: m2a-source-readiness/
+          if-no-files-found: warn
+          retention-days: 30

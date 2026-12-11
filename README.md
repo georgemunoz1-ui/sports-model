@@ -1,72 +1,101 @@
 # Sports Model Research System
 
-Forecasting and simulation research across **NFL, CFB, NBA, WNBA, MLB, NHL and MLS**. The core market products are **moneyline, spread/run line/puck line, and totals**. Availability and qualification are specific to each model, population and settlement contract.
+Eight-sport forecasting, simulation and evidence research: **NFL, CFB, men's CBB, NBA, WNBA, MLB, NHL and MLS**. Core products are native Winner, spread / ATS (including run and puck lines where supported), and totals. Supported competition populations, forecast products and exact settlement contracts differ by league and model.
 
-**Navigation refresh: October 24, 2026 UTC.** Implementation reviewed at [`cb06cb5`](https://github.com/georgemunoz1-ui/sports-model/commit/cb06cb561a37661b129f79c7d6c19f3a52055725), the merged PR #79 documentation checkpoint. No newer model commit was present at inspection. The research results below remain the October 23 evaluations, not a new forecast or backtest.
+**Documentation checkpoint: December 11, 2026 UTC.** Main inspected at [`bb6453fc5ce7`](https://github.com/georgemunoz1-ui/sports-model/commit/bb6453fc5ce728a9f82d769ebb076a37276829e7); latest retained scheduled grading commit is not proof of successful new issuance. This documentation does not change executable behavior.
 
-> **Research/paper only. Wagering authority OFF.** Merged code, executable research, predictive qualification, current data, repository health and verified archival are separate statuses. No automatic promotion or proven profitability ranking is claimed.
+> **RED / HOLD · NO_PICK · ACTION_OFF · market overlay OFF · 0 official units.** Research and paper evaluation only. Code integration, engineering verification, authenticated acquisition, predictive qualification, prospective registration, and production/wagering authority are distinct.
 
-## Current project views
+## Start here
 
-| Start here | Contents |
+| View | Purpose |
 |---|---|
-| [Status dashboard](docs/dashboard.html) | Seven-league coverage, completed integrations, evidence counts and named blockers |
-| [Model breakdown](docs/model_breakdown.html) | Actual model families, core-product boundaries and NBA regression results |
-| [System workflow](docs/core_breakdown.html) | Source capture, inference, settlement, selection, registration and grading |
-| [Detailed current status](docs/CURRENT_STATUS.md) | Evidence-scoped implementation and operational status |
-| [Recent changes](docs/RECENT_CHANGES.md) | Merged milestones and separately identified open research PRs |
-| [Runner commands](docs/CONSOLIDATED_MODEL_ACCESS.md) | Setup, required packages and executable research entry points |
-| [Documentation index](docs/README.md) | Full navigation, governance, research designs and preserved history |
+| [V3 unified architecture](docs/research/V3_UNIFIED_ARCHITECTURE_20261211.md) | Corrected forecasting, simulation, AI acquisition and calibration design; P0–P3 gates |
+| [V3 experiment and test matrix](docs/research/V3_EXECUTION_PLAN_20261211.json) | Machine-readable, proposed E01–E14, V3-T01–20, dependencies and artifacts; not runtime configuration |
+| [December 10 structural audit](docs/research/DEC10_STRUCTURAL_FORECAST_AUDIT_20261211.md) | Frozen diagnostic population, arithmetic corrections, six structural findings and limitations |
+| [Recent integration status](docs/RECENT_CHANGES.md) | December merged changes, open research, retained run evidence |
+| [Daily card workflow](docs/DAILY_CARD_WORKFLOW.md) · [incident controls](docs/DEC06_FORECAST_CONTROLS.md) | Native issuance, evidence gates, grading and recovery |
+| [Verified simulation cards](docs/VERIFIED_SIMULATION_CARDS.md) · [card reader](docs/CARD_READER_PLAYBOOK.md) | Display only verified draw/law-derived quantities |
+| [Cross-sport scorecard](docs/CROSS_SPORT_PRICE_BASELINE.md) · [evaluation contract](docs/CROSS_SPORT_EVALUATION.md) | Common-event scoring and independent quote/CLV evidence |
+| [Model selection](docs/MODEL_DEFAULT_SELECTION.md) · [defaults registry](data/model_selection/defaults_v1.json) | Exact model/product/population admission |
+| [Model access](docs/CONSOLIDATED_MODEL_ACCESS.md) · [runtime guide](docs/ALL_MODELS_CURRENT_RUNTIME.md) | Existing research entry points; read dated scope before using |
+| [Documentation index](docs/README.md) | Full historical and current navigation |
 
-The HTML files are standalone reader views; linking them does not deploy a GitHub Pages site. Their July/August predecessors are preserved exactly in [dashboard history](docs/history/2026-10-24-dashboard-refresh/). Older dated reports are evidence snapshots, not live status pages.
+The [dashboard](docs/dashboard.html), [model breakdown](docs/model_breakdown.html) and [system workflow](docs/core_breakdown.html) retain the October documentation checkpoint; they are standalone views, not a live website. See the [October README snapshot](https://github.com/georgemunoz1-ui/sports-model/blob/bb6453fc5ce728a9f82d769ebb076a37276829e7/README.md) and [history](docs/history/2026-10-24-dashboard-refresh/) for preserved historical claims. The December status below supersedes stale open-PR assertions, not historical numerical evidence.
 
-## Model and core-market coverage
+## Latest inspected operational evidence
 
-| League | Current research path | Important product boundary |
+| Evidence | Outcome / scope |
+|---|---|
+| [Daily Card Generation](https://github.com/georgemunoz1-ui/sports-model/actions/runs/48724075464), Dec 10 Pacific | Failed; RED health (1 failure, 8 warnings), STALE_SNAPSHOT; source acquisition jobs succeeded but native inference, aggregation and registration jobs skipped |
+| [Research forecast control observer](https://github.com/georgemunoz1-ui/sports-model/actions/runs/48725991935) | Failed; December 10 review reports FAILURE_CLOCK_EVIDENCE_INCOMPLETE |
+| [Prospective Research Grading](https://github.com/georgemunoz1-ui/sports-model/actions/runs/48731209754) | Successful workflow; Dec 10 review recorded no new grades, 0/44 exact registered fixture matches; not zero registrations globally |
+| [CBB V3-C static preflight](https://github.com/georgemunoz1-ui/sports-model/actions/runs/48719050423) | Branch-only static policy/code-identity/registry-scope verification; no fit, promotion or new forecasts |
+| December 10 v2 diagnostic review | 44 finals; 28 numerical fixtures, 16 held; 55 ATS/total contracts with unverified quote timestamps; see [audit](docs/research/DEC10_STRUCTURAL_FORECAST_AUDIT_20261211.md) |
+
+Remaining recovery obligations include RJ-005 WNBA historical availability evidence (11/17) and RJ-006 NFL model restoration (1/6); no documentation update resolves them. Dec 6 rankings remain withdrawn. The Dec 10 review is an independent research diagnostic with noncanonical result binding, not a replacement production card.
+
+## Recent changes (merged vs research)
+
+| PR | Integrated change / current boundary |
+|---|---|
+| [#69](https://github.com/georgemunoz1-ui/sports-model/pull/69) | Shared opt-in margin distributions and NFL selected-QB margin child; earlier README incorrectly listed it as open. No automatic default or qualification transfer. |
+| [#146](https://github.com/georgemunoz1-ui/sports-model/pull/146), [#147](https://github.com/georgemunoz1-ui/sports-model/pull/147), [#149](https://github.com/georgemunoz1-ui/sports-model/pull/149), [#151](https://github.com/georgemunoz1-ui/sports-model/pull/151) | Quote/grading clocks, CBB retrospective and frozen holdout/calibration work, scoped collection/identity repair; no general ATS admission |
+| [#152](https://github.com/georgemunoz1-ui/sports-model/pull/152), [#155](https://github.com/georgemunoz1-ui/sports-model/pull/155) | Verify displayed favorites, lines, scores and retain verified score-draw views; point-only when draws unavailable |
+| [#154](https://github.com/georgemunoz1-ui/sports-model/pull/154) | Detect missing MLS provider fixtures |
+| [#156](https://github.com/georgemunoz1-ui/sports-model/pull/156), [#157](https://github.com/georgemunoz1-ui/sports-model/pull/157), [#158](https://github.com/georgemunoz1-ui/sports-model/pull/158) | Eight-league scorecard, exact-match versus verified refund, cutoff/closing/unknown terms separation |
+| [#165](https://github.com/georgemunoz1-ui/sports-model/pull/165), [#166](https://github.com/georgemunoz1-ui/sports-model/pull/166) | Dec 6 grading/availability/resumable issuance repair and Python 3.12 grader parity |
+| [#167](https://github.com/georgemunoz1-ui/sports-model/pull/167), [#168](https://github.com/georgemunoz1-ui/sports-model/pull/168) | Bind publication/registration to verified sources; CFB source-empty readback and transient archive recovery |
+| [#171](https://github.com/georgemunoz1-ui/sports-model/pull/171), [#176](https://github.com/georgemunoz1-ui/sports-model/pull/176), [#177](https://github.com/georgemunoz1-ui/sports-model/pull/177) | CBB history transport repair; separate held-row preview path; four exact CBB identity repairs without weakening venue gates |
+| [#181](https://github.com/georgemunoz1-ui/sports-model/pull/181), [#182](https://github.com/georgemunoz1-ui/sports-model/pull/182) | Fail closed before numerical fallback for missing/stale availability; propagate actual RED health to CI and restore pinned MLB archive |
+
+Open research includes [#169](https://github.com/georgemunoz1-ui/sports-model/pull/169) (eight-sport recent form and defensive matchups; separate prospective NBA H1/H2 protocol), [#174](https://github.com/georgemunoz1-ui/sports-model/pull/174) and [#175](https://github.com/georgemunoz1-ui/sports-model/pull/175) (CBB diagnostics), [#179](https://github.com/georgemunoz1-ui/sports-model/pull/179) (rolling margin / hypothetical goalie mixture), [#180](https://github.com/georgemunoz1-ui/sports-model/pull/180) (V3 CBB market-blind spline and separate market-relative ridge), [#153](https://github.com/georgemunoz1-ui/sports-model/pull/153) (full FBS/FCS), and [#160](https://github.com/georgemunoz1-ui/sports-model/pull/160) (exact displayed law means). A related merged capability does not merge an entire branch. See [recent changes](docs/RECENT_CHANGES.md) for inspected status and evidence.
+
+## League and product scope
+
+This is a navigation summary, not a blanket assertion of live readiness. Exact supported product, parent, settlement, population and as-of inputs control admission.
+
+| League | Existing research path | Key boundary / V3 research |
 |---|---|---|
-| NFL | Selected QB contextual winner; separately named combined, market-informed and live arms | Combined score/spread residuals cannot be borrowed for the selected QB; selected-QB margin completion remains on open PR #69 |
-| CFB | Selected Elo/form family plus evaluated matchup-efficiency challenger | FBS/week scope applies; the selected current parent has no total head; joint/personnel increments stay separate |
-| NBA | Explicit initial causal-score baseline plus evaluated possession-efficiency v2 | No qualified automatic default; efficiency winner Brier is inconclusive and joint winner Brier worsened |
-| WNBA | Selected FF7 research family and current shared-card adapter | Winner, margin and total evidence is target-specific; regular-season evidence does not automatically extend to postseason |
-| MLB | Frozen V13 current-input research profile | Winner probability is Monte Carlo-only; winner selection does not qualify full-game run-line/total or extra-innings settlement |
-| NHL | Explicit initial baseline and source-season repair | Affected recommendation eligibility remains suspended; fitted rest, goalie and overtime/shootout qualification remain unresolved |
-| MLS | Explicit initial Poisson regulation score path | Three-way home/draw/away; regulation and extra-time/quarter-handicap contracts must stay distinct |
+| NFL | Selected QB contextual Winner; separate combined, market-informed/live, opt-in selected-QB margin child | No residual borrowing; full-game margin and total qualify separately; starting QB and report freshness, legal integer scores |
+| CFB | Selected Elo/form FBS week-specific Winner and matchup-efficiency challenger | FBS/FCS census distinct from fitted scope; do not assume selected parent has totals; [#153](https://github.com/georgemunoz1-ui/sports-model/pull/153) open |
+| CBB | Native D1 team-history margin/total and Winner research; V3 CBB branch work | Verify event identity/venue/population, nonlinear favorite-margin location, conditional scale; whole-number and half-point contracts independently qualify |
+| NBA | Explicit causal-score baseline; possession-efficiency and independent residual-law research | No qualified automatic default; missing availability-fit enrollment in Dec 10 preview; refresh and conditional-scale research |
+| WNBA | Selected FF7 research profiles | Regular season versus postseason; recovery evidence and personnel scope |
+| MLB | Frozen V13 current-input Winner research | Monte Carlo-only Winner; do not infer run-line/total qualification or extra-innings settlement |
+| NHL | Baseline, provider-season repair, separate availability preview | Goalie pairs, rest, regulation vs full-game OT/SO; hypothetical mixture not fitted |
+| MLS | Regulation three-way score path | Home/draw/away, period and Asian handicap settlement; provider census |
 
-The [default-selection registry](data/model_selection/defaults_v1.json) and existing model parameters are unchanged. See [selection scope](docs/MODEL_DEFAULT_SELECTION.md) and [runtime requirements](docs/ALL_MODELS_CURRENT_RUNTIME.md).
+Read the actual [defaults registry](data/model_selection/defaults_v1.json) for selected identities; this refresh leaves it byte-for-byte unchanged.
 
-## Recent integrated work
+## Measured research evidence (not promotion)
 
-[PR #78](https://github.com/georgemunoz1-ui/sports-model/pull/78) integrated independent CFB/NBA efficiency experiments, component-level forecast receipts, source reconciliation, chronological common-event comparisons, separate selector diagnostics, opt-in local SHADOW logging and the NFL kickoff-date repair. It did not promote the challengers.
+October 23 retained common-event challenger results: binary single-class Brier, challenger minus control. CFB matchup efficiency +0.000453 (1,045 events; interval includes zero); NBA possession efficiency v2 +0.001298 (2,458; interval includes zero); NBA joint-score v2 +0.003833 (2,458; interval +0.001456 to +0.006366). See [original results](docs/research/efficiency_2026_10_23/SWARM_RESULTS_2026_10_23.md). The joint challenger worsened this Winner metric; preserve the control.
 
-[PR #75](https://github.com/georgemunoz1-ui/sports-model/pull/75) repaired diagnostic winner identity matching. [PR #76](https://github.com/georgemunoz1-ui/sports-model/pull/76) connected numerical identity, lineage, selection and evaluation controls to real runners and archive hooks. [PR #77](https://github.com/georgemunoz1-ui/sports-model/pull/77) added first-registration preflight without fabricating forecasts or grades. [PR #72](https://github.com/georgemunoz1-ui/sports-model/pull/72) added availability and dependence disclosures.
+December scorecard [#156](https://github.com/georgemunoz1-ui/sports-model/pull/156): one prespecified control per event on 2,338 historical NBA/CFB games, 316 Pacific slates: model Brier 0.213655 vs published consensus 0.199579; delta +0.01408, slate-clustered SE 0.00258, descriptive 95% interval +0.00901 to +0.01914. Published consensus is not an authenticated same-cutoff benchmark. No true entry/close pairs qualified. Do not count simulations or repeated versions as independent games.
 
-[PR #79](https://github.com/georgemunoz1-ui/sports-model/pull/79) refreshed the README and operator guides; its [consolidation run](https://github.com/georgemunoz1-ui/sports-model/actions/runs/40071113060) passed **1,367 tests**. This follow-up updates the remaining outdated HTML entry points. [File-level scope and verification](docs/updates/2026-10-24-dashboard-refresh.md).
+December 10 v2 (diagnostic only):
 
-## Executed challenger results
+| Product | Record | Brier convention / value |
+|---|---|---|
+| Winner | 17–11 | Binary single-class 0.231846 |
+| Spread | 14–14 | W/P/L class-sum 0.521872 |
+| Total | 15–12 | W/P/L class-sum 0.477095 |
 
-Binary single-class Brier; lower is better. Deltas are challenger minus control with retained paired chronological-block bootstrap intervals.
+## V3 unified roadmap — proposed, not deployed
 
-| Candidate | Common events / opportunities | Brier delta | 95% interval | Disposition |
-|---|---:|---:|---|---|
-| CFB matchup efficiency | 1,045 / 1,196 | +0.000453 | [-0.001894, +0.002705] | HOLD; improvement unestablished |
-| NBA possession efficiency v2 | 2,458 / 2,460 | +0.001298 | [-0.000971, +0.003499] | HOLD; improvement unestablished |
-| NBA joint-score v2 | 2,458 / 2,460 | +0.003833 | [+0.001456, +0.006366] | HOLD; worse on this winner metric |
+| Priority | Workstream | Status |
+|---|---|---|
+| P0 | Source failover, clock-bound quotes, registration/readback, idempotent display | Existing repairs merged; end-to-end Dec 10 failed |
+| P1 | Refresh earlier-only residual populations, correct location, enroll conditional scale and test tail laws (NBA/CBB first) | Existing conditional-scale code verified; active inspected artifact empirical/scaling null; new fits unqualified |
+| P2 | Opponent-adjusted L5/L10/L15, personnel impacts/scenarios, Winner–margin and joint-score consistency | Related branches exist; proposal and tests not completion |
+| P3 | Conformal interval research, isolated market-informed challenger, exact push/EV and policy evaluation | Research only; no implicit overlay or wager authority |
 
-NBA efficiency margin MAE also worsened by **0.151969 points**. Preserve the control and these negative/inconclusive results; new formulas need separate identities and earlier-only fitting. Repaired retrospective analyses remain diagnostic, not untouched confirmation. [Original results](docs/research/efficiency_2026_10_23/SWARM_RESULTS_2026_10_23.md) and [integration addendum](docs/research/efficiency_2026_10_23/INTEGRATION_STATUS.md).
+The five proposed AI agents acquire and structure evidence, observe markets independently, orchestrate mathematical inference, and audit. They do not generate free-form probabilities, fabricate participation priors, bypass HOLD, or promote models. Read the [full specification](docs/research/V3_UNIFIED_ARCHITECTURE_20261211.md) and [experiment matrix](docs/research/V3_EXECUTION_PLAN_20261211.json).
 
-Evidence counts: **3,503 unique common events**, **7,006 candidate-stage receipts**, and **58 local SHADOW registrations across 17 unique games**. Multiple versions and simulation draws do not increase the independent-event denominator.
+## Setup and execution
 
-## What remains open
-
-The latest retained [canonical preflight](data/grading/canonical/operations/preflight-39999394059-1.json) has zero registrations and no settlement. Local SHADOW logging is not canonical registration. Archive hooks remain `BLOCKED_UNCONFIGURED`; no verified remote upload is implied by passing CI. [Storage contract](docs/CI_STORAGE_ARCHIVE.md).
-
-The [55-failure/four-warning inventory](docs/HEALTH_RECONCILIATION_2026_10_23.md) is from a partial local checkout; it is not directly comparable with the separately recorded hosted health report. No health issue is closed by a documentation change. Open PRs #68, #69, #70, #71, #73 and #74 remain separately identified in the inspected checkpoint.
-
-The [saved October 23 card](docs/cards/2026-10-23-1531-PT.md) is a 19-row repricing-only snapshot, not live odds or fresh inference. The separately described external `joint.py` and synthetic agent-package claims are not certified integrated. [Cross-sport formula and market research agenda](docs/RESEARCH_ROADMAP.md).
-
-## Setup
-
-Use a complete checkout and Python 3.12:
+Use a complete checkout, Python 3.12, and the documented pinned environments. Installation and static/software validation examples:
 
 ```bash
 python -m pip install -r requirements-consolidated.txt
@@ -76,6 +105,6 @@ python -m pytest tests research/tests -q
 python harness/healthcheck.py
 ```
 
-These are usage commands, not executions performed by this page. Keep software tests and health results separate. Acquire fresh source-bound packages before inference; a missing package is not a verified empty slate. Read [AGENTS.md](AGENTS.md), [operating workflow](docs/OPERATING_WORKFLOW.md), [state.json](state.json) and the append-only [progress journal](docs/progress.md). Frozen forecasts, policies, authorizations, historical records and workflow schedules are not changed by this documentation refresh.
+Actual forecasting, fitting, simulations and inference replays use the owner-required hosted GitHub Actions execution path; any specific approved exception is scoped, not a general bypass. These commands are documentation, not a claim that they ran for this refresh. A missing source is not a verified empty slate. No local fit, dispatch, model-weight change, default change, historical evidence mutation, new registration or release change is implied.
 
-Cross-league diagnostic forecast execution, optional input packets and grading are documented in [the forecast review guide](docs/FORECAST_REVIEW.md).
+Read [AGENTS.md](AGENTS.md), [operating workflow](docs/OPERATING_WORKFLOW.md), [state.json](state.json), and the append-only [progress journal](docs/progress.md). Use the current status manifest and exact execution evidence, not legacy defaults when they conflict.

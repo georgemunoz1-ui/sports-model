@@ -1,5 +1,22 @@
 # Documentation index
 
+**December 11, 2026 UTC navigation supplement.** Main inspected at `bb6453fc5ce728a9f82d769ebb076a37276829e7`. Read [root README](../README.md) and [December recent changes](RECENT_CHANGES.md) for current verified status. Earlier checkpoints below remain historical.
+
+| New V3 research entry | Contents |
+|---|---|
+| [Unified V3 architecture](research/V3_UNIFIED_ARCHITECTURE_20261211.md) | AI agents, conditional location-scale, L5/L10/L15, personnel, simulation, ATS/total, gates and mathematical corrections |
+| [December 10 structural audit](research/DEC10_STRUCTURAL_FORECAST_AUDIT_20261211.md) | Six weaknesses, corrected push/reversals, cohort and source limitations |
+| [Machine-readable execution plan](research/V3_EXECUTION_PLAN_20261211.json) | P0–P3, E01–E14, V3-T01–20, required artifact bundle; proposed, not runtime config |
+| [Verified simulation cards](VERIFIED_SIMULATION_CARDS.md) | Draw and law display restrictions |
+| [Cross-sport evaluation](CROSS_SPORT_EVALUATION.md) | Distinct exact-cutoff and historical populations |
+| [Dec 6 incident controls](DEC06_FORECAST_CONTROLS.md) | Evidence and withdrawal controls |
+
+No model defaults, weights, release controls, or historical evidence change here.
+
+---
+
+## Preserved October navigation (historical)
+
 **Navigation refreshed October 24, 2026 UTC.** The implementation checkpoint is main `cb06cb561a37661b129f79c7d6c19f3a52055725`. The October 23 evaluations and dated reports keep their original scopes.
 
 ## Reader-facing views

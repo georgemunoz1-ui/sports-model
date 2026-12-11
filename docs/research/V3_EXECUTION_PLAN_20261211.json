@@ -1,0 +1,422 @@
+{
+  "schema": "sports.research.v3_architecture_synthesis_and_audit.v1",
+  "date": "2026-12-11",
+  "status": "PROPOSED_RESEARCH_BLUEPRINT_NOT_RUNTIME_CONFIG",
+  "inspected_main": "bb6453fc5ce728a9f82d769ebb076a37276829e7",
+  "disposition": {
+    "release_status": "RED_HOLD",
+    "qualification": "NO_PICK",
+    "action_authority": false,
+    "market_overlay": false,
+    "official_units": 0,
+    "production_admission": false
+  },
+  "evidence": {
+    "dec10_review_sha256": "17acfc10a0bf49f85554178967cf30ed8faf95168dcda28a37f2aea5e93edafd",
+    "fixtures": 44,
+    "numerical": 28,
+    "held": 16,
+    "registered_dec10_matches": 0,
+    "verified_quotes": 0,
+    "quote_contract_count": 55,
+    "health_run": 48724075464,
+    "observer_run": 48725991935,
+    "grader_run": 48731209754
+  },
+  "corrections": {
+    "patch01": {
+      "mean": 3.3,
+      "within_variance": 140,
+      "between_variance": 9.21,
+      "total_variance": 149.21,
+      "sd": 12.215154522149936,
+      "illustrative": true
+    },
+    "patch02": {
+      "event_id": "NBA:401937109",
+      "line": -5,
+      "win": 0.4883549106001606,
+      "push": 0.029011289832959336,
+      "loss": 0.48263379956687985,
+      "quote_verified": false,
+      "hypothetical_ev_at_minus_110": -0.03867478993037021
+    },
+    "patch03": {
+      "winner_head_reversals": 3,
+      "point_margin_reversals": 3,
+      "margin_law_mean_reversals": 4,
+      "denver_gsw_point_home_margin": -0.049145903786319334,
+      "denver_gsw_law_mean": 0.07840842781581711,
+      "associated_ats_records": [
+        "1-2",
+        "1-2",
+        "2-2"
+      ]
+    }
+  },
+  "agents": [
+    {
+      "id": "AGENT-01",
+      "role": "Source failover and identity",
+      "priority": "P0"
+    },
+    {
+      "id": "AGENT-02",
+      "role": "Grounded context extraction; calibrated participation/rotation separately",
+      "priority": "P2"
+    },
+    {
+      "id": "AGENT-03",
+      "role": "Independent market and clock telemetry",
+      "priority": "P0"
+    },
+    {
+      "id": "AGENT-04",
+      "role": "Hosted deterministic model orchestration and verification",
+      "priority": "P1/P2"
+    },
+    {
+      "id": "AGENT-05",
+      "role": "Append-only attribution and independent evaluation",
+      "priority": "P0-P3"
+    }
+  ],
+  "priorities": [
+    {
+      "id": "P0",
+      "scope": "Capture, chronology, source identity, registry/readback, idempotence",
+      "status": "OPEN_END_TO_END",
+      "required_tests": [
+        "V3-T03",
+        "V3-T07",
+        "V3-T14",
+        "V3-T15",
+        "V3-T16"
+      ],
+      "exit": "Hosted evidence integrity; held fixtures enumerated; no leakage; no skipped-job success claim"
+    },
+    {
+      "id": "P1",
+      "scope": "Fresh residuals, location correction, conditional scale and tails; NBA/CBB first",
+      "status": "PROPOSED",
+      "experiments": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "exit": "Earlier-only paired common-event validation; prespecified primary/secondary metrics and practical margins"
+    },
+    {
+      "id": "P2",
+      "scope": "Opponent-adjusted form, context, scenarios, coherence",
+      "status": "PROPOSED_RELATED_BRANCHES_EXIST",
+      "experiments": [
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09",
+        "E10",
+        "E11"
+      ],
+      "required_tests": [
+        "V3-T05",
+        "V3-T06",
+        "V3-T12",
+        "V3-T13"
+      ],
+      "exit": "Feasible scenario and score support; incremental qualified product performance"
+    },
+    {
+      "id": "P3",
+      "scope": "Conformal intervals, isolated market-informed arm, downstream evaluation",
+      "status": "PROPOSED",
+      "experiments": [
+        "E12",
+        "E13",
+        "E14"
+      ],
+      "required_tests": [
+        "V3-T04",
+        "V3-T19",
+        "V3-T20"
+      ],
+      "exit": "Independent qualification, untouched confirmation, prospective readback; separate owner approval for defaults/wagering"
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E01",
+      "priority": "P1",
+      "name": "Residual refresh",
+      "change": "Earlier-only parent-bound chronological bank; age and n_eff",
+      "primary_metric": "CRPS; coverage",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E02",
+      "priority": "P1",
+      "name": "Location correction",
+      "change": "Frozen/recentered/refreshed bias/conditional location; CBB possession/mismatch",
+      "primary_metric": "Bias, MAE/RMSE",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E03",
+      "priority": "P1",
+      "name": "Conditional scale",
+      "change": "Reuse discrete_research.py after out-of-fold location residuals",
+      "primary_metric": "CRPS, interval score",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E04",
+      "priority": "P1",
+      "name": "Tail laws",
+      "change": "Empirical vs Gaussian/Student-t and later more complex challengers",
+      "primary_metric": "Tail calibration, CRPS",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E05",
+      "priority": "P2",
+      "name": "Recent form",
+      "change": "L5/L10/L15 nested vs disjoint; existing #169 protocol preserved",
+      "primary_metric": "Paired target proper score",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E06",
+      "priority": "P2",
+      "name": "Defensive matchup",
+      "change": "Opponent-adjusted interactions",
+      "primary_metric": "Paired location/proper score",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E07",
+      "priority": "P2",
+      "name": "Rest and context",
+      "change": "Verified fatigue/travel inputs",
+      "primary_metric": "Conditional score",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E08",
+      "priority": "P2",
+      "name": "Personnel impacts",
+      "change": "Earlier-only impact and feasible rotation model; extraction independently evaluated",
+      "primary_metric": "Participation Brier/minutes MAE; forecast score",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E09",
+      "priority": "P2",
+      "name": "Scenario mixtures",
+      "change": "Calibrated states/weights and legal conditional laws",
+      "primary_metric": "CRPS/interval score",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E10",
+      "priority": "P2",
+      "name": "PMF reconciliation",
+      "change": "Shared-law Winner/margin coherence against independent heads",
+      "primary_metric": "Winner Brier, ATS and margin noninferiority",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E11",
+      "priority": "P2",
+      "name": "Joint scores",
+      "change": "Paired legal scores, OT/settlement, retain rejected v2",
+      "primary_metric": "Joint and marginal proper scores",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E12",
+      "priority": "P3",
+      "name": "Conformal intervals",
+      "change": "Separate chronological interval layer",
+      "primary_metric": "Interval score/coverage",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E13",
+      "priority": "P3",
+      "name": "Market-informed challenger",
+      "change": "Fitted explicit market arm, verified quotes; no native overlay",
+      "primary_metric": "Paired score vs native/market",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    },
+    {
+      "id": "E14",
+      "priority": "P3",
+      "name": "Downstream policy",
+      "change": "Exact push/EV, divergence/movement strata, no side changes",
+      "primary_metric": "Selection coverage, calibration and verified quote evaluation",
+      "status": "PROPOSED_NOT_EXECUTED_BY_THIS_SPEC",
+      "protocol_required": true
+    }
+  ],
+  "regression_tests": [
+    {
+      "id": "V3-T01",
+      "requirement": "Replay frozen inputs; deterministic law and versioned draw identity",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T02",
+      "requirement": "Controlled valid scale features affect a fitted conditional-scale fixture; not a requirement every coefficient be nonzero",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T03",
+      "requirement": "Missing/stale mandatory input blocks affected issuance",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T04",
+      "requirement": "Reject market inputs and aliases in market-blind features",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T05",
+      "requirement": "Feasible joint scenario weights nonnegative and sum to one",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T06",
+      "requirement": "Regulation minutes conserve sport-specific total; OT separate",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T07",
+      "requirement": "Future observations/quotes/results refused",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T08",
+      "requirement": "Future outcome perturbation cannot affect earlier forecast",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T09",
+      "requirement": "Exact W/P/L nonnegative and normalized",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T10",
+      "requirement": "Half-point integer-score contract zero push",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T11",
+      "requirement": "Line ladder monotonicity with correct signed orientation",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T12",
+      "requirement": "Paired scores nonnegative integer, preserve M/T and parity",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T13",
+      "requirement": "Shared law Winner agrees with margin outcome; independent heads separately labeled",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T14",
+      "requirement": "Unregistered rows cannot be canonically graded; held rows census only",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T15",
+      "requirement": "Idempotent renderer preserves input evidence and visible quantities",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T16",
+      "requirement": "Interrupted hosted execution resumes same frozen identity, no duplicates",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T17",
+      "requirement": "Unsupported contract refused",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T18",
+      "requirement": "Held fixture not counted as generated",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T19",
+      "requirement": "Challenger cannot silently promote or mutate defaults",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    },
+    {
+      "id": "V3-T20",
+      "requirement": "EV cannot change native direction; price fail yields PASS",
+      "status": "SPECIFICATION_NOT_EXECUTED"
+    }
+  ],
+  "validation": {
+    "split": "chronological training/calibration/development/untouched confirmation/prospective shadow",
+    "dec10_as_confirmation": false,
+    "paired_loss": "challenger minus control",
+    "cluster": "Pacific slate or prespecified time blocks",
+    "multiplicity": "prespecify hypothesis family and correction",
+    "coverage_sample_planning_illustration": 385,
+    "coverage_sample_is_promotion_threshold": false,
+    "quote_required_for_market_comparison": true,
+    "clv_required_for_native_skill": false,
+    "verdicts": [
+      "IMPROVED",
+      "INCONCLUSIVE",
+      "DEGRADED",
+      "BLOCKED"
+    ],
+    "existing_preregistrations_unchanged": true
+  },
+  "required_artifacts": [
+    "run_manifest.json",
+    "training_manifest.json",
+    "data_quality.json",
+    "forecast_comparison.parquet",
+    "residual_diagnostics.json",
+    "calibration_report.json",
+    "paired_comparison.json",
+    "simulation_manifest.json",
+    "qualification_verdict.json",
+    "review.html"
+  ],
+  "protected": [
+    "data/model_selection/defaults_v1.json",
+    "state.json",
+    "AUTHORIZATIONS.md",
+    "frozen models",
+    "historical card and grade receipts",
+    "production workflows",
+    "schedules"
+  ],
+  "notes": [
+    "All statuses are design-level; this file is not runner configuration.",
+    "No model fitting, inference, simulation, registration, promotion or wagering by this documentation change.",
+    "Existing PR #169 H1/H2, #180 and V3-C preregistration identities remain distinct."
+  ]
+}

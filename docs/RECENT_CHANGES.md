@@ -1,5 +1,39 @@
 # Recent changes and integration boundaries
 
+## December 11, 2026 UTC checkpoint
+
+Main inspected at [`bb6453fc5ce728a9f82d769ebb076a37276829e7`](https://github.com/georgemunoz1-ui/sports-model/commit/bb6453fc5ce728a9f82d769ebb076a37276829e7). This section supplements the historical October checkpoint below; it is not a claim that every past PR or full health status was re-audited.
+
+| PR | GitHub state | Scope and limitation |
+|---|---|---|
+| [#69](https://github.com/georgemunoz1-ui/sports-model/pull/69) | Merged | Opt-in all-sports margin research and selected-QB child; no default change. Historical October open entry superseded. |
+| [#146](https://github.com/georgemunoz1-ui/sports-model/pull/146), [#147](https://github.com/georgemunoz1-ui/sports-model/pull/147), [#149](https://github.com/georgemunoz1-ui/sports-model/pull/149), [#151](https://github.com/georgemunoz1-ui/sports-model/pull/151) | Merged | Quote/grading-clock, CBB close/holdout/calibration and scoped collection work; no blanket predictive release. |
+| [#152](https://github.com/georgemunoz1-ui/sports-model/pull/152), [#155](https://github.com/georgemunoz1-ui/sports-model/pull/155) | Merged | Visible product/favorite verification and retained draw-derived projection ranges. |
+| [#154](https://github.com/georgemunoz1-ui/sports-model/pull/154) | Merged | MLS provider-slate omission detector. |
+| [#156](https://github.com/georgemunoz1-ui/sports-model/pull/156) | Merged | Eight-league weekly scorecard; 23,113 retained rows, 47 groups; 2,338 NBA/CFB published-consensus comparison +.01408 Brier (model−consensus), SE .00258, 316 slates; zero true entry/close pairs. 144 focused tests reported in PR. |
+| [#157](https://github.com/georgemunoz1-ui/sports-model/pull/157), [#158](https://github.com/georgemunoz1-ui/sports-model/pull/158) | Merged | Numeric line match vs verified refund; cutoff vs close/unknown terms. |
+| [#165](https://github.com/georgemunoz1-ui/sports-model/pull/165), [#166](https://github.com/georgemunoz1-ui/sports-model/pull/166) | Merged | Dec 6 incident fixes, 11 first-pass winner grades in controlled replay, two NO_REGISTRATION, zero replay duplicates; Python 3.12 parity. Rankings remain withdrawn, fitted availability registries empty in the recorded test. |
+| [#167](https://github.com/georgemunoz1-ui/sports-model/pull/167) | Merged | Source-bound publication/registration; exact frozen CBB identity, 13 winner receipts, 26 spread/total contracts unregistered in archived control. |
+| [#168](https://github.com/georgemunoz1-ui/sports-model/pull/168) | Merged | CFB uppercase/lowercase source-empty readback, bounded retry for transient artifact failures; 463 archive entries verified in original recovery. |
+| [#171](https://github.com/georgemunoz1-ui/sports-model/pull/171) | Merged | Pinned CBB history transport via public Git ref instead of rate-limited REST; preserve native procedure. |
+| [#176](https://github.com/georgemunoz1-ui/sports-model/pull/176) | Merged | Separate research preview with availability fallback; no canonical substitution or fitted goalie claim. Later #181 gates apply. |
+| [#177](https://github.com/georgemunoz1-ui/sports-model/pull/177) | Merged | Four exact CBB identity repairs across 54-row audit; 50 unrelated rows unchanged; venue controls preserved. |
+| [#181](https://github.com/georgemunoz1-ui/sports-model/pull/181) | Merged | Missing/stale availability rejects before numerical preview; report 24h/capture 6h checks per PR. |
+| [#182](https://github.com/georgemunoz1-ui/sports-model/pull/182) | Merged | RED health propagates to CI; pinned MLB archive 788/788 official IDs; reported full hosted regression 2,720 passed/3 skipped, health still RED. |
+| [#153](https://github.com/georgemunoz1-ui/sports-model/pull/153), [#145](https://github.com/georgemunoz1-ui/sports-model/pull/145), [#144](https://github.com/georgemunoz1-ui/sports-model/pull/144), [#159](https://github.com/georgemunoz1-ui/sports-model/pull/159), [#160](https://github.com/georgemunoz1-ui/sports-model/pull/160), [#161](https://github.com/georgemunoz1-ui/sports-model/pull/161), [#162](https://github.com/georgemunoz1-ui/sports-model/pull/162) | Open in inspected listing | Full FBS/FCS, product completeness, recovery, native handoff, law means, QB evidence and CBB identity proposals; related merged changes are not whole-branch merge proof. |
+| [#169](https://github.com/georgemunoz1-ui/sports-model/pull/169) | Open | Eight-sport opponent-adjusted disjoint recency windows; initial hosted study [48123286215](https://github.com/georgemunoz1-ui/sports-model/actions/runs/48123286215); frozen NBA H1/H2 paired Brier protocol, Holm correction, matched same-cutoff cohort, historical work exploratory. |
+| [#170](https://github.com/georgemunoz1-ui/sports-model/pull/170), [#174](https://github.com/georgemunoz1-ui/sports-model/pull/174), [#175](https://github.com/georgemunoz1-ui/sports-model/pull/175), [#178](https://github.com/georgemunoz1-ui/sports-model/pull/178) | Open | Dated recovery and CBB point-margin / bias diagnostic branches. |
+| [#179](https://github.com/georgemunoz1-ui/sports-model/pull/179) | Open | Rolling residual half-life six, rate interaction gamma .05, hypothetical goalie mixture. Not fitted goalie effects or qualified total/joint law. |
+| [#180](https://github.com/georgemunoz1-ui/sports-model/pull/180) | Open | CBB V3 A/D/D_SPLINE; market-blind spline and isolated market-relative ridge. No default, daily wiring, registration or promotion. |
+
+Latest inspected hosted evidence: [48724075464](https://github.com/georgemunoz1-ui/sports-model/actions/runs/48724075464) Daily Card Generation failed at health adjudication (RED 1 fail / 8 warn; STALE_SNAPSHOT); source-date, acquisition/recovery jobs succeeded, native, aggregation and registration skipped. [48725991935](https://github.com/georgemunoz1-ui/sports-model/actions/runs/48725991935) observer failed; v2 review records FAILURE_CLOCK_EVIDENCE_INCOMPLETE. [48731209754](https://github.com/georgemunoz1-ui/sports-model/actions/runs/48731209754) grader completed; review recorded no Dec 10 grades, not a globally empty registry. [48719050423](https://github.com/georgemunoz1-ui/sports-model/actions/runs/48719050423) CBB V3-C branch at `2d21fdf6c9b564b9ffaa0f852dfe259f2ee56f5c` passed static policy/code-identity/registry-scope checks only, no fitting. RED/HOLD, zero official units.
+
+New design: [V3 unified architecture](research/V3_UNIFIED_ARCHITECTURE_20261211.md), [structural audit](research/DEC10_STRUCTURAL_FORECAST_AUDIT_20261211.md), [execution matrix](research/V3_EXECUTION_PLAN_20261211.json). Proposed experiments are not implemented or promoted by this documentation.
+
+---
+
+## Preserved October checkpoint (historical, not current PR inventory)
+
 Checkpoint: October 23, 2026 Pacific / October 24 UTC; inspected `main` **15bc5b87ee8e403589c0bf384aa4667039935db4**. PR state below was read from GitHub. This index is not a substitute for exact-head tests or a claim that every older PR was re-audited.
 
 ## Integrated milestones

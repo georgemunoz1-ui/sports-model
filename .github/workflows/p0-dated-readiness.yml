@@ -1,0 +1,37 @@
+name: P0 retained-source readiness successor (no forecast)
+on:
+  push:
+    branches: [repair/p0-source-readiness-20261211]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve exact retained evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16524341814/zip > operational.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16522572935/zip > recovery.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16523332140/zip > census.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16492760000/zip > observer.zip
+      - name: Exercise unchanged runtime freshness contract
+        run: python -m unittest discover -s tests -p test_current_sports_data.py -v
+      - name: Build actual date-bound candidate and replay original observer
+        run: python scripts/p0_dated_readiness.py --operational operational.zip --recovery recovery.zip --census census.zip --observer observer.zip --output p0-readiness
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0-dated-readiness-successor
+          path: p0-readiness/
+          if-no-files-found: warn
+          retention-days: 30

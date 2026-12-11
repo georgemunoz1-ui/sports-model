@@ -49,7 +49,7 @@ def main():
         for name,digest in stage.items():
             require(sha(z.read(name))==digest, "STAGE_DIGEST:"+name)
         m,cv,sl=read("manifest.json"),read("coverage.json"),read("schedule-20261211.json")
-        require(m["date"]==cv["date"]==sl["date"]=="2026-12-11", "DATE")
+        require(m["date"]==cv["date"]==sl["date"]=="20261211", "ARCHIVED_COMPACT_DATE")
         require(sha(z.read(PREFIX+"coverage.json"))==m["coverage_sha256"], "COVERAGE_DIGEST")
         require(sha(z.read(PREFIX+sl["division_source"]["file"]))==sl["division_source"]["sha256"], "DIVISION_DIGEST")
         members={v["team"]["id"] for g in read(sl["division_source"]["file"])["children"] for v in g["standings"]["entries"]}

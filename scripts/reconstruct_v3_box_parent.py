@@ -27,7 +27,7 @@ CBB_REF="0790e43de19394df681322d21da53e0c77db8ec7"
 CBB_RAW={
     2025:("a93af86e371abf74a66ae9040d4c96a000a637a934c369da0b6a03c246ec037d","d98568f8db4cbcde7c10581380e31bc60e85c2ef6bf60206f6803879b07db992"),
     2026:("480896940f9502e537513386efa1ece6ed9cac0bcd8bd30f3493aa6254912aec","db58650c1a9b2a1b6c8735507b8e922580ea514bb9f2ccbc1d91ae6588a27f42")}
-D1=set(map(int,"1 2 3 4 5 6 7 8 9 10 11 12 14 16 18 19 20 21 22 23 24 25 26 27 29 30 43 44 45 46 49 62".split()))
+D1=set(map(int,"1 2 3 4 5 6 7 8 9 10 11 12 13 14 16 18 19 20 21 22 23 24 25 26 27 29 30 43 44 45 46 49 62".split()))
 FEATURES=["home_for","home_against","away_for","away_against","home_pace","away_pace","home_eff","home_def_eff","away_eff","away_def_eff"]
 PARAMS={"window":10,"minimum_per_team":5,"assumed_result_lag_hours":48,"forecast_lead_hours":1,
         "training_season_ending":2025,"development_season_ending":2026,"ridge_alpha":10,
@@ -212,7 +212,7 @@ def main():
         fits[product]={"model_id":mid,"fit_sha256":fit_sha,"parameters":fitted}
         metrics[product]={"n":len(err),"bias_forecast_minus_actual":-avg(err),"mae":avg([abs(e) for e in err]),"rmse":math.sqrt(avg([e*e for e in err]))}
     # Adversarial check: perturb a future outcome, earlier vectors must not change.
-    future=max(rows,key=lambda r:r["start"])
+    future=sorted([g for g in rows if g["season"]==2026],key=lambda r:(r["start"],r["event_id"]))[len([g for g in rows if g["season"]==2026])//2]
     changed=[{**r,"home_score":r["home_score"]+100} if r["event_id"]==future["event_id"] else r for r in rows]
     alt,_=features(changed)
     before={g["event_id"]:v for g,t,v,h in x if t<=stamp(future["start"])}

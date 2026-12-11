@@ -1,0 +1,234 @@
+{
+  "schema": "sports.cbb.v3_context.preregistration.final_dispositions.v1",
+  "scope": "Final successor dispositions; all earlier compatible context-spec rules remain in force. Research only. No fit authority.",
+  "state": "FROZEN_RULES_PENDING_HOSTED_DATA_AND_IMPLEMENTATION_PREREQUISITES",
+  "comparator": {
+    "league": "CBB",
+    "division": "MEN_D1",
+    "model_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+    "native_pin": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+    "observed_main": "b5fe7dbfd549beb8d2fa2a56fb7cca6418b02ab4",
+    "source_git_blobs": {
+      "models/common/discrete_research.py": "4fafd460886050f128707ba9a75cd33e31b0b0d4",
+      "requirements-consolidated.txt": "ebf60c9b676cc18b7f25db702ea47f417b18854e",
+      "scripts/capture_cbb_daily.py": "b777db700fc347cd825f6dd6a0d077c639dd190c",
+      "scripts/cbb_reconciliation_gate.py": "8c0feb006137efeb1a5ee45aa1e4106375a9262d",
+      "scripts/cbb_shadow.py": "34ad91ec8ca950853af68465b94edd10356cf13c",
+      "scripts/verify_cbb_shadow.py": "7bc19bb1ef15ad1a9ea0e5703e418c0f822f0ece"
+    },
+    "observed_main_route_git_blobs": {
+      ".github/workflows/daily-card.yml": "454c60aae23ed24c626a70cba2db9d663b56fe4a",
+      "scripts/canonical_cbb.py": "855c0993d6131aac0019e51fae71032aab52f480",
+      "scripts/cbb_history_capture.py": "9c379b97b9e1a2465d54f988153dd235cd2264e4",
+      "scripts/cbb_identity_checkout.py": "f352033c71725bb207c34be56f42c3f5affd038e",
+      "scripts/cbb_reviewed_identity.patch": "055dadb1426bd354130f0d2070d429331f6627c2",
+      "scripts/daily_card_workflow.py": "caec877f950f5876ddea96b56ef9ec18e00f68f0"
+    },
+    "historical_registry_git_blob": "a31c7eb0495a05b1784171e8632afa53d6dfb41c",
+    "historical_cbb_winner_records_observed": 14,
+    "registration_scope": "home_win_binary; not an approved ATS product",
+    "missing_deprecated_ambiguous_or_drifted": "COMPARATOR_IDENTITY_HOLD",
+    "fitted_state_rule": "Bind each event to exact code, input, state, configuration, residual law and source hashes; code pin alone is not fitted-state proof."
+  },
+  "prerequisites": [
+    "DEVELOPMENT_NULL_OUTCOME_DISPOSITION",
+    "C3_EQUALS_C1_EVALUATION_RULE",
+    "HARM_STOPPING_RULE",
+    "COMPARATOR_REGISTRY_ENTRY_IDENTIFIED",
+    "DATA_INTEGRITY_EXCEPTION_RULE",
+    "FT_INTERACTION_JUSTIFICATION",
+    "PROVENANCE_CLASS_COMPLETENESS",
+    "LAW_TILT_BOUNDARY_TOLERANCE",
+    "C3_REFIT_DIAGNOSTICS"
+  ],
+  "information_gate": {
+    "primary": "margin_oof_paired_partial_r2",
+    "definition": "1 - SSE(full OOF)/SSE(reduced OOF), identical prespecified event sets, positive finite denominator; score and total are separate descriptive targets.",
+    "c1_families": [
+      "TO",
+      "REB",
+      "SHOT",
+      "FT",
+      "PACE"
+    ],
+    "c2_families": [
+      "TO",
+      "REB",
+      "SHOT",
+      "PACE"
+    ],
+    "minimum_games": 300,
+    "minimum_slates": 30,
+    "undefined_or_unmatched": "INFORMATION_GATE_HOLD",
+    "all_c1_family_r2_nonpositive": "STOP_C1_NULL_NO_C2_C3",
+    "combined_c1_r2_nonpositive": "STOP_C1_COMBINED_NULL_NO_C2_C3",
+    "c1_gate_failed": "STOP_C1_FAILED",
+    "all_c2_nonpositive": "C1_ONLY_NO_INTERACTION_CLAIM",
+    "c2_nonpositive": "DO_NOT_ADVANCE",
+    "selection_scope": "Development-only OOF; diagnostic fits are distinct from outer/prospective candidate fits. No automatic alternate feature search."
+  },
+  "combination": {
+    "zero": "C1_ONLY_NO_C3_FIT_OR_EVALUATION",
+    "one": "C3_SINGLE_PASSING_MECHANISM",
+    "multiple": "C3_ALL_AND_ONLY_PASSING_MECHANISMS",
+    "refit": "Refit specified surviving design once on permitted development data; if identical to existing candidate fit reuse exact bytes. No fallback selection after outer or prospective outcomes.",
+    "report": [
+      "in_sample_r2_with_denominator",
+      "chronological_oof_r2",
+      "partial_oof_r2_vs_C1",
+      "partial_oof_r2_vs_V1",
+      "descriptive_matched_oof_comparisons_vs_each_surviving_C2",
+      "row_and_slate_counts",
+      "design_rank",
+      "parameter_count",
+      "effective_df_if_defined",
+      "regularization",
+      "coefficient_and_scaler_hashes"
+    ],
+    "post_selection_oof_label": "development-selected; not unbiased outer-test evidence"
+  },
+  "harm": {
+    "look": "Exactly once, first completed Pacific slate at which both ceil(min_games/2) and ceil(min_slates/2) settled paired eligible targets are met, strictly before final target; if target not reached before final evaluation no interim look.",
+    "loss_direction": "challenger-minus-V1, larger is worse",
+    "margin_mae_deterioration_gt": 1.5,
+    "winner_brier_deterioration_gt": 0.02,
+    "absolute_coverage_error_pp_gt": 10,
+    "coverage_levels": [
+      0.8,
+      0.9
+    ],
+    "coverage_products": [
+      "margin",
+      "total"
+    ],
+    "any_exceeded": "TERMINATED_FOR_HARM_NO_PROMOTION",
+    "incomplete_integrity": "DATA_INTEGRITY_HOLD",
+    "benefit_stop": false,
+    "interim_resizing": false,
+    "interim_tuning": false,
+    "report": "All interim metrics, counts, exact rule, timestamps, candidate and cohort hashes, stopped/continued. Operational harm rule, not proof of inferential harm."
+  },
+  "integrity": {
+    "trigger": "Material reproducibility, wrong identity/join, leakage, corrupted inputs or settlement defect in prospective evidence.",
+    "action": "Stop affected cohort immediately; quarantine entire cohort, preserve original bytes and grades/receipts, document scope/root cause, fix and test on separate data; restart from zero with new future cohort ID and pre-tip freeze. No original cohort reuse toward new qualification; no threshold changes. Changed scientific estimand/design requires new preregistration and independent prospective sample.",
+    "resume_requires": "reviewed defect receipt and hosted negative/positive regressions"
+  },
+  "ft": {
+    "additive": true,
+    "initial_interaction_family": false,
+    "rationale": "Four prespecified C2 families cap complexity and multiplicity and conserve power. No claim FT interaction has no effect. Separate future preregistration and independent validation required."
+  },
+  "provenance": {
+    "accepted_research": [
+      "ARCHIVED_ASISSUED",
+      "RECONSTRUCTED_ASOF"
+    ],
+    "asissued_certification_only": "ARCHIVED_ASISSUED",
+    "reject": [
+      "CURRENT_OR_POSTTIP_SNAPSHOT_UNCERTAIN",
+      "SYNTHETIC"
+    ],
+    "synthetic_use": "Synthetic fixtures only for unit tests; generated simulations are model outputs, never observed outcomes or eligible source rows. Derived predictors based on eligible observed data remain explicitly versioned derivations; do not misclassify imputed observations as observed.",
+    "exposed_dates_pt": [
+      "2026-12-09",
+      "2026-12-10"
+    ],
+    "exposed_cohorts_excluded_from": [
+      "training",
+      "tuning",
+      "selection",
+      "scaling",
+      "power",
+      "prospective_qualification"
+    ],
+    "prior_score_updates": "Quarantine exposed outcomes from research selection; any later lawful rolling state consumption must be prespecified and separately authorized, never retroactive tuning.",
+    "posttip_pomeroy": "hypothesis-only"
+  },
+  "law_tilt": {
+    "method": "Exponential tilt on positive-mass legal joint (home,away) score support; no expansion or clipping.",
+    "target_basis": "Explicit incumbent law means plus separately documented residual correction; preserve original displayed point means separately; zero correction returns original law exactly.",
+    "dimension": 2,
+    "buffer_points": 0.5,
+    "near_buffer_warning_points": 0.01,
+    "geometry_tolerance_points": 1e-8,
+    "mean_target_tolerance_points": 0.000001,
+    "mass_sum_tolerance": 1e-12,
+    "iteration_limit": 200,
+    "geometry": "For full dimensional support convex hull, use normalized inward facet normals. Signed distance from target to every facet must be >=0.5 points, within numerical tolerance. Near-buffer warning when minimum distance in [0.5,0.51]. Rank-deficient support holds for nonzero correction; zero correction identity bypass. Boundary margin is conservative design rule, not inherent feasibility theorem.",
+    "hold": "LAW_TILT_SUPPORT_HOLD",
+    "solver_failure": "LAW_TILT_NUMERICAL_HOLD",
+    "audit": [
+      "means",
+      "variance",
+      "covariance",
+      "skew",
+      "tails",
+      "intervals",
+      "CRPS",
+      "support_mass",
+      "effective_support_size",
+      "max_weight",
+      "solver_residual"
+    ]
+  },
+  "qualification": {
+    "loss": "candidate minus comparator",
+    "C1_margin_mae_improvement": 0.15,
+    "C2_vs_C1_margin_mae_improvement": 0.1,
+    "final_spread_margin_mae_improvement": 0.3,
+    "C3_context_margin_mae_improvement": 0.3,
+    "ats_decisive_binary_brier_improvement": 0.005,
+    "secondary_ni_upper_limits": {
+      "total_mae_points": 0.25,
+      "winner_brier": 0.002,
+      "margin_crps_relative": 0.01,
+      "total_crps_relative": 0.01
+    },
+    "coverage_absolute_pp": 3,
+    "coverage_worse_than_v1_pp": 2,
+    "superiority": "Point improvement meets floor AND paired 95% CI upper bound <0; initial four C2 superiority hypotheses Holm-adjusted at family alpha 0.05; noninferiority upper bound strictly below frozen margin. No promotion from developmental R2.",
+    "zero_interactions": "Evaluate C1 only once; apply C1 research gates and, if attempted, joint spread gates to the same frozen prospective evidence. No duplicated C3 experiment or retrospective change of endpoint.",
+    "spread": "Joint practical margin and decisive ATS binary Brier improvements with required paired bounds, plus same-cohort constant 0.5 reference; for spread promotion upper bound of candidate-minus-0.5 Brier <0. Preserve W/P/L, class-sum Brier separate; market-relative superiority requires authenticated identical pre-cutoff two-sided quotes and its own paired score comparison. No market feature or executable edge claim.",
+    "minimum_feature_coverage": 0.9,
+    "coverage_scope": "Prespecified eligible event census by slate; hold missing features, report matched and full-census coverage; no substitution.",
+    "power": {
+      "alpha": 0.05,
+      "target": 0.8,
+      "planning_alternative": "For practical floor d, preselect plausible alternative strictly beyond d, estimate joint passage probability (point floor plus interval requirement and NI) from development-only paired slate losses; if no supported alternative or power target infeasible, POWER_HOLD. Formula z_alpha+z_power alone tests null, not joint gate.",
+      "minimum_games_floor": 250,
+      "minimum_slates_floor": 25,
+      "planning": "Select actual games/slates/expiry before prospective start from developmental cluster power; max across required endpoints and joint simulation; no optional stopping for benefit or resizing. Collection-window expiry before targets => INCONCLUSIVE_UNDERPOWERED, no promotion. Exact targets and dates pending data."
+    }
+  },
+  "factor_conventions": {
+    "hypothesis_provenance": "FOUR_FACTORS_THEORY_PLUS_EXPOSED_TRIGGER_CASE",
+    "regulation_plus_ot": true,
+    "garbage_time_included": true,
+    "ft_possession_coefficient": 0.4,
+    "game_possessions": "mean of team estimates",
+    "pace": "40*game_possessions/game_minutes",
+    "turnover_likelihood": "integer eligible possession count for binomial; fractional exposure use count-offset/quasi model fixed before fit",
+    "efg": "derive from 2P/3P components; not unit-interval beta",
+    "ftr": "count with exposure; may exceed 1",
+    "season_effects": "team-season, new-season hierarchical prior, past-only updates",
+    "hca": "retain incumbent once; neutral=0; no duplicate home term",
+    "scaling": "train-only statistics reused unchanged in tune/test",
+    "availability": "separate module or HOLD",
+    "market_input": false,
+    "experimental_residual_target": "chronological OOF actual minus incumbent expected score; no Iowa penalty"
+  },
+  "authority": {
+    "hosted_only": true,
+    "preflight_static_only": true,
+    "fit_authorized": false,
+    "replay_authorized": false,
+    "simulation_authorized": false,
+    "forecast_authorized": false,
+    "production_merge": false,
+    "registration": false,
+    "market_overlay": false,
+    "action_authority": false,
+    "qualification": "NO_PICK",
+    "official_units": 0
+  }
+}

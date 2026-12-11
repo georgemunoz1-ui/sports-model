@@ -1,0 +1,84 @@
+name: V3-C preregistration static preflight (no fit)
+on:
+  push:
+    branches: [research/v3-cbb-context-prereg-final]
+    paths:
+      - 'docs/research/V3_CBB_CONTEXT_PREREGISTRATION_FINAL.json'
+      - 'docs/research/V3_CBB_CONTEXT_PREREGISTRATION_FINAL.md'
+      - '.github/workflows/v3-cbb-context-prereg-preflight.yml'
+permissions:
+  contents: read
+jobs:
+  static-readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: proposal
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          path: current-main
+      - uses: actions/checkout@v4
+        with:
+          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          persist-credentials: false
+          path: comparator
+      - name: Verify only policy bytes, code identities and registry scope
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast, hashlib, json, os, subprocess
+          from pathlib import Path
+          out=Path("preflight-evidence")
+          out.mkdir(exist_ok=False)
+          p=Path("proposal/docs/research/V3_CBB_CONTEXT_PREREGISTRATION_FINAL.json")
+          doc=p.with_suffix(".md")
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          def git(root,*args):
+              return subprocess.check_output(["git","-C",root,*args],text=True).strip()
+          s=json.loads(p.read_bytes())
+          c=s["comparator"]; a=s["authority"]
+          checks={}
+          def record(name,ok): checks[name]=bool(ok)
+          record("research_branch_only",os.environ["GITHUB_REF"]=="refs/heads/research/v3-cbb-context-prereg-final" and os.environ["GITHUB_EVENT_NAME"]=="push")
+          record("no_fit_or_action_authority", all(a[k] is False for k in ("fit_authorized","replay_authorized","simulation_authorized","forecast_authorized","production_merge","registration","market_overlay","action_authority")) and a["hosted_only"] is True and a["preflight_static_only"] is True and a["qualification"]=="NO_PICK" and a["official_units"]==0)
+          record("nine_unique_dispositions",len(set(s["prerequisites"]))==9)
+          record("null_stops_and_no_duplicate",s["information_gate"]["all_c1_family_r2_nonpositive"]=="STOP_C1_NULL_NO_C2_C3" and s["combination"]["zero"]=="C1_ONLY_NO_C3_FIT_OR_EVALUATION")
+          record("harm_only_stop",s["harm"]["benefit_stop"] is False and s["harm"]["interim_resizing"] is False)
+          record("synthetic_rejected", "SYNTHETIC" in s["provenance"]["reject"])
+          record("pin_checkout",git("comparator","rev-parse","HEAD")==c["native_pin"])
+          for path,blob in c["source_git_blobs"].items():
+              record("pin:"+path,git("comparator","rev-parse","HEAD:"+path)==blob)
+          for path,blob in c["observed_main_route_git_blobs"].items():
+              record("main_route:"+path,git("current-main","rev-parse","HEAD:"+path)==blob)
+          def constant(path,name):
+              tree=ast.parse(Path(path).read_text())
+              vals=[n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id==name for t in n.targets)]
+              return ast.literal_eval(vals[0]) if len(vals)==1 else None
+          record("producer_model_id",constant("comparator/scripts/cbb_shadow.py","MODEL")==c["model_id"])
+          record("canonical_cbb_model_id",constant("current-main/scripts/canonical_cbb.py","MODEL")==c["model_id"])
+          record("daily_cbb_pin",constant("current-main/scripts/daily_card_workflow.py","CBB_COMMIT")==c["native_pin"])
+          w=Path("current-main/.github/workflows/daily-card.yml").read_text()
+          record("workflow_explicit_pin",w.count("ref: "+c["native_pin"])>=2 and "path: cbb-research" in w)
+          registry=json.loads(Path("current-main/data/grading/canonical/registry.json").read_bytes())["forecasts"]
+          rows=[r for r in registry.values() if r.get("league")=="CBB"]
+          record("cbb_registry_scope",bool(rows) and all(r.get("model_id")==c["model_id"] and r.get("native_code_commit")==c["native_pin"] and r.get("product")=="home_win_binary" for r in rows))
+          changed=git("proposal","diff","--name-only",c["observed_main"]+"..HEAD").splitlines()
+          permitted={"docs/research/V3_CBB_CONTEXT_PREREGISTRATION_FINAL.json","docs/research/V3_CBB_CONTEXT_PREREGISTRATION_FINAL.md",".github/workflows/v3-cbb-context-prereg-preflight.yml"}
+          record("proposal_only_files",set(changed)==permitted)
+          result={"schema":"sports.cbb.v3_context.static_preflight.v1","status":"STATIC_PREFLIGHT_PASS" if all(checks.values()) else "HOLD_STATIC_PREFLIGHT","checks":checks,"run_id":os.environ["GITHUB_RUN_ID"],"proposal_commit":git("proposal","rev-parse","HEAD"),"main_commit":git("current-main","rev-parse","HEAD"),"comparator_commit":git("comparator","rev-parse","HEAD"),"spec_sha256":sha(p),"document_sha256":sha(doc),"registry_sha256":sha(Path("current-main/data/grading/canonical/registry.json")),"cbb_registry_records":len(rows),"model_id":c["model_id"],"fit_authorized":False,"model_executed":False,"source_census_complete":False,"fitted_state_certified":False,"development_information_gate_run":False,"production_promotion":False,"official_units":0}
+          (out/"static-preflight.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
+          print(json.dumps(result,sort_keys=True))
+          if not all(checks.values()): raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3-cbb-context-prereg-static-preflight
+          path: preflight-evidence
+          if-no-files-found: error
+          retention-days: 90

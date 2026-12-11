@@ -26,6 +26,8 @@ jobs:
           gh api repos/${{ github.repository }}/actions/artifacts/16492760000/zip > observer.zip
       - name: Exercise unchanged runtime freshness contract
         run: python -m unittest discover -s tests -p test_current_sports_data.py -v
+      - name: Verify source transport failures and WNBA response schema
+        run: python -m unittest discover -s tests -p test_p0_source_transport.py -v
       - name: Build actual date-bound candidate and replay original observer
         run: python scripts/p0_dated_readiness.py --operational operational.zip --recovery recovery.zip --census census.zip --observer observer.zip --output p0-readiness
       - uses: actions/upload-artifact@v4

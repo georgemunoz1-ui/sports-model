@@ -2,6 +2,8 @@
 
 ## December 11 successor — research card and residual closure
 
+PR #185 v3 follow-up: unify E03/E04 coverage to inclusive 75–85%; diagnostic floor 250, distribution-promotion coverage floor 400 unique OOT events; E04 raw CRPS ratio <=1.002 and IS80 ratio <=1.0. Remove the dead-zone and use an explicit insufficient-sample state. Prior conditional-scale results inconclusive; M2a fitting remains blocked until fresh admitted OOT evidence. PR #184 targeted regression passed but separate daily health check failed; no RED-health exception granted.
+
 [PR #183](https://github.com/georgemunoz1-ui/sports-model/pull/183) merged after three successful PR checks at `baee65e6b6db124325ed141139150a3b87bef2ca`; [PR #184](https://github.com/georgemunoz1-ui/sports-model/pull/184) exact CBB identity successor submitted separately. [December 11 card audit](research/DEC11_CARD_AUDIT_AND_V3_CLOSURES_20261211.md) records failed run 48786704716, 13/23 numerical, 10 holds, no canonical registration, verified CBB readback. Updated A–E gates and M2a source preflight remain research-only; no fit, forecast, production promotion or wagering.
 
 ## December 11, 2026 UTC checkpoint

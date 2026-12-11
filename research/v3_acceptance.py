@@ -14,23 +14,69 @@ def location_gate(n, bias, mae_delta, rmse_delta, evidence_verified=False):
         return "BLOCKED"
     return "PASS" if abs(bias)<=1.5 and mae_delta<0 and rmse_delta<0 else "STATUS_LOCATION_REBUILD_REQUIRED"
 
-def e03_route(coverage, crps_pass, z_nll_pass, location_pass, fresh_oot, evidence_verified=False):
-    if evidence_verified is not True or location_pass is not True or fresh_oot is not True or not _number(coverage) or not 0<=coverage<=1:
-        return "BLOCKED"
-    if crps_pass is not True or z_nll_pass is not True:
-        return "HOLD_E03_SCORE_FAILURE"
-    if coverage<.75 or coverage>.85:
-        return "E04_FROZEN_SCALE_RESEARCH"
-    if .76<=coverage<=.84:
-        return "PASS_E03_RESEARCH"
-    return "HOLD_REVIEW_COVERAGE_BAND"
+# Shared, versioned coverage policy for E03/E04. Counts are unique paired OOT
+# events from the admitted cell, never contracts, draws or repeated model rows.
+COVERAGE_BAND = (.75, .85)
+DIAGNOSTIC_MIN_N = 250
+PROMOTION_MIN_N = 400
+CRPS_MAX_RATIO = 1.002
+IS80_MAX_RATIO = 1.0
+E04_BRIER_MAX_DELTA_EXCLUSIVE = .002
 
-def e04_gate(coverage, crps_delta, interval_score_delta, brier_delta, scale_frozen=False, evidence_verified=False):
-    if evidence_verified is not True or scale_frozen is not True or not all(map(_number,(coverage,crps_delta,interval_score_delta,brier_delta))) or not 0<=coverage<=1:
+def _coverage_status(coverage, n, minimum):
+    if type(n) is not int or n < 0 or not _number(coverage) or not 0 <= coverage <= 1:
         return "BLOCKED"
-    if .76<=coverage<=.84 and crps_delta<=.005 and interval_score_delta<=.005 and brier_delta<.002:
+    if n < minimum:
+        return "INSUFFICIENT_SAMPLE"
+    return "IN_BAND" if COVERAGE_BAND[0] <= coverage <= COVERAGE_BAND[1] else "OUTSIDE_BAND"
+
+def e03_route(coverage, crps_pass, z_nll_pass, location_pass, fresh_oot, *, n, evidence_verified=False):
+    """Diagnostic routing only. Neither a pass nor a tail route grants promotion."""
+    if evidence_verified is not True or location_pass is not True or fresh_oot is not True:
+        return "BLOCKED"
+    if type(crps_pass) is not bool or type(z_nll_pass) is not bool:
+        return "BLOCKED"
+    status = _coverage_status(coverage, n, DIAGNOSTIC_MIN_N)
+    if status in ("BLOCKED", "INSUFFICIENT_SAMPLE"):
+        return status
+    if not crps_pass or not z_nll_pass:
+        return "ABORT_E03_RETAIN_ACCEPTED_E02_HOMOSCEDASTIC_RESEARCH_CONTROL_ESCALATE_E05_E09"
+    return "PASS_E03_RESEARCH" if status == "IN_BAND" else "E04_FROZEN_SCALE_RESEARCH"
+
+def e04_gate(coverage, crps_e03, crps_e04, is80_e03, is80_e04, brier_delta, *, n,
+             scale_frozen=False, evidence_verified=False):
+    """Compare raw mean scores on the same admitted OOT events; lower is better.
+
+    Nonnegative raw scores are required. With zero baseline loss, only zero
+    challenger loss passes the corresponding relative noninferiority bound.
+    """
+    if evidence_verified is not True or scale_frozen is not True:
+        return "BLOCKED"
+    scores = (crps_e03, crps_e04, is80_e03, is80_e04)
+    if not all(map(_number, (*scores, brier_delta))) or any(s < 0 for s in scores):
+        return "BLOCKED"
+    status = _coverage_status(coverage, n, DIAGNOSTIC_MIN_N)
+    if status in ("BLOCKED", "INSUFFICIENT_SAMPLE"):
+        return status
+    if (status == "IN_BAND"
+            and crps_e04 <= CRPS_MAX_RATIO * crps_e03
+            and is80_e04 <= IS80_MAX_RATIO * is80_e03
+            and brier_delta < E04_BRIER_MAX_DELTA_EXCLUSIVE):
         return "PASS_E04_RESEARCH"
     return "ABORT_E03_E04_RETAIN_ACCEPTED_E02_HOMOSCEDASTIC_RESEARCH_CONTROL_ESCALATE_E05_E09"
+
+def distribution_promotion_coverage_gate(coverage, *, n, evidence_verified=False):
+    """Necessary M5 distribution coverage/sample gate, not a full admission decision.
+
+    Must be combined with accepted upstream research, B/C/E as applicable,
+    clustered uncertainty, prespecified power/multiplicity and verified readback.
+    """
+    if evidence_verified is not True:
+        return "BLOCKED"
+    status = _coverage_status(coverage, n, PROMOTION_MIN_N)
+    if status in ("BLOCKED", "INSUFFICIENT_SAMPLE"):
+        return status
+    return "PASS_PROMOTION_COVERAGE_ONLY" if status == "IN_BAND" else "HOLD"
 
 def practical_gate(product, delta, ci_upper, logloss_delta, calibration_non_degraded, common_event_verified=False, clustered_multiplicity_verified=False):
     threshold={"winner_binary":-.002,"spread_class_sum":-.003,"total_class_sum":-.003}.get(product)

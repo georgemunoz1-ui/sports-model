@@ -397,7 +397,12 @@
       "B",
       "C",
       "E where relevant"
-    ]
+    ],
+    "distribution_coverage_sample_floors": {
+      "diagnostic_unique_oot": 250,
+      "promotion_unique_oot": 400,
+      "not_independent_sample_guarantee": true
+    }
   },
   "required_artifacts": [
     "run_manifest.json",
@@ -425,9 +430,10 @@
     "No model fitting, inference, simulation, registration, promotion or wagering by this documentation change.",
     "Existing PR #169 H1/H2, #180 and V3-C preregistration identities remain distinct.",
     "PR #183 merged at baee65e6b6db124325ed141139150a3b87bef2ca after three PR workflows passed; this successor adds research-only gate evaluators and readiness checks, not runtime admission.",
-    "Prior conditional-scale fitted artifacts and negative/inconclusive scores remain intact. No fit or production issue from this successor."
+    "Prior conditional-scale fitted artifacts and negative/inconclusive scores remain intact. No fit or production issue from this successor.",
+    "v3 corrects E03/E04 band mismatch, replaces shared absolute score tolerance with metric-specific relative raw scores, and enforces unique-event diagnostic and distribution promotion sample floors. Existing 2024 single-feature results inconclusive, not proof against future conditional-scale variants."
   ],
-  "revision": "2026-12-11-dec11-closures.v2",
+  "revision": "2026-12-11-dec11-closures.v3",
   "dec11_evidence": {
     "source_card_sha256": "796b82eb07947df7811c9ace4dd7e179a67f006f2c2a37b66f25bb63a3469890",
     "run_id": 48786704716,
@@ -475,7 +481,9 @@
       "42": 12,
       "43": 1
     },
-    "diagnostic_only": true
+    "diagnostic_only": true,
+    "dkw_single_distribution_99pct_bound_pp": 0.5146997846583986,
+    "dkw_cdf_family_count": 26
   },
   "residual_closures": {
     "status": "SPECIFIED_RESEARCH_ONLY_IMPLEMENTATION_AND_PREDICTIVE_VALIDATION_NOT_CLOSED",
@@ -554,30 +562,54 @@
         "requires_fresh_E01_population": true,
         "requires_location_corrected_oot_residuals": true,
         "coverage_target": [
-          0.76,
-          0.84
+          0.75,
+          0.85
         ],
         "tail_trigger_coverage_strictly_outside": [
           0.75,
           0.85
         ],
-        "intermediate_disposition": "HOLD_REVIEW_COVERAGE_BAND",
-        "requires_crps_and_standardized_residual_nll_pass": true
+        "requires_crps_and_standardized_residual_nll_pass": true,
+        "min_unique_oot_games_diagnostic": 250,
+        "insufficient_sample": "INSUFFICIENT_SAMPLE",
+        "score_failure": "ABORT_E03_RETAIN_ACCEPTED_E02_HOMOSCEDASTIC_RESEARCH_CONTROL_ESCALATE_E05_E09"
       },
       "E04": {
         "requires_E03_scale_frozen": true,
         "central_80_coverage_inclusive": [
-          0.76,
-          0.84
+          0.75,
+          0.85
         ],
-        "delta_crps_max": 0.005,
-        "delta_interval_score_max": 0.005,
         "interval_alpha": 0.2,
         "delta_spread_total_class_sum_brier_strictly_below": 0.002,
-        "comparison": "E04 minus E03 on same untouched common events",
+        "comparison": "Raw paired common-event means, E04 CRPS <=1.002*E03 CRPS; IS80_E04 <= IS80_E03; class-sum Brier delta E04−E03 <0.002. E03 scale identity frozen. No reuse of confirmation outcomes for tuning.",
         "failure": "ABORT_E03_E04_RETAIN_ACCEPTED_E02_HOMOSCEDASTIC_RESEARCH_CONTROL_ESCALATE_E05_E09",
         "missing_evidence": "BLOCKED_NO_ROLLBACK_CLAIM",
-        "notes": "Coverage and noninferiority are research progression gates, not sufficient for promotion under B; do not silently switch production defaults."
+        "notes": "Coverage and noninferiority are research progression gates, not sufficient for promotion under B; do not silently switch production defaults.",
+        "crps_max_ratio": 1.002,
+        "interval_score_max_ratio": 1,
+        "raw_nonnegative_paired_mean_scores_required": true,
+        "zero_baseline_rule": "zero challenger score only",
+        "min_unique_oot_games_diagnostic": 250,
+        "insufficient_sample": "INSUFFICIENT_SAMPLE"
+      },
+      "promotion_coverage": {
+        "coverage_inclusive": [
+          0.75,
+          0.85
+        ],
+        "min_unique_oot_games": 400,
+        "insufficient_sample": "INSUFFICIENT_SAMPLE",
+        "helper": "distribution_promotion_coverage_gate",
+        "required_for": "distribution-based M5 admission alongside prior research, closures B/C/E as applicable and verified evidence",
+        "not_sufficient_for_promotion": true,
+        "independent_binomial_false_excursion_reference": {
+          "200": 0.06277334984862168,
+          "250": 0.04763252376199813,
+          "400": 0.010304549923058265,
+          "600": 0.0018589080365469558
+        },
+        "assumptions": "True coverage .8, IID binomial, inclusive endpoints. Floors are operational minimums, not power or independence guarantees; clustering and prespecified paired-score power may require larger n."
       }
     },
     "E": {
@@ -648,7 +680,8 @@
         "E01 accepted",
         "E02 pass",
         "corrected OOT residuals",
-        "closure D"
+        "closure D",
+        ">=250 unique admitted paired OOT events per cell; one inclusive 75–85% coverage band; relative CRPS and IS80 tolerances"
       ]
     },
     {
@@ -681,7 +714,8 @@
         "closure C",
         "verified quote contracts",
         "applicable prospective readback",
-        "separate owner authorization"
+        "separate owner authorization",
+        "For distribution-based promotion, separate coverage gate with >=400 unique admitted paired OOT events in the applicable confirmation population; all other qualification and power gates still required"
       ]
     }
   ]

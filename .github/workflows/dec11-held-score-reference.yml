@@ -1,0 +1,38 @@
+name: December 11 held fixture historical-score reference (not native forecast)
+on:
+  push:
+    branches: [research/dec11-held-score-reference-20261211]
+    paths: ['.github/workflows/dec11-held-score-reference.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Recover immutable source archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir source
+          gh api repos/${{ github.repository }}/actions/artifacts/16538884708/zip > source/census.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16539878685/zip > source/nba.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16539248640/zip > source/nhl.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16539778825/zip > source/cfb.zip
+      - name: Execute independent descriptive score reference
+        run: python -m scripts.dec11_held_score_reference source output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dec11-held-score-reference
+          path: output/
+          if-no-files-found: error
+          retention-days: 30

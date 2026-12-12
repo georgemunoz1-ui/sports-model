@@ -440,7 +440,9 @@ def main():
         ok = False
     args.output.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n")
     if not ok:
-        print(f"::error::{args.mode} evidence incomplete; see {args.output}")
+        # Distinguish verified lateness from unavailable/invalid evidence. Neither clears the gate.
+        status = data.get("status", "UNKNOWN")
+        print(f"::error::{args.mode} status={status}; gate refused; see {args.output}")
         raise SystemExit(1)
 
 

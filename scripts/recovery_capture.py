@@ -49,8 +49,21 @@ def capture(root, spec):
         if len(body)>20_000_000: raise ValueError('RESPONSE_LIMIT_EXCEEDED')
         sha=digest(body); write_once(root/'raw'/f'{sha}.json',body)
         record.update(raw_sha256=sha,raw_path=f'raw/{sha}.json',status='CAPTURED')
-        data=json.loads(body)
+        try:
+            data=json.loads(body)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            # Preserve HTTP-200 HTML/error bytes and original digest. A
+            # successful transport is not a successfully acquired schedule.
+            content_type=next((v for k,v in record.get('headers',{}).items() if k.lower()=='content-type'),'')
+            html='text/html' in content_type.lower() or body.lstrip().lower().startswith((b'<!doctype html',b'<html'))
+            record['parse_status']='NON_JSON_HTML' if html else 'NON_JSON_INVALID'
+            raise
         record['parse_status']='JSON_PARSED'
+        if league=='wnba' and kind=='official_schedule' and url.endswith('/scheduleLeagueV2.json'):
+            schedule=data.get('leagueSchedule') if isinstance(data,dict) else None
+            if not isinstance(schedule,dict) or not isinstance(schedule.get('gameDates'),list):
+                record['parse_status']='WNBA_SCHEDULE_SCHEMA_INVALID'
+                raise ValueError('WNBA_SCHEDULE_SCHEMA_INVALID')
     except Exception as exc:
         record.update(status='FAILED',error_type=type(exc).__name__,error=str(exc)[:500],retrieved_at_utc=utc())
         data=None

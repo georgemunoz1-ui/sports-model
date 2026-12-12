@@ -1,0 +1,36 @@
+name: CBB Rotation 01 historical comparison
+on:
+  push:
+    branches: [research/cbb-rotation-01-20261212]
+    paths:
+      - 'experiments/cbb_rotation_01/**'
+      - '.github/workflows/cbb-rotation-01.yml'
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.event.created && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 pandas==2.2.3
+      - name: Score predeclared historical cohorts
+        working-directory: experiments/cbb_rotation_01
+        run: |
+          sha256sum -c model-inputs.sha256
+          python run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rotation-01-development
+          path: experiments/cbb_rotation_01/hosted-results/
+          if-no-files-found: error
+          retention-days: 14

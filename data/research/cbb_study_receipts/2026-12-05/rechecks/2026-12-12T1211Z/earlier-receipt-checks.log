@@ -1,0 +1,40 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/scratch/5c314a63e0b5/audit/scripts/validate_cbb_collection_rc.py", line 10, in <module>
+    from scripts import cbb_calibration_study as runner
+  File "/workspace/scratch/5c314a63e0b5/audit/scripts/cbb_calibration_study.py", line 14, in <module>
+    from models.common import discrete_research as D
+ModuleNotFoundError: No module named 'models'
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/scratch/5c314a63e0b5/audit/scripts/validate_cbb_collection_rc.py", line 10, in <module>
+    from scripts import cbb_calibration_study as runner
+  File "/workspace/scratch/5c314a63e0b5/audit/scripts/cbb_calibration_study.py", line 14, in <module>
+    from models.common import discrete_research as D
+ModuleNotFoundError: No module named 'models'
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/scratch/5c314a63e0b5/audit/scripts/validate_cbb_collection_rc.py", line 234, in <module>
+    main()
+  File "/workspace/scratch/5c314a63e0b5/audit/scripts/validate_cbb_collection_rc.py", line 230, in main
+    print(json.dumps(validate(*inputs) if all(inputs) else candidate(), sort_keys=True))
+                     ^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c314a63e0b5/audit/scripts/validate_cbb_collection_rc.py", line 185, in validate
+    raise ValueError("Invalid release register evidence: " + str(structural))
+ValueError: Invalid release register evidence: ['EVIDENCE_UNAVAILABLE:data/audit/2026-08-27_rj002_oof_replay.json', 'EVIDENCE_UNAVAILABLE:data/audit/2026-08-27_rj002_oof_replay.json']
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/scratch/5c314a63e0b5/audit/scripts/validate_cbb_collection_rc.py", line 234, in <module>
+    main()
+  File "/workspace/scratch/5c314a63e0b5/audit/scripts/validate_cbb_collection_rc.py", line 230, in main
+    print(json.dumps(validate(*inputs) if all(inputs) else candidate(), sort_keys=True))
+                     ^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c314a63e0b5/audit/scripts/validate_cbb_collection_rc.py", line 185, in validate
+    raise ValueError("Invalid release register evidence: " + str(structural))
+ValueError: Invalid release register evidence: ['EVIDENCE_UNAVAILABLE:data/audit/2026-08-27_rj002_oof_replay.json', 'EVIDENCE_UNAVAILABLE:data/audit/2026-08-27_rj002_oof_replay.json']
+{"official_release_eligible": false, "official_units": 0, "quarantined_jobs": ["RJ-005-WNBA-FEATURE-PIPELINE", "RJ-006-NFL-MODEL-RESTORATION"], "receipt": {"authenticated_spreads": 0, "date": "2026-12-05", "eligible": 102, "public_grades": 0, "public_spreads": 102, "scheduled": 121, "verified_finals": 0}, "scope": "CBB_RESEARCH_COLLECTION", "status": "PASS"}
+{"official_release_eligible": false, "official_units": 0, "quarantined_jobs": ["RJ-005-WNBA-FEATURE-PIPELINE", "RJ-006-NFL-MODEL-RESTORATION"], "receipt": {"authenticated_spreads": 0, "date": "2026-12-05", "eligible": 102, "public_grades": 0, "public_spreads": 102, "scheduled": 121, "verified_finals": 0}, "scope": "CBB_RESEARCH_COLLECTION", "status": "PASS"}

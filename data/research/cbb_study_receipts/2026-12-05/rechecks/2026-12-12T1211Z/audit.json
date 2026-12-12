@@ -1,0 +1,211 @@
+{
+  "reviewed_at_utc": "2026-12-12T12:13:52.210525+00:00",
+  "slate": "2026-12-05",
+  "review_date_pacific": "2026-12-12",
+  "candidate_tag": "rc-cbb-research-20261205",
+  "candidate_checkout": "253b897da0fd6ce8f5f9070b6d841df6873421cc",
+  "candidate_run": 47502003052,
+  "profile_checkout": "adfebb95712b429eb9ed64834a519f4c1f76e8e5",
+  "pregame_and_opening_commit": "e941b514523b5fe8aa83df4d85c097dbaece808f",
+  "candidate_hosted_pregame_witness_utc": "2026-12-05T09:01:25Z",
+  "first_eligible_tip_utc": "2026-12-05T17:00:00Z",
+  "earlier_recheck_commit": "31ef77f3010a58105f8b2851f8b99e3ce82c24e5",
+  "native": "7efcddbba8d7b5fcc410cb6c4120be1fce44c522",
+  "operator": "56674491ee2769f1f206b2989aba14f9bf634d6c",
+  "held_rows": [
+    {
+      "event_id": "CBB:401906809",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED"
+    },
+    {
+      "event_id": "CBB:401921033",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR"
+    },
+    {
+      "event_id": "CBB:401926797",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR"
+    },
+    {
+      "event_id": "CBB:401911040",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED"
+    },
+    {
+      "event_id": "CBB:401917922",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR"
+    },
+    {
+      "event_id": "CBB:401920979",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR"
+    },
+    {
+      "event_id": "CBB:401921109",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED"
+    },
+    {
+      "event_id": "CBB:401922226",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR"
+    },
+    {
+      "event_id": "CBB:401922255",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR"
+    },
+    {
+      "event_id": "CBB:401928362",
+      "status": "FINAL_RECONCILIATION_REQUIRED",
+      "reason": "TIP_RECONCILIATION_REQUIRED"
+    },
+    {
+      "event_id": "CBB:401911043",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED"
+    },
+    {
+      "event_id": "CBB:401911282",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR"
+    },
+    {
+      "event_id": "CBB:401920738",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED"
+    },
+    {
+      "event_id": "CBB:401925069",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED"
+    },
+    {
+      "event_id": "CBB:401929279",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:TIP_RECONCILIATION_REQUIRED"
+    },
+    {
+      "event_id": "CBB:401920711",
+      "status": "EXCLUDED",
+      "reason": "OUTSIDE_VERIFIED_D1_PAIR"
+    },
+    {
+      "event_id": "CBB:401919023",
+      "status": "FINAL_RECONCILIATION_REQUIRED",
+      "reason": "TIP_RECONCILIATION_REQUIRED"
+    },
+    {
+      "event_id": "CBB:401925051",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED"
+    },
+    {
+      "event_id": "CBB:401921011",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED"
+    },
+    {
+      "event_id": "CBB:401929280",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED"
+    },
+    {
+      "event_id": "CBB:401920763",
+      "status": "EXCLUDED",
+      "reason": "RECONCILIATION_HOLD:IDENTITY_NOT_CROSS_CHECKED"
+    }
+  ],
+  "missing_pregame_dates_at_review": [
+    "2026-12-06",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-12"
+  ],
+  "dec12_earliest_listed_espn_tip_utc": "2026-12-12T17:00:00Z",
+  "decision": "HOLD",
+  "official_units": 0,
+  "release_escalations_reviewed": [
+    {
+      "issue_id": "REL-RECOVERY-001",
+      "status": "FIX-IN-PROGRESS",
+      "next_action": "Run negative regressions and remote health; retain child blockers and phase counts."
+    },
+    {
+      "issue_id": "REL-HISTORICAL-001",
+      "status": "ACCEPTED-RISK",
+      "next_action": "Monitor dated CBB research receipts and retain the historical all-sports release decision."
+    },
+    {
+      "issue_id": "RJ-005-WNBA-FEATURE-PIPELINE",
+      "status": "BLOCKED",
+      "next_action": "Resolve the six-slot historical team/date obligation mapping from source-bound incident/slate records; only then credit independently retained official availability sections."
+    },
+    {
+      "issue_id": "RJ-006-NFL-MODEL-RESTORATION",
+      "status": "BLOCKED",
+      "next_action": "Locate original data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2 and invalidation record in owner backup; verify exact source pins before assigning units."
+    },
+    {
+      "issue_id": "RJ-007-DATELESS-JOIN-REMEDIATION",
+      "status": "RESOLVED",
+      "next_action": "Use the source-bound result successor for retrospective joins and retain the original inputs."
+    },
+    {
+      "issue_id": "RJ-005-AVAILABILITY-01",
+      "status": "BLOCKED",
+      "next_action": "Recover the historical mapping for slot 1; bind its team, date and event, then hash the matching official report or document a justified reclassification."
+    },
+    {
+      "issue_id": "RJ-005-AVAILABILITY-02",
+      "status": "BLOCKED",
+      "next_action": "Recover the historical mapping for slot 2; bind its team, date and event, then hash the matching official report or document a justified reclassification."
+    },
+    {
+      "issue_id": "RJ-005-AVAILABILITY-03",
+      "status": "BLOCKED",
+      "next_action": "Recover the historical mapping for slot 3; bind its team, date and event, then hash the matching official report or document a justified reclassification."
+    },
+    {
+      "issue_id": "RJ-005-AVAILABILITY-04",
+      "status": "BLOCKED",
+      "next_action": "Recover the historical mapping for slot 4; bind its team, date and event, then hash the matching official report or document a justified reclassification."
+    },
+    {
+      "issue_id": "RJ-005-AVAILABILITY-05",
+      "status": "BLOCKED",
+      "next_action": "Recover the historical mapping for slot 5; bind its team, date and event, then hash the matching official report or document a justified reclassification."
+    },
+    {
+      "issue_id": "RJ-005-AVAILABILITY-06",
+      "status": "BLOCKED",
+      "next_action": "Recover the historical mapping for slot 6; bind its team, date and event, then hash the matching official report or document a justified reclassification."
+    }
+  ],
+  "pregame_evidence_archive_as_recorded": {
+    "filename": "December-05-2026-CBB-Pregame-Freeze-Evidence.zip",
+    "file_size_bytes": 30523634,
+    "sha256": "60fcceecfbe5f35a395ab52d00aecdf3a8ccbec4a0dde1382a8edba58108803d",
+    "member_hash_manifest": "SHA256SUMS.json",
+    "verified_members": 255,
+    "offline_instructions": "NATIVE_REPLAY.txt",
+    "offline_readback": "Extracted into a fresh directory. The pinned verifier replayed the archived forecast and the resulting receipt exactly matched the original on all fields."
+  },
+  "file_sha256": {
+    "closing/benchmark.json": "da5566f3806bed99ed82ceaccdcd4e41318f0d75092a6bb164d671bae6e2a4a9",
+    "earlier-receipt-checks.log": "68a70565b03e4cba7fafc881dc5ca24c5f9c7a11933104b5ffa4c5cecb414ee8",
+    "extension-counts.json": "c5d51b5055cfb721bba5ec46758b40de7d6563ffe36ad02f68071e96360525db",
+    "finals.json": "2ae37ca0fb6a730c66a96a11bc2ebdb29e9be7b6bc23e38be92dbcabb83caa41",
+    "grade.json": "b37370d192ece12c82f18056d94ea83c1001a9cadf3e550fcba5a81375268f8d",
+    "operator.log.gz": "1e9decf170fe84f04be1e1e18011974fd41a16736ef7c032d8b96c3dd69bf4d1",
+    "original-window.json": "97a5d8c38676c9125b9f9e50be8051805c3851f7fbf28269310c4603f0d6ec6f",
+    "postgame-evidence.tar.gz": "bbb33b65f513761db460ee29c551659d0f9b575f389a10c582eecb595e4d17a1",
+    "study-day.json": "a7fdc9258e06e6c80148fd67a52e13c0541b8afc02383253734d4a7887fbc250"
+  }
+}

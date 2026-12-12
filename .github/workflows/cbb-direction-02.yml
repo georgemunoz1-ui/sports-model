@@ -1,0 +1,37 @@
+name: CBB Direction 02 signed evidence and calibration
+on:
+  push:
+    branches: [research/cbb-direction-02-20261212]
+    paths: ['experiments/cbb_direction_02/**', '.github/workflows/cbb-direction-02.yml']
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.event.created && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 pandas==2.2.3 cryptography==45.0.7
+      - name: Verify frozen evidence and software on synthetic fixtures
+        working-directory: experiments/cbb_direction_02
+        run: |
+          sha256sum -c SHA256SUMS
+          python -m unittest -v test_direction
+      - name: Check admissions before historical fitting
+        working-directory: experiments/cbb_direction_02
+        run: python run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: direction-02-evidence
+          path: experiments/cbb_direction_02/results/
+          if-no-files-found: error
+          retention-days: 14

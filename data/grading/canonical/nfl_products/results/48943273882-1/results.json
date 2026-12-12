@@ -1,0 +1,29 @@
+[
+  {
+    "action_authority": false,
+    "away_score": 10,
+    "away_team": "DAL",
+    "binary_grade_eligible": true,
+    "event_id": "2026_13_DAL_SEA",
+    "fetched_at_utc": "2026-12-12T06:46:07.592857+00:00",
+    "home_score": 36,
+    "home_team": "SEA",
+    "league": "NFL",
+    "overtime": false,
+    "provider": "ESPN",
+    "provider_event_id": "401873108",
+    "provider_final_status": "STATUS_FINAL",
+    "provider_period": 4,
+    "raw_path": "data/grading/canonical/nfl_products/results/48943273882-1/raw/b122414bf3c023131e5b40b7b841788105b99cdc3992762874a8f6da04d8f6a5.json",
+    "reason": "VERIFIED_PROVIDER_FINAL",
+    "score_period": "FULL_GAME",
+    "settlement": "FULL_GAME_INCLUDING_OVERTIME",
+    "shootout": false,
+    "source_sha256": "b122414bf3c023131e5b40b7b841788105b99cdc3992762874a8f6da04d8f6a5",
+    "source_url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261207&limit=1000",
+    "start_time_utc": "2026-12-08T01:15:00+00:00",
+    "status": "FINAL",
+    "supported_product": "home_win_binary",
+    "tie_policy": "EXCLUDE_UNSUPPORTED_TIE"
+  }
+]

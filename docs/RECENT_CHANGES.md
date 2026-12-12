@@ -1,5 +1,9 @@
 # Recent changes and integration boundaries
 
+## December 12 — V3 proposed anti-overfitting contracts
+
+[Overfitting amendment](research/V3_OVERFITTING_MITIGATION_20261212.md): whole-slate nested development, immutable confirmation, fixed cutoff and cohort-role safeguards, separate external ensemble research gate. PR #186 matched result 0/4 point improvements, preserve controls; Dec12 119 numerical claim unverified, zero Dec12 Winner registrations on inspected main `adfebb95712b`. Daily health remains RED. No change to existing preregistrations or production authority.
+
 ## December 11 successor — research card and residual closure
 
 PR #185 v3 follow-up: unify E03/E04 coverage to inclusive 75–85%; diagnostic floor 250, distribution-promotion coverage floor 400 unique OOT events; E04 raw CRPS ratio <=1.002 and IS80 ratio <=1.0. Remove the dead-zone and use an explicit insufficient-sample state. Prior conditional-scale results inconclusive; M2a fitting remains blocked until fresh admitted OOT evidence. PR #184 targeted regression passed but separate daily health check failed; no RED-health exception granted.

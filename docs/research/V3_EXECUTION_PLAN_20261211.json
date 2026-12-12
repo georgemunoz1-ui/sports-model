@@ -431,9 +431,10 @@
     "Existing PR #169 H1/H2, #180 and V3-C preregistration identities remain distinct.",
     "PR #183 merged at baee65e6b6db124325ed141139150a3b87bef2ca after three PR workflows passed; this successor adds research-only gate evaluators and readiness checks, not runtime admission.",
     "Prior conditional-scale fitted artifacts and negative/inconclusive scores remain intact. No fit or production issue from this successor.",
-    "v3 corrects E03/E04 band mismatch, replaces shared absolute score tolerance with metric-specific relative raw scores, and enforces unique-event diagnostic and distribution promotion sample floors. Existing 2024 single-feature results inconclusive, not proof against future conditional-scale variants."
+    "v3 corrects E03/E04 band mismatch, replaces shared absolute score tolerance with metric-specific relative raw scores, and enforces unique-event diagnostic and distribution promotion sample floors. Existing 2024 single-feature results inconclusive, not proof against future conditional-scale variants.",
+    "v4 adds prospective anti-overfitting structural contracts without changing v3 A-E numerical gates or earlier preregistrations. Dec 12 claimed 119 numerical forecasts not verified; no retrospective admission."
   ],
-  "revision": "2026-12-11-dec11-closures.v3",
+  "revision": "2026-12-12-overfitting-contracts.v4",
   "dec11_evidence": {
     "source_card_sha256": "796b82eb07947df7811c9ace4dd7e179a67f006f2c2a37b66f25bb63a3469890",
     "run_id": 48786704716,
@@ -718,5 +719,123 @@
         "For distribution-based promotion, separate coverage gate with >=400 unique admitted paired OOT events in the applicable confirmation population; all other qualification and power gates still required"
       ]
     }
-  ]
+  ],
+  "overfitting_mitigation": {
+    "schema": "sports.research.v3_overfitting_contract.v1",
+    "status": "PROPOSED_RESEARCH_CONTRACT_NOT_PRODUCTION_ADMISSION",
+    "applies_to_new_studies_only": true,
+    "protected_existing_protocols": [
+      "PR169 NBA H1/H2",
+      "PR180 V3 CBB",
+      "V3-C sealed holdouts"
+    ],
+    "diagnostic_slates_excluded_from_confirmation": [
+      "2026-12-06",
+      "2026-12-10",
+      "2026-12-11"
+    ],
+    "cohort_roles": [
+      "NATIVE",
+      "EXPERIMENTAL",
+      "HISTORICAL_REFERENCE",
+      "EXTERNAL",
+      "ENSEMBLE"
+    ],
+    "temporal": {
+      "timezone": "America/Los_Angeles",
+      "outer": "expanding or prespecified rolling chronological train/calibration/evaluation",
+      "inner": "training-only nested chronological train/validation when selecting hyperparameters or weights",
+      "outer_evaluation_reuse": "development only; never untouched confirmation; later training may use a prior fold outcome after its availability",
+      "fold_group": "whole Pacific slate",
+      "strict_result_available_before_next_cutoff": true,
+      "confirmation": "single prospectively frozen window; no outcome-driven extension, early stop or retune",
+      "freeze_before_first_pacific_slate": true,
+      "assumed_clocks_allowed": "reconstructed development only",
+      "historical_reuse_is_not_automatic_temporal_leakage": true
+    },
+    "location": {
+      "requires": [
+        "E01 admitted exact parent",
+        "E02 paired MAE and RMSE improve and abs bias <=1.5",
+        "prespecified subgroup noninferiority",
+        "independent confirmation for promotion"
+      ],
+      "decompose": "P * (R_H +/- R_A)/100; pace and efficiency fitted on prior data only; OT scope explicit",
+      "E03_E04": "retain closure D v3 unchanged",
+      "tail_and_variance_no_single_slate_recalibration": true
+    },
+    "snapshot": {
+      "one_fixed_cutoff_per_study_event_product": true,
+      "cutoff_rule": "start minus preregistered lead seconds",
+      "freeze_fields": [
+        "code hash",
+        "fit hash",
+        "features hash",
+        "calibration hash",
+        "candidate identities",
+        "source cutoff rule",
+        "metric family",
+        "evaluation window",
+        "cohort membership policy",
+        "selection rule"
+      ],
+      "ordered_times": "protocol freeze before confirmation window; source capture <= cutoff <= writer <= archive creation <= registration < event start",
+      "external_and_market_observed_required": true,
+      "quote_exact_contract_required": true,
+      "canonical_readback_required_for_prospective_grade": true,
+      "retrieval_only_external_excluded": true,
+      "structural_helper_is_not_authentication": true
+    },
+    "ensemble": {
+      "status": "RESEARCH_ONLY_NOT_FITTED",
+      "allowed": "market-blind external sports-model ensemble kept distinct from native and market-informed MKT-02",
+      "weights": "nonnegative simplex; fixed uniform/native reference; nested prior-fold L2 shrinkage or prespecified Dirichlet prior",
+      "objective": "one prespecified proper scoring rule",
+      "fit_research_weights_before_evaluation": true,
+      "nonzero_external_weight_activation_requires_both_controls": true,
+      "activation_min_unique_events": 400,
+      "activation_min_slates": 40,
+      "min_effective_events": "positive prespecified power-based threshold; method and clustered estimate bound to evaluation evidence",
+      "sample_floor_design_note": "new proposed conservative ensemble-specific floors; not a universal sample-size proof or amendment to PR169",
+      "comparison": "identical matched events, settlement, information cutoff; practical and statistical gates vs native and external separately; prespecified multiplicity and subgroup guard",
+      "fallback": "no activation; retain native, held native remains held"
+    },
+    "inference": {
+      "cluster": "Pacific slate (or preregistered contiguous time blocks when dependence warrants)",
+      "min_bootstrap_replicates": 2000,
+      "exploratory": "report whole attempted family; BH only with appropriate assumptions or alternative correction",
+      "confirmatory": "prespecified Holm familywise alpha 0.05 or another justified fixed family rule",
+      "metrics": "proper score per product; point/distribution and subgroup gates where applicable; no hit-rate-only or bias-only promotion",
+      "n_eff": "dependence-aware estimate; simulation rows and repeated versions not independent games"
+    },
+    "dec12": {
+      "claimed_numerical_games": 119,
+      "verified_numerical_games": null,
+      "claimed_groups": {
+        "school_checks": 6,
+        "fcs": 4,
+        "nhl_goalie_scenarios": 13,
+        "nba_historical_references": 8,
+        "mls_historical_references": 2
+      },
+      "state": "UNVERIFIED_NOT_ENROLLED_BY_THIS_CHANGE",
+      "registry_readback_commit": "adfebb95712b429eb9ed64834a519f4c1f76e8e5",
+      "winner_registry_blob": "a31c7eb0495a05b1784171e8632afa53d6dfb41c",
+      "winner_registry_count": 79,
+      "dec12_winner_receipts": 0,
+      "latest_registered_slate": "2026-12-07",
+      "latest_inspected_daily_run": 48938574329,
+      "daily_conclusion": "failure",
+      "health": "RED 1 failure 8 warnings; STALE_SNAPSHOT",
+      "native_registration_finalization": "SKIPPED",
+      "note": "No Dec12 artifact identified in inspected runs/Library; this does not establish that no external card exists. No retroactive enrollment."
+    },
+    "disposition": {
+      "release_status": "RED_HOLD",
+      "qualification": "NO_PICK",
+      "action_authority": false,
+      "market_overlay": false,
+      "official_units": 0
+    }
+  }
 }

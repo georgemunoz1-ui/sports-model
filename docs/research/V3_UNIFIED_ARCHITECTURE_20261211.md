@@ -108,3 +108,7 @@ The [December 11 audit](DEC11_CARD_AUDIT_AND_V3_CLOSURES_20261211.md) and revise
 ### 7.1 December 11 v3 closure-D correction
 
 Supersedes prior coverage/tolerance wording: both E03 and E04 use **[75%,85%] inclusive**, with no intermediate route. E03/E04 diagnostic floor 250 unique paired admitted OOT events; distribution promotion coverage floor 400. E03 score failure aborts that scale branch; in-band pass / out-of-band E04 only after E01/E02 and score gates pass. E04 raw paired CRPS <= 1.002 × E03 CRPS; IS80 <= E03 IS80; class-sum Brier delta <0.002. The gate is scale-normalized and score-specific. Neither sample count nor a gate pass establishes independent evidence or complete admission. Legacy single-feature 2024 NBA results were inconclusive, not evidence against all future E03 designs.
+
+## 8. December 12 overfitting amendment (new studies)
+
+See [V3 overfitting mitigation](V3_OVERFITTING_MITIGATION_20261212.md) and plan v4. Nested whole-slate walk-forward development, disjoint prior calibration, fixed pre-window confirmation and single-cutoff enrollment are required; prior examined data is development-only. Separate external ensemble weights, only earlier OOF fitting and paired dual-benchmark activation, no automatic overlay. Retain closure D numeric gates; location decomposition and subgroup noninferiority precede variance/tail work. No retroactive Dec12 enrollment (claimed 119 numerical games unverified). Existing sealed studies unaffected. Pure structural validators are not proof of authenticated source/registration.

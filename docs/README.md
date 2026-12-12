@@ -4,6 +4,7 @@
 
 | New V3 research entry | Contents |
 |---|---|
+| [Overfitting mitigation](research/V3_OVERFITTING_MITIGATION_20261212.md) | Nested chronological folds, source clock and prospective freeze contracts, separate external ensemble research |
 | [Unified V3 architecture](research/V3_UNIFIED_ARCHITECTURE_20261211.md) | AI agents, conditional location-scale, L5/L10/L15, personnel, simulation, ATS/total, gates and mathematical corrections |
 | [December 10 structural audit](research/DEC10_STRUCTURAL_FORECAST_AUDIT_20261211.md) | Six weaknesses, corrected push/reversals, cohort and source limitations |
 | [Machine-readable execution plan](research/V3_EXECUTION_PLAN_20261211.json) | P0–P3, E01–E14, V3-T01–20, required artifact bundle; proposed, not runtime config |
@@ -17,7 +18,7 @@ No model defaults, weights, release controls, or historical evidence change here
 
 ## December 11 successor
 
-[December 11 audit and A–E closure rules](research/DEC11_CARD_AUDIT_AND_V3_CLOSURES_20261211.md) · [V3 plan v2](research/V3_EXECUTION_PLAN_20261211.json). Pure research acceptance helpers and hosted read-only M2a source readiness do not authorize model fitting or deployment.
+[December 11 audit and A–E closure rules](research/DEC11_CARD_AUDIT_AND_V3_CLOSURES_20261211.md) · [V3 execution plan](research/V3_EXECUTION_PLAN_20261211.json). Pure research acceptance helpers and hosted read-only M2a source readiness do not authorize model fitting or deployment.
 
 ## Preserved October navigation (historical)
 

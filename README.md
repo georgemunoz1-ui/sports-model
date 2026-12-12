@@ -11,6 +11,7 @@ Eight-sport forecasting, simulation and evidence research: **NFL, CFB, men's CBB
 | View | Purpose |
 |---|---|
 | [V3 unified architecture](docs/research/V3_UNIFIED_ARCHITECTURE_20261211.md) | Corrected forecasting, simulation, AI acquisition and calibration design; P0–P3 gates |
+| [Overfitting and prospective validation](docs/research/V3_OVERFITTING_MITIGATION_20261212.md) | Nested time/slate folds, independent freeze, separated external ensemble and one-cutoff evidence contracts |
 | [V3 experiment and test matrix](docs/research/V3_EXECUTION_PLAN_20261211.json) | Machine-readable, proposed E01–E14, V3-T01–20, dependencies and artifacts; not runtime configuration |
 | [December 10 structural audit](docs/research/DEC10_STRUCTURAL_FORECAST_AUDIT_20261211.md) | Frozen diagnostic population, arithmetic corrections, six structural findings and limitations |
 | [Recent integration status](docs/RECENT_CHANGES.md) | December merged changes, open research, retained run evidence |
@@ -24,6 +25,8 @@ Eight-sport forecasting, simulation and evidence research: **NFL, CFB, men's CBB
 The [dashboard](docs/dashboard.html), [model breakdown](docs/model_breakdown.html) and [system workflow](docs/core_breakdown.html) retain the October documentation checkpoint; they are standalone views, not a live website. See the [October README snapshot](https://github.com/georgemunoz1-ui/sports-model/blob/bb6453fc5ce728a9f82d769ebb076a37276829e7/README.md) and [history](docs/history/2026-10-24-dashboard-refresh/) for preserved historical claims. The December status below supersedes stale open-PR assertions, not historical numerical evidence.
 
 ## Latest inspected operational evidence
+
+December 12 inspection: main `adfebb95712b`, 79 Winner registry receipts and zero Dec12 receipts. Daily run 48938574329 failed health (1 fail/8 warn; stale snapshot), with native stages and registration skipped. #186 common-event comparison on 1,140 NBA/4,694 CBB games worsened MAE and RMSE in all four cells. V3 plan v4 adds proposed structural anti-overfitting and external-ensemble gates; no verified 119-game prospective Dec12 cohort, no model or release change. See [overfitting amendment](docs/research/V3_OVERFITTING_MITIGATION_20261212.md).
 
 December 11 successor: [card audit and V3 residual closures](docs/research/DEC11_CARD_AUDIT_AND_V3_CLOSURES_20261211.md). Hosted research run [48786704716](https://github.com/georgemunoz1-ui/sports-model/actions/runs/48786704716) failed; 23/23 inventory, 13 CBB numerical, 10 holds, 1.3M paired draws verified diagnostically, 0/70 verified quote clocks, 0 canonical registrations. [PR #183](https://github.com/georgemunoz1-ui/sports-model/pull/183) merged after hosted checks. [PR #184](https://github.com/georgemunoz1-ui/sports-model/pull/184) exact CBB identity repair remains a separate draft. M2a source readiness preflight is not a fit or production release. V3 plan revision 3 uses a shared inclusive 75–85% E03/E04 coverage band, 250 diagnostic / 400 distribution-promotion unique OOT event floors, and separate relative CRPS/IS80 tolerances. Closure helpers are research-only, not production-wired.
 

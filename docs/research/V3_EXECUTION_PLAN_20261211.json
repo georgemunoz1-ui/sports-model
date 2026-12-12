@@ -1,7 +1,7 @@
 {
   "schema": "sports.research.v3_architecture_synthesis_and_audit.v1",
   "date": "2026-12-11",
-  "status": "PROPOSED_RESEARCH_BLUEPRINT_NOT_RUNTIME_CONFIG",
+  "status": "RESEARCH_BLUEPRINT_WITH_PROPOSED_EXECUTABLE_GATE_CONTRACTS_NOT_RUNTIME_CONFIG",
   "inspected_main": "bb6453fc5ce728a9f82d769ebb076a37276829e7",
   "disposition": {
     "release_status": "RED_HOLD",
@@ -391,7 +391,18 @@
       "DEGRADED",
       "BLOCKED"
     ],
-    "existing_preregistrations_unchanged": true
+    "existing_preregistrations_unchanged": true,
+    "dec11_as_confirmation": false,
+    "promotion_requires_closures": [
+      "B",
+      "C",
+      "E where relevant"
+    ],
+    "distribution_coverage_sample_floors": {
+      "diagnostic_unique_oot": 250,
+      "promotion_unique_oot": 400,
+      "not_independent_sample_guarantee": true
+    }
   },
   "required_artifacts": [
     "run_manifest.json",
@@ -417,6 +428,414 @@
   "notes": [
     "All statuses are design-level; this file is not runner configuration.",
     "No model fitting, inference, simulation, registration, promotion or wagering by this documentation change.",
-    "Existing PR #169 H1/H2, #180 and V3-C preregistration identities remain distinct."
-  ]
+    "Existing PR #169 H1/H2, #180 and V3-C preregistration identities remain distinct.",
+    "PR #183 merged at baee65e6b6db124325ed141139150a3b87bef2ca after three PR workflows passed; this successor adds research-only gate evaluators and readiness checks, not runtime admission.",
+    "Prior conditional-scale fitted artifacts and negative/inconclusive scores remain intact. No fit or production issue from this successor.",
+    "v3 corrects E03/E04 band mismatch, replaces shared absolute score tolerance with metric-specific relative raw scores, and enforces unique-event diagnostic and distribution promotion sample floors. Existing 2024 single-feature results inconclusive, not proof against future conditional-scale variants.",
+    "v4 adds prospective anti-overfitting structural contracts without changing v3 A-E numerical gates or earlier preregistrations. Dec 12 claimed 119 numerical forecasts not verified; no retrospective admission."
+  ],
+  "revision": "2026-12-12-overfitting-contracts.v4",
+  "dec11_evidence": {
+    "source_card_sha256": "796b82eb07947df7811c9ace4dd7e179a67f006f2c2a37b66f25bb63a3469890",
+    "run_id": 48786704716,
+    "run_head": "9811172eef65716c0884dba39bd67feff47ad054",
+    "conclusion": "failure",
+    "inventory": 23,
+    "numerical": 13,
+    "held": 10,
+    "canonical_registrations": 0,
+    "draws_replayed": 1300000,
+    "all_artifact_hashes_reported_verified": 11,
+    "all_manifest_entries_reported_verified": 796,
+    "cbb_archive_id": 16523042422,
+    "cbb_archive_sha256": "34c8cdf92ee8a744c5e758c8c100877d62f5b23663f6ec57f5986964c447f259",
+    "cbb_archive_manifest_entries_independently_verified": 63,
+    "cbb_reconciliation_source_receipts_independently_verified": 23,
+    "contracts": {
+      "spread": 26,
+      "total": 26,
+      "moneyline": 18,
+      "verified_quote_times": 0
+    },
+    "max_probability_frequency_gap_pp": 0.3699142960028934,
+    "max_cdf_discrepancy_pp": 0.5143654857944657,
+    "simultaneous_dkw_99pct_cdf_tolerance_pp": 0.6540800373260721,
+    "cbb_offline_verifier": "PASS_DIAGNOSTIC_ONLY",
+    "double_digit_favorite_n": 6,
+    "point_mean_favorite_gap": -3.2454539248228165,
+    "law_mean_favorite_gap": -3.018953558732324,
+    "draw_margin_80_width_counts": {
+      "29": 2,
+      "30": 11
+    },
+    "law_margin_80_width_counts": {
+      "29": 1,
+      "30": 10,
+      "31": 2
+    },
+    "draw_total_80_width_counts": {
+      "41": 2,
+      "42": 9,
+      "43": 2
+    },
+    "law_total_80_width_counts": {
+      "42": 12,
+      "43": 1
+    },
+    "diagnostic_only": true,
+    "dkw_single_distribution_99pct_bound_pp": 0.5146997846583986,
+    "dkw_cdf_family_count": 26
+  },
+  "residual_closures": {
+    "status": "SPECIFIED_RESEARCH_ONLY_IMPLEMENTATION_AND_PREDICTIVE_VALIDATION_NOT_CLOSED",
+    "A": {
+      "id": "MKT02_SCALE_COUPLING",
+      "requires": [
+        "E03_ACCEPTED",
+        "E04_TAIL_DISPOSITION_ACCEPTED_OR_NOT_REQUIRED"
+      ],
+      "scale_shape_identity": [
+        "native_parent_sha256",
+        "conditional_scale_sha256",
+        "tail_law_sha256",
+        "settlement",
+        "information_set"
+      ],
+      "invalidate_on_change": true,
+      "refit": [
+        "MKT-02A",
+        "MKT-02B"
+      ],
+      "calibration_disjoint_from_test": true,
+      "requires_verified_quote": true,
+      "normal_proxy": "mu_market=-L_home+sigma_native*Phi_inv(p_home_decisive_market)",
+      "limitations": "Normal no-push proxy only; invert the actual discrete conditional settlement law for other cases, handle ties/push mass, report identifiability; market boundary is not necessarily mean. Never bypass missing mandatory evidence."
+    },
+    "B": {
+      "id": "MIN_PRACTICAL_AND_STATISTICAL_EFFECT",
+      "per_cell": [
+        "league",
+        "product",
+        "model",
+        "settlement",
+        "population"
+      ],
+      "challenger_minus_control": true,
+      "spread_total_class_sum_brier_max_delta": -0.003,
+      "winner_single_class_brier_max_delta": -0.002,
+      "ci_level": 0.95,
+      "ci_upper_strictly_below": 0,
+      "cluster": "PACIFIC_SLATE_OR_PRESPECIFIED_TIME_BLOCK",
+      "logloss_delta_strictly_below": 0,
+      "calibration_non_degraded_required": true,
+      "common_event_required": true,
+      "multiplicity_prespecified_required": true,
+      "notes": "Point effect and CI upper<0 are distinct requirements; not evidence the entire CI exceeds the practical threshold. Power from paired loss variation, not N=400-600 alone; no generic CI width. Nonbinary Winner needs declared compatible metric convention."
+    },
+    "C": {
+      "id": "SEASON_PHASE_STRATIFICATION",
+      "leagues": [
+        "NBA",
+        "CBB",
+        "NHL"
+      ],
+      "phase_boundary": "JAN_15_LOCAL_LEAGUE_SEASON",
+      "min_distinct_phases": 2,
+      "min_fraction_each": 0.3,
+      "require_prespecified_phase_calendar": true,
+      "one_phase_disposition": "CONDITIONAL_SHADOW_ONLY",
+      "nfl_rule": "Multi-season rolling cohort with predeclared season-phase representation; validate both temporal phases rather than assume from season count.",
+      "notes": "Calendar examples not mandatory for other leagues; do not change phase split after outcomes."
+    },
+    "D": {
+      "id": "E02_E04_FAILURE_DISPOSITION",
+      "E02": {
+        "min_unique_oot_games": 200,
+        "abs_mean_location_error_max_points": 1.5,
+        "mae_delta_strictly_below": 0,
+        "rmse_delta_strictly_below": 0,
+        "failure": "STATUS_LOCATION_REBUILD_REQUIRED",
+        "scope": "Per exact league/product; threshold in specified scoring units; no passing cell blocked solely by another failed cell",
+        "requires_earlier_only_fit": true
+      },
+      "E03": {
+        "requires_E02_pass": true,
+        "requires_fresh_E01_population": true,
+        "requires_location_corrected_oot_residuals": true,
+        "coverage_target": [
+          0.75,
+          0.85
+        ],
+        "tail_trigger_coverage_strictly_outside": [
+          0.75,
+          0.85
+        ],
+        "requires_crps_and_standardized_residual_nll_pass": true,
+        "min_unique_oot_games_diagnostic": 250,
+        "insufficient_sample": "INSUFFICIENT_SAMPLE",
+        "score_failure": "ABORT_E03_RETAIN_ACCEPTED_E02_HOMOSCEDASTIC_RESEARCH_CONTROL_ESCALATE_E05_E09"
+      },
+      "E04": {
+        "requires_E03_scale_frozen": true,
+        "central_80_coverage_inclusive": [
+          0.75,
+          0.85
+        ],
+        "interval_alpha": 0.2,
+        "delta_spread_total_class_sum_brier_strictly_below": 0.002,
+        "comparison": "Raw paired common-event means, E04 CRPS <=1.002*E03 CRPS; IS80_E04 <= IS80_E03; class-sum Brier delta E04−E03 <0.002. E03 scale identity frozen. No reuse of confirmation outcomes for tuning.",
+        "failure": "ABORT_E03_E04_RETAIN_ACCEPTED_E02_HOMOSCEDASTIC_RESEARCH_CONTROL_ESCALATE_E05_E09",
+        "missing_evidence": "BLOCKED_NO_ROLLBACK_CLAIM",
+        "notes": "Coverage and noninferiority are research progression gates, not sufficient for promotion under B; do not silently switch production defaults.",
+        "crps_max_ratio": 1.002,
+        "interval_score_max_ratio": 1,
+        "raw_nonnegative_paired_mean_scores_required": true,
+        "zero_baseline_rule": "zero challenger score only",
+        "min_unique_oot_games_diagnostic": 250,
+        "insufficient_sample": "INSUFFICIENT_SAMPLE"
+      },
+      "promotion_coverage": {
+        "coverage_inclusive": [
+          0.75,
+          0.85
+        ],
+        "min_unique_oot_games": 400,
+        "insufficient_sample": "INSUFFICIENT_SAMPLE",
+        "helper": "distribution_promotion_coverage_gate",
+        "required_for": "distribution-based M5 admission alongside prior research, closures B/C/E as applicable and verified evidence",
+        "not_sufficient_for_promotion": true,
+        "independent_binomial_false_excursion_reference": {
+          "200": 0.06277334984862168,
+          "250": 0.04763252376199813,
+          "400": 0.010304549923058265,
+          "600": 0.0018589080365469558
+        },
+        "assumptions": "True coverage .8, IID binomial, inclusive endpoints. Floors are operational minimums, not power or independence guarantees; clustering and prespecified paired-score power may require larger n."
+      }
+    },
+    "E": {
+      "id": "AGENT02_GROUNDING_AND_E2E",
+      "minimum_corpus": 300,
+      "critical_counts_max": 0,
+      "critical_fields": [
+        "WRONG_PLAYER",
+        "WRONG_TEAM",
+        "FALSE_CLEAR_MANDATORY_STRATUM_C",
+        "TEMPORAL_LEAKAGE"
+      ],
+      "minor_ungrounded_count_max": 1,
+      "minor_observed_rate_max": 0.0033333333333333335,
+      "minor_exact_one_sided_cp95_upper_max": 0.01,
+      "min_corpus_with_one_minor_error_for_upper_bound": 473,
+      "zero_error_300_upper": 0.009936081944457708,
+      "one_error_300_upper": 0.01571455489158395,
+      "confidence_limit_assumption": "Independent Bernoulli observations; with clustering require conservative prespecified group-aware method. Zero observed is not zero true error.",
+      "strata": {
+        "A": "structured authenticated input; deterministic parser",
+        "B": "verified unstructured evidence; hybrid agent permitted",
+        "C": "degraded/conflicting/missing mandatory; fail closed unless separately verified evidence resolves"
+      },
+      "end_to_end": {
+        "arms": [
+          "DETERMINISTIC_PARSER_IDENTICAL_CALIBRATED_DOWNSTREAM",
+          "HYBRID_ROUTER_IDENTICAL_CALIBRATED_DOWNSTREAM"
+        ],
+        "matched_heldout_slates": true,
+        "metric_requirements": [
+          "Participation Brier improvement with prespecified statistical test",
+          "Minutes MAE improvement with prespecified statistical test",
+          "Stratum A non-regression",
+          "Stratum C false-clear=0 and coverage/refusals reported"
+        ],
+        "do_not_impute_predictions_for_held_C": true,
+        "paired_family_and_noninferiority_preregistered": true
+      }
+    }
+  },
+  "milestones": [
+    {
+      "id": "M2a",
+      "scope": "E01/E02 NBA CBB, CBB possession/nonlinear location",
+      "status": "PREFLIGHT_READY_FIT_BLOCKED_PENDING_FRESH_PARENT_BOUND_OOT_POPULATION",
+      "requires": [
+        "P0 evidence constraints",
+        "admitted chronological train/calibrate/development/untouched confirmation manifest",
+        "exact parent/model/source/result hashes",
+        "fresh OOT residuals and fitted bias; n_eff and season strata",
+        ">=200 common unique OOT games for E02 gate"
+      ],
+      "outputs": [
+        "source_inventory.json",
+        "cohort_manifest.json",
+        "parent_oot_predictions.parquet",
+        "residual_diagnostics.json",
+        "paired_comparison.json",
+        "qualification_verdict.json"
+      ]
+    },
+    {
+      "id": "M2b",
+      "scope": "E03/E04",
+      "status": "BLOCKED_BY_M2a_PER_CELL",
+      "requires": [
+        "E01 accepted",
+        "E02 pass",
+        "corrected OOT residuals",
+        "closure D",
+        ">=250 unique admitted paired OOT events per cell; one inclusive 75–85% coverage band; relative CRPS and IS80 tolerances"
+      ]
+    },
+    {
+      "id": "M3",
+      "scope": "E05–E09",
+      "status": "RESEARCH_PENDING",
+      "requires": [
+        "predeclared ablations",
+        "closure E",
+        "source/rotation/scenario evidence"
+      ]
+    },
+    {
+      "id": "M4",
+      "scope": "E10–E12",
+      "status": "RESEARCH_PENDING",
+      "requires": [
+        "applicable upstream accepted law",
+        "exact coherence and support",
+        "separate interval layer"
+      ]
+    },
+    {
+      "id": "M5",
+      "scope": "E13–E14 / independent admission",
+      "status": "BLOCKED_PENDING_QUALIFICATION",
+      "requires": [
+        "closure A",
+        "closure B",
+        "closure C",
+        "verified quote contracts",
+        "applicable prospective readback",
+        "separate owner authorization",
+        "For distribution-based promotion, separate coverage gate with >=400 unique admitted paired OOT events in the applicable confirmation population; all other qualification and power gates still required"
+      ]
+    }
+  ],
+  "overfitting_mitigation": {
+    "schema": "sports.research.v3_overfitting_contract.v1",
+    "status": "PROPOSED_RESEARCH_CONTRACT_NOT_PRODUCTION_ADMISSION",
+    "applies_to_new_studies_only": true,
+    "protected_existing_protocols": [
+      "PR169 NBA H1/H2",
+      "PR180 V3 CBB",
+      "V3-C sealed holdouts"
+    ],
+    "diagnostic_slates_excluded_from_confirmation": [
+      "2026-12-06",
+      "2026-12-10",
+      "2026-12-11"
+    ],
+    "cohort_roles": [
+      "NATIVE",
+      "EXPERIMENTAL",
+      "HISTORICAL_REFERENCE",
+      "EXTERNAL",
+      "ENSEMBLE"
+    ],
+    "temporal": {
+      "timezone": "America/Los_Angeles",
+      "outer": "expanding or prespecified rolling chronological train/calibration/evaluation",
+      "inner": "training-only nested chronological train/validation when selecting hyperparameters or weights",
+      "outer_evaluation_reuse": "development only; never untouched confirmation; later training may use a prior fold outcome after its availability",
+      "fold_group": "whole Pacific slate",
+      "strict_result_available_before_next_cutoff": true,
+      "confirmation": "single prospectively frozen window; no outcome-driven extension, early stop or retune",
+      "freeze_before_first_pacific_slate": true,
+      "assumed_clocks_allowed": "reconstructed development only",
+      "historical_reuse_is_not_automatic_temporal_leakage": true
+    },
+    "location": {
+      "requires": [
+        "E01 admitted exact parent",
+        "E02 paired MAE and RMSE improve and abs bias <=1.5",
+        "prespecified subgroup noninferiority",
+        "independent confirmation for promotion"
+      ],
+      "decompose": "P * (R_H +/- R_A)/100; pace and efficiency fitted on prior data only; OT scope explicit",
+      "E03_E04": "retain closure D v3 unchanged",
+      "tail_and_variance_no_single_slate_recalibration": true
+    },
+    "snapshot": {
+      "one_fixed_cutoff_per_study_event_product": true,
+      "cutoff_rule": "start minus preregistered lead seconds",
+      "freeze_fields": [
+        "code hash",
+        "fit hash",
+        "features hash",
+        "calibration hash",
+        "candidate identities",
+        "source cutoff rule",
+        "metric family",
+        "evaluation window",
+        "cohort membership policy",
+        "selection rule"
+      ],
+      "ordered_times": "protocol freeze before confirmation window; source capture <= cutoff <= writer <= archive creation <= registration < event start",
+      "external_and_market_observed_required": true,
+      "quote_exact_contract_required": true,
+      "canonical_readback_required_for_prospective_grade": true,
+      "retrieval_only_external_excluded": true,
+      "structural_helper_is_not_authentication": true
+    },
+    "ensemble": {
+      "status": "RESEARCH_ONLY_NOT_FITTED",
+      "allowed": "market-blind external sports-model ensemble kept distinct from native and market-informed MKT-02",
+      "weights": "nonnegative simplex; fixed uniform/native reference; nested prior-fold L2 shrinkage or prespecified Dirichlet prior",
+      "objective": "one prespecified proper scoring rule",
+      "fit_research_weights_before_evaluation": true,
+      "nonzero_external_weight_activation_requires_both_controls": true,
+      "activation_min_unique_events": 400,
+      "activation_min_slates": 40,
+      "min_effective_events": "positive prespecified power-based threshold; method and clustered estimate bound to evaluation evidence",
+      "sample_floor_design_note": "new proposed conservative ensemble-specific floors; not a universal sample-size proof or amendment to PR169",
+      "comparison": "identical matched events, settlement, information cutoff; practical and statistical gates vs native and external separately; prespecified multiplicity and subgroup guard",
+      "fallback": "no activation; retain native, held native remains held"
+    },
+    "inference": {
+      "cluster": "Pacific slate (or preregistered contiguous time blocks when dependence warrants)",
+      "min_bootstrap_replicates": 2000,
+      "exploratory": "report whole attempted family; BH only with appropriate assumptions or alternative correction",
+      "confirmatory": "prespecified Holm familywise alpha 0.05 or another justified fixed family rule",
+      "metrics": "proper score per product; point/distribution and subgroup gates where applicable; no hit-rate-only or bias-only promotion",
+      "n_eff": "dependence-aware estimate; simulation rows and repeated versions not independent games"
+    },
+    "dec12": {
+      "claimed_numerical_games": 119,
+      "verified_numerical_games": null,
+      "claimed_groups": {
+        "school_checks": 6,
+        "fcs": 4,
+        "nhl_goalie_scenarios": 13,
+        "nba_historical_references": 8,
+        "mls_historical_references": 2
+      },
+      "state": "UNVERIFIED_NOT_ENROLLED_BY_THIS_CHANGE",
+      "registry_readback_commit": "adfebb95712b429eb9ed64834a519f4c1f76e8e5",
+      "winner_registry_blob": "a31c7eb0495a05b1784171e8632afa53d6dfb41c",
+      "winner_registry_count": 79,
+      "dec12_winner_receipts": 0,
+      "latest_registered_slate": "2026-12-07",
+      "latest_inspected_daily_run": 48938574329,
+      "daily_conclusion": "failure",
+      "health": "RED 1 failure 8 warnings; STALE_SNAPSHOT",
+      "native_registration_finalization": "SKIPPED",
+      "note": "No Dec12 artifact identified in inspected runs/Library; this does not establish that no external card exists. No retroactive enrollment."
+    },
+    "disposition": {
+      "release_status": "RED_HOLD",
+      "qualification": "NO_PICK",
+      "action_authority": false,
+      "market_overlay": false,
+      "official_units": 0
+    }
+  }
 }

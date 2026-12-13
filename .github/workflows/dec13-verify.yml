@@ -1,0 +1,52 @@
+name: December 13 NFL product runtime replay
+on:
+  push:
+    branches: [research/verify-nfl-worker-20261213]
+    paths: [.github/workflows/dec13-verify.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 4b6422951165834aa2216a332fc5a4849222ca20
+          path: nfl-research
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore pinned native stage and both immutable input receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          restore_stage() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$2.zip"
+            echo "$3  $2.zip" | sha256sum -c -
+            unzip -q "$2.zip" -d "$2"
+          }
+          restore_stage 16667735354 artifact a5695d5394620d44ca3128dd41427c4f45a6da4fcefcacb8c1b02193aa0b31a5
+          restore_stage 16665779326 official-status 023e3a7241a9a5f6f82b838d7329dc2f811627a0a20d862218b79e241b92a67b
+          restore_stage 16665564388 inputs 065f8f49c37f614a9264e960d8281806e48653d0f827b72f1a77ba02eb8b2cf3
+      - run: python -m pip install -r requirements-nfl-context.txt
+      - name: Recheck the original native inputs and run only the independent total procedure
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: python -m scripts.dec13_verify
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-replay-${{ matrix.shard }}-${{ github.run_id }}
+          path: comparison-*.json
+          if-no-files-found: error
+          retention-days: 7

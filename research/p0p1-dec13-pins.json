@@ -1,0 +1,28 @@
+{
+  "run": "49090955464",
+  "attempt": "1",
+  "day": "2026-12-13",
+  "commit": "077c2f1b61465270552c937d2ead840b0711b7ef",
+  "artifacts": [
+    {
+      "stage": "cbb",
+      "id": 16665324898,
+      "sha": "be192d8f89fea9f98906a49046fc51342f814efadeff0268104b32d6a76ed4e2"
+    },
+    {
+      "stage": "raw-operational",
+      "id": 16666765689,
+      "sha": "62c38399431765403b547a50fd74f6b12cd7aeac416f005a93668c63f69db22a"
+    },
+    {
+      "stage": "nba",
+      "id": 16666163857,
+      "sha": "215e16f8dcbe4fe4d8b808d24d44b118950b2daac607cc9f1dba370de2ca0f64"
+    },
+    {
+      "stage": "nhl",
+      "id": 16667050386,
+      "sha": "c97b5da48b0786a952dbace959bcd4a3bf028bdcf49c3e78a07675d58a0762e0"
+    }
+  ]
+}

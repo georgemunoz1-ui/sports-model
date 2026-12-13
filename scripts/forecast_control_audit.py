@@ -410,9 +410,43 @@ def postgame(day, output):
             "artifact_digest": card["digest"], "action_authority": False}
 
 
+def delivery(day, as_of, runs, lookup):
+    """Observe on-time artifact delivery independently of job logs or conclusion."""
+    deadline = datetime.combine(day, time(8), PACIFIC).astimezone(UTC)
+    due = slot(day)
+    if as_of.astimezone(PACIFIC).date() != day:
+        raise ValueError("INVALID_DELIVERY_WINDOW")
+    cards = {}
+    for run in runs:
+        if (run["event"] != "schedule" or run["head_branch"] != "main"
+                or not due <= instant(run["created_at"]) <= as_of):
+            continue
+        rid, attempt = run["id"], run["run_attempt"]
+        expected = f"daily-card-{day}-{rid}-{attempt}"
+        for item in lookup(rid):
+            if (item["name"] != expected or item.get("expired") is not False
+                    or not re.fullmatch("sha256:[0-9a-f]{64}", item.get("digest") or "")
+                    or item.get("size_in_bytes", 0) <= 0):
+                continue
+            observed = instant(item["created_at"])
+            if not instant(run["created_at"]) <= observed <= as_of:
+                raise ValueError("ARTIFACT_CHRONOLOGY")
+            cards[item["id"]] = (observed, rid, item["digest"])
+    state = "DELIVERY_MISSING" if as_of >= deadline else "BEFORE_DELIVERY_DEADLINE"
+    first = None
+    if cards:
+        aid = min(cards, key=cards.get)
+        at, rid, digest = cards[aid]
+        state = "DELIVERY_LATE" if at > deadline else "ARTIFACT_ON_TIME"
+        first = dict(artifact_id=aid, run_id=rid, created_at=at.isoformat(), digest=digest)
+    return dict(day=str(day), deadline=deadline.isoformat(), status=state, observed_at=as_of.isoformat(),
+                incident_key=f"daily-delivery/{day}", first=first, distinct_artifacts=len(cards),
+                action_authority=False, full_slate_verified=False)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["clock", "weekly", "postgame", "gap-history"])
+    parser.add_argument("mode", choices=["delivery", "clock", "weekly", "postgame", "gap-history"])
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--through", type=date.fromisoformat, help="Last completed date for gap-history")
     parser.add_argument("--lookback-days", type=int, default=7)
@@ -429,6 +463,11 @@ def main():
             ok = any(d["status"] == "MEASURED" for d in data["days"])
             if not data["combined"]["comparable"]:
                 print("::warning::No comparable NFL gap measurements in the exact dated archives.")
+        elif args.mode == "delivery":
+            data = delivery(today, now, runs_between(today, today + timedelta(days=1)),
+                            lambda rid: pages(f"actions/runs/{rid}/artifacts?per_page=100", "artifacts"))
+            ok = data["status"] == "ARTIFACT_ON_TIME"
+            print(json.dumps(data, sort_keys=True))
         elif args.mode == "clock":
             data = watch(today, now, runs_between(today, today + timedelta(days=1)), 15)
             ok = data["status"] in ("START_OBSERVED", "BEFORE_ALERT_DEADLINE")
@@ -449,7 +488,9 @@ def main():
         ok = False
     args.output.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n")
     if not ok:
-        print(f"::error::{args.mode} evidence incomplete; see {args.output}")
+        # Distinguish verified lateness from unavailable/invalid evidence. Neither clears the gate.
+        status = data.get("status", "UNKNOWN")
+        print(f"::error::{args.mode} status={status}; gate refused; see {args.output}")
         raise SystemExit(1)
 
 

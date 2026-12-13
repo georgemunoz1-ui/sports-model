@@ -5121,3 +5121,11 @@ Scheduled run 49066703739 failed in checks before validation. The retained verdi
 Review checkout 5c6546866949e757e20c50994ce7d470293a7d24 in run 49080003391 still had one failure, six warnings and stale data. This follow-up uses Pacific preflight dates, verifies the closed journal by its original bytes, requires an exact runtime league set and displays the snapshot and all refusal reasons. 48 focused offline tests passed. September 3 still verifies as BLOCKED. No waiver or changes to scheduling, issuance, registration history or model defaults. HOLD, 0 official units.
 
 Run 49081124802 rejected the initial manifest edit. This successor restores the pinned runtime and manifest exactly and runs the daily diagnostics in a separate read-only adapter. The refusal in 49081124794 still identifies the overdue recovery jobs and five warnings.
+
+## 2026-12-13 Pacific — scoped daily research recovery
+
+The daily research producers can now retain evidence in parallel with the release checks. Both registry writers and the final publication still require full admission. The daily date, attempt, code and writer clocks continue to apply. The observer checks 08:00 Pacific artifact delivery separately from the start alert. Delivery observation cannot verify full coverage.
+
+Read-only hosted research run 49090234978 retained an independent CBB history snapshot (16665827821) and 26 original forecasts. The first CFB attempt failed when a future bowl selected Week 1. The date-scoped rerun 49090585451 passed, with an independent empty subdivision census (16666341728). Official schedules in run 49090742900 supplied exact neutral venue evidence for two reversed pairs. Using the original CBB snapshot, run 49090955464 verified 28 of 28 D1 pair forecasts and 2,800,000 paired draws. The first 26 retain identical numerical fields and draw hashes. Eight other listings are outside the model scope. All six NBA and four NHL games remain held after a second collection. The frozen inputs, selections and model coefficients are unchanged.
+
+Evidence remains diagnostic. No approval, permanent registration, release, grading or wagering is asserted. Scheduled main execution and actual notification receipt still require independent observation.

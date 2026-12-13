@@ -229,9 +229,16 @@ def verify_manifest(root, name="manifest.json"):
 def run(script, *args, cwd=ROOT, env=None, allowed=(0,)):
     command = [sys.executable, str(Path(cwd) / "scripts" / (script + ".py")), *map(str, args)]
     print("RUN", json.dumps(command), flush=True)
-    rc = subprocess.run(command, cwd=cwd, env=env, check=False).returncode
-    if rc not in allowed:
-        raise RuntimeError(script + ":EXIT_" + str(rc))
+    import time
+    from scripts.stage_diagnostics import StageFailure
+    started = time.monotonic()
+    with tempfile.TemporaryFile() as errors:
+        rc = subprocess.run(command, cwd=cwd, env=env, check=False, stderr=errors).returncode
+        if rc not in allowed:
+            raise StageFailure(script, rc, started, errors)
+        errors.seek(0)
+        for line in errors:
+            print(line.decode("utf-8", errors="replace"), end="", file=sys.stderr)
     return rc
 
 
@@ -263,6 +270,8 @@ def stage(output, day, label, fn):
             rc = 2
     except Exception as exc:
         receipt.update(status="BLOCKED_OR_FAILED", reason=type(exc).__name__ + ":" + str(exc))
+        if getattr(exc, "diagnostic", None):
+            receipt["command_failure"] = exc.diagnostic
         if getattr(exc, "findings", None):
             receipt["gate_failures"] = exc.findings
         rc = 2
@@ -593,7 +602,7 @@ def shared(league, day, inputs, output, operational_inputs=None):
             roots=[recovery,operational]
     elif league == "cfb":
         verify_manifest(recovery)
-        run("prepare_cfb_current", "--source", recovery, "--output", packages)
+        run("prepare_cfb_current", "--source", recovery, "--output", packages, "--date", day)
         roots = [recovery]
     else:
         verify_manifest(operational)

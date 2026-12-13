@@ -237,7 +237,7 @@
         },
         {
           "path": "harness/healthcheck.py",
-          "sha256": "de457395e03fbecaf7615c7d2e749d03e254579e6f5b1982241f19895cfb8240"
+          "sha256": "4f49c65f0e5a85144ed97a17dcec70e2708ac3c6123c9762f74ccac143369e2c"
         },
         {
           "path": "data/acquisition/2026-09-03_update.json",
@@ -262,6 +262,14 @@
         {
           "path": "docs/releases/2026-12-12-standing-review/review.json",
           "sha256": "de338f2621b660cc770bd81fa8e47f8e5a54d7197ef6f499c66e8dccfb6ae712"
+        },
+        {
+          "path": "scripts/daily_health.py",
+          "sha256": "2bfded53388ec2734048cf0bfffdbd2bcacc15c3539d0a5694a15da3bee282da"
+        },
+        {
+          "path": "harness/journal_continuity.py",
+          "sha256": "1cf14b2f2beb898844d8e6b63e237195b163db0b75aa3ffa977d675913530471"
         }
       ],
       "dependency_assessment": "September 3 is verified as immutable. The new CBB collection profile validates the exact study evidence separately. All-sport and wagering release remain ineligible.",
@@ -271,8 +279,8 @@
       "opened_at_basis": "First-ever record not established; do not infer from deadline",
       "last_verified_at_utc": "2026-12-13T07:03:51.063602+00:00",
       "last_material_change_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "last_touched_at_utc": "2026-12-13T07:18:00.659965+00:00",
-      "previous_record_sha256": "d431fd1138ccdbc6f46f33235c8024d31335f6b9ec6d5fa54528905b004d1b96",
+      "last_touched_at_utc": "2026-12-13T07:20:42.937513+00:00",
+      "previous_record_sha256": "ff2966d8ff6c8e7ac9035bcea860dc02c8b02b5399e09c938979698e948437f8",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -330,11 +338,11 @@
         "rationale": "Maintain the existing release block until the recorded dependency is verified.",
         "release_override": false
       },
-      "record_sha256": "ff2966d8ff6c8e7ac9035bcea860dc02c8b02b5399e09c938979698e948437f8",
+      "record_sha256": "02960fd7dfe872770c6dd715d961ac714591b2aed5a65866c07ff6dd2816d418",
       "healthcheck_revision": {
-        "parent_commit": "37cfbc01e544bff59af54e7fbf6600720b3b235c",
-        "parent_sha256": "651f300e6f7c0e42fb1938c8850d572dd0cb0b32d7511d6b59e0582924a48c94",
-        "scope": "Pacific preflight dates, closed journal byte check and runtime snapshot diagnostics. September 3 remains BLOCKED."
+        "parent_commit": "a76c04319167c2db80bcfabbab060c9a52a98b67",
+        "parent_sha256": "de457395e03fbecaf7615c7d2e749d03e254579e6f5b1982241f19895cfb8240",
+        "scope": "Use a read-only adapter for Pacific preflight dates and snapshot diagnostics. Preserve the original runtime module and manifest. September 3 remains BLOCKED."
       }
     },
     {

@@ -14,17 +14,16 @@
         "available_before",
         "parse_sports_extract",
         "reconcile",
-        "league_status",
-        "preflight_dates"
+        "league_status"
       ],
       "license": "No standalone license declaration found; repository access does not grant redistribution rights",
       "module_id": "current_sports_data",
       "owner": "sports-model maintainers",
       "runtime_role": "Imported by healthcheck and scripts/refresh_all_sports.py; not a forecast engine or new external data entitlement",
-      "sha256": "441a5d352b7d1bc23401ff11fd87562f3441787acba66312e895eb37403741af",
-      "source_base_commit": "37cfbc01e544bff59af54e7fbf6600720b3b235c",
+      "sha256": "13c9ac0fd704847f0d5f2d691e648dccdbcbc3ea8381057d79fd690ee595cad1",
+      "source_base_commit": "34a7ec7e74db64d04197b4188771f2a9868cd045",
       "source_repository": "georgemunoz1-ui/sports-model",
-      "version": "1.1.0"
+      "version": "1.0.0"
     }
   },
   "modules": {

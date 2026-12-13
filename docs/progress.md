@@ -5119,3 +5119,5 @@ Shared registration checks the live clock on partial retries and immediately bef
 Scheduled run 49066703739 failed in checks before validation. The retained verdict reads the checked-in September 14 status with a six-hour lifetime. The separate raw capture jobs cannot refresh it. A new capture alone cannot establish current feature coverage. The scheduled creation delay remains unexplained.
 
 Review checkout 5c6546866949e757e20c50994ce7d470293a7d24 in run 49080003391 still had one failure, six warnings and stale data. This follow-up uses Pacific preflight dates, verifies the closed journal by its original bytes, requires an exact runtime league set and displays the snapshot and all refusal reasons. 48 focused offline tests passed. September 3 still verifies as BLOCKED. No waiver or changes to scheduling, issuance, registration history or model defaults. HOLD, 0 official units.
+
+Run 49081124802 rejected the initial manifest edit. This successor restores the pinned runtime and manifest exactly and runs the daily diagnostics in a separate read-only adapter. The refusal in 49081124794 still identifies the overdue recovery jobs and five warnings.

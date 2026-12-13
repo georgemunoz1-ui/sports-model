@@ -13,7 +13,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 MODULE_ID = "current_sports_data"
-MODULE_VERSION = "1.1.0"
+MODULE_VERSION = "1.0.0"
 
 LEAGUES = ('mlb', 'wnba', 'nfl', 'cfb', 'mls', 'nba', 'nhl')
 UTC = dt.timezone.utc
@@ -36,17 +36,11 @@ def runtime_readiness(root, as_of=None):
     report = json.loads(data)
     now = slate_clock(as_of, timezone=report['clock']['slate_timezone'])
     age = (instant(now['as_of_utc']) - instant(report['clock']['as_of_utc'])).total_seconds()
-    ttl = config.get('ttl_hours', 6)
-    snapshot = dict(path=config['status_path'], sha256=config['status_sha256'],
-                    slate_date=report['clock']['slate_date'], checked_date=now['slate_date'],
-                    as_of_utc=report['clock']['as_of_utc'], age_seconds=age, ttl_hours=ttl)
-    if report['clock']['slate_date'] != now['slate_date'] or not 0 <= age <= ttl*3600:
-        return {'status':'STALE_SNAPSHOT', 'snapshot':snapshot,
-                'leagues':{l:'STALE_SNAPSHOT' for l in LEAGUES}}
+    if report['clock']['slate_date'] != now['slate_date'] or not 0 <= age <= config.get('ttl_hours', 6)*3600:
+        return {'status':'STALE_SNAPSHOT', 'leagues':{l:'STALE_SNAPSHOT' for l in LEAGUES}}
     rows = {r['league']: r for r in report['leagues']}
-    ready = (len(report['leagues']) == len(LEAGUES) and set(rows) == set(LEAGUES)
-             and all(r['forecast_ready'] is True for r in rows.values()))
-    return {'status':'CURRENT' if ready else 'PARTIAL', 'snapshot':snapshot,
+    ready = len(rows) == len(LEAGUES) and all(r['forecast_ready'] for r in rows.values())
+    return {'status':'CURRENT' if ready else 'PARTIAL',
             'leagues':{l:(rows[l]['schedule_status'] + ' / ' + rows[l]['feature_status']) if l in rows else 'UNACQUIRED' for l in LEAGUES}}
 
 
@@ -74,12 +68,6 @@ def slate_clock(as_of=None, slate_date=None, timezone=DEFAULT_TIMEZONE, historic
 
 def local_date(timestamp, timezone=DEFAULT_TIMEZONE):
     return instant(timestamp).astimezone(ZoneInfo(timezone)).date().isoformat()
-
-
-def preflight_dates(as_of=None):
-    """Use one Pacific calendar observation, including across 23/25-hour days."""
-    today = dt.date.fromisoformat(slate_clock(as_of)['slate_date'])
-    return today.isoformat(), (today + dt.timedelta(days=1)).isoformat()
 
 
 def receipt(path, source, retrieved_at, source_available_at=None, representation='tool_extract'):

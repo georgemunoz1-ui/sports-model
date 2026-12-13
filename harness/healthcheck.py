@@ -423,7 +423,8 @@ try:
     # Every other gate here checks the QUALITY of data that arrived; this one fires when data never
     # arrives, which is what actually cost 2026-08-16. It fails only once the acquisition window has
     # CLOSED -- a gate keyed to mere absence would fail every morning and be ignored by lunchtime.
-    from current_sports_data import preflight_dates
+    sys.path.insert(0, BASE)
+    from scripts.daily_health import preflight_dates
     # today (still actionable if pregame) and tomorrow (the one that gets forgotten)
     for _d in preflight_dates():
         _r=subprocess.run([sys.executable,"harness/pregame_preflight.py","--date",_d,"--gate"],
@@ -689,8 +690,8 @@ except Exception as _exc:
     print("official_release_eligible: false")
 print(f"\n{'REPOSITORY_HEALTH_GREEN' if not fails else 'REPOSITORY_HEALTH_RED'} — {len(fails)} fail, {len(warns)} warn")
 try:
-    from current_sports_data import runtime_readiness
-    _fresh = runtime_readiness(__import__("pathlib").Path.cwd())
+    from scripts.daily_health import inspect_runtime
+    _fresh = inspect_runtime(BASE)
     if "snapshot" in _fresh:
         print("CURRENT_DATA_SNAPSHOT:", json.dumps(_fresh["snapshot"], sort_keys=True))
     print("CURRENT_DATA_READINESS:", _fresh["status"])

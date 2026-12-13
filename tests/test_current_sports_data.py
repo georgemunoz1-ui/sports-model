@@ -19,7 +19,7 @@ class CurrentSportsDataTests(unittest.TestCase):
         self.assertEqual(local_date('2026-09-15T00:15:00Z'), '2026-09-14')
 
     def test_preflight_uses_pacific_calendar_dates(self):
-        from harness.current_sports_data import preflight_dates
+        from scripts.daily_health import preflight_dates
         for instant, days in [
             ('2026-12-13T04:27:44Z', ('2026-12-12', '2026-12-13')),
             ('2026-12-13T08:00:00Z', ('2026-12-13', '2026-12-14')),
@@ -30,7 +30,8 @@ class CurrentSportsDataTests(unittest.TestCase):
             self.assertEqual(preflight_dates(instant), days)
 
     def test_runtime_requires_exact_census_and_boolean_flags(self):
-        from harness.current_sports_data import LEAGUES, runtime_readiness
+        from harness.current_sports_data import LEAGUES
+        from scripts.daily_health import inspect_runtime
         rows = [dict(league=l, forecast_ready=True, schedule_status="RECONCILED",
                      feature_status="CURRENT") for l in LEAGUES]
         for census, expected in [
@@ -43,8 +44,8 @@ class CurrentSportsDataTests(unittest.TestCase):
                 digest = immutable_json(root/'data/current/status.json', dict(clock=self.clock, leagues=census))
                 immutable_json(root/'data/current/runtime.json',
                                dict(status_path='data/current/status.json', status_sha256=digest))
-                self.assertEqual(runtime_readiness(root, '2026-09-14T21:00:00Z')['status'], expected)
-                stale = runtime_readiness(root, '2026-09-14T21:00:01Z')
+                self.assertEqual(inspect_runtime(root, '2026-09-14T21:00:00Z')['status'], expected)
+                stale = inspect_runtime(root, '2026-09-14T21:00:01Z')
                 self.assertEqual(stale['status'], 'STALE_SNAPSHOT')
                 self.assertEqual(stale['snapshot']['age_seconds'], 21601)
                 self.assertEqual(stale['snapshot']['sha256'], digest)
@@ -122,8 +123,10 @@ class CurrentSportsDataTests(unittest.TestCase):
 
     def test_runtime_pointer_checks_digest_and_expiration(self):
         from harness.current_sports_data import runtime_readiness
+        from scripts.daily_health import inspect_runtime
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
+            self.assertEqual(inspect_runtime(root)['status'], 'UNACQUIRED')
             report={'clock':self.clock, 'leagues':[]}
             digest=immutable_json(root/'data/current/status.json',report)
             immutable_json(root/'data/current/runtime.json',{'status_path':'data/current/status.json','status_sha256':digest,'ttl_hours':6})
@@ -132,6 +135,8 @@ class CurrentSportsDataTests(unittest.TestCase):
             (root/'data/current/status.json').write_text('{}')
             with self.assertRaisesRegex(ValueError,'DIGEST'):
                 runtime_readiness(root,'2026-09-14T16:00:00Z')
+            with self.assertRaisesRegex(ValueError,'DIGEST'):
+                inspect_runtime(root,'2026-09-14T16:00:00Z')
 
 
 if __name__ == '__main__':

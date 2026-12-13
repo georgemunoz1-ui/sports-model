@@ -1,0 +1,157 @@
+name: December 13 CBB venue successor and pro availability refresh
+on:
+  push:
+    branches: [research/daily-recovery-20261213]
+    paths: ['.github/workflows/dec13-successor.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source_date:
+    runs-on: ubuntu-latest
+    outputs:
+      date: ${{ steps.date.outputs.date }}
+      attempt: ${{ steps.date.outputs.attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: date
+        run: |
+          python - <<'PY'
+          import os
+          from scripts.daily_card_workflow import validate_date
+          day = validate_date('2026-12-13')
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("date=" + str(day), file=out)
+              print("attempt=" + os.environ["GITHUB_RUN_ATTEMPT"], file=out)
+          PY
+
+  operational:
+    needs: source_date
+    if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      DATE: ${{ needs.source_date.outputs.date }}
+      VALIDATED_ATTEMPT: ${{ needs.source_date.outputs.attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Acquire operational sources
+        run: python scripts/daily_card_workflow.py acquire --kind operational --date "$DATE" --output artifact
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-raw-operational-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifact
+          retention-days: 7
+          if-no-files-found: error
+
+  basketball_hockey:
+    name: Native ${{ matrix.league }}
+    needs: [source_date, operational]
+    if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        league: [nba, nhl]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      DATE: ${{ needs.source_date.outputs.date }}
+      VALIDATED_ATTEMPT: ${{ needs.source_date.outputs.attempt }}
+      LEAGUE: ${{ matrix.league }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Download operational inputs
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: evidence-raw-operational-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: inputs
+      - name: History, scoped package, native inference and verification
+        run: python scripts/daily_card_workflow.py shared --league "$LEAGUE" --date "$DATE" --inputs "inputs/$DATE" --output artifact
+      - name: Verify NHL hidden-file transport allowlist
+        id: nhl_transport
+        if: ${{ always() && matrix.league == 'nhl' }}
+        run: python scripts/daily_card_workflow.py verify-nhl-transport --output artifact --receipt transport_gate.json
+      - if: ${{ always() && (matrix.league != 'nhl' || steps.nhl_transport.outcome == 'success') }}
+        uses: actions/upload-artifact@v4
+        with:
+          include-hidden-files: ${{ matrix.league == 'nhl' }}
+          name: evidence-${{ matrix.league }}-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifact
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Retain NHL transport refusal only
+        if: ${{ always() && matrix.league == 'nhl' && steps.nhl_transport.outcome != 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.league }}-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: transport_gate.json
+          retention-days: 7
+          if-no-files-found: error
+
+  cbb_card:
+    needs: source_date
+    if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CBB_SNAPSHOT: snapshot
+      CBB_SNAPSHOT_SHA256: 1c36c0afae76306108d46945e9ad1184ec574a474e32f99bac299473a3be592b
+      CBB_VENUE_INPUT: ${{ github.workspace }}/official
+      DATE: ${{ needs.source_date.outputs.date }}
+      VALIDATED_ATTEMPT: ${{ needs.source_date.outputs.attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - uses: actions/checkout@v4
+        with:
+          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          path: cbb-research
+          persist-credentials: false
+      - name: Install pinned CBB environment
+        run: python -m pip install -r cbb-research/requirements-consolidated.txt
+      - name: Verify immutable schedule archives from the first run and the venue collector
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16666317126/zip" > venue.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16665827821/zip" > snapshot.zip
+          echo '5793117c2c9c87d895781dddb32af91e70b8f38136883933d4e1f4490168d113  venue.zip' | sha256sum -c -
+          echo '85ef6ff0299f4673b8406efb9145b80779edd681b20cb6316955603b43ac4e6d  snapshot.zip' | sha256sum -c -
+          unzip -q venue.zip -d official
+          unzip -q snapshot.zip -d snapshot
+      - name: CBB native reconciliation and offline verifier
+        run: python scripts/daily_card_workflow.py cbb --date "$DATE" --checkout cbb-research --output artifact
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-cbb-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifact
+          retention-days: 7
+          if-no-files-found: error

@@ -76,11 +76,8 @@ def test_snapshot_rejects_wrong_day_and_modified_member(tmp_path):
         restore(src,tmp_path/"edited","2026-12-13",pin,now)
 
 
-def test_nfl_sunday_denominator_and_original_weekly_pins():
-    from scripts.daily_nfl_recovery import CODE_PINS
-    from models.nfl.contextual.weekly_state import code_identity
+def test_nfl_sunday_denominator():
     from scripts.nfl_contract_products import scheduled_ids
-    assert code_identity() == CODE_PINS
     times = {"evening":"2026-12-14T01:20Z","monday":"2026-12-15T01:15Z",
              "prior":"2026-12-13T07:59Z","late":"2026-12-14T07:59Z",
              "midnight":"2026-12-14T08:00Z"}

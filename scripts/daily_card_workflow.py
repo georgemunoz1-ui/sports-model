@@ -982,6 +982,8 @@ def nfl_recovery(day, inputs, output, checkout, resume_from=None):
     if result.get("card") and digest(inside(output, result["card"])) != result.get("card_sha256"):
         raise ValueError("NFL_RECOVERY_CARD_HASH")
     if result.get("card"):
+        from scripts.daily_nfl_recovery import bind_product_runtime
+        result["product_runtime"] = bind_product_runtime(checkout)
         from pipelines.cards.forecast_review import write_review
         path = inside(output, result["card"])
         from scripts.nfl_contract_products import build_stage

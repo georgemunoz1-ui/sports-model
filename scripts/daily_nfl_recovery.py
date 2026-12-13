@@ -158,6 +158,30 @@ def verify_checkout(checkout):
     return checkout
 
 
+def bind_product_runtime(checkout):
+    """Use the reviewed state reader in the dedicated NFL stage process."""
+    import models.nfl.contextual as package
+
+    native = verify_checkout(checkout) / "models/nfl/contextual"
+    if any(name.startswith(package.__name__ + ".") for name in sys.modules):
+        raise ValueError("NFL_PRODUCT_RUNTIME_ALREADY_LOADED")
+    # The weekly snapshot pins this package separately from daily orchestration.
+    tracked = subprocess.check_output(["git","ls-files","--","*.py"], cwd=native, text=True)
+    files = {str(path.relative_to(native)) for path in native.rglob("*.py") if not path.is_symlink()}
+    if (not files or files != set(tracked.splitlines()) or
+            any(p.is_symlink() or p.suffix in {".so", ".pyd"} for p in native.rglob("*"))):
+        raise ValueError("NFL_PRODUCT_RUNTIME_FILES")
+    # Read only source files from the verified checkout, never previously cached bytecode.
+    sys.pycache_prefix = str(native / (".unused-cache-" + os.urandom(12).hex()))
+    sys.dont_write_bytecode = True
+    package.__path__ = [str(native)]
+    from models.nfl.contextual import weekly_state
+    if (Path(weekly_state.__file__).resolve().parent != native or
+            weekly_state.code_identity() != CODE_PINS):
+        raise ValueError("NFL_PRODUCT_STATE_CODE_MISMATCH")
+    return {"checkout": CHECKOUT_SHA, "weekly_state_code": CODE_PINS}
+
+
 def verified_wrapper(path):
     path = Path(path)
     if path.is_symlink() or not path.is_file():

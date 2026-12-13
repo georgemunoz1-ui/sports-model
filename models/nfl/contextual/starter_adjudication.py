@@ -7,22 +7,17 @@ from .recovered_inference import utc
 
 
 def reviewed_team(team, resolution):
-    """Resolve only an explicit, source-ID/name-bound provider equivalence."""
+    """Only a source-ID/name-bound WSH/WAS equivalence explicitly reviewed per event."""
     abbreviation = team['abbreviation']
-    reviewed_aliases = {
-        'WSH': {'provider_code': 'WSH', 'canonical_code': 'WAS',
-                'provider_team_id': '28', 'provider_display_name': 'Washington Commanders'},
-        'LAR': {'provider_code': 'LAR', 'canonical_code': 'LA',
-                'provider_team_id': '14', 'provider_display_name': 'Los Angeles Rams'},
-    }
-    expected = reviewed_aliases.get(abbreviation)
-    if expected is None:
+    if abbreviation != 'WSH':
         return abbreviation
+    expected = {'provider_code': 'WSH', 'canonical_code': 'WAS',
+                'provider_team_id': '28', 'provider_display_name': 'Washington Commanders'}
     if resolution.get('provider_team_binding_review') != expected:
         raise ValueError('EXPLICIT_TEAM_ALIAS_REVIEW_REQUIRED')
     if str(team.get('id')) != expected['provider_team_id'] or team.get('displayName') != expected['provider_display_name']:
         raise ValueError('TEAM_ALIAS_IDENTITY_CONFLICT')
-    return expected['canonical_code']
+    return 'WAS'
 
 
 def apply(games, pbp, resolutions, cutoff):

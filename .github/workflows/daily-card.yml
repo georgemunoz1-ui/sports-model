@@ -186,6 +186,7 @@ jobs:
       - name: Exercise interrupted inference against the pinned NFL runtime
         run: |
           native_root="$GITHUB_WORKSPACE/nfl-replay-test"
+          python -c 'from scripts.daily_nfl_recovery import bind_product_runtime; print(bind_product_runtime("nfl-replay-test"))'
           native_sha=$(python -c 'from scripts.daily_nfl_recovery import CHECKOUT_SHA; print(CHECKOUT_SHA)')
           test "$(git -C "$native_root" rev-parse HEAD)" = "$native_sha"
           cp scripts/daily_nfl_verified_inference.py "$native_root/scripts/"

@@ -24,7 +24,7 @@ def reviewed_identity_checkout(checkout, stage, expected_commit):
     with tempfile.TemporaryDirectory(prefix="cbb-identity-") as tmp:
         # Clone the pinned Git objects locally; the source checkout is never edited.
         work = Path(tmp) / "native"
-        subprocess.run(["git", "clone", "--quiet", "--local", "--no-checkout",
+        subprocess.run(["git", "clone", "--quiet", "--local", "--no-hardlinks", "--no-checkout",
                         str(Path(checkout).resolve()), str(work)], check=True)
         subprocess.run(["git", "checkout", "--quiet", "--detach", commit], cwd=work, check=True)
         collector = work / "scripts" / "capture_cbb_daily.py"

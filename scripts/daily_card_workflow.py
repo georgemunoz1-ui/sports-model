@@ -732,7 +732,11 @@ def _cbb_native(day, checkout, output):
     coverage = read(recon / "coverage.json")
     if coverage.get("status") == "BLOCKED" or not (recon / "manifest.json").is_file():
         raise ValueError("CBB_RECONCILIATION_BLOCKED:" + str(coverage.get("reason")))
-    run("cbb_history_capture", "--checkout", checkout, "--date", day, "--inputs", inputs)
+    if "CBB_SNAPSHOT" in os.environ or "CBB_SNAPSHOT_SHA256" in os.environ:
+        from scripts.daily_snapshot import restore
+        restore(os.environ["CBB_SNAPSHOT"], inputs, day, os.environ["CBB_SNAPSHOT_SHA256"], now())
+    else:
+        run("cbb_history_capture", "--checkout", checkout, "--date", day, "--inputs", inputs)
     run("cbb_shadow", "card", "--date", day, "--inputs", inputs, "--output", native,
         "--reconciliation-inputs", recon, "--reconciliation-manifest-sha256", digest(recon / "manifest.json"), cwd=checkout)
     path = native / "card.json"

@@ -74,3 +74,34 @@ def test_snapshot_rejects_wrong_day_and_modified_member(tmp_path):
     (src/name).write_bytes(b"edit")
     with pytest.raises(ValueError,match="MEMBER"):
         restore(src,tmp_path/"edited","2026-12-13",pin,now)
+
+
+def test_nfl_sunday_denominator_and_original_weekly_pins():
+    from scripts.daily_nfl_recovery import CODE_PINS
+    from models.nfl.contextual.weekly_state import code_identity
+    from scripts.nfl_contract_products import scheduled_ids
+    assert code_identity() == CODE_PINS
+    times = {"evening":"2026-12-14T01:20Z","monday":"2026-12-15T01:15Z",
+             "prior":"2026-12-13T07:59Z","late":"2026-12-14T07:59Z",
+             "midnight":"2026-12-14T08:00Z"}
+    events = {eid:{"start_time_utc":v} for eid,v in times.items()}
+    assert scheduled_ids(events, "2026-12-13") == {"evening","late"}
+
+
+def test_source_paragraph_cannot_consume_next_teams_players():
+    from scripts.nfl_official_status import decode
+    url="https://www.nfl.com/news/nfl-week-14-injury-report-2026-season"
+    issued="2026-12-12T21:31:00Z"
+    html=(f'<link rel="canonical" href="{url}"><time dateTime="{issued}"></time>'
+          '<h3>BENGALS</h3><p>No injury designations.</p>'
+          '<h3>CHARGERS</h3><ul><li>OUT: G One Player (foot), Edge Other Player (knee)</li></ul>'
+          '<h3>RAMS</h3><ul><li>QUESTIONABLE: DE <a href="/players/test-name">Test Name</a></li></ul>')
+    def parse(team, body=html):
+        return decode(body.encode(),team,{"week":14,"season":2026},url,issued)
+    assert parse("CIN") == []
+    assert [x["position"] for x in parse("LAC")] == ["G","EDGE"]
+    assert parse("LA")[0]["full_name"] == "Test Name"
+    with pytest.raises(ValueError, match="OFFICIAL_TEAM_SECTION"):
+        parse("CIN",html.replace("No injury designations.", "TBD"))
+    with pytest.raises(ValueError, match="UNPARSED_PLAYER"):
+        parse("LA",html.replace("/players/", "/news/"))

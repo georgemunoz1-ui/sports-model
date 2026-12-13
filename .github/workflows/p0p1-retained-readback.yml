@@ -29,6 +29,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -m scripts.p0p1_replay_retained
+      - name: Verify earlier all-league attempt separately
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m scripts.p0p1_replay_retained --pins research/p0p1-dec13-initial-pins.json --output output/initial-attempt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -192,6 +192,7 @@ def stage_report(root,label,day,run,attempt,sha):
             s["fixture_rows"]=[{"event_id":x["event_id"],"home":x["home_team"],"away":x["away_team"],"start":x["start_time_utc"],
                                 "status":"NO_VERIFIED_PREGAME","reason":x.get("reason") or holds.get(x["event_id"],{}).get("reason") or r["status"],
                                 "winner_draws":None,"paired_scores":None} for x in inv["fixtures"]]
+    need(not (r.get("native_forecast_count",0) or 0)>0 or bool(r.get("card")),"REPORTED_FORECAST_WITHOUT_CARD")
     s["winner_draws_readback"]=sum(x["winner_draws"] or 0 for x in s["fixture_rows"])
     s["paired_score_draws_readback"]=sum((x["paired_scores"] or {}).get("count",0) for x in s["fixture_rows"])
     s["winner_rows_readback"]=sum(x["winner_draws"] is not None for x in s["fixture_rows"])

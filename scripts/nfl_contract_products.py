@@ -335,7 +335,12 @@ def build_stage(day, inputs, stage, card, qb_review, prior=None):
             except (OSError,ValueError,KeyError,TypeError) as exc:
                 holds.append({"event_id":event_id,"product":product,"reason":str(exc)})
     generated = {r["event_id"] for r in card["forecasts"] if r["forecast_status"] == "FORECAST_GENERATED"}
-    for event_id in sorted(events.keys() - generated):
+    # The weekly package can include Monday night. Only this Pacific slate
+    # contributes missing-parent holds to the Sunday product census.
+    scheduled = {eid for eid,e in events.items()
+                 if daily.instant(e["start_time_utc"]).astimezone(daily.PACIFIC).date().isoformat() == day}
+    check(generated <= scheduled, "NFL_OUT_OF_SLATE_PARENT")
+    for event_id in sorted(scheduled - generated):
         for product in PRODUCTS:
             holds.append({"event_id":event_id, "product":product, "reason":"NFL_NATIVE_PARENT_UNAVAILABLE"})
     refs = list(records.values())

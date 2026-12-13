@@ -1,0 +1,25 @@
+name: December 13 official venue evidence
+on:
+  push:
+    branches: [research/daily-recovery-20261213]
+    paths: ['.github/workflows/dec13-venue.yml']
+permissions:
+  contents: read
+jobs:
+  retain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m scripts.cbb_venue_sources
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-schedules
+          path: official
+          retention-days: 7
+          if-no-files-found: error

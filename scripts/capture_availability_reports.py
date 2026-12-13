@@ -58,6 +58,59 @@ def preflight_holds(bundle, events, day, league, fit_enrolled):
     return holds
 
 
+def report_age_audit(root, bundle):
+    """Report both teams' row ages even when the first rejected entry stops inference.
+
+    This is diagnostic only. The full report_features validator remains mandatory.
+    """
+    from models.current.availability import REPORT_TTL, load
+
+    rows = []
+    for eid, item in bundle["events"].items():
+        event = item["event"]
+        row = {"event_id": eid, "source_hold": (item.get("hold") or {}).get("reason"),
+               "start_time_utc": event["start_time_utc"], "teams": []}
+        rows.append(row)
+        if not item.get("team_report"):
+            row["age_check"] = "NO_CAPTURE"
+            continue
+        try:
+            capture = load(root, item["team_report"])
+            source = load(root, capture["response"])
+            header = source["header"]
+            game, = header["competitions"]
+            start = stamp(event["start_time_utc"])
+            retrieved = stamp(capture["retrieved_at_utc"])
+            teams = {t["homeAway"]: str(t["team"]["id"]) for t in game["competitors"]}
+            if (eid != event["event_id"] or eid != bundle["league"].upper() + ":" + str(header["id"])
+                    or header["league"]["abbreviation"].lower() != bundle["league"]
+                    or start != stamp(game["date"]) or len(game["competitors"]) != 2
+                    or teams != {side: str(event[side+"_id"]) for side in ("away", "home")}):
+                raise ValueError("EVENT_OR_TEAM_IDENTITY")
+            groups = {}
+            for group in source.get("injuries") or []:
+                key = str(group["team"]["id"])
+                if key not in teams.values() or key in groups:
+                    raise ValueError("REPORT_TEAM_IDENTITY")
+                groups[key] = group.get("injuries") or []
+            counts = []
+            for side in ("away", "home"):
+                tid = teams[side]
+                times = [stamp(player["date"]) for player in groups.get(tid, [])]
+                counts.append({"team_id": tid, "side": side, "entries": len(times),
+                               "expired_at_start": sum(start - t > REPORT_TTL for t in times),
+                               "future_at_capture": sum(t > retrieved for t in times),
+                               "oldest_utc": min(times).isoformat() if times else None})
+            row.update(age_check="COUNTED", teams=counts, retrieved_at_utc=capture["retrieved_at_utc"],
+                       source_sha256=capture["response"]["sha256"])
+        except (ValueError, TypeError, AttributeError, KeyError, OSError, OverflowError):
+            row["age_check"] = "UNVERIFIABLE"
+    return {"schema": "sports.report_age_audit.v1", "league": bundle["league"],
+            "evaluated_utc": bundle["evaluated_utc"], "fit_supplied": bool(bundle.get("fit")),
+            "max_age_seconds": int(REPORT_TTL.total_seconds()), "rows": rows,
+            "action_authority": False, "registration_eligible": False}
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package",type=Path,required=True,help="Native current team-state and schedule package")
@@ -85,6 +138,7 @@ def main():
     bundle = {"league":league,"events":rows,"evaluated_utc":cutoff}
     if args.fit is not None:
         bundle["fit"] = put(args.output,args.fit.read_bytes())
+    write_once(args.output/"report-ages.json", report_age_audit(args.output, bundle))
     write_once(args.output/"bundle.json",bundle)
     return 1 if any("hold" in row for row in rows.values()) else 0
 

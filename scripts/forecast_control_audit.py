@@ -66,13 +66,21 @@ def watch(day, as_of, runs, grace_minutes):
                 and r["status"] in ("in_progress", "completed") and r.get("run_started_at")
                 and due <= instant(r["created_at"]) <= instant(r["run_started_at"]) <= as_of]
     deadline = due + timedelta(minutes=grace_minutes)
-    started = min((instant(r["run_started_at"]) for r in eligible), default=None)
-    if started is None:
+    first = min(eligible, key=lambda r: instant(r["run_started_at"]), default=None)
+    timing = {"first_run_id": None, "created_at": None, "actual_start": None,
+              "slot_to_creation_seconds": None, "creation_to_start_seconds": None}
+    if first is None:
         state = "START_MISSING" if as_of >= deadline else "BEFORE_ALERT_DEADLINE"
     else:
+        created = instant(first["created_at"])
+        started = instant(first["run_started_at"])
+        timing.update(first_run_id=first["id"], created_at=created.isoformat(),
+                      actual_start=started.isoformat(),
+                      slot_to_creation_seconds=(created - due).total_seconds(),
+                      creation_to_start_seconds=(started - created).total_seconds())
         state = "START_LATE" if started > deadline else "START_OBSERVED"
     return {"day": day.isoformat(), "status": state, "as_of": as_of.isoformat(), "slot": due.isoformat(),
-            "alert_deadline": deadline.isoformat(), "actual_start": started.isoformat() if started else None,
+            "alert_deadline": deadline.isoformat(), **timing,
             "run_ids": [r["id"] for r in eligible], "forecast_or_capture_verified": False}
 
 
@@ -424,6 +432,7 @@ def main():
         elif args.mode == "clock":
             data = watch(today, now, runs_between(today, today + timedelta(days=1)), 15)
             ok = data["status"] in ("START_OBSERVED", "BEFORE_ALERT_DEADLINE")
+            print(json.dumps(data, sort_keys=True))
         elif args.mode == "postgame":
             data = postgame(today - timedelta(days=1), args.output.parent)
             ok = data["status"] == "ALL_ISSUED_CONTRACTS_GRADED"

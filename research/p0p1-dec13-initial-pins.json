@@ -1,0 +1,58 @@
+{
+  "run": "49090234978",
+  "attempt": "1",
+  "day": "2026-12-13",
+  "commit": "80c50bbf9580bbf9898e09837cbb5d443b87a6cd",
+  "artifacts": [
+    {
+      "stage": "nfl",
+      "id": 16667735354,
+      "sha": "a5695d5394620d44ca3128dd41427c4f45a6da4fcefcacb8c1b02193aa0b31a5"
+    },
+    {
+      "stage": "cbb",
+      "id": 16666585501,
+      "sha": "cef680c47785830eba5bbe33a4bc094ccda1c6d071b7e5016bf23095a9f4a81a"
+    },
+    {
+      "stage": "nhl",
+      "id": 16666441110,
+      "sha": "47006e16c3a5579cf2aef268e1e4a88db7c01294e7eed6ef2b6e426fb82b775e"
+    },
+    {
+      "stage": "mlb",
+      "id": 16666366149,
+      "sha": "4b3c8c1d708a053b0ae6bb31ba1db6e94fc69c884023815441170cd72b45590b"
+    },
+    {
+      "stage": "mls",
+      "id": 16666058266,
+      "sha": "58b88b04d520184c87830a330edac17f1bc3056a9a5b865b53a91b980423ae00"
+    },
+    {
+      "stage": "nba",
+      "id": 16666053140,
+      "sha": "d2946b66c85cec6e9a292a43c037d8d2276837d3f1a84bc0da7b8adb0d8aa278"
+    },
+    {
+      "stage": "cfb",
+      "id": 16665917677,
+      "sha": "01a3e7bca691048bb4d832c5b71757d8e11cb54bb97a7b14315f44b93f4e13f2"
+    },
+    {
+      "stage": "wnba",
+      "id": 16665912639,
+      "sha": "12fbe26a55fd5af0720e5a044ead4d1ad4b140cf420aae946b1cd7fc6739a46e"
+    },
+    {
+      "stage": "raw-operational",
+      "id": 16665564388,
+      "sha": "065f8f49c37f614a9264e960d8281806e48653d0f827b72f1a77ba02eb8b2cf3"
+    },
+    {
+      "stage": "raw-recovery",
+      "id": 16665443496,
+      "sha": "65c7e6a7a0e63e21b100c0428c703ca4aecc10853b44ac346a383cf807676ee5"
+    }
+  ]
+}

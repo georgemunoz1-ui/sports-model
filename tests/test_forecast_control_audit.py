@@ -34,6 +34,28 @@ class ForecastControlTests(unittest.TestCase):
         self.assertEqual(started["status"], "START_OBSERVED")
         self.assertFalse(started["forecast_or_capture_verified"])
 
+    def test_adjacent_github_pages_and_invalid_responses(self):
+        with patch.object(control.subprocess, "check_output", return_value=b'{"jobs":[1]}\n{"jobs":[2]}'):
+            self.assertEqual(control.pages("test", "jobs"), [1, 2])
+        for invalid in (b"", b"{}", b'{"jobs":[1]}{"jobs":null}', b'{"jobs":[]}junk'):
+            with patch.object(control.subprocess, "check_output", return_value=invalid), self.assertRaises(ValueError):
+                control.pages("test", "jobs")
+
+    def test_missing_aggregate_traces_health_refusal_even_with_research_report(self):
+        run = dict(id=42, run_attempt=2, created_at="2026-12-06T12:18Z", head_sha="b"*40)
+        jobs = [{"name":"checks", "steps":[{"name":"Enforce retained repository health as the final checks verdict",
+                 "conclusion":"failure"}]}, {"name":"finalize","conclusion":"skipped"},
+                {"name":"research_coverage_readback","conclusion":"success"}]
+        with patch.object(control, "runs_between", return_value=[run]), patch.object(
+                control, "pages", side_effect=[[{"name":"research-coverage-2026-12-06-42-2","expired":False}], jobs]) as read:
+            report = control.postgame(self.day, Path("."))
+        self.assertIn("42/attempts/2/jobs", read.call_args.args[0])
+        self.assertEqual(report["status"], "EXPECTED_ONE_DATED_AGGREGATE")
+        self.assertEqual(report["found"], 0)
+        detail, = report["producer_evidence"]
+        self.assertFalse(detail["delivery_verified"])
+        self.assertEqual(detail["reason"], "HEALTH_REFUSAL_FINALIZE_SKIPPED")
+
     def test_absent_weekly_evidence_keeps_seven_unmeasured_dates(self):
         with patch.object(control, "runs_between", return_value=[]):
             report = control.weekly(self.day)

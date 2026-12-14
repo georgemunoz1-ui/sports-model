@@ -4,10 +4,14 @@ on:
   push:
     paths:
       - 'research/**'
+      - 'scripts/research_coverage_readback.py'
+      - 'tests/test_p0p1_*.py'
       - '.github/workflows/research-tests.yml'
   pull_request:
     paths:
       - 'research/**'
+      - 'scripts/research_coverage_readback.py'
+      - 'tests/test_p0p1_*.py'
       - '.github/workflows/research-tests.yml'
 
 permissions:
@@ -24,6 +28,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install numerical research dependencies
-        run: python3 -m pip install -r requirements-nfl-context.txt
+        run: python3 -m pip install -r requirements-consolidated.txt
       - name: Run research unit and integration suite
         run: python3 -m unittest discover -s research -p 'test_*.py' -v
+
+      - name: Exercise offline comparison and evidence contracts
+        run: python3 -m unittest discover -s tests -p 'test_p0p1_*.py' -v

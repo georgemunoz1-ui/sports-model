@@ -151,3 +151,13 @@ def test_red_nfl_card_stops_before_supplements(tmp_path, monkeypatch):
     r = daily.nfl_recovery("2026-12-12", tmp_path, tmp_path, tmp_path)
     assert r["card"] == "winner.json" and "nfl_product_index" not in r
     assert not (tmp_path / "forecast_review.json").exists()
+
+
+def test_diagnostic_readback_is_a_terminal_consumer():
+    jobs = yaml.safe_load(Path(".github/workflows/daily-card.yml").read_text())["jobs"]
+    name = "research_coverage_readback"
+    assert jobs[name]["permissions"] == {"actions": "read", "contents": "read"}
+    assert set(jobs[name]["needs"]) <= jobs.keys()
+    assert "needs.source_date.outputs.attempt == format('{0}', github.run_attempt)" in jobs[name]["if"]
+    for key, job in jobs.items():
+        assert name not in job.get("needs", [])

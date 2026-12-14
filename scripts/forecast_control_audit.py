@@ -37,9 +37,19 @@ def sha(raw):
 
 
 def pages(endpoint, key):
-    command = ["gh", "api", "--paginate", "--slurp", f"repos/{REPO}/{endpoint}"]
-    result = json.loads(subprocess.check_output(command))
-    return [row for page in result for row in page[key]]
+    # gh --paginate emits adjacent JSON documents on older runners without --slurp.
+    command = ["gh", "api", "--paginate", f"repos/{REPO}/{endpoint}"]
+    raw = subprocess.check_output(command).decode().strip()
+    if not raw:
+        raise ValueError("EMPTY_GITHUB_RESPONSE")
+    decoder, rows = json.JSONDecoder(), []
+    while raw:
+        page, end = decoder.raw_decode(raw)
+        if not isinstance(page, dict) or not isinstance(page.get(key), list):
+            raise ValueError("INVALID_GITHUB_PAGE")
+        rows.extend(page[key])
+        raw = raw[end:].lstrip()
+    return rows
 
 
 def runs_between(first, last):
@@ -369,13 +379,31 @@ def gap_history(last_day, lookback=7):
             "interpretation": "Advisory flag on comparable pregame forecasts. Missing pairs have no measured rate."}
 
 
+def missing_aggregate_detail(day, run):
+    """Explain a missing scheduled aggregate without granting substitute credit."""
+    run_id, attempt = run["id"], run["run_attempt"]
+    jobs = pages(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100", "jobs")
+    failed = [step["name"] for job in jobs if job["name"] == "checks"
+              for step in job.get("steps") or [] if step["conclusion"] == "failure"]
+    states = {job["name"]: job["conclusion"] for job in jobs if job["name"] in
+              {"native_admission", "research_coverage_readback", "register", "register_cbb", "finalize"}}
+    reason = "NO_VERIFIED_AGGREGATE"
+    if failed == ["Enforce retained repository health as the final checks verdict"] and states.get("finalize") == "skipped":
+        reason = "HEALTH_REFUSAL_FINALIZE_SKIPPED"
+    return {"run_id": run_id, "attempt": attempt, "commit": run["head_sha"],
+            "scheduled_slot": slot(day).isoformat(), "created": run["created_at"],
+            "started": run.get("run_started_at"), "failed_check_steps": failed,
+            "jobs": states, "reason": reason, "delivery_verified": False}
+
+
 def postgame(day, output):
     events = [r for r in runs_between(day, day + timedelta(days=1))
               if instant(r["created_at"]).astimezone(PACIFIC).date() == day]
     runs = dated_artifacts(day, events)
     if len(runs) != 1:
         return {"day": str(day), "status": "EXPECTED_ONE_DATED_AGGREGATE", "found": len(runs),
-                "run_ids": [r["id"] for r in events], "action_authority": False}
+                "run_ids": [r["id"] for r in events], "action_authority": False,
+                "producer_evidence": [missing_aggregate_detail(day, r) for r in events] if not runs else []}
     run_id, card, _ = runs[0]
     archive = download(card, output / "aggregate.zip")
     command = [sys.executable, str(ROOT / "scripts/postgame_law_diagnostics.py"), "--date", str(day),
@@ -427,6 +455,8 @@ def main():
         elif args.mode == "postgame":
             data = postgame(today - timedelta(days=1), args.output.parent)
             ok = data["status"] == "ALL_ISSUED_CONTRACTS_GRADED"
+            for row in data.get("producer_evidence", []):
+                print(f"::warning::Producer {row['run_id']} attempt {row['attempt']} — {row['reason']}")
             if not data.get("full_slate_certified"):
                 print("::warning::The dated aggregate does not certify full-slate coverage.")
         else:

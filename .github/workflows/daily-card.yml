@@ -17,6 +17,11 @@ on:
       - 'scripts/daily_card_workflow.py'
       - 'scripts/daily_research_eligibility.py'
       - 'tests/test_daily_research_eligibility.py'
+      - 'scripts/research_coverage_readback.py'
+      - 'scripts/forecast_control_audit.py'
+      - 'research/p0p1_measurement.py'
+      - 'tests/test_forecast_control_audit.py'
+      - 'tests/test_p0p1_*.py'
       - 'scripts/forecast_provenance.py'
       - 'scripts/compare_native_fit_archives.py'
       - 'scripts/run_fresh_nfl_research.py'
@@ -159,7 +164,7 @@ jobs:
       - name: Offline contracts and native CLI smoke tests
         run: |
           python -m py_compile scripts/daily_card_workflow.py
-          python -m pytest -q tests/test_daily_research_eligibility.py
+          python -m pytest -q tests/test_daily_research_eligibility.py tests/test_forecast_control_audit.py tests/test_p0p1_*.py
           python -m unittest discover -s tests -p test_daily_nfl_status_capture.py -v
           python -m unittest discover -s tests -p test_daily_fixture_coverage.py -v
           python -m pytest -q tests/test_card_favorites.py tests/test_card_market_directions.py tests/test_visible_card.py tests/test_aggregate_display.py tests/test_single_card_display.py
@@ -926,4 +931,43 @@ jobs:
         with:
           name: admission-refusal-${{ github.run_id }}-${{ github.run_attempt }}
           path: aggregate-admission-refusal.json
+          if-no-files-found: error
+
+  research_coverage_readback:
+    # Independently retained diagnostic. Never used by the production publisher,
+    # registry writers, delivery adjudication, or a forecast admission gate.
+    permissions:
+      contents: read
+      actions: read
+    needs: [source_date, checks, operational, recovery, cfb_card, basketball_hockey, cbb_card, nfl_card, seasonal_models, native_admission]
+    if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATE: ${{ needs.source_date.outputs.date }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Retrieve dated native evidence without publication authority
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: evidence-*-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: research_inputs
+          merge-multiple: false
+      - name: Independently read back the retained evidence
+        run: |
+          python -m scripts.research_coverage_readback --inputs research_inputs --date "$DATE" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --producer-sha "$GITHUB_SHA" --output research_coverage
+          cat research_coverage/research-coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: research-coverage-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: research_coverage/
+          retention-days: 30
           if-no-files-found: error

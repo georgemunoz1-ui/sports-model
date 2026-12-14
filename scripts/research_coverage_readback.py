@@ -195,6 +195,37 @@ def check_card_bindings(root,r,m,c):
         match_rows(rows,games)
 
 
+def cbb_replay_tolerance(receipt, card, verification, generated):
+    """A verified empty replay can describe holds, never certify a prediction."""
+    v = verification
+    n = len(generated)
+    size = len(card["forecasts"])
+    expected = (
+        (v, "frozen_rows", size), (card, "forecast_count", n),
+        (v, "forecasts_replayed", n), (v, "paired_draws_replayed", n * 100000),
+        (receipt, "retained_paired_draws_verified", n * 100000),
+        (receipt, "held_or_excluded_rows", size - n),
+    )
+    need(all(type(obj.get(k)) is int and obj[k] == count for obj, k, count in expected),
+         "CBB_REPLAY_COUNTS")
+    tol = v["simultaneous_dkw_99pct_tolerance"]
+    err = v["max_absolute_margin_or_total_cdf_error"]
+    need(type(tol) in (int, float) and type(err) in (int, float)
+         and 0 <= err <= tol <= .02 and (tol > 0) == bool(n), "VERIFIER_TOLERANCE")
+    if not n:
+        need(size > 0 and receipt["status"] == "PARTIAL_NATIVE_OUTPUT"
+             and receipt["verified_event_ids"] == [] and receipt["native_forecast_count"] == 0
+             and all(row.get("forecast_status") == "UNAVAILABLE" and
+                     isinstance(row.get("reason"), str) and row["reason"].strip()
+                     for row in card["forecasts"]), "CBB_EMPTY_REPLAY")
+        reasons = {row["event_id"]: row["reason"] for row in card["forecasts"]}
+        need(all(x.get("native_reason") == reasons[x["event_id"]]
+                 and isinstance(x.get("disposition"), str) and x["disposition"].strip()
+                 and x["disposition"] != "FORECAST_GENERATED"
+                 for x in receipt["fixture_dispositions"]), "CBB_EMPTY_DISPOSITIONS")
+    return tol
+
+
 def read_card(root,r,m):
     from scripts.daily_card_workflow import check_generated_ids, verify_draws
     from scripts.card_simulation_view import samples
@@ -216,7 +247,8 @@ def read_card(root,r,m):
              len(r["fixture_dispositions"])==len(ids),"CBB_DISPOSITION_CENSUS")
         v=read(member(root,"verification.json",m))
         need(v["status"]=="PASS" and v["card_sha256"]==r["card_sha256"],"CBB_VERIFIER")
-        tol=float(v["simultaneous_dkw_99pct_tolerance"]);need(0<tol<=.02,"VERIFIER_TOLERANCE")
+        tol=cbb_replay_tolerance(r,c,v,generated)
+        dispositions={x["event_id"]:x["disposition"] for x in r["fixture_dispositions"]}
     else:
         v=verify_draws(path,r["date"],r["stage"])
         need(set(v["verified_event_ids"])==eligible and v["retained_winner_draws_verified"]==r["retained_winner_draws_verified"],"WINNER_READBACK_CENSUS")
@@ -225,6 +257,8 @@ def read_card(root,r,m):
         eid=row["event_id"]
         rec={"event_id":eid,"away":row.get("away_team"),"home":row.get("home_team"),"start":row["start_time_utc"],
              "status":"NO_VERIFIED_PREGAME","reason":row.get("reason"),"winner_draws":None,"paired_scores":None}
+        if r["stage"]=="cbb":
+            rec["disposition"]=dispositions[eid]
         if eid in eligible:
             research_only(row)
             need(writer<stamp(row["start_time_utc"]),"WRITER_AFTER_START")

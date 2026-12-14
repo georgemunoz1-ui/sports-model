@@ -19,6 +19,7 @@ on:
       - 'tests/test_daily_research_eligibility.py'
       - 'scripts/research_coverage_readback.py'
       - 'scripts/forecast_control_audit.py'
+      - 'scripts/pregame_watchdog.py'
       - 'research/p0p1_measurement.py'
       - 'tests/test_forecast_control_audit.py'
       - 'tests/test_p0p1_*.py'

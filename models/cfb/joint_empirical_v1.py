@@ -8,8 +8,6 @@ import hashlib
 import json
 import math
 import numpy as np
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler
 
 MODEL_ID = 'cfb.joint_final_score.knn256.v1.research'
 
@@ -18,8 +16,31 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
 
 
+def _checked_scores(scores):
+    # Validate before converting to the retained little-endian signed draw format.
+    if not isinstance(scores, np.ndarray):
+        if any(isinstance(v, (bool, np.bool_)) for v in np.asarray(scores, dtype=object).flat):
+            raise ValueError('INVALID_SCORES')
+    a = np.asarray(scores)
+    if a.ndim != 2 or a.shape[1] != 2 or not len(a):
+        raise ValueError('SCORE_SHAPE')
+    if (a.dtype.kind not in 'iuf' or not np.isfinite(a).all() or
+            (a < 0).any() or int(a.max()) > np.iinfo(np.int32).max or
+            (a.dtype.kind == 'f' and (a != np.floor(a)).any())):
+        raise ValueError('INVALID_SCORES')
+    return a.astype('<i4', copy=False)
+
+
+def _attained(values):
+    ranks = [(p * len(values) - 1) // 100 for p in (10, 25, 50, 75, 90)]
+    return np.partition(values, ranks)[ranks].tolist()
+
+
 def fit(frame, features, cutoff, neighbours=256):
     import pandas as pd
+    from sklearn.impute import SimpleImputer
+    from sklearn.preprocessing import StandardScaler
+
     if len(set(frame.game_id.astype(str))) != len(frame):
         raise ValueError('DUPLICATE_EVENT')
     if not ((frame.home_division == 'fbs') & (frame.away_division == 'fbs')).all():
@@ -69,26 +90,23 @@ def distribution(state, values):
     # Stable distance ordering makes equal-distance selection replayable.
     distances = np.sum((np.asarray(state['z']) - z) ** 2, axis=1)
     ix = np.argsort(distances, kind='stable')[:state['neighbours']]
-    scores = np.asarray(state['scores'], dtype='<i4')[ix]
+    scores = _checked_scores(state['scores'])[ix]
     return scores, {'neighbour_event_ids': [state['event_ids'][i] for i in ix],
                     'furthest_standardized_distance': float(np.sqrt(distances[ix[-1]])),
                     'distribution_sha256': hashlib.sha256(scores.tobytes()).hexdigest()}
 
 
 def summarize(scores, home_handicap=None, total_line=None):
-    scores = np.asarray(scores)
-    if scores.ndim != 2 or scores.shape[1] != 2 or not len(scores):
-        raise ValueError('SCORE_SHAPE')
-    if not np.isfinite(scores).all() or (scores < 0).any() or (scores != np.floor(scores)).any():
-        raise ValueError('INVALID_SCORES')
+    scores = _checked_scores(scores).astype(np.int64)
     margin = scores[:, 0] - scores[:, 1]
     total = scores.sum(axis=1)
     result = {'home_win': float(np.mean(margin > 0)), 'away_win': float(np.mean(margin < 0)),
               'tie': float(np.mean(margin == 0)), 'home_margin': float(margin.mean()),
               'total': float(total.mean()), 'home_score': float(scores[:, 0].mean()),
               'away_score': float(scores[:, 1].mean()),
-              'margin_quantiles': np.quantile(margin, [.1, .25, .5, .75, .9]).tolist(),
-              'total_quantiles': np.quantile(total, [.1, .25, .5, .75, .9]).tolist()}
+              'quantile_method': 'inverted_cdf', 'summary_version': 2,
+              'margin_quantiles': _attained(margin),
+              'total_quantiles': _attained(total)}
     for line in [home_handicap, total_line]:
         if line is not None and (isinstance(line, bool) or not math.isfinite(line) or line * 2 != round(line * 2)):
             raise ValueError('HALF_OR_INTEGER_LINE_REQUIRED')
@@ -102,10 +120,10 @@ def summarize(scores, home_handicap=None, total_line=None):
 
 
 def simulate(scores, identity, n=100000):
-    if isinstance(n, bool) or not 1 <= n <= 1000000:
+    if type(n) is not int or not 1 <= n <= 1000000:
         raise ValueError('DRAW_COUNT')
     seed = int(digest({'identity': identity, 'kind': MODEL_ID, 'n': n})[:16], 16)
-    draws = np.asarray(scores, dtype='<i4')[np.random.default_rng(seed).integers(len(scores), size=n)]
+    draws = _checked_scores(scores)[np.random.default_rng(seed).integers(len(scores), size=n)]
     return draws, {'seed': seed, 'rng': 'numpy.PCG64', 'draw_count': n,
                    'encoding': 'int32_little_endian_C_order_home_away',
                    'draw_sha256': hashlib.sha256(draws.tobytes()).hexdigest()}

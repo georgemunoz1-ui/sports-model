@@ -4,6 +4,17 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 CATALOG=ROOT/'data/model_selection/defaults_v1.json'
 
+# Unknown or newly proposed statuses require explicit product-level review.
+ELIGIBLE_STATUS = {
+    "nfl:winner": "PROVISIONAL_TESTED_DEFAULT",
+    "cfb:winner": "BASELINE_VALIDATED_DEFAULT",
+    "cfb:winner:week1": "TESTED_SUBGROUP_DEFAULT",
+    "wnba:winner": "BASELINE_VALIDATED_DEFAULT",
+    "wnba:margin": "BASELINE_VALIDATED_DEFAULT",
+    "wnba:total": "BASELINE_VALIDATED_DEFAULT",
+    "mlb:winner": "TESTED_INCUMBENT_RETAINED",
+}
+
 class SelectionError(ValueError):pass
 
 def select(league,target='winner',*,week=None,division=None,catalog=None,root=ROOT):
@@ -16,7 +27,7 @@ def select(league,target='winner',*,week=None,division=None,catalog=None,root=RO
     if key not in catalog['profiles']:raise SelectionError('NO_TESTED_DEFAULT_FOR_PRODUCT:'+key)
     result=copy.deepcopy(catalog['profiles'][key])
     if not result['default_model_id']:raise SelectionError('NO_VERIFIED_TESTED_DEFAULT:'+key)
-    if result['selection_status'] in {'FAILED','UNSCREENED','QUARANTINED'}:raise SelectionError('INELIGIBLE_DEFAULT:'+key)
+    if key not in ELIGIBLE_STATUS or result.get('selection_status') != ELIGIBLE_STATUS[key]:raise SelectionError('INELIGIBLE_DEFAULT:'+key)
     if not result['evidence']:raise SelectionError('DEFAULT_EVIDENCE_REQUIRED')
     for e in result['evidence']:
         p=Path(root)/e['path']

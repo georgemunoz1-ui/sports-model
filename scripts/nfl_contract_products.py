@@ -4,6 +4,7 @@ import json
 import math
 import os
 from contextlib import contextmanager
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -261,6 +262,23 @@ def status_directory(inputs, day):
     return status
 
 
+def _daily_events(package, day, card):
+    """Keep the weekly package intact. Require native and Pacific day agreement."""
+    events, seen = {}, set()
+    for event in package["events"]:
+        key = event["event_id"]
+        check(isinstance(key, str) and key and key not in seen, "NFL_WEEKLY_EVENT_ID")
+        seen.add(key)
+        pt_day = daily.instant(event["start_time_utc"]).astimezone(ZoneInfo("America/Los_Angeles")).date().isoformat()
+        check((event["gameday"] == day) == (pt_day == day), "NFL_PRODUCT_DATE_CONFLICT")
+        if pt_day == day:
+            events[key] = event
+    card_ids = [r["event_id"] for r in card["forecasts"]]
+    check(events and len(set(card_ids)) == len(card_ids) and set(card_ids) <= events.keys(),
+          "NFL_PRODUCT_DAY_CENSUS")
+    return events
+
+
 def build_stage(day, inputs, stage, card, qb_review, prior=None):
     root = stage/"nfl-products"
     root.mkdir()
@@ -269,7 +287,7 @@ def build_stage(day, inputs, stage, card, qb_review, prior=None):
     package = daily.read(package_path)
     check(head["package_sha256"] == daily.digest(package_path) and
           daily.instant(head["as_of_utc"]) == daily.instant(card["as_of_utc"]), "NFL_PRODUCT_NATIVE_SESSION")
-    events = {e["event_id"]:e for e in package["events"]}
+    events = _daily_events(package, day, card)
     review = {r["event_id"]:r for r in qb_review["rows"]}
     cutoff = card["as_of_utc"]
     operational = inputs/"operational"
@@ -293,7 +311,10 @@ def build_stage(day, inputs, stage, card, qb_review, prior=None):
         for folder in sorted((prior/"nfl-products/commits").glob("*")):
             if folder.is_dir() and not folder.name.startswith("."):
                 ref = restore_commit(folder,root,binding)
-                records[(ref["event_id"],ref["product"])] = ref
+                key = (ref["event_id"], ref["product"])
+                check(key[0] in events and key[1] in PRODUCTS and key not in records,
+                      "NFL_RESUMED_PRODUCT_CENSUS")
+                records[key] = ref
     for row in card["forecasts"]:
         if row["forecast_status"] != "FORECAST_GENERATED":
             continue

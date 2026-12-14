@@ -67,3 +67,37 @@ class ReadbackTests(unittest.TestCase):
         report=dict(date=p["day"],source_run_id=p["run"],source_run_attempt="1",source_code_sha=p["commit"],stages=stages)
         with self.assertRaisesRegex(ValueError,"NFL_REPLAY"):
             verify_replay(p,report)
+
+    def test_empty_cbb_replay_is_only_a_complete_hold_inventory(self):
+        row = dict(event_id="CBB:1", forecast_status="UNAVAILABLE", reason="NOT_SCHEDULED_PRE_START")
+        card = dict(forecasts=[row], forecast_count=0)
+        r = dict(status="PARTIAL_NATIVE_OUTPUT", native_forecast_count=0, verified_event_ids=[],
+                 held_or_excluded_rows=1, retained_paired_draws_verified=0,
+                 fixture_dispositions=[dict(event_id="CBB:1", native_reason=row["reason"],
+                                            disposition="MISSED_PREGAME_WINDOW")])
+        v = dict(frozen_rows=1, forecasts_replayed=0, paired_draws_replayed=0,
+                 simultaneous_dkw_99pct_tolerance=0., max_absolute_margin_or_total_cdf_error=0.)
+        check = reader.cbb_replay_tolerance
+        self.assertEqual(check(r, card, v, set()), 0)
+        for key, bad in (("frozen_rows", 0), ("forecasts_replayed", False),
+                         ("paired_draws_replayed", 1), ("max_absolute_margin_or_total_cdf_error", .001),
+                         ("simultaneous_dkw_99pct_tolerance", .01),
+                         ("simultaneous_dkw_99pct_tolerance", float("nan"))):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check(r, card, {**v, key: bad}, set())
+        for change in [dict(status="VERIFIED_NATIVE_OUTPUT"), dict(verified_event_ids=["CBB:1"]),
+                       dict(held_or_excluded_rows=0), dict(retained_paired_draws_verified=1),
+                       dict(fixture_dispositions=[dict(event_id="CBB:1", disposition="FORECAST_GENERATED")])]:
+            with self.assertRaises(ValueError):
+                check({**r, **change}, card, v, set())
+        for change in [dict(reason=None), dict(forecast_status="FORECAST_GENERATED")]:
+            with self.assertRaises(ValueError):
+                check(r, dict(card, forecasts=[dict(row, **change)]), v, set())
+        r.update(held_or_excluded_rows=0, retained_paired_draws_verified=100000,
+                 verified_event_ids=["CBB:1"], native_forecast_count=1)
+        card.update(forecast_count=1)
+        v.update(forecasts_replayed=1, paired_draws_replayed=100000)
+        with self.assertRaisesRegex(ValueError, "VERIFIER_TOLERANCE"):
+            check(r, card, v, {"CBB:1"})
+        v.update(simultaneous_dkw_99pct_tolerance=.01)
+        self.assertEqual(check(r, card, v, {"CBB:1"}), .01)

@@ -111,3 +111,80 @@ class ForecastControlTests(unittest.TestCase):
             self.assertFalse(rec["historical_pregame_eligibility"])
             self.assertNotIn("raw_path", rec)
             self.assertEqual(list(prior.parent.iterdir()), [prior])
+
+
+class IndependentTimerTests(unittest.TestCase):
+    def test_late_trigger_and_runner_wait_are_separate(self):
+        from scripts import pregame_watchdog as wd
+        t = control.instant("2026-12-14T03:58:33Z")
+        row = dict(id=49207736906, status="completed", event="schedule", head_branch="main",
+                   created_at="2026-12-14T03:47:19Z", run_started_at="2026-12-14T03:47:19Z")
+        report = wd.evaluate(t, [row])
+        self.assertEqual(report["slot_to_creation_seconds"], 55819)
+        self.assertEqual(report["creation_to_start_seconds"], 0)
+        self.assertEqual(report["status"], "START_LATE")
+        self.assertFalse(report["fallback_possible"])
+
+    def test_window_and_no_duplicate_or_substitute(self):
+        from scripts import pregame_watchdog as wd
+        for date_s in ["2026-12-14", "2026-07-14"]:
+            for minute, permitted in [(22,False),(23,True),(29,True),(30,False),(37,False)]:
+                t = control.instant(f"{date_s}T12:{minute}Z")
+                self.assertEqual(wd.evaluate(t, [])["fallback_possible"], permitted)
+                for event in ("schedule", "workflow_dispatch"):
+                    row = dict(id=1, event=event, status="queued", head_branch="main",
+                               created_at=t.isoformat(), run_started_at=None)
+                    report = wd.evaluate(t, [row])
+                    self.assertFalse(report["fallback_possible"])
+                    self.assertNotEqual(report["status"], "START_OBSERVED")
+        with patch.object(wd, "api", return_value={"total_count": 1, "workflow_runs": []}):
+            with self.assertRaisesRegex(ValueError, "INCOMPLETE"):
+                wd.inspect()
+
+    def test_single_claim_and_no_retry_after_timeout(self):
+        from scripts import pregame_watchdog as wd
+        from subprocess import TimeoutExpired
+        day = "2026-12-14"
+        t = control.instant(day+"T12:24Z")
+        page = dict(total_count=0, workflow_runs=[])
+        with TemporaryDirectory() as d, patch.object(wd, "now", return_value=t), \
+             patch.object(wd, "api", side_effect=lambda url: {"commit":{"sha":"a"*40}} if url=="branches/main" else page), \
+             patch.object(wd.subprocess, "check_output", side_effect=lambda cmd,**kw: "a"*40 if cmd[1]=="rev-parse" else b""), \
+             patch.object(wd.subprocess, "run", side_effect=TimeoutExpired("gh",20)) as send:
+            with self.assertRaises(ValueError):
+                wd.request("2026-12-13",Path(d))
+            with self.assertRaises(TimeoutExpired):
+                wd.request(day,Path(d))
+            with self.assertRaises(FileExistsError):
+                wd.request(day,Path(d))
+            self.assertEqual(send.call_count,1)
+            self.assertEqual(send.call_args.args[0][-1],"date="+day)
+
+    def test_scheduled_observer_preserves_late_receipt(self):
+        with TemporaryDirectory() as d:
+            path = Path(d)/"observer.json"
+            t = control.instant("2026-12-14T03:58:33Z")
+            row = dict(id=49207736906, status="completed", event="schedule", head_branch="main",
+                       created_at="2026-12-14T03:47:19Z", run_started_at="2026-12-14T03:47:19Z")
+            with patch.dict(control.os.environ, {"GITHUB_EVENT_NAME":"schedule"}), \
+                 patch.object(control,"runs_between",return_value=[row]), \
+                 patch.object(control,"datetime",wraps=control.datetime) as clock, \
+                 patch.object(control.sys,"argv",["control","clock","--output",str(path)]):
+                clock.now.return_value=t
+                with self.assertRaises(SystemExit):
+                    control.main()
+            result=json.loads(path.read_text())
+            self.assertEqual(result["observer_lag_seconds"],55293)
+            self.assertEqual(result["status"],"START_LATE")
+
+    def test_no_send_when_scheduled_producer_appears_on_second_read(self):
+        from scripts import pregame_watchdog as wd
+        with TemporaryDirectory() as d, \
+             patch.object(wd, "inspect", side_effect=[{"fallback_possible":True},{"fallback_possible":False}]), \
+             patch.object(wd, "api", return_value={"commit":{"sha":"a"*40}}), \
+             patch.object(wd.subprocess, "check_output", side_effect=["a"*40,b""]), \
+             patch.object(wd.subprocess, "run") as send:
+            with self.assertRaisesRegex(ValueError,"RECOVERY_UNAVAILABLE"):
+                wd.request("2026-12-14",Path(d))
+            send.assert_not_called()
+            self.assertFalse(list(Path(d).iterdir()))

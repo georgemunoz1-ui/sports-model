@@ -6,6 +6,7 @@ from collections import Counter
 from datetime import date, datetime, time, timedelta, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -81,7 +82,12 @@ def watch(day, as_of, runs, grace_minutes):
         state = "START_MISSING" if as_of >= deadline else "BEFORE_ALERT_DEADLINE"
     else:
         state = "START_LATE" if started > deadline else "START_OBSERVED"
-    return {"day": day.isoformat(), "status": state, "as_of": as_of.isoformat(), "slot": due.isoformat(),
+    first = min(eligible, key=lambda r: instant(r["run_started_at"]), default=None)
+    created = instant(first["created_at"]) if first else None
+    return {"created_at": created.isoformat() if created else None,
+            "slot_to_creation_seconds": (created - due).total_seconds() if created else None,
+            "creation_to_start_seconds": (started - created).total_seconds() if started else None,
+            "day": day.isoformat(), "status": state, "as_of": as_of.isoformat(), "slot": due.isoformat(),
             "alert_deadline": deadline.isoformat(), "actual_start": started.isoformat() if started else None,
             "run_ids": [r["id"] for r in eligible], "forecast_or_capture_verified": False}
 
@@ -452,6 +458,12 @@ def main():
         elif args.mode == "clock":
             data = watch(today, now, runs_between(today, today + timedelta(days=1)), 15)
             ok = data["status"] in ("START_OBSERVED", "BEFORE_ALERT_DEADLINE")
+            if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+                # The scheduled clock observer is due 20 minutes after the producer.
+                # An early invocation cannot confirm a missing or future run.
+                target = slot(today) + timedelta(minutes=20)
+                data["observer_lag_seconds"] = (now - target).total_seconds()
+                ok = now >= target and data["status"] == "START_OBSERVED"
         elif args.mode == "postgame":
             data = postgame(today - timedelta(days=1), args.output.parent)
             ok = data["status"] == "ALL_ISSUED_CONTRACTS_GRADED"

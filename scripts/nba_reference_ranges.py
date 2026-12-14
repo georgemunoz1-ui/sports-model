@@ -2,9 +2,13 @@
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from models.nba.discrete_quantiles import QUANTILE_METHOD, score_quantiles
 
@@ -12,11 +16,12 @@ from models.nba.discrete_quantiles import QUANTILE_METHOD, score_quantiles
 def reference_ranges(pairs, support_hash):
     """Use original home/away pairs, preserving multiplicity across history windows."""
     z = np.asarray(pairs)
-    if z.ndim != 2 or z.shape[1] != 2 or not len(z) or z.dtype.kind not in "iu":
+    # Raw byte hashes do not encode array shape, signedness or endianness.
+    if z.ndim != 2 or z.shape[1] != 2 or not len(z) or z.dtype.str != "<i4":
         raise ValueError("Invalid NBA reference score pairs")
     if hashlib.sha256(z.tobytes()).hexdigest() != support_hash:
         raise ValueError("NBA reference support hash mismatch")
-    if (z < 0).any() or (z > np.iinfo(np.int32).max).any() or (z[:, 0] == z[:, 1]).any():
+    if (z < 0).any() or (z[:, 0] == z[:, 1]).any():
         raise ValueError("Invalid NBA final score")
     home, away = z.astype(np.int64, copy=False).T
 
@@ -47,7 +52,10 @@ def corrected_board(rows, runs, directory):
         if path.parent != directory.resolve():
             raise ValueError("Unexpected reference file location")
         with np.load(path, allow_pickle=False) as data:
-            if hashlib.sha256(data["draws"].tobytes()).hexdigest() != row["proof"]:
+            draws = data["draws"]
+            if draws.dtype.str != "<i4" or draws.shape != (row["n"], 2) or row["n"] != 100000:
+                raise ValueError("Invalid NBA reference draw array")
+            if hashlib.sha256(draws.tobytes()).hexdigest() != row["proof"]:
                 raise ValueError("NBA reference draw hash mismatch")
             intervals = reference_ranges(data["pairs"], run["support_hash"])
         result.append({**row, **intervals})

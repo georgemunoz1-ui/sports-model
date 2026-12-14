@@ -1,5 +1,8 @@
 """Synthetic only. Stream fingerprints captured from the unmodified engines at 49a22f1."""
 import hashlib
+from pathlib import Path
+import subprocess
+import sys
 from unittest.mock import patch
 
 import numpy as np
@@ -66,8 +69,8 @@ def test_lower_median_is_attained_on_integer_lattice():
 
 def test_exact_count_boundary_and_one_observation_short():
     # 171/180 reaches .95 exactly. Incremental float accumulation can fall short.
-    x = np.arange(1, 181)
-    pairs = np.column_stack((x + 100, np.full(180, 100)))
+    x = np.arange(1, 181, dtype="<i4")
+    pairs = np.column_stack((x + 100, np.full(180, 100, dtype="<i4")))
     assert reference_ranges(pairs, sha(pairs)) == {"M90": [9, 171], "T90": [209, 371]}
     pairs[:171] = [125, 120]
     pairs[171:] = [130, 125]
@@ -80,7 +83,7 @@ def test_exact_count_boundary_and_one_observation_short():
 
 
 def test_signed_margin_and_nondivisible_sample():
-    pairs = np.array([[90, 100], [79, 100], [105, 100]], dtype=np.uint16)
+    pairs = np.array([[90, 100], [79, 100], [105, 100]], dtype="<i4")
     assert reference_ranges(pairs, sha(pairs)) == {"M90": [-21, 5], "T90": [179, 205]}
 
 
@@ -94,11 +97,11 @@ def test_successor_uses_pairs_preserves_original_and_verifies_identity(tmp_path)
     import json
     from scripts.nba_reference_ranges import main
 
-    pairs = np.array([[125, 120]] * 171 + [[130, 125]] * 9)
-    draws = pairs[-9:]
+    pairs = np.array([[125, 120]] * 171 + [[130, 125]] * 9, dtype="<i4")
+    draws = np.repeat(pairs[-1:], 100000, axis=0)
     np.savez(tmp_path / "demo.npz", pairs=pairs, draws=draws)
     base = dict(id="demo", home="H", away="A", issued="2026-01-01T00:00:00Z", seed=42)
-    row = dict(base, arm="nba.window.reference.v1", proof=sha(draws), M90=[5, 5], T90=[245, 255])
+    row = dict(base, arm="nba.window.reference.v1", n=len(draws), proof=sha(draws), M90=[5, 5], T90=[245, 255])
     run = dict(base, file="demo.npz", model=row["arm"], draw_hash=sha(draws), support_hash=sha(pairs))
     board, runs, out = [tmp_path / name for name in ("parent.json", "runs.json", "new.json")]
     parent = json.dumps([row, {"arm": "other"}])
@@ -116,3 +119,22 @@ def test_successor_uses_pairs_preserves_original_and_verifies_identity(tmp_path)
         runs.write_text(json.dumps(invalid))
         with pytest.raises(ValueError):
             main(args)
+
+    runs.write_text(json.dumps([run]))
+    for bad in (draws.view(">i4"), draws.reshape(2, -1), draws.view("<i2")):
+        np.savez(tmp_path / "demo.npz", pairs=pairs, draws=bad)
+        with pytest.raises(ValueError, match="draw array"):
+            main(args)
+
+
+def test_identical_bytes_cannot_be_reinterpreted():
+    pairs = np.array([[125, 120], [130, 125]], dtype="<i4")
+    for bad in (pairs.view(">i4"), pairs.view("u1").reshape(-1, 2), pairs.reshape(-1)):
+        assert sha(bad) == sha(pairs)
+        with pytest.raises(ValueError, match="score pairs"):
+            reference_ranges(bad, sha(pairs))
+
+
+def test_direct_cli_import(tmp_path):
+    script = Path(__file__).resolve().parents[1] / "scripts" / "nba_reference_ranges.py"
+    subprocess.run([sys.executable, "-B", str(script), "--help"], check=True, cwd=tmp_path)

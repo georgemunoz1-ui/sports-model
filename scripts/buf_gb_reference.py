@@ -14,7 +14,7 @@ assert os.environ["GITHUB_ACTIONS"] == "true"
 now = lambda: dt.datetime.now(dt.timezone.utc)
 kickoff = dt.datetime.fromisoformat("2026-12-14T01:20:00+00:00")
 assert now() < kickoff
-out = Path("evidence")
+out = Path("buf-gb-output")
 out.mkdir()
 source = Path("nfl.zip")
 assert hashlib.sha256(source.read_bytes()).hexdigest() == "a5695d5394620d44ca3128dd41427c4f45a6da4fcefcacb8c1b02193aa0b31a5"

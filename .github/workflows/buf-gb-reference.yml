@@ -22,6 +22,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: buf-gb-reference
-          path: evidence/
+          path: buf-gb-output/
           if-no-files-found: error
           retention-days: 30

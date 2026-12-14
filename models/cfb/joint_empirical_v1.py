@@ -8,8 +8,6 @@ import hashlib
 import json
 import math
 import numpy as np
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler
 
 MODEL_ID = 'cfb.joint_final_score.knn256.v1.research'
 
@@ -40,6 +38,9 @@ def _attained(values):
 
 def fit(frame, features, cutoff, neighbours=256):
     import pandas as pd
+    from sklearn.impute import SimpleImputer
+    from sklearn.preprocessing import StandardScaler
+
     if len(set(frame.game_id.astype(str))) != len(frame):
         raise ValueError('DUPLICATE_EVENT')
     if not ((frame.home_division == 'fbs') & (frame.away_division == 'fbs')).all():

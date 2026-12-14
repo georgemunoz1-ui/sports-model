@@ -34,6 +34,30 @@ class Contracts(unittest.TestCase):
             bad=copy.deepcopy(r);bad[key][field]=val
             with self.assertRaises(ValueError):paired_contract(bad,v)
         with self.assertRaises(ValueError):paired_contract(r,set())
+
+    def test_unresolved_spreads_do_not_count_in_any_group(self):
+        pair = paired_contract(self.row(), {k * 64 for k in "abc"})
+        decided = [
+            dict(pair, actual_home_margin=5),
+            dict(pair, event_id="CBB:2", neutral=True, native_side=-1, actual_home_margin=2),
+        ]
+        expected = paired_metrics(decided)
+        self.assertEqual(expected["all"], dict(n=2, native=2, pace=1, home=1, underdog=1))
+        for field in ("actual_home_margin", "home_line"):
+            for value in (float("nan"), float("inf"), -float("inf"), None, True, "3"):
+                with self.subTest(field=field, value=value):
+                    unresolved = [
+                        dict(row, event_id=row["event_id"] + "x", **{field: value})
+                        for row in decided
+                    ]
+                    self.assertEqual(paired_metrics(unresolved), {})
+                    self.assertEqual(paired_metrics(decided + unresolved), expected)
+            missing = decided[0].copy()
+            del missing[field]
+            self.assertEqual(paired_metrics([missing]), {})
+        overflow = dict(pair, actual_home_margin=-1e308, home_line=-1e308)
+        self.assertEqual(paired_metrics([overflow]), {})
+
     def test_accounting(self):
         self.assertEqual(scoring_opportunity_accounting(88,5,23,94)["opportunities"],106)
         self.assertAlmostEqual(scoring_opportunity_accounting(88,11,10,84)["points_per_opportunity"],84/87)

@@ -66,9 +66,13 @@ def paired_metrics(rows):
     for r in rows:
         need(r["event_id"] not in seen,"DUPLICATE_EVENT");seen.add(r["event_id"])
         need(r["native_side"] in (-1,0,1) and r["pace_side"] in (-1,0,1),"DIRECTION_DOMAIN")
-        # A push or no-direction is excluded symmetrically, not treated as a loss.
-        v=r["actual_home_margin"]+r["home_line"]
-        if v==0 or not r["native_side"] or not r["pace_side"]:continue
+        # Exclude unresolved rows from every group before assigning a cover side.
+        margin, line = r.get("actual_home_margin"), r.get("home_line")
+        if not all(type(x) in (int, float) and isfinite(x) for x in (margin, line)):
+            continue
+        v = margin + line
+        if not isfinite(v) or v == 0 or not r["native_side"] or not r["pace_side"]:
+            continue
         actual=1 if v>0 else -1
         keys=["all","disagree" if r["native_side"]!=r["pace_side"] else "agree","neutral" if r["neutral"] else "non_neutral","day:"+r["date"]]
         for k in keys:

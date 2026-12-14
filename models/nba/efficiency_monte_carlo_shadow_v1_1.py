@@ -13,8 +13,12 @@ import math
 
 import numpy as np
 
+from models.nba.discrete_quantiles import QUANTILE_METHOD, score_quantiles
+
 ENGINE_ID = "nba.efficiency_monte_carlo.v1_1.defense_direction_fix.shadow"
-ENGINE_VERSION = "1.1.0"
+ENGINE_VERSION = "1.1.1"
+# Reporting revisions must preserve the original PCG64 stream.
+SEED_VERSION = "1.1.0"
 MIN_SIMS = 50000
 
 REQUIRED_SNAPSHOT = (
@@ -49,7 +53,7 @@ def _hash(value):
 
 
 def _seed(event_id, input_hash, state_hash, n_sims):
-    payload = f"{event_id}|{input_hash}|{state_hash}|{ENGINE_VERSION}|{int(n_sims)}"
+    payload = f"{event_id}|{input_hash}|{state_hash}|{SEED_VERSION}|{int(n_sims)}"
     return int.from_bytes(hashlib.sha256(payload.encode()).digest()[:8], "big", signed=False)
 
 
@@ -162,8 +166,10 @@ def run(snapshot, config, n_sims=100000):
             "rng": "numpy.random.Generator(PCG64)",
             "count": n_sims,
             "seed": seed,
-            "margin_quantiles": {str(q): float(np.quantile(margin, q)) for q in (0.1, 0.25, 0.5, 0.75, 0.9)},
-            "total_quantiles": {str(q): float(np.quantile(total, q)) for q in (0.1, 0.25, 0.5, 0.75, 0.9)},
+            "seed_version": SEED_VERSION,
+            "quantile_method": QUANTILE_METHOD,
+            "margin_quantiles": score_quantiles(margin),
+            "total_quantiles": score_quantiles(total),
         },
         "provenance": {
             "fit_required": False,

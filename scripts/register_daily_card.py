@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,17 +78,31 @@ def discover_artifact(league, context):
     query = urlencode({"name": artifact_name(league, context), "per_page": 100})
     endpoint = "repos/{}/actions/runs/{}/artifacts?{}".format(
         REPOSITORY, context["run_id"], query)
-    response = json.loads(subprocess.check_output(["gh", "api", endpoint], text=True))
-    return select_artifact(response, league, context)
+    for attempt in range(3):
+        try:
+            raw = subprocess.check_output(["gh", "api", endpoint], text=True,
+                                          stderr=subprocess.PIPE, timeout=20)
+        except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as exc:
+            if isinstance(exc, subprocess.CalledProcessError) and not re.search(
+                    r"\bHTTP (?:500|502|503|504)\b", exc.stderr or ""):
+                raise
+            if attempt == 2:
+                raise
+        else:
+            response = json.loads(raw)
+            # Allow propagation of an upload only when GitHub reported a complete empty list.
+            if (attempt == 2 or not isinstance(response, dict)
+                    or type(response.get("total_count")) is not int
+                    or response["total_count"] != 0 or response.get("artifacts") != []):
+                return select_artifact(response, league, context)
+        print(f"{league}: retrying current-attempt artifact lookup after attempt {attempt + 1}", file=sys.stderr)
+        time.sleep(2 ** attempt)
 
 
 def download_artifact(artifact, destination, context):
-    if destination.name in {"cbb", "nfl", "nba", "nhl"}:
-        from scripts.canonical_cbb import download
-        return download(artifact, destination, context)
-    destination.mkdir(parents=True, exist_ok=False)
-    subprocess.run(["gh", "run", "download", context["run_id"], "--repo", REPOSITORY,
-                    "--name", artifact["name"], "--dir", str(destination)], check=True)
+    # Every league must read the selected artifact ID and verify its ZIP digest.
+    from scripts.canonical_cbb import download
+    return download(artifact, destination, context)
 
 
 def verify_stage_provenance(stage, card_path, receipt, context):

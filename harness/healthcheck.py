@@ -423,9 +423,10 @@ try:
     # Every other gate here checks the QUALITY of data that arrived; this one fires when data never
     # arrives, which is what actually cost 2026-08-16. It fails only once the acquisition window has
     # CLOSED -- a gate keyed to mere absence would fail every morning and be ignored by lunchtime.
-    _now=datetime.datetime.now(datetime.timezone.utc)
+    sys.path.insert(0, BASE)
+    from scripts.daily_health import preflight_dates
     # today (still actionable if pregame) and tomorrow (the one that gets forgotten)
-    for _d in [_now.strftime("%Y-%m-%d"), (_now+datetime.timedelta(days=1)).strftime("%Y-%m-%d")]:
+    for _d in preflight_dates():
         _r=subprocess.run([sys.executable,"harness/pregame_preflight.py","--date",_d,"--gate"],
                           capture_output=True,text=True)
         _out=(_r.stdout+_r.stderr).strip().splitlines()
@@ -505,17 +506,10 @@ try:
             print(f"       ! {_x}")
     for _w in (_jd.get("warnings") or []):
         check(f"journal: {_w}", False, warn=True)
+    check("journal split: root progress.md matches the frozen closed redirect",
+          _jc.closed_root_intact(), warn=True)
 except Exception as e:
     check(f"journal continuity check ({e})", False)
-# 6b. journal split: AGENTS.md step 3, runbook.md and check 6 above all read docs/progress.md.
-#     A second journal at the repo root existed and silently took the daily entries from 2026-08-20
-#     onward, so the file the next session actually bootstraps from went three days stale while
-#     looking maintained. Freshness of the canonical file is not enough — a stray journal that is
-#     NEWER than it means handoff state is being written where nobody reads it.
-if os.path.exists("progress.md") and os.path.exists("docs/progress.md"):
-    stray=os.path.getmtime("progress.md"); canon=os.path.getmtime("docs/progress.md")
-    check("journal split: root progress.md is not newer than canonical docs/progress.md",
-          stray<=canon, warn=True)
 # 6c. MODULE MANIFEST. A unique (path, module_id) registry. "The selftest at that path exits zero"
 #     is true of ANY module living there, which is how I overwrote harness/acquisition_ladder.py on
 #     2026-08-25 with every gate green. The manifest checks IDENTITY: a path holds one module_id
@@ -696,8 +690,10 @@ except Exception as _exc:
     print("official_release_eligible: false")
 print(f"\n{'REPOSITORY_HEALTH_GREEN' if not fails else 'REPOSITORY_HEALTH_RED'} — {len(fails)} fail, {len(warns)} warn")
 try:
-    from current_sports_data import runtime_readiness
-    _fresh = runtime_readiness(__import__("pathlib").Path.cwd())
+    from scripts.daily_health import inspect_runtime
+    _fresh = inspect_runtime(BASE)
+    if "snapshot" in _fresh:
+        print("CURRENT_DATA_SNAPSHOT:", json.dumps(_fresh["snapshot"], sort_keys=True))
     print("CURRENT_DATA_READINESS:", _fresh["status"])
     for _league, _status in _fresh.get("leagues", {}).items():
         print(f"  {_league}: {_status}")

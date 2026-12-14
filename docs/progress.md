@@ -5105,3 +5105,19 @@ Read-only replay of the December 7 evidence from hosted run `47800696576` valida
 Five paired December 6 NHL analytic winner probabilities agree. Comparing the retained native fits identifies 24 unequal coefficients with maximum absolute difference below 2.18e-15. The original hashes, fits, clocks, draws and receipts remain the historical record. The cause of the coefficient differences and prospective predictive quality remain unverified.
 
 Verification for this patch uses local unit tests, archived source bytes and synthetic failure controls. Hosted execution of the patch, ordinary scheduled issuance, permanent readback for a new slate and predictive qualification remain open. Research HOLD, 0 official units.
+
+## 2026-12-12 Pacific — Standing review and registration clock repair
+
+Daily run 49066703739 was created and started at 04:27:44 UTC on December 13, 58,244 seconds after the December 12 12:17 UTC slot. The observer now separates creation delay from the interval between creation and start. The cause of the upstream delay remains unknown.
+
+The December 12 review records the nine overdue reviews, prior register hash, source checks and next review before the December 19 research decision. RJ-005 remains at 11/17 and RJ-006 at 1/6. September 3 remains blocked. The dated gap audit verifies 20 unregistered event IDs against retained sources from grading run 49071298049. No retroactive registrations.
+
+Shared registration checks the live clock on partial retries and immediately before atomic installation. Current-attempt discovery retries transient failures and empty results. CFB uses the same artifact ID and ZIP digest verification as the other registration paths. Local checks passed across 118 focused tests and all 11 recovery mutations. Dated hosted issuance remains unverified. RED/HOLD, NO_PICK, action and market overlay OFF, 0 official units.
+
+## 2026-12-12 Pacific — Daily Card Generation health diagnosis
+
+Scheduled run 49066703739 failed in checks before validation. The retained verdict reads the checked-in September 14 status with a six-hour lifetime. The separate raw capture jobs cannot refresh it. A new capture alone cannot establish current feature coverage. The scheduled creation delay remains unexplained.
+
+Review checkout 5c6546866949e757e20c50994ce7d470293a7d24 in run 49080003391 still had one failure, six warnings and stale data. This follow-up uses Pacific preflight dates, verifies the closed journal by its original bytes, requires an exact runtime league set and displays the snapshot and all refusal reasons. 48 focused offline tests passed. September 3 still verifies as BLOCKED. No waiver or changes to scheduling, issuance, registration history or model defaults. HOLD, 0 official units.
+
+Run 49081124802 rejected the initial manifest edit. This successor restores the pinned runtime and manifest exactly and runs the daily diagnostics in a separate read-only adapter. The refusal in 49081124794 still identifies the overdue recovery jobs and five warnings.

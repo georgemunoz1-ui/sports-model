@@ -33,17 +33,22 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def atomic_json(path, value):
+def atomic_json(path, value, *, before_replace=None):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     content = json.dumps(value, indent=2, sort_keys=True) + "\n"
     if path.exists() and path.read_text() == content:
         return
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as handle:
-        handle.write(content)
-        handle.flush()
-        os.fsync(handle.fileno())
-    os.replace(handle.name, path)
+        try:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+            if before_replace is not None:
+                before_replace()
+            os.replace(handle.name, path)
+        finally:
+            Path(handle.name).unlink(missing_ok=True)
 
 
 @contextmanager

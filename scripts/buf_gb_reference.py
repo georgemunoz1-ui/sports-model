@@ -77,7 +77,7 @@ for side, team in enumerate(teams):
             assert sides["away" if team == g["away_team"] else "home"]["team"]["abbreviation"] == team
             (out / (ident + ".json")).write_bytes(body)
             report["captures"][ident] = [url, now().isoformat(), hashlib.sha256(body).hexdigest()]
-            q = [sum(int(float(v["value"])) for v in sides[k]["linescores"][:2]) for k in ("away","home")]
+            q = [sum(int(float(v["displayValue"])) for v in sides[k]["linescores"][:2]) for k in ("away","home")]
             assert all(len(s["linescores"]) >= 4 for s in sides.values())
             halves[side].append(oriented(g, team, q)[::1 if side == 0 else -1])
             box = next(p for p in data["boxscore"]["players"] if p["team"]["abbreviation"] == team)
@@ -94,6 +94,7 @@ for side, team in enumerate(teams):
         time.sleep(0.2)
 if all(len(h) == 12 for h in halves):
     report["samples"]["first_half"] = reference(halves, "first_half", 12132100)
+assert not report["errors"] and len(report["stats"]) == 6 and "first_half" in report["samples"]
 report["finished"] = now().isoformat()
 assert now() < kickoff
 (out / "report.json").write_text(json.dumps(report, indent=2))

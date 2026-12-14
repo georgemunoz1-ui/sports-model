@@ -66,7 +66,13 @@ def test_aged_issue_requires_complete_escalation_without_resetting_age(tmp_path)
     assert not r["validation_errors"]
     assert r["issues"][0]["status"] == "OVERDUE-ESCALATED"
     assert r["trend"]["aged_over_14_days"] == 1
+    assert r["reviews_due_within_48h"] == [
+        {"issue_id": "test", "review_at_utc": "2026-09-17T00:00:00+00:00"}
+    ]
+    later = triage.seal(dict(c, escalation=dict(escalation, next_action_at_utc="2026-09-18T00:00:01Z")))
+    assert not triage.report({"issues": [later]}, [], NOW, tmp_path)["reviews_due_within_48h"]
     expired = triage.seal(dict(c, escalation=dict(escalation, next_action_at_utc=NOW.isoformat())))
+    assert not triage.report({"issues": [expired]}, [], NOW, tmp_path)["reviews_due_within_48h"]
     assert "test:ESCALATION_REVIEW_OVERDUE" in triage.report({"issues": [expired]}, [], NOW, tmp_path)["validation_errors"]
 
 def test_wnba_units_cannot_close_without_binding_or_via_parent(tmp_path):

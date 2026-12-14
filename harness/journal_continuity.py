@@ -28,6 +28,7 @@ from __future__ import annotations
 MODULE_ID = "journal_continuity"
 
 import datetime
+import hashlib
 import os
 import re
 import subprocess
@@ -35,6 +36,16 @@ import sys
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CANONICAL = "docs/progress.md"
+# Frozen root redirect after the 2026-08-29 closure. A checkout can reorder
+# mtimes. Any byte change, even a backdated or undated append, needs review.
+CLOSED_ROOT_SHA256 = "a290890aad120f252a379457f73c9fbc1775178f0995229bda31c51801ca019e"
+
+
+def closed_root_intact(root=BASE):
+    with open(os.path.join(root, "progress.md"), "rb") as handle:
+        return hashlib.sha256(handle.read()).hexdigest() == CLOSED_ROOT_SHA256
+
+
 LOADER_SPEC = "AGENTS.md"
 REDIRECT_MARKERS = ("JOURNAL SPLIT CLOSED", "NOT the canonical run journal", "Do not append here")
 # Header depth is pinned DELIBERATELY at 1-6 (every markdown heading level). An earlier bound of

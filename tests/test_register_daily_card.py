@@ -108,6 +108,35 @@ class DailyRegistrationContracts(unittest.TestCase):
             with self.subTest(response=response), self.assertRaises(ValueError):
                 r.select_artifact(response, "nfl", self.context)
 
+    def test_lookup_retries_only_transient_or_empty_current_attempt(self):
+        artifact = self.metadata("cfb")
+        valid = json.dumps({"total_count": 1, "artifacts": [artifact]})
+        empty = json.dumps({"total_count": 0, "artifacts": []})
+        outage = subprocess.CalledProcessError(1, "gh", stderr="HTTP 503")
+        with patch.object(r.time, "sleep"), patch.object(
+                r.subprocess, "check_output", side_effect=[outage, empty, valid]) as fetch:
+            self.assertEqual(r.discover_artifact("cfb", self.context), artifact)
+            self.assertEqual(fetch.call_count, 3)
+            self.assertTrue(all(call == fetch.call_args for call in fetch.call_args_list))
+        denied = subprocess.CalledProcessError(1, "gh", stderr="HTTP 403")
+        wrong = json.dumps({"total_count": 1, "artifacts": [dict(artifact, expired=True)]})
+        for failure in (denied, wrong):
+            with patch.object(r.subprocess, "check_output", side_effect=[failure, valid]) as fetch:
+                with self.assertRaises((ValueError, subprocess.CalledProcessError)):
+                    r.discover_artifact("cfb", self.context)
+                fetch.assert_called_once()
+        with patch.object(r.time, "sleep"), patch.object(r.subprocess, "check_output", return_value=empty) as fetch:
+            with self.assertRaisesRegex(ValueError, "EXACT_CURRENT_ATTEMPT_ARTIFACT_REQUIRED"):
+                r.discover_artifact("cfb", self.context)
+            self.assertEqual(fetch.call_count, 3)
+
+    def test_cfb_download_rejects_changed_archive_before_extraction(self):
+        artifact = self.metadata("cfb")
+        with patch.object(r.subprocess, "run") as fetch:
+            with self.assertRaisesRegex(ValueError, "ARCHIVE_HASH"):
+                r.download_artifact(artifact, self.base / "cfb", self.context)
+        self.assertTrue(fetch.call_args.args[0][-1].endswith(f"/artifacts/{artifact['id']}/zip"))
+
     def test_stage_tamper_and_wrong_attempt_refused(self):
         stage = self.stage("nhl", "PARTIAL_NATIVE_OUTPUT")
         card, receipt = r.validate_stage(stage, "nhl", self.context)

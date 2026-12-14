@@ -271,3 +271,27 @@ def test_preflight_collects_all_source_and_fit_holds(tmp_path):
     assert [r["reason"] for r in result] == ["AVAILABILITY_FIT_UNENROLLED"] * 3
     assert [r["source_hold"] for r in result] == [
         {"reason":"AVAILABILITY_STALE"}, None, {"reason":"AVAILABILITY_MISSING"}]
+
+
+@pytest.mark.parametrize("league",["nba","nhl"])
+def test_age_audit_keeps_both_missing_and_stale_evidence(tmp_path, league):
+    from scripts.capture_availability_reports import report_age_audit
+    case = specimen(tmp_path, league, 1, missing=True, stale=True)
+    packet = case["packet"]
+    packet["hold"] = {"reason": "AVAILABILITY_MISSING"}
+    bundle = {"league":league, "events": {packet["event"]["event_id"]:packet}, "evaluated_utc":case["cutoff"]}
+    original = deepcopy(bundle)
+    result = report_age_audit(tmp_path, bundle)
+    assert bundle == original and not result["registration_eligible"] and not result["action_authority"]
+    assert not result["fit_supplied"] and result["max_age_seconds"] == 86400
+    row, = result["rows"]
+    assert row["source_hold"] == "AVAILABILITY_MISSING" and row["age_check"] == "COUNTED"
+    assert [(t["entries"],t["expired_at_start"]) for t in row["teams"]] == [(0,0),(2,2)]
+    assert "athlete" not in json.dumps(result)
+    packet["event"]["home_id"] = "99"
+    assert report_age_audit(tmp_path,bundle)["rows"][0]["age_check"] == "UNVERIFIABLE"
+    packet["event"]["home_id"] = "1"
+    packet["team_report"]["sha256"] = "0"*64
+    assert report_age_audit(tmp_path,bundle)["rows"][0]["age_check"] == "UNVERIFIABLE"
+    del packet["team_report"]
+    assert report_age_audit(tmp_path,bundle)["rows"][0]["age_check"] == "NO_CAPTURE"

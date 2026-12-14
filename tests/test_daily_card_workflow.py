@@ -416,7 +416,7 @@ class WorkflowContracts(unittest.TestCase):
                 if "run" in step:
                     self.assertNotIn("$" + "{{", step["run"])
                     subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)
-        self.assertEqual(wf["jobs"]["cbb_card"]["needs"], "validate")
+        self.assertEqual(wf["jobs"]["cbb_card"]["needs"], ["source_date", "cbb_snapshot"])
         cbb_checkout = next(s for s in wf["jobs"]["cbb_card"]["steps"]
                             if s.get("uses") == "actions/checkout@v4" and s.get("with", {}).get("path") == "cbb-research")
         self.assertEqual(cbb_checkout["with"]["ref"], d.CBB_COMMIT)
@@ -424,7 +424,7 @@ class WorkflowContracts(unittest.TestCase):
                          if s.get("name") == "Checkout reviewed CBB identity successor")
         self.assertEqual(cbb_checks["with"]["ref"], d.CBB_COMMIT)
         cfb = wf["jobs"]["cfb_card"]
-        self.assertEqual(cfb["needs"], ["validate", "recovery", "operational"])
+        self.assertEqual(cfb["needs"], ["source_date", "recovery", "operational"])
         cfb_paths = [s["with"]["path"] for s in cfb["steps"] if s.get("uses") == "actions/download-artifact@v4"]
         self.assertEqual(cfb_paths, ["inputs-recovery", "inputs-operational"])
         self.assertEqual(wf["jobs"]["basketball_hockey"]["strategy"]["fail-fast"], "false")

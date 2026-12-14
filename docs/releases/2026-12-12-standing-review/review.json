@@ -1,0 +1,62 @@
+{
+  "reviewed_at_utc": "2026-12-13T07:03:51.063602+00:00",
+  "base": "49a22f1b745aef5b31c864415f46fef7014d890b",
+  "previous_register_sha256": "8308888e536690fc92f0ff8f4acf76d176ce002900067ae53882ff7024723f1f",
+  "previous_errors": [
+    "REL-RECOVERY-001:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-WNBA-FEATURE-PIPELINE:ESCALATION_REVIEW_OVERDUE",
+    "RJ-006-NFL-MODEL-RESTORATION:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-01:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-02:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-03:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-04:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-05:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-06:ESCALATION_REVIEW_OVERDUE"
+  ],
+  "source_hashes": {
+    "data/registry/recovery_jobs.json": "41e169d346c5f76314c762de4d61e14cb60048578f6ab09067a5b123106e14a1",
+    "data/registry/wnba_feature_state.json": "496bf478d5a4b5db61328d828f973985e1f244a12828cecac72f5eb0508ddf47",
+    "data/audit/2026-08-27_wnba_personnel_bind.json": "c9e428a129a51898f0d1bba8309a8a9b873400fb070c32cdc87819543dd90176",
+    "data/audit/2026-08-28_checkpoint_wnba_t45.json": "e6f712c22468d1efa896e11736c609fbfd70713085b517f0b6bdbe99408f30e6",
+    "data/nfl/modes_v1/dataset_01_invalidation.json": "7771c28d7c33258388ee6abd995495096e259dcd266c06e0cef10ad97afe22d4",
+    "data/nfl/modes_v1/fit_01_invalidation.json": "86b518f32b36c6d5c6fdcd032d8be2549125ae5a842c214ae203a3ce1b60d493",
+    "docs/releases/2026-09-16-health-escalation/binding-audit.json": "37aeb942b785c548760c5ae0ba332a7ee48583fe3e70c9a08e2482919e42c600",
+    "docs/releases/2026-12-05-cbb-rc/recovery-dispositions.json": "1b40cab99b4bf21b3667d1b2fad53464e20901375c8710670a000873bdf49ab0",
+    "data/acquisition/2026-09-03_update.json": "15a06fa465ee6882cbffd0896a7378d763e8f8e23677543e2ec36f6d9d6ff7de",
+    "data/releases/2026-09-03_release.json": "d1f8ff727bb8eb3744a06240ca11de3692860a5ab47f46c74413f7c20e201414"
+  },
+  "daily_run": 49066703739,
+  "checks_job": 150930619344,
+  "scheduled_slot_utc": "2026-12-12T12:17:00Z",
+  "created_at_utc": "2026-12-13T04:27:44Z",
+  "run_started_at_utc": "2026-12-13T04:27:44Z",
+  "actions": {
+    "REL-RECOVERY-001": "Reviewed hosted run 49066703739 and the current nine-job inventory. All 11 recovery mutations were detected. RJ-005 and RJ-006 remain overdue.",
+    "REL-HISTORICAL-001": "Verified the September 3 source and decision. BLOCKED reproduces with zero artifact or contract defects. The scoped CBB replay passed in hosted run 49066703739.",
+    "RJ-005-WNBA-FEATURE-PIPELINE": "Checked six unbound slots against the archived August 27 personnel evidence and August 28 checkpoint. The rolling count still lacks a dated team and event mapping.",
+    "RJ-006-NFL-MODEL-RESTORATION": "Checked the tracked tree and default-branch path history for the original August 10 run. Neither contained the run. The two modes_v1 invalidations concern overtime clocks and do not establish the required invalidation.",
+    "RJ-005-AVAILABILITY-01": "Checked slot 1 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
+    "RJ-005-AVAILABILITY-02": "Checked slot 2 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
+    "RJ-005-AVAILABILITY-03": "Checked slot 3 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
+    "RJ-005-AVAILABILITY-04": "Checked slot 4 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
+    "RJ-005-AVAILABILITY-05": "Checked slot 5 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
+    "RJ-005-AVAILABILITY-06": "Checked slot 6 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report."
+  },
+  "open_recovery": {
+    "RJ-005-WNBA-FEATURE-PIPELINE": {
+      "status": "BLOCKED_EXTERNAL",
+      "units_done": 11,
+      "units_total": 17,
+      "deadline_utc": "2026-09-16T17:00:00Z"
+    },
+    "RJ-006-NFL-MODEL-RESTORATION": {
+      "status": "BLOCKED_EXTERNAL",
+      "units_done": 1,
+      "units_total": 6,
+      "deadline_utc": "2026-09-09T00:00:00Z"
+    }
+  },
+  "official_release_eligible": false,
+  "action_authority": false,
+  "official_units": 0
+}

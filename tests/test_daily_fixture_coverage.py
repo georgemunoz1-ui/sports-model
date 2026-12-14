@@ -116,7 +116,10 @@ class FixtureCoverage(unittest.TestCase):
         self.assertEqual(set(jobs["validate"]["needs"]), {"checks", "source_date"})
         for job in ("operational", "recovery"):
             self.assertEqual(jobs[job]["needs"], "source_date")
-        for job in ("cfb_card", "seasonal_models", "basketball_hockey", "cbb_card", "nfl_card", "register", "finalize"):
+        for job in ("cfb_card", "seasonal_models", "basketball_hockey", "cbb_card", "nfl_card", "nfl_weekly_status"):
+            self.assertIn("native_admission", jobs[job]["needs"])
+            self.assertIn("needs.native_admission.result == 'success'", jobs[job]["if"])
+        for job in ("register", "register_cbb", "finalize"):
             self.assertIn("validate", jobs[job]["needs"])
             self.assertIn("needs.validate.result == 'success'", jobs[job]["if"])
 

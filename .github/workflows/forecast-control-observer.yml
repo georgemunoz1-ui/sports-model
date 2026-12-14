@@ -2,8 +2,6 @@ name: Research forecast control observer
 on:
   schedule:
     - cron: '37 12 * * *'
-    - cron: '7 15 * * *'
-    - cron: '7 16 * * *'
     - cron: '47 10 * * *'
     - cron: '0 23 * * 5'
   workflow_dispatch:
@@ -12,7 +10,7 @@ on:
         description: Read-only research audit
         type: choice
         required: true
-        options: [delivery, clock, postgame, weekly]
+        options: [clock, postgame, weekly]
 permissions:
   contents: read
   actions: read
@@ -35,14 +33,6 @@ jobs:
         run: |
           case "$SCHEDULE" in
             '37 12 * * *') mode=clock ;;
-            '7 15 * * *'|'7 16 * * *')
-              # Use the slot for the Pacific offset in effect today, even on delayed starts.
-              case "$SCHEDULE/$(TZ=America/Los_Angeles date +%z)" in
-                '7 15 * * */-0700'|'7 16 * * */-0800') mode=delivery ;;
-                *) mkdir -p "$RUNNER_TEMP/forecast-controls"
-                   echo '{"status":"OTHER_UTC_OFFSET"}' > "$RUNNER_TEMP/forecast-controls/observer.json"
-                   exit 0 ;;
-              esac ;;
             '47 10 * * *') mode=postgame ;;
             '0 23 * * 5') mode=weekly ;;
             '') mode="$REQUESTED_MODE" ;;

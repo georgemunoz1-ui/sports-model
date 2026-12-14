@@ -22,34 +22,16 @@ def decode(raw, team, event, url, issued):
     expected = f"https://www.nfl.com/news/nfl-week-{int(event['week'])}-injury-report-{int(event['season'])}-season"
     require(url == expected and f'<link rel="canonical" href="{url}"' in body, "NFL_OFFICIAL_GAME_WEEK")
     require(stamp(issued_at(raw)) == stamp(issued), "NFL_OFFICIAL_REVISION")
-    # Bound each heading before looking for a list. A paragraph-only section
-    # must never capture the following team's players.
-    headings = list(re.finditer(r"<h3\b[^>]*>(.*?)</h3>", body, re.S))
-    sections = [body[m.end():headings[i+1].start() if i+1 < len(headings) else len(body)]
-                for i,m in enumerate(headings) if words(m[1]) == ABBR[team]]
+    sections = [text for label, text in re.findall(r"<h3[^>]*>(.*?)</h3>\s*<ul[^>]*>(.*?)</ul>", body, re.S)
+                if words(label) == ABBR[team]]
     require(len(sections) == 1, "NFL_OFFICIAL_TEAM_SECTION")
-    section = sections[0].lstrip()
-    if re.match(r"<p>No injury designations\.</p>", section):
-        return []
-    listing = re.match(r"<ul\b[^>]*>(.*?)</ul>", section, re.S)
-    require(listing, "NFL_OFFICIAL_TEAM_SECTION")
     players = []
-    entries = re.findall(r"<li[^>]*>(.*?)</li>", listing[1], re.S)
+    entries = re.findall(r"<li[^>]*>(.*?)</li>", sections[0], re.S)
     if len(entries) == 1 and words(entries[0]).lower().rstrip(".") == "no game status designations":
         return []
     for li in entries:
         state, names = words(li).split(":",1)
         require(state in {"OUT","QUESTIONABLE","DOUBTFUL"}, "NFL_UNKNOWN_DESIGNATION")
-        names = re.sub(r"(^|,\s*)Edge(?=\s)", r"\1EDGE", names.strip())
-        # A lone linked player can have a designation without an injury label.
-        # Verify the URL and exact displayed name. Never supply an injury.
-        linked = re.fullmatch(r'([A-Z]{1,6}) ([^,()]+)', names)
-        if linked and re.fullmatch(r"[A-Za-z.'’ -]+", linked[2]):
-            anchors = re.findall(r'<a\b[^>]*?href="/players/[a-z0-9-]+"[^>]*>(.*?)</a>', li, re.S)
-            if len(anchors) == 1 and words(anchors[0]) == linked[2]:
-                players.append(dict(team=team, position=linked[1], full_name=linked[2],
-                                    report_status=state, practice_status=None))
-                continue
         for entry in re.split(r",\s*(?=[A-Z]{1,6}\s+[^,()]+\s*\()", names.strip()):
             # Some source editions use an opening parenthesis in place of the final closing one.
             # The full match still requires a complete name, position and injury field.

@@ -237,7 +237,7 @@
         },
         {
           "path": "harness/healthcheck.py",
-          "sha256": "4f49c65f0e5a85144ed97a17dcec70e2708ac3c6123c9762f74ccac143369e2c"
+          "sha256": "651f300e6f7c0e42fb1938c8850d572dd0cb0b32d7511d6b59e0582924a48c94"
         },
         {
           "path": "data/acquisition/2026-09-03_update.json",
@@ -258,18 +258,6 @@
         {
           "path": "docs/releases/2026-12-05-cbb-rc/validation.json",
           "sha256": "c278c0642eaa90e19d5a10c672e308f6cf6819db3d993d7429418b7fc03c0d8d"
-        },
-        {
-          "path": "docs/releases/2026-12-12-standing-review/review.json",
-          "sha256": "de338f2621b660cc770bd81fa8e47f8e5a54d7197ef6f499c66e8dccfb6ae712"
-        },
-        {
-          "path": "scripts/daily_health.py",
-          "sha256": "2bfded53388ec2734048cf0bfffdbd2bcacc15c3539d0a5694a15da3bee282da"
-        },
-        {
-          "path": "harness/journal_continuity.py",
-          "sha256": "1cf14b2f2beb898844d8e6b63e237195b163db0b75aa3ffa977d675913530471"
         }
       ],
       "dependency_assessment": "September 3 is verified as immutable. The new CBB collection profile validates the exact study evidence separately. All-sport and wagering release remain ineligible.",
@@ -277,10 +265,10 @@
       "release_blocking": true,
       "opened_at_utc": null,
       "opened_at_basis": "First-ever record not established; do not infer from deadline",
-      "last_verified_at_utc": "2026-12-13T07:03:51.063602+00:00",
+      "last_verified_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_material_change_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "last_touched_at_utc": "2026-12-13T07:20:42.937513+00:00",
-      "previous_record_sha256": "ff2966d8ff6c8e7ac9035bcea860dc02c8b02b5399e09c938979698e948437f8",
+      "last_touched_at_utc": "2026-12-05T08:54:36.421480+00:00",
+      "previous_record_sha256": "71a839d052c93285b5662b9767caa11ca3d43f8d62cc1530d75742d0af89fc94",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -329,21 +317,16 @@
         "owner_confirmed": "release maintainer (Codex)",
         "escalation_owner": "repository maintainer (Codex)",
         "decision": "CONTINUE_REMEDIATION",
-        "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
-        "next_action_at_utc": "2026-12-18T18:00:00Z",
+        "recorded_at_utc": "2026-12-05T08:32:31.668665+00:00",
+        "next_action_at_utc": "2026-12-12T18:00:00Z",
         "blocker": "Its past inputs/registration cannot be supplied prospectively now; green historical eligibility would misrepresent chronology. Keeping this gate RED is deliberate while a new prospective profile is specified.",
-        "last_completed_action": "Verified the September 3 source and decision. BLOCKED reproduces with zero artifact or contract defects. The scoped CBB replay passed in hosted run 49066703739.",
-        "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+        "last_completed_action": "Replayed the September 3 manifest against its source. It reproduces BLOCKED with zero contract and artifact defects.",
+        "last_completed_action_evidence": "docs/releases/2026-12-05-archive/escalation-review.json",
         "next_action": "Keep September 3 evidence immutable; define a separate current-profile check and prove dependencies before replacing any current-health coupling.",
         "rationale": "Maintain the existing release block until the recorded dependency is verified.",
         "release_override": false
       },
-      "record_sha256": "02960fd7dfe872770c6dd715d961ac714591b2aed5a65866c07ff6dd2816d418",
-      "healthcheck_revision": {
-        "parent_commit": "a76c04319167c2db80bcfabbab060c9a52a98b67",
-        "parent_sha256": "de457395e03fbecaf7615c7d2e749d03e254579e6f5b1982241f19895cfb8240",
-        "scope": "Use a read-only adapter for Pacific preflight dates and snapshot diagnostics. Preserve the original runtime module and manifest. September 3 remains BLOCKED."
-      }
+      "record_sha256": "586a36c9c463b1aea58c89303c22622c8918d288359fe1bbe07bb8f08e4db8f1"
     },
     {
       "issue_id": "RJ-001-PROVENANCE",
@@ -1714,7 +1697,7 @@
       "record_sha256": "e9402662c7889cffc7478cdc0affa183393148e16ab785af3e00e4bde7591287"
     }
   ],
-  "revision_note": "December 12 Pacific standing review. Historical blockers and original material-change clocks retained.",
+  "revision_note": "Carry forward the nine verified December 12 Pacific escalation reviews. Historical recovery progress, original deadlines, and release eligibility are preserved.",
   "obligation_groups": [
     {
       "parent_issue_id": "RJ-005-WNBA-FEATURE-PIPELINE",

@@ -15,11 +15,13 @@ on:
     paths:
       - '.github/workflows/daily-card.yml'
       - 'scripts/daily_card_workflow.py'
-      - 'scripts/daily_snapshot.py'
-      - 'scripts/stage_diagnostics.py'
-      - 'scripts/prepare_cfb_current.py'
-      - 'scripts/cfb_slate_sources.py'
-      - 'tests/test_dec13_recovery.py'
+      - 'scripts/daily_research_eligibility.py'
+      - 'tests/test_daily_research_eligibility.py'
+      - 'scripts/research_coverage_readback.py'
+      - 'scripts/forecast_control_audit.py'
+      - 'research/p0p1_measurement.py'
+      - 'tests/test_forecast_control_audit.py'
+      - 'tests/test_p0p1_*.py'
       - 'scripts/forecast_provenance.py'
       - 'scripts/compare_native_fit_archives.py'
       - 'scripts/run_fresh_nfl_research.py'
@@ -107,6 +109,9 @@ jobs:
       actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      health_artifact_id: ${{ steps.health_upload.outputs.artifact-id }}
+      health_artifact_digest: ${{ steps.health_upload.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -148,6 +153,7 @@ jobs:
           raise SystemExit(result.returncode)
           PY
       - name: Retain complete health transcript and actual exit code
+        id: health_upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -158,7 +164,7 @@ jobs:
       - name: Offline contracts and native CLI smoke tests
         run: |
           python -m py_compile scripts/daily_card_workflow.py
-          python -m pytest -q tests/test_dec13_recovery.py tests/test_p0_source_transport.py tests/test_availability_admission_abort.py
+          python -m pytest -q tests/test_daily_research_eligibility.py tests/test_forecast_control_audit.py tests/test_p0p1_*.py
           python -m unittest discover -s tests -p test_daily_nfl_status_capture.py -v
           python -m unittest discover -s tests -p test_daily_fixture_coverage.py -v
           python -m pytest -q tests/test_card_favorites.py tests/test_card_market_directions.py tests/test_visible_card.py tests/test_aggregate_display.py tests/test_single_card_display.py
@@ -186,28 +192,12 @@ jobs:
       - name: Exercise interrupted inference against the pinned NFL runtime
         run: |
           native_root="$GITHUB_WORKSPACE/nfl-replay-test"
-          python -c 'from scripts.daily_nfl_recovery import bind_product_runtime; print(bind_product_runtime("nfl-replay-test"))'
           native_sha=$(python -c 'from scripts.daily_nfl_recovery import CHECKOUT_SHA; print(CHECKOUT_SHA)')
           test "$(git -C "$native_root" rev-parse HEAD)" = "$native_sha"
           cp scripts/daily_nfl_verified_inference.py "$native_root/scripts/"
           cp tests/test_nfl_inference_resume.py "$native_root/tests/"
           cd "$native_root"
           python -m unittest discover -s tests -p 'test_nfl_inference_resume.py' -v
-      - name: Kill the outer controller and verify real fixture clocks and receipts on resume
-        env:
-          NFL_STAGE_FAULT_CHECKOUT: ${{ github.workspace }}/nfl-replay-test
-          NFL_STAGE_FAULT_REPORT: ${{ runner.temp }}/nfl-controller-interruption.json
-        run: |
-          cp tests/nfl_stage_fault_native.py "$NFL_STAGE_FAULT_CHECKOUT/tests/"
-          python -m unittest discover -s tests -p test_nfl_stage_control.py -v
-          test -s "$NFL_STAGE_FAULT_REPORT"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: recovery-test-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/nfl-controller-interruption.json
-          if-no-files-found: error
-          retention-days: 7
       - name: Lint workflow
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/daily-card.yml
       - name: Checkout reviewed CBB identity successor
@@ -383,6 +373,85 @@ jobs:
           REQUESTED_DATE: ${{ needs.source_date.outputs.date }}
         run: python scripts/daily_card_workflow.py validate
 
+  # Exercise real failed-job outputs, uploaded archive and API identities on
+  # the PR merge checkout. This job has no consumers, writers or producers.
+  admission_contract:
+    needs: checks
+    if: ${{ always() && !cancelled() && github.event_name == 'pull_request' && needs.checks.result == 'failure' }}
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify recorded recovery refusal offline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEALTH_ID: ${{ needs.checks.outputs.health_artifact_id }}
+          HEALTH_DIGEST: ${{ needs.checks.outputs.health_artifact_digest }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test -n "$HEALTH_ID" && test -n "$HEALTH_DIGEST"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/attempt-jobs.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$HEALTH_ID/zip" > "$RUNNER_TEMP/health.zip"
+          python scripts/daily_research_eligibility.py --jobs "$RUNNER_TEMP/attempt-jobs.json" \
+            --archive "$RUNNER_TEMP/health.zip" --digest "$HEALTH_DIGEST" \
+            --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --sha "$GITHUB_SHA" --pr-head "$PR_HEAD"
+
+  native_admission:
+    needs: [source_date, checks, validate]
+    if: >-
+      ${{ always() && !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      needs.source_date.result == 'success' && needs.source_date.outputs.date != '' &&
+      needs.source_date.outputs.attempt == format('{0}', github.run_attempt) &&
+      ((needs.validate.result == 'success' && needs.checks.result == 'success' &&
+      needs.validate.outputs.attempt == format('{0}', github.run_attempt) && needs.validate.outputs.date == needs.source_date.outputs.date) ||
+      (needs.validate.result == 'skipped' && needs.checks.result == 'failure' &&
+      needs.checks.outputs.health_artifact_id != '' && needs.checks.outputs.health_artifact_digest != '')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      scope: ${{ needs.validate.result == 'success' && 'ordinary' || 'research_only' }}
+      date: ${{ needs.source_date.outputs.date }}
+      attempt: ${{ needs.source_date.outputs.attempt }}
+    steps:
+      - name: Use existing validated date and healthy checks
+        if: needs.validate.result == 'success'
+        run: echo "Native research eligible through the regular health gate"
+      - uses: actions/checkout@v4
+        if: needs.checks.result == 'failure'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: needs.checks.result == 'failure'
+        with:
+          python-version: '3.12'
+      - name: Verify exact overdue jobs, offline checks and current Pacific date
+        if: needs.checks.result == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEALTH_ID: ${{ needs.checks.outputs.health_artifact_id }}
+          HEALTH_DIGEST: ${{ needs.checks.outputs.health_artifact_digest }}
+          REQUESTED_DATE: ${{ needs.source_date.outputs.date }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/attempt-jobs.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$HEALTH_ID/zip" > "$RUNNER_TEMP/health.zip"
+          python scripts/daily_research_eligibility.py --jobs "$RUNNER_TEMP/attempt-jobs.json" \
+            --archive "$RUNNER_TEMP/health.zip" --digest "$HEALTH_DIGEST" \
+            --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --sha "$GITHUB_SHA"
+          python scripts/daily_card_workflow.py validate
+
   operational:
     needs: source_date
     if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
@@ -436,13 +505,14 @@ jobs:
           if-no-files-found: error
 
   cfb_card:
-    needs: [source_date, recovery, operational]
-    if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
+    needs: [native_admission, recovery, operational]
+    if: ${{ always() && !cancelled() && needs.native_admission.result == 'success' && needs.native_admission.outputs.attempt == format('{0}', github.run_attempt) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      DATE: ${{ needs.source_date.outputs.date }}
-      VALIDATED_ATTEMPT: ${{ needs.source_date.outputs.attempt }}
+      DATE: ${{ needs.native_admission.outputs.date }}
+      VALIDATED_ATTEMPT: ${{ needs.native_admission.outputs.attempt }}
+      DAILY_NATIVE_SCOPE: ${{ needs.native_admission.outputs.scope }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -456,20 +526,20 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: evidence-raw-recovery-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-raw-recovery-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: inputs-recovery
       - name: Download separate operational census inputs
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: evidence-raw-operational-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-raw-operational-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: inputs-operational
       - name: CFB package, native inference and verification
         run: python scripts/daily_card_workflow.py shared --league cfb --date "$DATE" --inputs "inputs-recovery/$DATE" --operational-inputs "inputs-operational/$DATE" --output artifact
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: evidence-cfb-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-cfb-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifact
           retention-days: 7
           if-no-files-found: error
@@ -480,14 +550,15 @@ jobs:
       fail-fast: false
       matrix:
         league: [mlb, wnba, mls]
-    needs: [source_date, recovery, operational]
-    if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
+    needs: [native_admission, recovery, operational]
+    if: ${{ always() && !cancelled() && needs.native_admission.result == 'success' && needs.native_admission.outputs.attempt == format('{0}', github.run_attempt) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
       LEAGUE: ${{ matrix.league }}
-      DATE: ${{ needs.source_date.outputs.date }}
-      VALIDATED_ATTEMPT: ${{ needs.source_date.outputs.attempt }}
+      DATE: ${{ needs.native_admission.outputs.date }}
+      VALIDATED_ATTEMPT: ${{ needs.native_admission.outputs.attempt }}
+      DAILY_NATIVE_SCOPE: ${{ needs.native_admission.outputs.scope }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -501,28 +572,28 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: evidence-raw-recovery-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-raw-recovery-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: inputs-recovery
       - name: Download separate operational census inputs
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: evidence-raw-operational-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-raw-operational-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: inputs-operational
       - name: Verify slate scope and run selected native producer
         run: python scripts/daily_card_workflow.py shared --league "$LEAGUE" --date "$DATE" --inputs "inputs-recovery/$DATE" --operational-inputs "inputs-operational/$DATE" --output artifact
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: evidence-${{ matrix.league }}-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-${{ matrix.league }}-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifact
           retention-days: 7
           if-no-files-found: error
 
   basketball_hockey:
     name: Native ${{ matrix.league }}
-    needs: [source_date, operational]
-    if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
+    needs: [native_admission, operational]
+    if: ${{ always() && !cancelled() && needs.native_admission.result == 'success' && needs.native_admission.outputs.attempt == format('{0}', github.run_attempt) }}
     strategy:
       fail-fast: false
       matrix:
@@ -530,8 +601,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      DATE: ${{ needs.source_date.outputs.date }}
-      VALIDATED_ATTEMPT: ${{ needs.source_date.outputs.attempt }}
+      DATE: ${{ needs.native_admission.outputs.date }}
+      VALIDATED_ATTEMPT: ${{ needs.native_admission.outputs.attempt }}
+      DAILY_NATIVE_SCOPE: ${{ needs.native_admission.outputs.scope }}
       LEAGUE: ${{ matrix.league }}
     steps:
       - uses: actions/checkout@v4
@@ -546,7 +618,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: evidence-raw-operational-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-raw-operational-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: inputs
       - name: History, scoped package, native inference and verification
         run: python scripts/daily_card_workflow.py shared --league "$LEAGUE" --date "$DATE" --inputs "inputs/$DATE" --output artifact
@@ -558,7 +630,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           include-hidden-files: ${{ matrix.league == 'nhl' }}
-          name: evidence-${{ matrix.league }}-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-${{ matrix.league }}-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifact
           retention-days: 7
           if-no-files-found: error
@@ -567,64 +639,20 @@ jobs:
         if: ${{ always() && matrix.league == 'nhl' && steps.nhl_transport.outcome != 'success' }}
         uses: actions/upload-artifact@v4
         with:
-          name: evidence-${{ matrix.league }}-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-${{ matrix.league }}-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: transport_gate.json
           retention-days: 7
           if-no-files-found: error
 
-  cbb_snapshot:
-    outputs:
-      sha: ${{ steps.capture.outputs.sha }}
-    needs: source_date
-    if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    env:
-      DATE: ${{ needs.source_date.outputs.date }}
-      VALIDATED_ATTEMPT: ${{ needs.source_date.outputs.attempt }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python -m pip install -r requirements-consolidated.txt
-      - uses: actions/checkout@v4
-        with:
-          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
-          path: cbb-research
-          persist-credentials: false
-      - name: Install pinned CBB environment
-        run: python -m pip install -r cbb-research/requirements-consolidated.txt
-      - name: Capture source snapshot independently of CBB inference
-        id: capture
-        run: |
-          python scripts/cbb_history_capture.py --checkout cbb-research --date "$DATE" --inputs snapshot
-          echo "sha=$(sha256sum snapshot/manifest.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: cbb-snapshot-${{ github.run_id }}-${{ github.run_attempt }}
-          path: snapshot
-          if-no-files-found: error
-          retention-days: 7
-      - if: failure()
-        run: echo "::error::CBB history refresh failed for $DATE. No older snapshot accepted."
-
   cbb_card:
-    permissions:
-      contents: read
-      actions: read
-    needs: [source_date, cbb_snapshot]
-    if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
+    needs: native_admission
+    if: ${{ always() && !cancelled() && needs.native_admission.result == 'success' && needs.native_admission.outputs.attempt == format('{0}', github.run_attempt) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      CBB_SNAPSHOT: snapshot
-      CBB_SNAPSHOT_SHA256: ${{ needs.cbb_snapshot.outputs.sha }}
-      DATE: ${{ needs.source_date.outputs.date }}
-      VALIDATED_ATTEMPT: ${{ needs.source_date.outputs.attempt }}
+      DATE: ${{ needs.native_admission.outputs.date }}
+      VALIDATED_ATTEMPT: ${{ needs.native_admission.outputs.attempt }}
+      DAILY_NATIVE_SCOPE: ${{ needs.native_admission.outputs.scope }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -640,40 +668,24 @@ jobs:
           persist-credentials: false
       - name: Install pinned CBB environment
         run: python -m pip install -r cbb-research/requirements-consolidated.txt
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: cbb-snapshot-${{ github.run_id }}-${{ github.run_attempt }}
-          path: snapshot
-      - name: Restore source-pinned December 13 neutral venue supplements
-        if: needs.source_date.outputs.date == '2026-12-13'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16666317126/zip" > venue.zip
-          echo '5793117c2c9c87d895781dddb32af91e70b8f38136883933d4e1f4490168d113  venue.zip' | sha256sum -c -
-          unzip -q venue.zip -d official
-          echo "CBB_VENUE_INPUT=$GITHUB_WORKSPACE/official" >> "$GITHUB_ENV"
       - name: CBB native reconciliation and offline verifier
         run: python scripts/daily_card_workflow.py cbb --date "$DATE" --checkout cbb-research --output artifact
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: evidence-cbb-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-cbb-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifact
           retention-days: 7
           if-no-files-found: error
 
   nfl_weekly_status:
     # This source-only artifact has no dependency on successful NFL inference.
-    needs: [source_date, operational]
-    if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
+    needs: [native_admission, operational]
+    if: ${{ always() && !cancelled() && needs.native_admission.result == 'success' && needs.native_admission.outputs.attempt == format('{0}', github.run_attempt) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      DATE: ${{ needs.source_date.outputs.date }}
+      DATE: ${{ needs.native_admission.outputs.date }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -686,29 +698,30 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: evidence-raw-operational-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-raw-operational-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: inputs
       - name: Retain weekly NFL source and cutoff receipt
         run: python scripts/daily_nfl_status_capture.py --date "$DATE" --inputs inputs --output official-status
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nfl-weekly-game-status-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: nfl-weekly-game-status-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: official-status
           retention-days: 7
           if-no-files-found: error
 
   nfl_card:
-    needs: [source_date, operational, nfl_weekly_status]
-    if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
+    needs: [native_admission, operational, nfl_weekly_status]
+    if: ${{ always() && !cancelled() && needs.native_admission.result == 'success' && needs.native_admission.outputs.attempt == format('{0}', github.run_attempt) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
       contents: read
       actions: read
     env:
-      DATE: ${{ needs.source_date.outputs.date }}
-      VALIDATED_ATTEMPT: ${{ needs.source_date.outputs.attempt }}
+      DATE: ${{ needs.native_admission.outputs.date }}
+      VALIDATED_ATTEMPT: ${{ needs.native_admission.outputs.attempt }}
+      DAILY_NATIVE_SCOPE: ${{ needs.native_admission.outputs.scope }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -722,13 +735,13 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: evidence-raw-operational-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-raw-operational-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: inputs
       - name: Download the independent weekly designation source for the total
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: nfl-weekly-game-status-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: nfl-weekly-game-status-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: official-status
       - name: Check out the reviewed NFL state procedure
         uses: actions/checkout@v4
@@ -779,41 +792,10 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: evidence-nfl-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: evidence-nfl-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ steps.nfl_resume.outcome == 'success' && 'artifact-resumed' || 'artifact' }}
           retention-days: 7
           if-no-files-found: error
-
-  subdivision_census:
-    needs: source_date
-    if: ${{ !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      DATE: ${{ needs.source_date.outputs.date }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python scripts/cfb_slate_sources.py --date "$DATE" --output subdivision
-      - name: Flag fixtures outside the selected model scope
-        run: |
-          python - <<'PY'
-          import json
-          data = json.load(open("subdivision/census.json"))
-          if any(f["division"] != "FBS/FBS" for f in data["fixtures"]):
-              raise SystemExit("UNSUPPORTED_DIVISION_I_FIXTURES")
-          PY
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: division-schedules-${{ github.run_id }}-${{ github.run_attempt }}
-          path: subdivision
-          if-no-files-found: error
-          retention-days: 7
 
   register:
     needs: [validate, cfb_card, basketball_hockey, nfl_card]
@@ -869,7 +851,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    needs: [validate, operational, recovery, cfb_card, basketball_hockey, cbb_card, nfl_card, seasonal_models, subdivision_census]
+    needs: [validate, operational, recovery, cfb_card, basketball_hockey, cbb_card, nfl_card, seasonal_models]
     if: ${{ always() && !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.attempt == format('{0}', github.run_attempt) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -953,11 +935,11 @@ jobs:
 
   research_coverage_readback:
     # Independently retained diagnostic. Never used by the production publisher,
-    # registry writers, delivery observer, or a forecast admission gate.
+    # registry writers, delivery adjudication, or a forecast admission gate.
     permissions:
       contents: read
       actions: read
-    needs: [source_date, checks, operational, recovery, cfb_card, basketball_hockey, cbb_card, nfl_card, seasonal_models, subdivision_census]
+    needs: [source_date, checks, operational, recovery, cfb_card, basketball_hockey, cbb_card, nfl_card, seasonal_models, native_admission]
     if: ${{ always() && !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20

@@ -32,28 +32,6 @@ def test_checkout_mismatch_refused():
         enforce(GREEN, 0, checked_out_sha="b" * 40, expected_sha=SHA)
 
 
-def test_refusal_shows_independent_blockers_and_original_diagnostics(tmp_path, capsys):
-    log = tmp_path / "health.txt"
-    log.write_text('[FAIL] recovery jobs\n[WARN] inputs\n'
-                   'REPOSITORY_HEALTH_RED — 1 fail, 1 warn\n'
-                   'CURRENT_DATA_SNAPSHOT: {"slate_date": "2026-09-14"}\n'
-                   'CURRENT_DATA_READINESS: STALE_SNAPSHOT\n')
-    receipt = tmp_path / "receipt.json"
-    receipt.write_text(json.dumps({"checked_out_sha": "b" * 40, "exit_code": 1}))
-    assert main(["--receipt", str(receipt), "--log", str(log), "--expected-sha", SHA]) == 1
-    out, err = capsys.readouterr()
-    for code in ("HEALTH_EXIT_NONZERO", "HEALTH_CHECKOUT_MISMATCH", "HEALTH_SUMMARY_NOT_FULLY_GREEN",
-                 "HEALTH_DATA_READINESS_UNVERIFIED_OR_STALE"):
-        assert code in err
-    assert all(line in out for line in log.read_text().splitlines())
-
-
-@pytest.mark.parametrize("value", ["CURRENT?", "CURRENT but stale", "CURRENT\nCURRENT_DATA_READINESS: CURRENT"])
-def test_ambiguous_readiness_refused(value):
-    with pytest.raises(ValueError, match="HEALTH_DATA_READINESS"):
-        enforce(GREEN.replace(": CURRENT", ": " + value), 0)
-
-
 def test_receipt_and_exit_file_modes(tmp_path):
     (tmp_path / "health.txt").write_text(GREEN)
     (tmp_path / "receipt.json").write_text(json.dumps({"checked_out_sha": SHA, "exit_code": 0}))

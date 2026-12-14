@@ -45,22 +45,24 @@ def mlb_runline_cover(
     (home -1.5 -> home_line=-1.5). Score arrays are paired draw-by-draw and
     are never mutated.
     """
-    home = np.asarray(simulated_home_scores, dtype=np.float64).ravel()
-    away = np.asarray(simulated_away_scores, dtype=np.float64).ravel()
-    if home.shape != away.shape or home.size == 0:
-        raise MarginAdapterError(
-            "SCORE_DRAW_SHAPE_MISMATCH",
-            "simulated_home_scores and simulated_away_scores must be paired 1-D draws",
-        )
-    draws = home - away
-    if not np.all(np.isfinite(draws)):
-        raise MarginAdapterError("SIMULATED_MARGIN_NAN", "score draws contain non-finite values")
-    if not np.all(np.isclose(draws, np.round(draws), atol=1e-9)):
-        raise MarginAdapterError(
-            "RUN_MARGIN_DRAWS_NOT_INTEGER",
-            "MLB run margins must be integers; non-integer draws indicate the "
-            "inputs are not simulated final scores",
-        )
+    vectors = []
+    for raw in (simulated_home_scores, simulated_away_scores):
+        if not isinstance(raw, np.ndarray) and any(
+            isinstance(v, (bool, np.bool_)) for v in np.asarray(raw, dtype=object).flat
+        ):
+            raise MarginAdapterError("RUN_MARGIN_DRAWS_NOT_INTEGER", "boolean score")
+        x = np.asarray(raw)
+        if x.ndim != 1 or x.size == 0 or (vectors and vectors[0].shape != x.shape):
+            raise MarginAdapterError("SCORE_DRAW_SHAPE_MISMATCH", "expected paired 1-D score draws")
+        if x.dtype.kind not in "iuf":
+            raise MarginAdapterError("RUN_MARGIN_DRAWS_NOT_INTEGER", "numeric scores required")
+        if not np.isfinite(x).all():
+            raise MarginAdapterError("SIMULATED_MARGIN_NAN", "score draws contain non-finite values")
+        if ((x < 0).any() or int(x.max()) > 2**53 - 1 or
+                (x.dtype.kind == "f" and (x != np.floor(x)).any())):
+            raise MarginAdapterError("RUN_MARGIN_DRAWS_NOT_INTEGER", "expected nonnegative exact integer scores")
+        vectors.append(x.astype(np.float64, copy=False))
+    draws = vectors[0] - vectors[1]
     model_id, artifact_sha256 = require_source_identity(model_id, artifact_sha256, SPORT)
     event = require_event(event)
 

@@ -93,7 +93,6 @@ def read_sessions(path):
 
 def report(register, sessions, now, root=ROOT, for_new_session=False):
     errors, rows = [], []
-    upcoming_reviews = []
     seen = set()
     for card in register["issues"]:
         key = card["issue_id"]
@@ -114,7 +113,6 @@ def report(register, sessions, now, root=ROOT, for_new_session=False):
             if age < 0:
                 errors.append(key + ":FUTURE_MATERIAL_CHANGE")
         escalation = card.get("escalation", {})
-        next_action = card["next_action"]
         if age is not None and age > 14 and card["status"] not in ("RESOLVED", "DESCOPED"):
             required = ("owner_confirmed", "escalation_owner", "blocker", "last_completed_action",
                         "next_action", "next_action_at_utc", "recorded_at_utc", "decision", "rationale")
@@ -130,9 +128,6 @@ def report(register, sessions, now, root=ROOT, for_new_session=False):
                             errors.append(key + ":FUTURE_ESCALATION_RECORD")
                         if field == "next_action_at_utc" and value <= now:
                             errors.append(key + ":ESCALATION_REVIEW_OVERDUE")
-                        if field == "next_action_at_utc" and now < value <= now + dt.timedelta(hours=48):
-                            upcoming_reviews.append({"issue_id": key, "review_at_utc": value.isoformat()})
-                            next_action = f"Review due {value.isoformat()}. {next_action}"
                     except (ValueError, TypeError):
                         errors.append(key + ":INVALID_ESCALATION_TIMESTAMP:" + field)
         status = effective_status(card, now, streak) if not validate_card(card, root) else "OVERDUE-ESCALATED"
@@ -141,7 +136,7 @@ def report(register, sessions, now, root=ROOT, for_new_session=False):
                      "days_without_material_change": round(age, 2) if age is not None else None,
                      "trend_included": card.get("trend_included", True),
                      "release_blocking": card.get("release_blocking", True),
-                     "owner": card["owner"], "next_action": next_action,
+                     "owner": card["owner"], "next_action": card["next_action"],
                      "due_at_utc": card["due_at_utc"], "card_sha256": card["record_sha256"]})
         if escalation:
             rows[-1]["escalation"] = escalation
@@ -157,7 +152,7 @@ def report(register, sessions, now, root=ROOT, for_new_session=False):
         if parent is None or (parent["status"] in ("RESOLVED", "DESCOPED") and any(c["status"] not in ("RESOLVED", "DESCOPED") for c in children)):
             errors.append(group["parent_issue_id"] + ":PARENT_CLOSURE_WITH_UNRESOLVED_UNITS")
     return {"schema": "health.triage.report.v1", "checked_at_utc": now.isoformat(),
-            "issues": rows, "validation_errors": errors, "reviews_due_within_48h": upcoming_reviews,
+            "issues": rows, "validation_errors": errors,
             "trend": {"aged_over_14_days": aged, "unknown_age": unknown,
                       "previous_session_count": previous,
                       "direction": "BASELINE_NOT_AVAILABLE" if previous is None else

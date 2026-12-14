@@ -19,44 +19,152 @@ class Contracts(unittest.TestCase):
         self.assertEqual((r["missing_units"],r["candidate_status"],r["health_override"]),(6,"BLOCKED_EXTERNAL_EVIDENCE",False))
         p={k+"_sha256":"a"*64 for k in ("owner_decision","backup_search_manifest","dependency_audit","negative_tests_receipt")}
         self.assertFalse(archival_candidate(j,p)["terminal_closure"])
-    def row(self):
-        e=dict(event_id="CBB:1",home_id="1",away_id="2");cut="2026-12-14T17:00:00Z"
-        q=dict(e,home_line=-3.5,away_line=3.5,settlement="FULL_GAME_INCLUDING_OVERTIME",quote_time_verified=True,observed="2026-12-14T16:00:00Z",retrieved="2026-12-14T16:01:00Z",receipt_sha256="a"*64)
-        n=dict(e,home_margin=5,quote_sha256="a"*64,receipt_sha256="b"*64,fit_sha256="d"*64,model_id="native",cutoff="2026-12-14T16:15:00Z",writer="2026-12-14T16:30:00Z")
-        p=dict(n,home_margin=1,receipt_sha256="c"*64,fit_sha256="e"*64,model_id="pace")
-        return dict(e,league="CBB",date="2026-12-14",start="2026-12-14T19:00:00Z",cutoff=cut,quote=q,native=n,pace=p,neutral=False)
+    def row(self, number=1):
+        event = dict(event_id=f"CBB:{number}", home_id="1", away_id="2",
+                     start="2026-12-14T19:00:00Z", settlement="FULL_GAME_INCLUDING_OVERTIME")
+        quote = dict(event, home_line=-3.5, away_line=3.5, quote_time_verified=True,
+                     observed="2026-12-14T16:00:00Z", retrieved="2026-12-14T16:01:00Z",
+                     receipt_sha256="a"*64)
+        native = dict(event, arm="native", home_margin=5, quote_sha256="a"*64,
+                      receipt_sha256="b"*64, fit_sha256="d"*64, model_id="native",
+                      cutoff="2026-12-14T16:15:00Z", writer="2026-12-14T16:30:00Z")
+        pace = dict(native, arm="pace", home_margin=1, receipt_sha256="c"*64,
+                    fit_sha256="e"*64, model_id="pace")
+        return dict(event, league="CBB", date="2026-12-14", cutoff="2026-12-14T17:00:00Z",
+                    quote=quote, native=native, pace=pace, neutral=False)
+
+    @staticmethod
+    def receipts(candidate):
+        return {r["receipt_sha256"]: r.copy() for r in
+                (candidate["quote"], candidate["native"], candidate["pace"])}
+
+    def settled(self, number=1, margin=5, line=-3.5):
+        candidate = self.row(number)
+        candidate["quote"].update(home_line=line, away_line=-line)
+        if number == 2:
+            candidate["neutral"] = True
+            candidate["native"]["home_margin"] = 1
+        pair = paired_contract(candidate, self.receipts(candidate))
+        pair["receipt_sha256"] = hashlib.sha256(f"pair-{number}".encode()).hexdigest()
+        result = dict({k: pair[k] for k in ("event_id", "home_id", "away_id", "start", "settlement")},
+                      status="FINAL", void=False, actual_home_margin=margin,
+                      receipt_sha256=hashlib.sha256(f"final-{number}".encode()).hexdigest())
+        return dict(pair, result=result)
+
+    @staticmethod
+    def frozen(rows):
+        receipts = {}
+        for row in rows:
+            pair = copy.deepcopy(row)
+            result = pair.pop("result")
+            receipts[pair["receipt_sha256"]] = pair
+            receipts[result["receipt_sha256"]] = result
+        return receipts
+
     def test_pair(self):
-        r=self.row();v=set(k*64 for k in "abc")
-        out=paired_contract(r,v);self.assertEqual((out["native_side"],out["pace_side"],out["underdog_side"]),(1,-1,-1))
-        self.assertEqual(paired_metrics([dict(out,actual_home_margin=5)])["disagree"]["native"],1)
-        self.assertEqual(paired_metrics([dict(out,actual_home_margin=3.5)]),{})
-        for key,field,val in [("quote","quote_time_verified",False),("quote","away_line",-3.5),("quote","event_id","CBB:99"),("native","writer","2026-12-14T20:00:00Z"),("pace","quote_sha256","f"*64)]:
-            bad=copy.deepcopy(r);bad[key][field]=val
-            with self.assertRaises(ValueError):paired_contract(bad,v)
-        with self.assertRaises(ValueError):paired_contract(r,set())
+        row = self.row()
+        proof = self.receipts(row)
+        pair = paired_contract(row, proof)
+        self.assertEqual((pair["native_side"], pair["pace_side"], pair["underdog_side"]), (1, -1, -1))
+        self.assertEqual(pair["official_units"], 0)
+        self.assertEqual(pair["status"], "STRUCTURALLY_VERIFIED_CANDIDATE_NOT_ENROLLED")
+        with self.assertRaises(ValueError):
+            paired_contract(row, set(proof))
+        row["native"]["home_margin"] = -8
+        with self.assertRaisesRegex(ValueError, "UNVERIFIED_RECEIPT"):
+            paired_contract(row, proof)
+
+    def test_quote_and_parent_identity(self):
+        for key, fields in [
+            ("quote", dict(quote_time_verified=1)), ("quote", dict(away_line=-3.5)),
+            ("quote", dict(home_line=-1, away_line=True)), ("quote", dict(home_line=True, away_line=-1)),
+            ("quote", dict(home_line=-3.25, away_line=3.25)), ("quote", dict(home_line=0, away_line=0)),
+            ("quote", dict(home_line=float("inf"), away_line=-float("inf"))),
+            ("quote", dict(event_id="CBB:99")), ("quote", dict(settlement="REGULATION")),
+            ("native", dict(home_id="2")), ("pace", dict(start="2026-12-14T19:05:00Z")),
+            ("native", dict(home_margin=True)), ("pace", dict(quote_sha256="f"*64)),
+            ("pace", dict(model_id="native")), ("pace", dict(model_id=" ")),
+            ("native", dict(arm="pace")), ("native", dict(fit_sha256="bad")),
+            ("pace", dict(receipt_sha256="b"*64)), ("native", dict(market_blind=True)),
+            ("pace", dict(market_blind=True, quote_sha256=None)),
+        ]:
+            with self.subTest(key=key, fields=fields):
+                row = self.row()
+                row[key].update(fields)
+                with self.assertRaises(ValueError):
+                    paired_contract(row, self.receipts(row))
+        for fields in (dict(neutral=0), dict(date="2026-12-15"), dict(home_id=True)):
+            row = dict(self.row(), **fields)
+            with self.assertRaises(ValueError):
+                paired_contract(row, self.receipts(row))
+
+    def test_clocks_and_market_blind_parent(self):
+        early = dict(cutoff="2026-12-14T15:00:00Z", writer="2026-12-14T15:30:00Z")
+        for key, fields in [
+            ("native", early), ("pace", early), ("native", dict(writer="2026-12-14T20:00:00Z")),
+            ("pace", dict(cutoff="2026-12-14T16:00:30Z")),
+            ("quote", dict(retrieved="2026-12-14T15:59:00Z")),
+            ("quote", dict(retrieved="2026-12-14T17:00:01Z")),
+        ]:
+            with self.subTest(key=key, fields=fields):
+                row = self.row()
+                row[key].update(fields)
+                with self.assertRaises(ValueError):
+                    paired_contract(row, self.receipts(row))
+        row = self.row()
+        row["native"].update(early, market_blind=True, quote_sha256=None)
+        self.assertEqual(paired_contract(row, self.receipts(row))["native_side"], 1)
+        row["cutoff"] = row["start"]
+        with self.assertRaises(ValueError):
+            paired_contract(row, self.receipts(row))
+
+    def test_verified_pair_and_final_required(self):
+        row = self.settled()
+        proof = self.frozen([row])
+        self.assertEqual(paired_metrics([row]), {})
+        for digest in proof:
+            partial = proof.copy()
+            del partial[digest]
+            self.assertEqual(paired_metrics([row], partial), {})
+        with self.assertRaisesRegex(ValueError, "DUPLICATE_EVENT"):
+            paired_metrics([row, row], proof)
+        for key, value in (("home_line", -4.5), ("native_side", -1), ("neutral", True)):
+            self.assertEqual(paired_metrics([dict(row, **{key: value})], proof), {})
+        row["result"]["actual_home_margin"] = -5
+        self.assertEqual(paired_metrics([row], proof), {})
 
     def test_unresolved_spreads_do_not_count_in_any_group(self):
-        pair = paired_contract(self.row(), {k * 64 for k in "abc"})
-        decided = [
-            dict(pair, actual_home_margin=5),
-            dict(pair, event_id="CBB:2", neutral=True, native_side=-1, actual_home_margin=2),
-        ]
-        expected = paired_metrics(decided)
+        decided = [self.settled(), self.settled(2, margin=2)]
+        expected = paired_metrics(decided, self.frozen(decided))
         self.assertEqual(expected["all"], dict(n=2, native=2, pace=1, home=1, underdog=1))
-        for field in ("actual_home_margin", "home_line"):
-            for value in (float("nan"), float("inf"), -float("inf"), None, True, "3"):
-                with self.subTest(field=field, value=value):
-                    unresolved = [
-                        dict(row, event_id=row["event_id"] + "x", **{field: value})
-                        for row in decided
-                    ]
-                    self.assertEqual(paired_metrics(unresolved), {})
-                    self.assertEqual(paired_metrics(decided + unresolved), expected)
-            missing = decided[0].copy()
-            del missing[field]
-            self.assertEqual(paired_metrics([missing]), {})
-        overflow = dict(pair, actual_home_margin=-1e308, home_line=-1e308)
-        self.assertEqual(paired_metrics([overflow]), {})
+        self.assertEqual(set(expected), {"all", "agree", "disagree", "neutral", "non_neutral", "day:2026-12-14"})
+        invalid = [self.settled(3, margin=3, line=-3), self.settled(3, line=-5)]
+        for key, values in {
+            "home_line": (float("nan"), float("inf"), -float("inf"), None, True, "3", 0, -3.25),
+            "native_side": (True, 1.0, 0, -2), "pace_side": (False, -1.0, 0),
+            "neutral": (None, 1), "designated_home_side": (-1, True),
+            "underdog_side": (1, True), "status": ("NOT_FINAL",),
+        }.items():
+            invalid.extend(dict(self.settled(3), **{key: value}) for value in values)
+        for key, values in {
+            "actual_home_margin": (float("nan"), float("inf"), -float("inf"), None, True, "3", 0, 3.5),
+            "status": ("VOID", "NOT_FINAL", "POSTPONED", None), "void": (True, 0, None),
+            "event_id": ("CBB:99",), "home_id": ("2",), "settlement": ("REGULATION",),
+            "start": ("2026-12-14T19:05:00Z",),
+        }.items():
+            for value in values:
+                row = self.settled(3)
+                row["result"][key] = value
+                invalid.append(row)
+        for key in ("void", "actual_home_margin", "status"):
+            row = self.settled(3)
+            del row["result"][key]
+            invalid.append(row)
+        for index, row in enumerate(invalid):
+            with self.subTest(index=index):
+                proof = self.frozen(decided + [row])
+                self.assertEqual(paired_metrics([row], proof), {})
+                self.assertEqual(paired_metrics(decided + [row], proof), expected)
 
     def test_accounting(self):
         self.assertEqual(scoring_opportunity_accounting(88,5,23,94)["opportunities"],106)

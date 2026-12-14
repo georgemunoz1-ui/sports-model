@@ -147,13 +147,7 @@ def write_fallback(league,day,packages,current,captured,holds,out):
         for f in inventory:
             event=emap.get(f["event_id"]);hold=hmap.get(f["event_id"])
             row={**f,"state":"UNAVAILABLE","qualification":"NO_PICK","action_authority":False,"primary_eligible":False,"registration_eligible":False}
-            try:
-                reason=admission(f,event,hold,cutoff)
-            except ValueError as exc:
-                # A missing/stale report refuses this fixture before any draws.
-                if not str(exc).startswith("GATE_1_2_AVAILABILITY_"):
-                    raise
-                reason=str(exc)
+            reason=admission(f,event,hold,cutoff)
             if reason:
                 row["reason"]=reason
             else:

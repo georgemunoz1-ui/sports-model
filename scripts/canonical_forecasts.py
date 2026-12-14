@@ -168,10 +168,6 @@ def register(card_path, root, run_id, artifact):
         exact_retry = entries and all(
             (prior := registry['forecasts'].get(key)) and prior['card_sha256'] == sha and prior['run_id'] == run_id
             for key, _ in rows)
-        # A surviving sibling receipt cannot timestamp a missing registration.
-        if entries and not exact_retry:
-            now = utcnow()
-            rows = card_rows(card, now)
         if not exact_retry and artifact.get("repository"):
             kind = artifact.get("producer_proof")
             if kind not in {"stage-provenance.json", "forecast-provenance.json"}:
@@ -256,18 +252,7 @@ def register(card_path, root, run_id, artifact):
                 if not target.exists():
                     with target.open('xb') as output:
                         output.write(attachment['raw']); output.flush(); os.fsync(output.fileno())
-            # Validate again after the registry bytes have been flushed. A slow
-            # archive write must never admit a card at or after its first tip.
-            first_start = min(dt(row['start_time_utc']) for _, row in rows)
-
-            def check_writer_clock():
-                observed = dt(utcnow())
-                if observed < dt(now):
-                    raise ValueError('REGISTRATION_CLOCK_REVERSED')
-                if observed >= first_start:
-                    raise ValueError('REGISTRATION_NOT_PREGAME_AT_COMMIT')
-
-            atomic_json(path, registry, before_replace=check_writer_clock)
+            atomic_json(path, registry)
         return {'status': 'REGISTERED' if added else 'ALREADY_REGISTERED', 'added': added, 'existing': skipped,
                 'action_authority': False}
 

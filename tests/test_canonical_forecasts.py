@@ -74,33 +74,6 @@ class CanonicalForecastTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'NOT_PREGAME'): self.register(stamp)
         self.assertFalse((self.root / 'registry.json').exists())
 
-    def test_partial_retry_cannot_borrow_first_receipt_clock(self):
-        self.add_event('CFB:2')
-        self.register()
-        path = self.root / 'registry.json'
-        registry = json.loads(path.read_bytes())
-        missing, _ = registry['forecasts'].popitem()
-        path.write_text(json.dumps(registry))
-        before = self.snapshot()
-        with self.assertRaisesRegex(ValueError, 'NOT_PREGAME'):
-            self.register('2026-10-20T18:00:00Z')
-        self.assertEqual(before, self.snapshot())
-        fresh = '2026-10-20T11:00:00Z'
-        self.assertEqual(self.register(fresh)['added'], [missing])
-        receipts = json.loads(path.read_bytes())['forecasts']
-        self.assertEqual(receipts[missing]['registered_at_utc'], fresh)
-        self.assertEqual({k: receipts[k] for k in registry['forecasts']}, registry['forecasts'])
-
-    def test_live_clock_checked_after_registry_flush(self):
-        self.path.write_text(json.dumps(self.card))
-        for end, error in [('18:00:00', 'NOT_PREGAME_AT_COMMIT'), ('10:02:59', 'CLOCK_REVERSED')]:
-            with self.subTest(end=end), patch.object(c, 'utcnow', side_effect=[
-                    '2026-10-20T10:03:00Z', f'2026-10-20T{end}Z']):
-                with self.assertRaisesRegex(ValueError, error):
-                    c.register(self.path, self.root, 100, self.artifact)
-                self.assertFalse((self.root / 'registry.json').exists())
-                self.assertFalse(list(self.root.glob('tmp*')))
-
     def test_missing_unordered_future_sources_rejected(self):
         for key, value in [('pit_status', 'PIT_UNKNOWN'), ('source_fetches', []), ('max_source_timestamp_utc', '2026-10-20T10:05:00Z')]:
             card = copy.deepcopy(self.card)

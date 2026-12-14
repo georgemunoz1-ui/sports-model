@@ -106,7 +106,7 @@ class FixtureCoverage(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "CBB_DIVISION_SCOPE_UNVERIFIED"):
             fc.cbb_dispositions(slate, native, DAY, {"1", "2", "3"}, AT)
 
-    def test_research_overlaps_health_but_registration_and_publication_require_admission(self):
+    def test_capture_overlaps_checks_and_models_still_require_admission(self):
         workflow = Path(__file__).resolve().parents[1] / ".github/workflows/daily-card.yml"
         wf = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)
         self.assertEqual(wf["on"]["schedule"], [{"cron": "17 12 * * *"}])
@@ -116,13 +116,10 @@ class FixtureCoverage(unittest.TestCase):
         self.assertEqual(set(jobs["validate"]["needs"]), {"checks", "source_date"})
         for job in ("operational", "recovery"):
             self.assertEqual(jobs[job]["needs"], "source_date")
-        for job in ("cfb_card", "seasonal_models", "basketball_hockey", "cbb_card", "nfl_card", "cbb_snapshot", "subdivision_census"):
-            self.assertIn("source_date", jobs[job]["needs"])
-            self.assertIn("needs.source_date.result == 'success'", jobs[job]["if"])
-            self.assertIn("needs.source_date.outputs.attempt", jobs[job]["if"])
-            self.assertNotEqual(jobs[job].get("permissions", {}).get("contents"), "write")
-        self.assertIn("subdivision_census", jobs["finalize"]["needs"])
-        for job in ("register_cbb", "register", "finalize"):
+        for job in ("cfb_card", "seasonal_models", "basketball_hockey", "cbb_card", "nfl_card", "nfl_weekly_status"):
+            self.assertIn("native_admission", jobs[job]["needs"])
+            self.assertIn("needs.native_admission.result == 'success'", jobs[job]["if"])
+        for job in ("register", "register_cbb", "finalize"):
             self.assertIn("validate", jobs[job]["needs"])
             self.assertIn("needs.validate.result == 'success'", jobs[job]["if"])
 

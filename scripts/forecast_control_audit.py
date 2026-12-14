@@ -37,9 +37,19 @@ def sha(raw):
 
 
 def pages(endpoint, key):
-    command = ["gh", "api", "--paginate", "--slurp", f"repos/{REPO}/{endpoint}"]
-    result = json.loads(subprocess.check_output(command))
-    return [row for page in result for row in page[key]]
+    # gh --paginate emits adjacent JSON documents on older runners without --slurp.
+    command = ["gh", "api", "--paginate", f"repos/{REPO}/{endpoint}"]
+    raw = subprocess.check_output(command).decode().strip()
+    if not raw:
+        raise ValueError("EMPTY_GITHUB_RESPONSE")
+    decoder, rows = json.JSONDecoder(), []
+    while raw:
+        page, end = decoder.raw_decode(raw)
+        if not isinstance(page, dict) or not isinstance(page.get(key), list):
+            raise ValueError("INVALID_GITHUB_PAGE")
+        rows.extend(page[key])
+        raw = raw[end:].lstrip()
+    return rows
 
 
 def runs_between(first, last):
@@ -66,21 +76,13 @@ def watch(day, as_of, runs, grace_minutes):
                 and r["status"] in ("in_progress", "completed") and r.get("run_started_at")
                 and due <= instant(r["created_at"]) <= instant(r["run_started_at"]) <= as_of]
     deadline = due + timedelta(minutes=grace_minutes)
-    first = min(eligible, key=lambda r: instant(r["run_started_at"]), default=None)
-    timing = {"first_run_id": None, "created_at": None, "actual_start": None,
-              "slot_to_creation_seconds": None, "creation_to_start_seconds": None}
-    if first is None:
+    started = min((instant(r["run_started_at"]) for r in eligible), default=None)
+    if started is None:
         state = "START_MISSING" if as_of >= deadline else "BEFORE_ALERT_DEADLINE"
     else:
-        created = instant(first["created_at"])
-        started = instant(first["run_started_at"])
-        timing.update(first_run_id=first["id"], created_at=created.isoformat(),
-                      actual_start=started.isoformat(),
-                      slot_to_creation_seconds=(created - due).total_seconds(),
-                      creation_to_start_seconds=(started - created).total_seconds())
         state = "START_LATE" if started > deadline else "START_OBSERVED"
     return {"day": day.isoformat(), "status": state, "as_of": as_of.isoformat(), "slot": due.isoformat(),
-            "alert_deadline": deadline.isoformat(), **timing,
+            "alert_deadline": deadline.isoformat(), "actual_start": started.isoformat() if started else None,
             "run_ids": [r["id"] for r in eligible], "forecast_or_capture_verified": False}
 
 
@@ -377,13 +379,31 @@ def gap_history(last_day, lookback=7):
             "interpretation": "Advisory flag on comparable pregame forecasts. Missing pairs have no measured rate."}
 
 
+def missing_aggregate_detail(day, run):
+    """Explain a missing scheduled aggregate without granting substitute credit."""
+    run_id, attempt = run["id"], run["run_attempt"]
+    jobs = pages(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100", "jobs")
+    failed = [step["name"] for job in jobs if job["name"] == "checks"
+              for step in job.get("steps") or [] if step["conclusion"] == "failure"]
+    states = {job["name"]: job["conclusion"] for job in jobs if job["name"] in
+              {"native_admission", "research_coverage_readback", "register", "register_cbb", "finalize"}}
+    reason = "NO_VERIFIED_AGGREGATE"
+    if failed == ["Enforce retained repository health as the final checks verdict"] and states.get("finalize") == "skipped":
+        reason = "HEALTH_REFUSAL_FINALIZE_SKIPPED"
+    return {"run_id": run_id, "attempt": attempt, "commit": run["head_sha"],
+            "scheduled_slot": slot(day).isoformat(), "created": run["created_at"],
+            "started": run.get("run_started_at"), "failed_check_steps": failed,
+            "jobs": states, "reason": reason, "delivery_verified": False}
+
+
 def postgame(day, output):
     events = [r for r in runs_between(day, day + timedelta(days=1))
               if instant(r["created_at"]).astimezone(PACIFIC).date() == day]
     runs = dated_artifacts(day, events)
     if len(runs) != 1:
         return {"day": str(day), "status": "EXPECTED_ONE_DATED_AGGREGATE", "found": len(runs),
-                "run_ids": [r["id"] for r in events], "action_authority": False}
+                "run_ids": [r["id"] for r in events], "action_authority": False,
+                "producer_evidence": [missing_aggregate_detail(day, r) for r in events] if not runs else []}
     run_id, card, _ = runs[0]
     archive = download(card, output / "aggregate.zip")
     command = [sys.executable, str(ROOT / "scripts/postgame_law_diagnostics.py"), "--date", str(day),
@@ -410,43 +430,9 @@ def postgame(day, output):
             "artifact_digest": card["digest"], "action_authority": False}
 
 
-def delivery(day, as_of, runs, lookup):
-    """Observe on-time artifact delivery independently of job logs or conclusion."""
-    deadline = datetime.combine(day, time(8), PACIFIC).astimezone(UTC)
-    due = slot(day)
-    if as_of.astimezone(PACIFIC).date() != day:
-        raise ValueError("INVALID_DELIVERY_WINDOW")
-    cards = {}
-    for run in runs:
-        if (run["event"] != "schedule" or run["head_branch"] != "main"
-                or not due <= instant(run["created_at"]) <= as_of):
-            continue
-        rid, attempt = run["id"], run["run_attempt"]
-        expected = f"daily-card-{day}-{rid}-{attempt}"
-        for item in lookup(rid):
-            if (item["name"] != expected or item.get("expired") is not False
-                    or not re.fullmatch("sha256:[0-9a-f]{64}", item.get("digest") or "")
-                    or item.get("size_in_bytes", 0) <= 0):
-                continue
-            observed = instant(item["created_at"])
-            if not instant(run["created_at"]) <= observed <= as_of:
-                raise ValueError("ARTIFACT_CHRONOLOGY")
-            cards[item["id"]] = (observed, rid, item["digest"])
-    state = "DELIVERY_MISSING" if as_of >= deadline else "BEFORE_DELIVERY_DEADLINE"
-    first = None
-    if cards:
-        aid = min(cards, key=cards.get)
-        at, rid, digest = cards[aid]
-        state = "DELIVERY_LATE" if at > deadline else "ARTIFACT_ON_TIME"
-        first = dict(artifact_id=aid, run_id=rid, created_at=at.isoformat(), digest=digest)
-    return dict(day=str(day), deadline=deadline.isoformat(), status=state, observed_at=as_of.isoformat(),
-                incident_key=f"daily-delivery/{day}", first=first, distinct_artifacts=len(cards),
-                action_authority=False, full_slate_verified=False)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["delivery", "clock", "weekly", "postgame", "gap-history"])
+    parser.add_argument("mode", choices=["clock", "weekly", "postgame", "gap-history"])
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--through", type=date.fromisoformat, help="Last completed date for gap-history")
     parser.add_argument("--lookback-days", type=int, default=7)
@@ -463,18 +449,14 @@ def main():
             ok = any(d["status"] == "MEASURED" for d in data["days"])
             if not data["combined"]["comparable"]:
                 print("::warning::No comparable NFL gap measurements in the exact dated archives.")
-        elif args.mode == "delivery":
-            data = delivery(today, now, runs_between(today, today + timedelta(days=1)),
-                            lambda rid: pages(f"actions/runs/{rid}/artifacts?per_page=100", "artifacts"))
-            ok = data["status"] == "ARTIFACT_ON_TIME"
-            print(json.dumps(data, sort_keys=True))
         elif args.mode == "clock":
             data = watch(today, now, runs_between(today, today + timedelta(days=1)), 15)
             ok = data["status"] in ("START_OBSERVED", "BEFORE_ALERT_DEADLINE")
-            print(json.dumps(data, sort_keys=True))
         elif args.mode == "postgame":
             data = postgame(today - timedelta(days=1), args.output.parent)
             ok = data["status"] == "ALL_ISSUED_CONTRACTS_GRADED"
+            for row in data.get("producer_evidence", []):
+                print(f"::warning::Producer {row['run_id']} attempt {row['attempt']} — {row['reason']}")
             if not data.get("full_slate_certified"):
                 print("::warning::The dated aggregate does not certify full-slate coverage.")
         else:
@@ -488,9 +470,7 @@ def main():
         ok = False
     args.output.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n")
     if not ok:
-        # Distinguish verified lateness from unavailable/invalid evidence. Neither clears the gate.
-        status = data.get("status", "UNKNOWN")
-        print(f"::error::{args.mode} status={status}; gate refused; see {args.output}")
+        print(f"::error::{args.mode} evidence incomplete; see {args.output}")
         raise SystemExit(1)
 
 

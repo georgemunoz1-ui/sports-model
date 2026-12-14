@@ -18,19 +18,7 @@ from scripts.verify_nfl_weekly_sources import manifest
 from pipelines.cards.selection import select
 
 
-def pending_window(current, now, target=None):
-    pending = current[(~current.completed) & (current.kick > now) & (current.kick < now + dt.timedelta(days=7))]
-    if target is None:
-        return pending
-    pacific = ZoneInfo("America/Los_Angeles")
-    if target != now.astimezone(pacific).date():
-        raise ValueError("LIVE_PACIFIC_DATE_REQUIRED")
-    # Bowl week numbers restart at one. A later slate must neither choose the
-    # current arm nor truncate the current slate's training finals.
-    return pending[pending.kick.dt.tz_convert(pacific).dt.date == target]
-
-
-def prepare(source,output,target=None):
+def prepare(source,output):
     from harness import cfb_v1_port as C
     manifest(source,'manifest.json');now=dt.datetime.now(dt.timezone.utc)
     frames=[pd.read_parquet(p) for p in sorted((source/'binary/schedules/parquet').glob('*.parquet'))]
@@ -43,7 +31,7 @@ def prepare(source,output,target=None):
     current=pd.read_parquet(source/'binary/cfb_current.parquet');current['kick']=pd.to_datetime(current.start_date,utc=True,format='mixed')
     finals=current[current.completed&current.home_points.notna()&current.away_points.notna()].copy()
     if (finals.kick>=now).any():raise ValueError('FUTURE_FINAL')
-    pending=pending_window(current,now,target)
+    pending=current[(~current.completed)&(current.kick>now)&(current.kick<now+dt.timedelta(days=7))]
     if len(pending):
         first_week=int(pending.week.min())
         finals=finals[finals.week<first_week].copy()  # Freeze before the forecast week, including midweek refreshes.
@@ -62,7 +50,7 @@ def prepare(source,output,target=None):
     reg=make_pipeline(SimpleImputer(strategy='median'),StandardScaler(),Ridge(alpha=1)).fit(cohort[C.FEATURES],cohort.home_margin)
     fitted={'winner':pack(clf,'logistic'),'margin':pack(reg,'linear')}
     events=[]
-    upcoming=pending[(pending.home_division=='fbs')&(pending.away_division=='fbs')]
+    upcoming=current[(~current.completed)&(current.kick>now)&(current.kick<now+dt.timedelta(days=7))&(current.home_division=='fbs')&(current.away_division=='fbs')]
     for row in upcoming.to_dict('records'):
         e={'event_id':'CFB:'+str(row['game_id']),'home_team':row['home_team'],'away_team':row['away_team'],'start_time_utc':row['kick'].isoformat(),
             'slate_date':row['kick'].astimezone(ZoneInfo('America/Los_Angeles')).date().isoformat(),'season':int(row['season']),'week':int(row['week']),
@@ -75,8 +63,7 @@ def prepare(source,output,target=None):
     if any(e['week']==1 for e in events):raise ValueError('USE_REGISTERED_WEEK1_SELECTED_ARM')
     report=json.loads((source/'report.json').read_text());receipts=[r for r in report['binary_sources'] if 'cfb' in r['name'] and r['status']=='CAPTURED']
     pkg={'schema':'sports.current_research_package.v1','league':'cfb','model_id':select('cfb',week=2,division='FBS_VS_FBS')['default_model_id'],'captured_at_utc':now.isoformat(),'training_cutoff_utc':now.isoformat(),'ttl_hours':6,'covered_dates':[(now.astimezone(ZoneInfo('America/Los_Angeles')).date()+dt.timedelta(days=i)).isoformat() for i in range(7)],'events':events,'parameters':params,'fitted_model':fitted,'team_state':captured,'feature_names':C.FEATURES,'consumed_game_ids':allgames.game_id.astype(str).tolist(),'model_sha256':digest({'model':fitted,'state':captured,'parameters':params}),'data_grade':'PINNED_HISTORY_PLUS_CURRENT_FBS_SCHEDULE_FINALS','model_lineage':{'historical_feature_rows_replayed':len(recovered),'exact_historical_replay':True,'current_finals_assimilated':len(finals),'training_rows':len(cohort),'current_feature_replay_events':len(events)},'source_fetches':[{'source':r['url'],'sha256':r['sha256'],'fetched_at_utc':r['retrieved_at_utc']} for r in receipts],'limitations':['FBS_VS_FBS_ONLY','NO_CURRENT_QB_OR_PERSONNEL_TRANSFORM_IN_SELECTED_ARM','NO_WAGERING_AUTHORITY'],'action_authority':False,'code_pins':{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['harness/cfb_v1_port.py','models/current/common.py','models/current/linear.py','models/current/cfb.py','pipelines/cards/adapters/cfb.py']}}
-    if target is not None: pkg['covered_dates']=[target.isoformat()]
     save(output/'cfb/package.json',pkg);print(json.dumps(pkg['model_lineage']));return pkg
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--source',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--date',type=dt.date.fromisoformat);a=p.parse_args();prepare(a.source,a.output,a.date)
+    p=argparse.ArgumentParser();p.add_argument('--source',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();prepare(a.source,a.output)

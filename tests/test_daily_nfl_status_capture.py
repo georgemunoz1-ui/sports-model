@@ -22,7 +22,7 @@ class WeeklyStatusCapture(unittest.TestCase):
     def test_independent_job_archives_source_and_failure(self):
         wf = yaml.load((daily.ROOT / ".github/workflows/daily-card.yml").read_text(), Loader=yaml.BaseLoader)
         job = wf["jobs"]["nfl_weekly_status"]
-        self.assertEqual(set(job["needs"]), {"source_date", "operational"})
+        self.assertEqual(set(job["needs"]), {"native_admission", "operational"})
         self.assertIn("nfl_weekly_status", wf["jobs"]["nfl_card"]["needs"])
         self.assertIn("always()", wf["jobs"]["nfl_card"]["if"])
         self.assertEqual(job["steps"][-1]["if"], "always()")

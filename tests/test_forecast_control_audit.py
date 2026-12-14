@@ -25,8 +25,6 @@ class ForecastControlTests(unittest.TestCase):
         future = control.watch(self.day, when, [row, queued, wrong_trigger], 15)
         self.assertEqual(future["status"], "START_MISSING")
         self.assertEqual(future["run_ids"], [])
-        self.assertIsNone(future["slot_to_creation_seconds"])
-        self.assertIsNone(future["creation_to_start_seconds"])
         self.assertLess(when, control.instant("2026-12-06T17:00Z"))
         self.assertEqual(control.watch(self.day, due, [], 15)["status"], "BEFORE_ALERT_DEADLINE")
         late = control.watch(self.day, control.instant(row["run_started_at"]), [row], 15)
@@ -36,19 +34,27 @@ class ForecastControlTests(unittest.TestCase):
         self.assertEqual(started["status"], "START_OBSERVED")
         self.assertFalse(started["forecast_or_capture_verified"])
 
-    def test_late_creation_is_distinct_from_runner_delay_across_utc_midnight(self):
-        run = {"id": 49066703739, "event": "schedule", "head_branch": "main",
-               "status": "completed", "created_at": "2026-12-13T04:27:44Z",
-               "run_started_at": "2026-12-13T04:27:44Z"}
-        later = dict(run, id=2, run_started_at="2026-12-13T04:28:44Z")
-        now = control.instant("2026-12-13T04:53:10Z")
-        report = control.watch(date(2026, 12, 12), now, [later, run], 15)
-        self.assertEqual(report["status"], "START_LATE")
-        self.assertEqual(report["first_run_id"], run["id"])
-        self.assertEqual(report["slot_to_creation_seconds"], 58244)
-        self.assertEqual(report["creation_to_start_seconds"], 0)
-        queued = control.watch(date(2026, 12, 12), now, [later], 15)
-        self.assertEqual(queued["creation_to_start_seconds"], 60)
+    def test_adjacent_github_pages_and_invalid_responses(self):
+        with patch.object(control.subprocess, "check_output", return_value=b'{"jobs":[1]}\n{"jobs":[2]}'):
+            self.assertEqual(control.pages("test", "jobs"), [1, 2])
+        for invalid in (b"", b"{}", b'{"jobs":[1]}{"jobs":null}', b'{"jobs":[]}junk'):
+            with patch.object(control.subprocess, "check_output", return_value=invalid), self.assertRaises(ValueError):
+                control.pages("test", "jobs")
+
+    def test_missing_aggregate_traces_health_refusal_even_with_research_report(self):
+        run = dict(id=42, run_attempt=2, created_at="2026-12-06T12:18Z", head_sha="b"*40)
+        jobs = [{"name":"checks", "steps":[{"name":"Enforce retained repository health as the final checks verdict",
+                 "conclusion":"failure"}]}, {"name":"finalize","conclusion":"skipped"},
+                {"name":"research_coverage_readback","conclusion":"success"}]
+        with patch.object(control, "runs_between", return_value=[run]), patch.object(
+                control, "pages", side_effect=[[{"name":"research-coverage-2026-12-06-42-2","expired":False}], jobs]) as read:
+            report = control.postgame(self.day, Path("."))
+        self.assertIn("42/attempts/2/jobs", read.call_args.args[0])
+        self.assertEqual(report["status"], "EXPECTED_ONE_DATED_AGGREGATE")
+        self.assertEqual(report["found"], 0)
+        detail, = report["producer_evidence"]
+        self.assertFalse(detail["delivery_verified"])
+        self.assertEqual(detail["reason"], "HEALTH_REFUSAL_FINALIZE_SKIPPED")
 
     def test_absent_weekly_evidence_keeps_seven_unmeasured_dates(self):
         with patch.object(control, "runs_between", return_value=[]):

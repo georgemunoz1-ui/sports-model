@@ -44,17 +44,17 @@ def evaluate(frame,names):
     bp=baseline.predict_proba(ev[names])[:,1];rows=[]
     for i,(_,r)in enumerate(ev.iterrows()):
         scores,_=distribution(state,[None if pd.isna(r[k])else float(r[k])for k in names]);s=summarize(scores)
-        actual=np.array([r.home_points,r.away_points]);rows.append({'event_id':str(r.game_id),'season':int(r.season),'week':int(r.week),'y':int(r.home_margin>0),'p':s['home_win'],'control_p':float(bp[i]),'margin':s['home_margin'],'actual_margin':float(r.home_margin),'total':s['total'],'actual_total':float(actual.sum()),'total_interval90_hit':bool(s['total_quantiles'][0]<=actual.sum()<=s['total_quantiles'][-1]),'margin_interval90_hit':bool(s['margin_quantiles'][0]<=r.home_margin<=s['margin_quantiles'][-1])})
+        actual=np.array([r.home_points,r.away_points]);rows.append({'event_id':str(r.game_id),'season':int(r.season),'week':int(r.week),'y':int(r.home_margin>0),'p':s['home_win'],'control_p':float(bp[i]),'margin':s['home_margin'],'actual_margin':float(r.home_margin),'total':s['total'],'actual_total':float(actual.sum()),'total_interval80_hit':bool(s['total_quantiles'][0]<=actual.sum()<=s['total_quantiles'][-1]),'margin_interval80_hit':bool(s['margin_quantiles'][0]<=r.home_margin<=s['margin_quantiles'][-1])})
     def metrics(rows):
         y=np.array([r['y']for r in rows]);p=np.array([r['p']for r in rows]);b=np.array([r['control_p']for r in rows]);clip=lambda x:np.clip(x,1e-6,1-1e-6)
         ll=lambda x:float(np.mean(-y*np.log(clip(x))-(1-y)*np.log(1-clip(x))))
-        return {'n':len(rows),'joint_brier':float(np.mean((p-y)**2)),'control_brier':float(np.mean((b-y)**2)),'joint_log_loss':ll(p),'control_log_loss':ll(b),'margin_mae':float(np.mean([abs(r['margin']-r['actual_margin'])for r in rows])),'total_mae':float(np.mean([abs(r['total']-r['actual_total'])for r in rows])),'margin_central80_coverage':float(np.mean([r['margin_interval90_hit']for r in rows])),'total_central80_coverage':float(np.mean([r['total_interval90_hit']for r in rows]))}
+        return {'n':len(rows),'joint_brier':float(np.mean((p-y)**2)),'control_brier':float(np.mean((b-y)**2)),'joint_log_loss':ll(p),'control_log_loss':ll(b),'margin_mae':float(np.mean([abs(r['margin']-r['actual_margin'])for r in rows])),'total_mae':float(np.mean([abs(r['total']-r['actual_total'])for r in rows])),'margin_central80_coverage':float(np.mean([r['margin_interval80_hit']for r in rows])),'total_central80_coverage':float(np.mean([r['total_interval80_hit']for r in rows]))}
     delta=np.array([(r['p']-r['y'])**2-(r['control_p']-r['y'])**2 for r in rows]);groups={};
     for i,r in enumerate(rows):groups.setdefault((r['season'],r['week']),[]).append(i)
     ids=list(groups);rng=np.random.default_rng(20261003);boots=[]
     for _ in range(2000):
         ix=np.concatenate([groups[ids[i]]for i in rng.integers(len(ids),size=len(ids))]);boots.append(float(delta[ix].mean()))
-    return {'design':'FIXED_TRAIN_THROUGH_2023_EVALUATE_2024_2025','training_rows':len(tr),'overall':metrics(rows),'by_season':{str(s):metrics([r for r in rows if r['season']==s])for s in sorted(set(r['season']for r in rows))},'paired_week_cluster_delta_brier_ci95':np.quantile(boots,[.025,.975]).tolist(),'promotion':'NOT_PROMOTED','source_pit':'HISTORICAL_RECONSTRUCTION_NOT_UNTOUCHED_HOLDOUT','cover_total_probability_calibration':'NOT_ESTABLISHED_NO_MATCHED_HISTORICAL_QUOTES'},rows
+    return {'summary_version':2,'quantile_method':'inverted_cdf','central_percentiles':[10,90],'design':'FIXED_TRAIN_THROUGH_2023_EVALUATE_2024_2025','training_rows':len(tr),'overall':metrics(rows),'by_season':{str(s):metrics([r for r in rows if r['season']==s])for s in sorted(set(r['season']for r in rows))},'paired_week_cluster_delta_brier_ci95':np.quantile(boots,[.025,.975]).tolist(),'promotion':'NOT_PROMOTED','source_pit':'HISTORICAL_RECONSTRUCTION_NOT_UNTOUCHED_HOLDOUT','cover_total_probability_calibration':'NOT_ESTABLISHED_NO_MATCHED_HISTORICAL_QUOTES'},rows
 
 
 def run(package,state,date,output,quote_path=None):

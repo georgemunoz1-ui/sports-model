@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 from zipfile import ZipFile
@@ -38,6 +39,9 @@ def verify_checks(jobs, run_id, attempt, sha):
     if (str(job["run_id"]), str(job["run_attempt"]), job["head_sha"], job["status"],
             job["conclusion"]) != (run_id, attempt, sha, "completed", "failure"):
         raise ValueError("Checks job identity or outcome mismatch")
+    for name in REQUIRED_STEPS | {ENFORCEMENT}:
+        if sum(step["name"] == name for step in job["steps"]) != 1:
+            raise ValueError("Missing or duplicate offline checks step")
     outcomes = {s["name"]: s["conclusion"] for s in job["steps"]}
     if any(outcomes.get(name) != "success" for name in REQUIRED_STEPS) or outcomes.get(ENFORCEMENT) != "failure":
         raise ValueError("Missing completed offline checks or final health refusal")
@@ -49,6 +53,26 @@ def verify_checks(jobs, run_id, attempt, sha):
             raise ValueError(f"Unexpected checks step outcome: {name}: {result}")
 
 
+REQUIRED_CONTROLS = (
+    "[OK ] real money still 0 / unauthorized",
+    "[OK ] sides verdict still NO_PROMOTE (R3)",
+    "[OK ] standing-health issue evidence and hash chain",
+    "accepted_risk_release_override: false",
+    "official_release_eligible: false",
+)
+# Only pre-existing archive, snapshot and journal advisories. A stale checkout
+# never supplies a live snapshot. Producers still capture and validate new inputs.
+KNOWN_WARNINGS = (
+    r"dataset freshness: last final 2026-09-02 \(\d+d old\)",
+    r"adjacent-day duplicate scores on non-tier-1 sources: 1 \(PIT@MIL 2026-08-05\)",
+    r"pregame inputs for (\d{4}-\d{2}-\d{2}) \(PREGAME PREFLIGHT \1  ->  INPUTS_MISSING\)",
+    r"tier-1 successor lineage \(SUCCESSOR READINESS: DEGRADED_INTERIOR_GAPS 18 whole days lost: 2026-07-29, 2026-07-31, \)",
+    r"journal: STALE_COMMITTED_ENTRY — the newest committed entry is \d{4}-\d{2}-\d{2} \(\d+ days old, tolerance 2\)",
+    r"journal: WORK_SINCE_LAST_JOURNAL_ENTRY — \d+ commits have landed since docs/progress.md was last written",
+    r"journal split: root progress.md is not newer than canonical docs/progress.md",
+)
+
+
 def verify_health(receipt, transcript, run_id, attempt, sha):
     if (not re.fullmatch(r"[0-9a-f]{40}", sha)
             or (receipt["run_id"], receipt["run_attempt"], receipt["checked_out_sha"]) != (run_id, attempt, sha)
@@ -56,6 +80,15 @@ def verify_health(receipt, transcript, run_id, attempt, sha):
             or receipt["release_clearance"] is not False or receipt["action_authority"] is not False):
         raise ValueError("Health receipt identity, exit code or authority mismatch")
     lines = transcript.splitlines()
+    if any(lines.count(control) != 1 for control in REQUIRED_CONTROLS):
+        raise ValueError("Missing required safety controls")
+    for field in ("accepted_risk_release_override:", "official_release_eligible:"):
+        if [line for line in lines if line.startswith(field)] != [field + " false"]:
+            raise ValueError("Conflicting authority indicators")
+    for line in lines:
+        if line.startswith("[WARN]") and not any(
+                re.fullmatch(pattern, line.removeprefix("[WARN] ")) for pattern in KNOWN_WARNINGS):
+            raise ValueError("Unreviewed health warning")
     failures = [line for line in lines if line.startswith("[FAIL]")]
     label = f"[FAIL] {FAILURE}"
     warnings = sum(line.startswith("[WARN]") for line in lines)
@@ -86,8 +119,11 @@ def main():
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--attempt", required=True)
     parser.add_argument("--sha", required=True)
+    parser.add_argument("--pr-head", help="PR dry check only. Job head differs from the checkout merge SHA.")
     args = parser.parse_args()
-    verify_checks(json.loads(args.jobs.read_bytes()), args.run_id, args.attempt, args.sha)
+    if args.pr_head and os.getenv("GITHUB_EVENT_NAME") != "pull_request":
+        raise ValueError("PR head only permitted for the offline contract check")
+    verify_checks(json.loads(args.jobs.read_bytes()), args.run_id, args.attempt, args.pr_head or args.sha)
     with args.archive.open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != args.digest:
             raise ValueError("Health archive digest mismatch")
@@ -96,7 +132,8 @@ def main():
                 raise ValueError("Unexpected health artifact members")
             verify_health(json.loads(archive.read("receipt.json")), archive.read("healthcheck.txt").decode(),
                           args.run_id, args.attempt, args.sha)
-    print("Native research evidence eligible. Repository health remains RED.")
+    print("Offline PR gate verified. No admission." if args.pr_head else
+          "Native research evidence eligible. Repository health remains RED.")
 
 
 if __name__ == "__main__":

@@ -235,6 +235,13 @@ def run(script, *args, cwd=ROOT, env=None, allowed=(0,)):
     return rc
 
 
+def research_only_stage():
+    scope = os.environ.get("DAILY_NATIVE_SCOPE", "ordinary")
+    if scope not in {"ordinary", "research_only"}:
+        raise ValueError("UNKNOWN_DAILY_NATIVE_SCOPE")
+    return scope == "research_only"
+
+
 def stage(output, day, label, fn):
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -250,6 +257,9 @@ def stage(output, day, label, fn):
         validate_date(day)
         if os.getenv("VALIDATED_ATTEMPT") and os.getenv("VALIDATED_ATTEMPT") != os.getenv("GITHUB_RUN_ATTEMPT"):
             raise ValueError("RERUN_ALL_JOBS_OR_NEW_DISPATCH_REQUIRED")
+        if research_only_stage():
+            receipt.update(research_only=True, official_release=False, market_overlay=False,
+                           registration_eligible=False, publication_eligible=False)
         result = fn(output)
         receipt.update(result)
         if result.get("card"):
@@ -651,6 +661,8 @@ def shared(league, day, inputs, output, operational_inputs=None):
             result = {"status": "AVAILABILITY_SOURCE_HELD" if fit_args else "AVAILABILITY_FIT_UNENROLLED",
                       "availability_holds": "availability-holds.json", "source_bundle": "availability/bundle.json",
                       "native_forecast_count": 0, "action_authority": False}
+            if research_only_stage():
+                return result
             try:
                 fallback = write_fallback(league, day, packages, operational, captured,
                                           holds, output / "fallback-preview")
@@ -666,17 +678,19 @@ def shared(league, day, inputs, output, operational_inputs=None):
         if fit_args:
             flags = ["--availability-bundle",bundle_path]
             expected_model = availability.IDS[league]
-        context_path=output / "forecast_review_inputs.json"
-        write(context_path,scoreboard_context(league,captured,pkg["events"]))
-        from scripts.canonical_market_contracts import retain_quote_sources
-        retain_quote_sources(output, operational, price_sources)
-        context_args = ["--context", context_path]
+        if not research_only_stage():
+            context_path=output / "forecast_review_inputs.json"
+            write(context_path,scoreboard_context(league,captured,pkg["events"]))
+            from scripts.canonical_market_contracts import retain_quote_sources
+            retain_quote_sources(output, operational, price_sources)
+            context_args = ["--context", context_path]
     card_dir = output / "card"
     native_rc = run("generate_card_force", "--league", league, "--date", day, "--as-of-utc", now().isoformat(),
         "--simulations", DRAWS, "--identity-semantics", "market_blind_numeric.v2", "--output-dir", card_dir,
         *flags, env=env, allowed=(0, 2))
     result = verify_draws(card_dir / "diagnostic_card.json", day, league, expected_model)
-    run("review_frozen_card", card_dir / "diagnostic_card.json", card_dir / "forecast_review.json", *context_args, env=env)
+    if not research_only_stage():
+        run("review_frozen_card", card_dir / "diagnostic_card.json", card_dir / "forecast_review.json", *context_args, env=env)
     result.update(status="PARTIAL_NATIVE_OUTPUT" if native_rc == 2 else native_status(result),
                   native_exit_code=native_rc, card="card/diagnostic_card.json",
                   package_sha256=digest(packages / league / "package.json"), scope="NATIVE_PACKAGE_SCOPE_ONLY",
@@ -759,9 +773,10 @@ def _cbb_native(day, checkout, output):
             capture[str(event["id"])]=dict(event=event,source_sha256=source["sha256"],
                                          retrieved_at_utc=source["retrieved_at_utc"])
     events=[dict(row,home_id=row["model_input_snapshot"]["h"],away_id=row["model_input_snapshot"]["a"]) for row in rows]
-    review_input=output / "forecast_review_inputs.json"
-    write(review_input,scoreboard_context("cbb",capture,events))
-    write_review(card, output / "forecast_review.json",context_path=review_input)
+    if not research_only_stage():
+        review_input=output / "forecast_review_inputs.json"
+        write(review_input,scoreboard_context("cbb",capture,events))
+        write_review(card, output / "forecast_review.json",context_path=review_input)
     from scripts.daily_fixture_coverage import cbb_dispositions
     slate_path = recon / ("schedule-" + day.replace("-", "") + ".json")
     slate = read(slate_path)
@@ -968,7 +983,7 @@ def nfl_recovery(day, inputs, output, checkout, resume_from=None):
         raise ValueError("NFL_RECOVERY_BLOCKED_CARD_LINK")
     if result.get("card") and digest(inside(output, result["card"])) != result.get("card_sha256"):
         raise ValueError("NFL_RECOVERY_CARD_HASH")
-    if result.get("card"):
+    if result.get("card") and not research_only_stage():
         from pipelines.cards.forecast_review import write_review
         path = inside(output, result["card"])
         from scripts.nfl_contract_products import build_stage

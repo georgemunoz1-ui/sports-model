@@ -368,6 +368,38 @@ jobs:
           REQUESTED_DATE: ${{ needs.source_date.outputs.date }}
         run: python scripts/daily_card_workflow.py validate
 
+  # Exercise real failed-job outputs, uploaded archive and API identities on
+  # the PR merge checkout. This job has no consumers, writers or producers.
+  admission_contract:
+    needs: checks
+    if: ${{ always() && !cancelled() && github.event_name == 'pull_request' && needs.checks.result == 'failure' }}
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify recorded recovery refusal offline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEALTH_ID: ${{ needs.checks.outputs.health_artifact_id }}
+          HEALTH_DIGEST: ${{ needs.checks.outputs.health_artifact_digest }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test -n "$HEALTH_ID" && test -n "$HEALTH_DIGEST"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/attempt-jobs.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$HEALTH_ID/zip" > "$RUNNER_TEMP/health.zip"
+          python scripts/daily_research_eligibility.py --jobs "$RUNNER_TEMP/attempt-jobs.json" \
+            --archive "$RUNNER_TEMP/health.zip" --digest "$HEALTH_DIGEST" \
+            --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --sha "$GITHUB_SHA" --pr-head "$PR_HEAD"
+
   native_admission:
     needs: [source_date, checks, validate]
     if: >-
@@ -384,6 +416,7 @@ jobs:
       contents: read
       actions: read
     outputs:
+      scope: ${{ needs.validate.result == 'success' && 'ordinary' || 'research_only' }}
       date: ${{ needs.source_date.outputs.date }}
       attempt: ${{ needs.source_date.outputs.attempt }}
     steps:
@@ -474,6 +507,7 @@ jobs:
     env:
       DATE: ${{ needs.native_admission.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.native_admission.outputs.attempt }}
+      DAILY_NATIVE_SCOPE: ${{ needs.native_admission.outputs.scope }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -519,6 +553,7 @@ jobs:
       LEAGUE: ${{ matrix.league }}
       DATE: ${{ needs.native_admission.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.native_admission.outputs.attempt }}
+      DAILY_NATIVE_SCOPE: ${{ needs.native_admission.outputs.scope }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -563,6 +598,7 @@ jobs:
     env:
       DATE: ${{ needs.native_admission.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.native_admission.outputs.attempt }}
+      DAILY_NATIVE_SCOPE: ${{ needs.native_admission.outputs.scope }}
       LEAGUE: ${{ matrix.league }}
     steps:
       - uses: actions/checkout@v4
@@ -611,6 +647,7 @@ jobs:
     env:
       DATE: ${{ needs.native_admission.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.native_admission.outputs.attempt }}
+      DAILY_NATIVE_SCOPE: ${{ needs.native_admission.outputs.scope }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -679,6 +716,7 @@ jobs:
     env:
       DATE: ${{ needs.native_admission.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.native_admission.outputs.attempt }}
+      DAILY_NATIVE_SCOPE: ${{ needs.native_admission.outputs.scope }}
     steps:
       - uses: actions/checkout@v4
         with:

@@ -1,0 +1,27 @@
+name: BUF GB pregame research reference
+on:
+  push:
+    branches: [research/buf-gb-20261213-council]
+    paths: ['scripts/buf_gb_reference.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read original hosted NFL archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16667735354/zip" > nfl.zip
+      - run: python scripts/buf_gb_reference.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buf-gb-reference
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30

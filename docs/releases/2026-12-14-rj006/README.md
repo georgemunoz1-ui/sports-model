@@ -18,3 +18,33 @@ All four tests passed with the archived data. The immutable run and source trees
 ## Remaining integration
 
 Review the immutable v2 directory, the v1 invalidation and bound parents, and the source directory against the destination on the protected branch. Retain files through the approved durable archive process and verify exact readback before recording a successor recovery entry. Do not overwrite the active model tree or activate a historical registry, runner or paper policy. Update active registry entries and prospective workflow separately under current controls. Verify the unchanged health gate on the reviewed revision. This recovery makes no new progress claim on the registered counters and grants no model or action authority.
+
+## Pinned archive check
+
+After recovery, run these commands in a protected archive job using its real GitHub Actions identity.
+Use a fresh private output directory. The module has no network or registry writer.
+
+```bash
+python -m scripts.rj006_readback prepare scratch-rj006 private-rj006
+```
+
+This compares every file to the independently pinned December 14 receipt, then packages
+exactly the receipt and 46 evidence files using the existing CI bundle protocol.
+The CI identity describes the packaging operation. The receipt identifies the
+original historical source. Keep the private archive and Git bundle out of Git.
+
+An authorized storage operator can use the approved adapter described in
+[CI archive and storage](../../CI_STORAGE_ARCHIVE.md) to retain the verified ZIP.
+Keep the pre-upload SHA-256 with the job evidence. In the same job, after a
+separate download of the retained object, verify the returned bytes.
+
+```bash
+python -m scripts.rj006_readback verify "$DOWNLOADED_ZIP" "$PRE_UPLOAD_SHA256"
+```
+
+The command compares the archive digest, checksums, exact file census, original
+file pins, run and attempt. A local file comparison alone cannot establish remote
+origin, destination or retention. Preserve the independent adapter receipt with
+the object ID, destination, digest and retrieval time. A missing adapter or
+unverified readback leaves the restoration blocked. No command here advances
+the recovery counters, activates a model or grants release clearance.

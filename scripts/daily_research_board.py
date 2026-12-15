@@ -34,17 +34,24 @@ def display(league, row):
 
 def render(report):
     lines = ['', '## Retained forecasts and holds · RED/HOLD · NO_PICK · 0 units',
-             '', 'Home margin and total are model projections. No market comparison or registration.',
-             '', '| League | Event | Away at home | Winner | Home margin / total | Evidence |',
-             '|---|---|---|---|---|---|']
+             '', 'ML and scoring evidence only. Lines and dissent are examined separately after the blind review. No registration.',
+             '', '| League | Event | Away at home | ML | Home margin / total | ATS | Total | Disagreement | Evidence |',
+             '|---|---|---|---|---|---|---|---|---|']
     for league, stage in report['stages'].items():
         if league.startswith('raw-'):
             continue
         rows = stage.get('fixture_rows') or []
         scope = stage.get('provider_scope') or {}
         fixtures = scope.get('fixtures') or {}
-        def emit(*fields):
-            lines.append('| ' + ' | '.join(map(cell, (league.upper(), *fields))) + ' |')
+        def emit(eid, matchup, winner, projections, reason):
+            # Never infer settlement probabilities from means or binary draws.
+            pts = league == 'cbb' and winner != 'HOLD' and projections != '—'
+            status = 'HOLD · line pending' if pts else 'HOLD · no verified product'
+            split = ('EPM pending · UNAVAILABLE' if league == 'nba'
+                     else 'UNAVAILABLE · post-review comparison required')
+            fields = (league.upper(), eid, matchup, winner, projections,
+                      status, status, split, reason)
+            lines.append('| ' + ' | '.join(map(cell, fields)) + ' |')
         seen = set()
         for row in rows:
             eid = row['event_id']

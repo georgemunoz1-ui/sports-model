@@ -303,3 +303,18 @@ def test_bowl_phase_requires_explicit_and_ordered_regular_history(i,field,value)
     frame.loc[i,field] = value
     with pytest.raises(ValueError, match='CFB_PHASE'):
         prepare.calendar_weeks(frame,BOWL_DAY,BOWL_CLOCK)
+
+
+@pytest.mark.parametrize('index,field,value', [
+    (15, 'home_team', 'renamed'), (15, 'away_team', '202'),
+    (15, 'home_id', 249), (15, 'away_id', 202),
+    (1, 'home_team', '202'), (0, 'away_team', 'renamed'),
+    (15, 'neutral_site', 'False'), (15, 'conference_game', None),
+])
+def test_bowl_rejects_ambiguous_team_state_and_nonboolean_flags(index,field,value):
+    source = bowl_source()
+    if field in ('neutral_site', 'conference_game'):
+        source[field] = source[field].astype(object)
+    source.loc[index, field] = value
+    with pytest.raises(ValueError, match='CFB_PHASE_(TEAM_STATE|MATCHUP)_IDENTITY'):
+        prepare.calendar_weeks(source, BOWL_DAY, BOWL_CLOCK)

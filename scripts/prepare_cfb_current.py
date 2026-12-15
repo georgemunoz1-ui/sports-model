@@ -101,6 +101,21 @@ def calendar_weeks(current, target, cutoff):
     teams = set(regular.home_id) | set(regular.away_id)
     if not (set(current.loc[day, 'home_id']) | set(current.loc[day, 'away_id'])) <= teams:
         raise ValueError('CFB_PHASE_TEAM_WITHOUT_REGULAR_SEASON')
+    # The model state is keyed by exact team name. ID membership alone can
+    # silently route a renamed team to default Elo and imputed history.
+    registry = pd.concat([
+        regular[[side + '_id', side + '_team']].set_axis(['id', 'name'], axis=1)
+        for side in ('home', 'away')
+    ], ignore_index=True)
+    for row in current.loc[day].itertuples():
+        if (type(row.neutral_site) is not bool or type(row.conference_game) is not bool
+                or row.home_id == row.away_id):
+            raise ValueError('CFB_PHASE_MATCHUP_IDENTITY')
+        for team_id, name in ((row.home_id, row.home_team), (row.away_id, row.away_team)):
+            if (type(team_id) is not int or team_id <= 0 or not isinstance(name, str)
+                    or not name.strip() or set(registry.loc[registry.id == team_id, 'name']) != {name}
+                    or set(registry.loc[registry.name == name, 'id']) != {team_id}):
+                raise ValueError('CFB_PHASE_TEAM_STATE_IDENTITY')
     normalized = current.copy()
     normalized['provider_week'] = current.week
     normalized.loc[current.season_type == 'postseason', 'week'] = offset + 1

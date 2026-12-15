@@ -361,6 +361,89 @@ def availability_blockers(root, receipt, members, holds, fixtures):
     return result
 
 
+def replay_availability_sources(root, receipt, members, fixtures, blockers):
+    """Validate retained NBA/NHL evidence at the original clock, without inference.
+
+    Coverage and injury freshness are independent. A failed acquisition cannot
+    supply dates, and a verified report alone cannot establish model consumption.
+    """
+    from models.current import availability
+
+    path = member(root, receipt["source_bundle"], members)
+    bundle = read(path)
+    evaluated = stamp(bundle["evaluated_utc"])
+    started = stamp(receipt["started_at_utc"])
+    league = receipt["stage"]
+
+    def evidence(ref, folder, suffix=""):
+        sha = ref["sha256"]
+        need(isinstance(sha, str) and len(sha) == 64 and
+             ref["path"] == f"{folder}/{sha}{suffix}", "HOLD_REFERENCE_PATH")
+        name = str((path.parent / ref["path"]).relative_to(root.resolve()))
+        file = member(root, name, members)
+        need(members[name] == sha, "HOLD_REFERENCE_HASH")
+        return read(file)
+
+    if "fit" in bundle:
+        fit = bundle["fit"]
+        evidence(fit, "availability/evidence")
+        need(fit["sha256"] in availability.ENROLLED_FITS[league], "HOLD_UNREVIEWED_FIT")
+
+    for fixture in fixtures:
+        eid = fixture["event_id"]
+        start = stamp(fixture["start_time_utc"])
+        if start <= evaluated or fixture.get("reason"):
+            continue
+        item = bundle["events"].get(eid, {})
+        if not item or not item.get("team_report"):
+            need(eid in blockers and blockers[eid]["availability_source_hold"],
+                 "HOLD_MISSING_CAPTURE_UNREPORTED")
+            blockers[eid]["availability_replay"] = "NO_REPORT_CAPTURED"
+            continue
+
+        event = item["event"]
+        need(all(str(event[k]) == str(fixture[k]) for k in
+                 ("event_id", "home_id", "away_id", "home_team", "away_team")) and
+             stamp(event["start_time_utc"]) == start, "HOLD_EVENT_BINDING")
+        capture = evidence(item["team_report"], "availability/evidence")
+        body = evidence(capture["response"], "raw", ".json")
+        received = stamp(capture["retrieved_at_utc"])
+        need(started <= received <= evaluated, "HOLD_REPORT_CLOCK")
+        try:
+            availability.report_features(path.parent, {"league":league, "event":event,
+                                         "team_report":item["team_report"]}, bundle["evaluated_utc"])
+            refusal = None
+        except (KeyError, TypeError, ValueError) as exc:
+            refusal = str(exc)
+        need(refusal == (item.get("hold") or {}).get("reason"), "HOLD_REPORT_REPLAY")
+        if eid not in blockers:
+            need(refusal is None, "HOLD_CENSUS_INCOMPLETE")
+            continue
+        rec = blockers[eid]
+        rec.update(availability_replay="REFUSAL_REPRODUCED" if refusal else "SOURCE_VERIFIED_ONLY",
+                   availability_body_sha256=capture["response"]["sha256"],
+                   availability_capture_age_seconds=(evaluated - received).total_seconds(),
+                   availability_used=False)
+        if refusal not in (None, "AVAILABILITY_STALE"):
+            continue
+        # Reproduce time failure separately from the six-hour capture TTL.
+        # Invalid individual dates never count as recent observations.
+        dates = []
+        invalid = 0
+        for group in body.get("injuries") or []:
+            for player in group.get("injuries") or []:
+                try:
+                    dates.append(stamp(player["date"]))
+                except (AttributeError, KeyError, ValueError, TypeError):
+                    invalid += 1
+        rec.update(availability_statuses_dated=len(dates),
+                   availability_statuses_undated=invalid,
+                   availability_statuses_future=sum(d > received for d in dates),
+                   availability_statuses_expired_at_start=sum(
+                       start - d > availability.REPORT_TTL for d in dates),
+                   availability_capture_expired=evaluated - received > availability.CAPTURE_TTL)
+
+
 def stage_report(root,label,day,run,attempt,sha):
     r,m=receipt(root,label,day,run,attempt,sha)
     validate_status(root,r,m)
@@ -390,6 +473,7 @@ def stage_report(root,label,day,run,attempt,sha):
                 need(records and len(records)==len(holds) and all(h["reason"] for h in records),"HOLD_CENSUS")
                 if r["status"] in HELD:
                     blockers = availability_blockers(root, r, m, holds, inv["fixtures"])
+                    replay_availability_sources(root, r, m, inv["fixtures"], blockers)
                     reasons = [b["availability_source_hold"] for b in blockers.values() if b["availability_source_hold"]]
                     s["availability_source_hold_counts"] = {why: reasons.count(why) for why in sorted(set(reasons))}
                     s["availability_fit_unenrolled_count"] = sum(b["availability_fit_unenrolled"] for b in blockers.values())

@@ -40,6 +40,32 @@ def check_matcher():
     from scripts import capture_cbb_daily as collector
     from scripts.cbb_reconciliation_gate import load_evidence, target_gate
 
+    # December 15 pretip provider fields. UTRGV/Dayton (401911192, 6651239)
+    # is a direct match. Middle Tennessee/Auburn (401920802, 6654617)
+    # is reversed and must remain held without NCAA neutral-venue proof.
+    def team(number, location):
+        return {"id": number, "location": location}
+
+    def event_pair(home, away, neutral):
+        return {"competitions": [{"neutralSite": neutral, "competitors": [
+            {"id": t["id"], "homeAway": side, "team": t}
+            for t, side in ((home, "home"), (away, "away"))]}]}
+
+    utrgv = team("292", "UT Rio Grande Valley")
+    visiting = dict(isHome=False, nameShort="UTRGV", seoname="utrgv")
+    direct = event_pair(team("2168", "Dayton"), utrgv, False)
+    pairing = {"teams": [dict(isHome=True, nameShort="Dayton", seoname="dayton"), visiting]}
+    assert collector.candidate_orientation(direct, pairing) == "DIRECT"
+    assert collector.match_ncaa(direct, pairing)
+    assert not collector.same_team(utrgv, dict(visiting, seoname="other"))
+    assert not collector.same_team(utrgv, dict(visiting, nameShort="Other"))
+    assert not collector.same_team(team("999999", "Other"), visiting)
+    neutral = event_pair(team("2", "Auburn"), team("2393", "Middle Tennessee"), True)
+    reversed_pair = {"teams": [dict(isHome=True, nameShort="Middle Tenn.", seoname="middle-tenn"),
+                               dict(isHome=False, nameShort="Auburn", seoname="auburn")]}
+    assert collector.candidate_orientation(neutral, reversed_pair) == "REVERSED"
+    assert not collector.match_ncaa(neutral, reversed_pair)
+
     fixture = json.loads(FIXTURE.read_text())
     event, contest = fixture["espn_event"], fixture["ncaa_contest"]
 

@@ -607,13 +607,17 @@ class SourceContracts(Fixture):
         self.rejected("schedule coverage mismatch")
 
     def test_reverse_workflow_order_and_reassigned_binding(self):
+        # Canonical JSON sorts mapping keys. Keep the list in the opposite order.
         other = dict(self.fixture, event_id="WNBA:2", home="X", home_id="x")
-        write(self.src/"schedule.json", [self.fixture, other])
-        second = dict(self.binding, forecast="other.json",
-                      proof=write(self.src/"other.json", dict(self.record, fixture=other)))
-        self.workflow["events"] = {"WNBA:2": dict(self.entry, arms=[second]), self.id:self.entry}
+        write(self.src/"schedule.json", [other, self.fixture])
+        source = dict(self.record, fixture=other, analytical={"ph":.35})
+        second = dict(self.binding, forecast="other.json", proof=write(self.src/"other.json", source))
+        self.workflow["events"]["WNBA:2"] = dict(self.entry, arms=[second])
         self.refresh()
-        self.assertEqual([e["event_id"] for e in self.arms["events"]], [self.id, "WNBA:2"])
+        keys = list(c.parse((self.src/"workflow.json").read_bytes())["events"])
+        self.assertEqual(keys, [self.id, "WNBA:2"])
+        self.assertEqual([(e["event_id"], e["arms"][0]["ph"]) for e in self.arms["events"]],
+                         [("WNBA:2", .35), (self.id, .60)])
         self.workflow["events"]["WNBA:2"], self.workflow["events"][self.id] = (
             self.entry, self.workflow["events"]["WNBA:2"])
         self.repin()
@@ -778,6 +782,15 @@ class NbaSupport(Fixture):
         self.arm["empirical"]["home_n"] -= 1
         self.arm["ranges"]["M90"][0] = 3
         self.rejected()
+
+    def test_matching_summaries_cannot_replace_original_members(self):
+        # Reordering rows preserves counts, means and intervals, but changes payload bytes.
+        for key in ("pairs", "draws"):
+            with self.subTest(member=key):
+                members = dict(pairs=self.pairs, draws=self.draws)
+                members[key] = members[key][::-1].copy()
+                self.replace_archive(**members)
+                self.rejected("invalid NBA " + key)
 
     def test_unchanged_bytes_wrong_dtype(self):
         self.replace_archive(pairs=self.pairs.view("<u4"),draws=self.draws)

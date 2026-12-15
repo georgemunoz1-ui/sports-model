@@ -1,0 +1,19 @@
+Read only the assigned packet and approved pregame evidence. Do not open peer ballots.
+Review the six submissions independently. Preserve objections. Choose only a listed
+control or HOLD per product, in the order given by cases.json. Empty options require
+HOLD. A vote for a control concerns a descriptive research summary only. Do not run
+models, change parameters, seek outcomes or prices, register, publish or place wagers.
+
+Use the coordinator's digest and independent source pin. Check the packet manifest
+and run the verification command in README.md with the supplied paths. Return your
+finding, evidence, verification, challenge, limitations and disposition. Reuse the
+two machine fields exactly as printed by --verify. Write your own ballots/ROLE.json
+once by exclusive creation. Do not overwrite a prior vote.
+
+Each ballot contains reviewer, packet, choices, overrides and review. Reviewer is
+your assigned role. Packet is the agreed packet SHA-256. Choices maps every case
+to its ordered list. Overrides maps individual event IDs to full replacement lists.
+Use {} for no overrides. Review is your six-field object. SUPPORTED means the packet
+can be used subject to any individual HOLD votes. DISPUTED or HELD blocks the entire
+packet. Use an isolated event override for a local objection. Record missing proof
+and limitations. Never manufacture a supported disposition to clear a gate.

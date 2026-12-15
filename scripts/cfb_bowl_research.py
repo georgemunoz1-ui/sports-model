@@ -20,7 +20,10 @@ SOURCE = OUT / "source"
 PACKAGE = OUT / "packages/cfb/package.json"
 CARD = OUT / "card/diagnostic_card.json"
 DAY = "2026-12-15"
-EVENT = "CFB:401874404"
+FIXTURES = {
+    "CFB:401874403": ("Tulsa", "Kennesaw State", "2026-12-15T22:30:00+00:00"),
+    "CFB:401874404": ("North Texas", "Buffalo", "2026-12-16T02:00:00+00:00"),
+}
 
 
 def read(path):
@@ -54,30 +57,42 @@ def verify():
     package = read(PACKAGE)
     info = verify_draws(CARD, DAY, "cfb", package["model_id"])
     save_json(OUT / "native_verification.json", info)
-    if EVENT not in info["verified_event_ids"]:
-        raise ValueError("TARGET_PREGAME_FORECAST_REQUIRED")
-    row, = [e for e in package["events"] if e["event_id"] == EVENT]
-    if (row["home_team"], row["away_team"], row["neutral_site"], row["season_type"],
-            row["provider_week"], row["start_time_utc"]) != (
-            "North Texas", "Buffalo", True, "postseason", 1, "2026-12-16T02:00:00+00:00"):
-        raise ValueError("CFB_TARGET_IDENTITY")
+    if set(info["verified_event_ids"]) != set(FIXTURES):
+        raise ValueError("BOTH_PREGAME_FORECASTS_REQUIRED")
+    for event, (home, away, start) in FIXTURES.items():
+        row, = [e for e in package["events"] if e["event_id"] == event]
+        if (row["home_team"], row["away_team"], row["neutral_site"], row["season_type"],
+                row["provider_week"], row["start_time_utc"]) != (
+                home, away, True, "postseason", 1, start):
+            raise ValueError("CFB_TARGET_IDENTITY:" + event)
     print(info)
 
 
 def margin():
-    row, = [r for r in read(OUT / "card/forecast_review.json")["rows"] if r["event_id"] == EVENT]
-    if row["timing"] != "PRE_START" or "margin" not in row["products"]:
-        raise ValueError(row.get("distribution_unavailable", "NO_PREGAME_MARGIN"))
-    values, meta = simulate(row["products"]["margin"], draws=150000)
-    np.save(OUT / "margin_draws.npy", values, allow_pickle=False)
-    save_json(OUT / "margin_simulation.json", dict(meta, event_id=EVENT))
-    print(meta)
+    review = read(OUT / "card/forecast_review.json")
+    for event, (_, _, start) in FIXTURES.items():
+        row, = [r for r in review["rows"] if r["event_id"] == event]
+        if row["timing"] != "PRE_START" or "margin" not in row["products"]:
+            raise ValueError(row.get("distribution_unavailable", "NO_PREGAME_MARGIN"))
+        law = row["products"]["margin"]
+        if law["provenance"]["event_id"] != event or law["settlement"] != "FULL_GAME_OT":
+            raise ValueError("MARGIN_EVENT_OR_SETTLEMENT:" + event)
+        values, meta = simulate(law, draws=150000)
+        issued = dt.datetime.now(dt.timezone.utc)
+        if issued >= dt.datetime.fromisoformat(start):
+            raise ValueError("POST_START:" + event)
+        folder = OUT / "margins" / event.replace(":", "_")
+        folder.mkdir(parents=True, exist_ok=False)
+        np.save(folder / "margin_draws.npy", values, allow_pickle=False)
+        save_json(folder / "margin_simulation.json", dict(meta, event_id=event,
+                  issued_at_utc=issued.isoformat(), distribution_sha256=law["distribution_sha256"]))
+        print(event, meta)
 
 
 def seal():
     save_json(OUT / "run.json", {"run": os.environ["GITHUB_RUN_ID"], "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
         "sha": os.environ["GITHUB_SHA"], "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),
-        "event": EVENT, "market_overlay": False, "official_units": 0, "action_authority": False,
+        "events": list(FIXTURES), "market_overlay": False, "official_units": 0, "action_authority": False,
         "publication_eligible": False, "registration_eligible": False, "qualification": "NO_PICK"})
     save_json(OUT / "manifest.json", hashes(OUT))
 

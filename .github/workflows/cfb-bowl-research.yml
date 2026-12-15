@@ -38,7 +38,10 @@ jobs:
         if: ${{ !cancelled() && hashFiles('evidence/consumption.json') != '' }}
         run: |
           python scripts/run_cfb_joint_empirical.py --features data/cfb/model/cfb_v1_features.parquet --history evidence/source/binary/schedules/parquet --package evidence/packages/cfb/package.json --date 2026-12-15 --output evidence/joint
-          test -s evidence/joint/forecast/draws/CFB_401874404/score_draws.npy
+          for event in CFB_401874403 CFB_401874404; do
+            test -s "evidence/joint/forecast/draws/$event/score_draws.npy"
+            test -s "evidence/margins/$event/margin_draws.npy"
+          done
       - if: always()
         run: python scripts/cfb_bowl_research.py seal
       - uses: actions/upload-artifact@v4

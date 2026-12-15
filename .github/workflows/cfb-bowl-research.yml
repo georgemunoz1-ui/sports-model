@@ -1,0 +1,50 @@
+name: CFB bowl research readback
+on:
+  push:
+    branches: ['fix/cfb-bowl-replay-20261215']
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SPORTS_RESEARCH_PACKAGE_DIR: evidence/packages
+      SPORTS_SOURCE_BUNDLES: '["evidence/source"]'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - name: Calendar regression tests
+        run: python -m pytest -q tests/test_p0p1_cfb_current_slate.py
+      - name: Fresh CFB inputs and dated freeze
+        run: |
+          python scripts/cfb_bowl_research.py capture
+          python scripts/prepare_cfb_current.py --source evidence/source --output evidence/packages --date 2026-12-15
+          python scripts/verify_cfb_consumption.py --source evidence/source --package evidence/packages/cfb/package.json --output evidence/consumption.json
+      - name: Selected winner and retained margin distribution
+        run: |
+          python scripts/generate_card_force.py --league cfb --date 2026-12-15 --as-of-utc "$(date -u +%FT%T.%6NZ)" --simulations 100000 --identity-semantics market_blind_numeric.v2 --output-dir evidence/card
+          python scripts/cfb_bowl_research.py verify
+          python scripts/review_frozen_card.py evidence/card/diagnostic_card.json evidence/card/forecast_review.json
+          python scripts/cfb_bowl_research.py margin
+      - name: Separate research joint score simulation
+        if: ${{ !cancelled() && hashFiles('evidence/consumption.json') != '' }}
+        run: |
+          python scripts/run_cfb_joint_empirical.py --features data/cfb/model/cfb_v1_features.parquet --history evidence/source/binary/schedules/parquet --package evidence/packages/cfb/package.json --date 2026-12-15 --output evidence/joint
+          test -s evidence/joint/forecast/draws/CFB_401874404/score_draws.npy
+      - if: always()
+        run: python scripts/cfb_bowl_research.py seal
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfb-bowl-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence
+          if-no-files-found: error
+          retention-days: 14

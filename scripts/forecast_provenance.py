@@ -426,6 +426,12 @@ def weekly_nfl_readback(inputs, stages, day, run_id, attempt):
     fixtures = [{"event_id": g["event_id"], "start_time_utc": g["start_time_utc"],
                  "captured_before_scheduled_start": fetched < stamp(g["start_time_utc"])} for g in games]
     require(capture["status"] == expected_status and capture["fixtures"] == fixtures, "NFL_WEEKLY_CAPTURE_DISPOSITION")
+    # Receipts predating per-game checks retain their original schema.
+    # Always replay the clock gate below, independently of supplied checks.
+    if "kickoff_checks" in capture:
+        from scripts.daily_nfl_status_capture import kickoff_checks
+        require(capture["kickoff_checks"] == kickoff_checks(games, edition, fetched),
+                "NFL_WEEKLY_KICKOFF_CLOCK_MISMATCH")
     evidence.update(source_url=expected, observed_utc=edition, retrieved_utc=receipt["fetched_utc"],
                     source_sha256=capture["source_sha256"], receipt_sha256=capture["receipt_sha256"],
                     schedule_sha256=schedule["sha256"])

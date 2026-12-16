@@ -1,0 +1,37 @@
+name: Held player research Dec 16
+on:
+  push:
+    branches: ['lab/dec16-player-research-20261216']
+    paths:
+      - 'research/player16/**'
+      - '.github/workflows/player16.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [nba, nhl, nfl]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q numpy==2.3.5 pandas==2.2.3 pyarrow==19.0.1
+      - run: |
+          cd research/player16
+          python -B -m unittest test_dedupe
+          python -B host.py
+        env:
+          TRACK: ${{ matrix.track }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player-${{ matrix.track }}
+          path: ${{ runner.temp }}/report/
+          retention-days: 7
+          if-no-files-found: error

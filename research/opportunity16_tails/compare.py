@@ -18,6 +18,7 @@ import paired
 from gates import check, equal, sha, inspect_zip, KEY
 import football
 import goalie
+import followup
 
 BRANCH='lab/dec16-opportunity-20261216'
 PREV=dict(id=17011829504, size_in_bytes=23355775, name='previous', run=49825372170,
@@ -287,13 +288,14 @@ def main():
         quality=diagnostics(d,ng,out)
         forward=tail_calibration(d,out)
         paired_info=inference(d,ng,pr,out)
+        secondary=followup.run(tmp/"player-nfl",d,pr,out)
         print('Support',quality,'Paired',paired_info,flush=True)
     workflow=HERE.parents[1]/'.github/workflows/opportunity16-tails.yml'
     code={p.name:sha(p.read_bytes()) for p in [workflow,*sorted(HERE.glob('*.py')),HERE/'README.md']}
     write(out/'receipt.json',dict(start=start,completed=now(),run=os.environ['GITHUB_RUN_ID'],
         attempt=os.environ['GITHUB_RUN_ATTEMPT'],commit=os.environ['GITHUB_SHA'],branch=BRANCH,
         versions=dict(python=sys.version,numpy=np.__version__,pandas=pd.__version__),code=code,
-        nfl=nfl,nhl=nhl,tail=quality,calibration=forward,paired=paired_info,registration=False,action=False,
+        nfl=nfl,nhl=nhl,secondary=secondary,tail=quality,calibration=forward,paired=paired_info,registration=False,action=False,
         promotion=False,overlay=False,units=0,release='RED_HOLD',pick='NO_PICK',validation='HOLD',
         publication='INELIGIBLE',authority='OFF',health_exit=int((root/'checks/health_exit.txt').read_text())))
     sums=''.join(sha(f.read_bytes())+'  '+f.name+'\n' for f in sorted(out.iterdir()))

@@ -44,7 +44,7 @@ def write(path, fields, rows):
     with path.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(r if isinstance(r,dict) else dict(zip(fields,r,strict=True)) for r in rows)
 
 
 def parse_box(data, event, tip, teams):

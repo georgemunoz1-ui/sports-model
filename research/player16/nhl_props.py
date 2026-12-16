@@ -59,7 +59,9 @@ def appearances(box, team):
     side = ('awayTeam', 'homeTeam')[teams(box).index(team)]
     result = {}
     for role in GROUPS:
-        for row in box['playerByGameStats'][side][role]:
+        group = box['playerByGameStats'][side]
+        field = 'defense' if role == 'defensemen' and 'defense' in group else role
+        for row in group[field]:
             goalie = role == 'goalies'
             if goalie and not row['starter']:
                 continue

@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        track: [nba, cbb, fbs, nhl]
+        track: [nba, nhl]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

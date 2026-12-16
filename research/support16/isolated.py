@@ -18,6 +18,9 @@ def main():
     importlib.import_module("host_"+track).run(dest)
     from stress import write
     write(dest,track)
+    if track=="nba":
+        import paired_draws
+        paired_draws.run(dest)
     if not any(x.is_file() for x in dest.rglob("*")):
         raise RuntimeError("No research output")
     (dest/"research_receipt.json").write_text(json.dumps(dict(

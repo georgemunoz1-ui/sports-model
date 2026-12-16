@@ -1,0 +1,70 @@
+name: Daily Execution Evidence Audit
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/verify_daily_execution.py'
+      - 'tests/test_verify_daily_execution.py'
+      - '.github/workflows/daily-execution-audit.yml'
+  workflow_run:
+    workflows: ['Daily Card Generation']
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_verify_daily_execution.py -v
+
+  readback:
+    if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch') }}
+    needs: [contracts]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PRODUCER_RUN: ${{ github.event.workflow_run.id }}
+      PRODUCER_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      PRODUCER_SHA: ${{ github.event.workflow_run.head_sha }}
+      PRODUCER_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download exact producer attempt artifacts
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          pattern: '*-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}'
+          path: producer-evidence
+          merge-multiple: false
+      - name: Independently audit execution evidence
+        run: |
+          python scripts/verify_daily_execution.py --inputs producer-evidence --output audit/receipt.json \
+            --run-id "$PRODUCER_RUN" --attempt "$PRODUCER_ATTEMPT" \
+            --source-sha "$PRODUCER_SHA" --conclusion "$PRODUCER_CONCLUSION"
+      - name: Retain execution refusal and coverage even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: execution-audit-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          path: audit/
+          retention-days: 90
+          if-no-files-found: error

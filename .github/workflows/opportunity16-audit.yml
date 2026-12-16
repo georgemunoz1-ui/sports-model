@@ -22,13 +22,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Retain repository health separately from historical research
         run: |
+          python -m venv "$RUNNER_TEMP/health-env"
+          source "$RUNNER_TEMP/health-env/bin/activate"
+          python -m pip install -q -r requirements-consolidated.txt
           mkdir "$RUNNER_TEMP/checks"
+          python -m pip freeze > "$RUNNER_TEMP/checks/health_requirements.txt"
           git rev-parse HEAD > "$RUNNER_TEMP/checks/checkout.txt"
           rc=0
           python3 harness/healthcheck.py > "$RUNNER_TEMP/checks/health.txt" 2>&1 || rc=$?

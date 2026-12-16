@@ -116,13 +116,17 @@ def summarize(tests):
         yield [n,m,g,b,a,mb,ma,a-b,se,"HOLD prior participation proxy only"]
 
 
-def run(out: Path):
+def run(out: Path, scenario=None):
+    source = out
+    if scenario:
+        out = source/("curry_"+scenario)
+        out.mkdir()
     base.require(os.getenv("GITHUB_ACTIONS") == "true", "hosted workflow only")
     start = base.now()
     folder = out/"rotation_samples"
     folder.mkdir()
     def read(file):
-        with (out/file).open(newline="") as f:
+        with (source/file).open(newline="") as f:
             return list(csv.DictReader(f))
 
     history, reports, excluded = defaultdict(dict), defaultdict(list), defaultdict(set)
@@ -141,6 +145,8 @@ def run(out: Path):
         for r in read(filename):
             groups[r["team_id"],r["event"].split(":")[-1]].append(r)
         for (tid,gid), rows in groups.items():
+            if scenario and (not live or gid!="401910120" or rows[0]["team"]!="GS"):
+                continue
             first = rows[0]
             team, tip = first["team"], base.dt(first["tip_utc"])
             prior = sorted((base.dt(next(iter(box.values()))[0]),g)
@@ -179,6 +185,12 @@ def run(out: Path):
                 else:
                     report = []
             states, unmatched = match(names, report)
+            if live and report:
+                base.require(all(x["event"]==first["event"] for x in report),"wrong game")
+            if scenario:
+                base.require(names.get("3975")=="Stephen Curry" and "3975" in indexed and states.get("3975")=="Questionable","Curry status changed")
+                states["3975"]="Available" if scenario=="in" else "Out"
+                label+=" | hypothetical Curry "+scenario
             if unmatched:
                 label += " | incomplete match"
             off = excluded[tid,gid] if live else set()
@@ -238,6 +250,11 @@ def run(out: Path):
                             adjusted_brier=(prob-int(obs>lines[j]))**2,
                             baseline_ae=abs(item["baseline"]-obs),adjusted_ae=abs(mu-obs)))
 
+    if scenario:
+        base.require(bool(estimates),"missing scenario")
+        base.write(out/"adjusted.csv",COLUMNS,estimates)
+        base.write(out/"minutes.csv",("event team live player_id player availability scenario_weight unconditional_reg_min active_draws source").split(),audit)
+        return
     base.write(out/"adjusted.csv",COLUMNS,estimates)
     base.write(out/"rotation_folds.csv",COLUMNS+[
         "observed","baseline_brier","adjusted_brier","baseline_ae","adjusted_ae"],tests)

@@ -69,6 +69,10 @@ if __name__=='__main__':
     grade(out,lg)
     for module in {"nba":["injuries","rotation"],"nhl":["nhl_feed","ice"],"nfl":["gridiron"]}[lg]:
         importlib.import_module(module).run(out)
+    if lg=="nba":
+        import rotation
+        for state in ("in","out"):
+            rotation.run(out,state)
     receipt=dict(start=start,end=now(),scope=lg,code=os.environ['GITHUB_SHA'],run=os.environ['GITHUB_RUN_ID'],python=platform.python_version(),numpy=np.__version__,status='RED_HOLD',action=False,registration=False,prices=False,units=0)
     (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
     with (out/'SHA256SUMS').open('x') as f:

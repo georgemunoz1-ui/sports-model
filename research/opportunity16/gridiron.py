@@ -39,7 +39,7 @@ def injury_file(year, sources):
 def simulate(receipt, vacated):
     # Preserve role bootstrap vectors and common random numbers. Tilt toward
     # larger prior counts only on opportunity channels affected by a vacancy.
-    vectors = np.asarray(receipt.vectors, dtype="<i4")
+    vectors = np.stack(receipt.vectors).astype("<i4")
     snaps = np.asarray(receipt.shares)
     age = np.arange(len(snaps))[::-1]
     role = np.exp2(-age / 4 - 2 * np.abs(snaps - snaps[-3:].mean()))

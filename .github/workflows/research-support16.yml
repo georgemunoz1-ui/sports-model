@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        track: [nba, nhl]
+        track: [nba]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -43,6 +43,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           set -eu
+          python -m pip install -q numpy==2.3.5
           mkdir "$RUNNER_TEMP/result"
           export PYTHONPATH="$PWD/research/support16:$PWD"
           if [ "$TRACK" = history ]; then

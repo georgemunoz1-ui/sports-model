@@ -35,10 +35,10 @@ class NoRedirect(HTTPRedirectHandler):
         raise ValueError("redirect refused")
 
 
-def fetch(team):
+def fetch(team, box=None):
     path = (f"/teams/{team}/schedule?season=2027&seasontype=2" if team
             else "/scoreboard?dates=20261216&limit=1000")
-    url = BASE + path
+    url = BASE + ("/summary?event="+box if box else path)
     opener = build_opener(NoRedirect(), HTTPSHandler(context=ssl.create_default_context()))
     for attempt in range(3):
         try:
@@ -198,11 +198,25 @@ def run(outdir):
                   "missing or inconsistent opponent final")
         check("401910115" in signed and set(signed["401910115"]) == {"5", "24"},
               "Pacific evening game missing")
+        import sys
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"opportunity16"))
+        from nba_props import parse_box
+        played={}
+        for at,gid in sorted(histories['9'])[-15:]:
+            game,rec=fetch(None,gid)
+            c=game["header"]["competitions"][0]
+            sides={str(x["id"]) for x in c["competitors"]}
+            box=parse_box(game,gid,nba._instant(at),sides)
+            observed=box["9"]
+            check(sum(x[2] for x in observed.values())==histories['9'][at,gid][0],"team points")
+            played[gid]="3975" in observed
+            receipts["box"+gid]=dict(rec,positive_minutes=played[gid])
         cutoff = now()
         check(cutoff < first, "late acquisition")
         report["cutoff"] = cutoff.isoformat()
         rows = []
         for key, (tip, home, away) in sorted(games.items()):
+            if key!="401910120": continue
             old, utc = support(home, away, histories, True)
             pairs, pt = support(home, away, histories, False)
             args = dict(home=home, away=away, slate=DAY.isoformat(), tip=tip.isoformat(),
@@ -213,14 +227,22 @@ def run(outdir):
             changes = nba.history_changes(bind(utc), **args)
             expected = {"401910121": {"5": (5, 10, 15)}, "401910123": {"24": (5, 10, 15)}}
             check(changes == expected.get(key, {}), "unexpected calendar differences")
-            law = nba.candidate(pairs, bind(pt), **args, margin_ratio=RATIO, low_ratio=RATIO)
-            margin, total = grid(law, pairs)
-            rows.append(dict(id=key, event_id="NBA:"+key, home_id=home, away_id=away,
-                             tip=tip.isoformat(), status="HOLD", corrected_windows=changes,
-                             utc_lineage=utc, pacific_lineage=pt, utc_support_sha256=support_hash(old),
-                             support_sha256=support_hash(pairs), distinct=len(set(pairs)), pairs=pairs,
-                             ph=float(law.home_win), margin=float(law.mean_margin),
-                             total=float(law.mean_total), margin_grid=margin, total_grid=total))
+            check(away=="9","GS team")
+            for state in (True,False):
+                windows=[pairs[:30],pairs[30:60],pairs[60:90]]
+                for width in (5,10,15):
+                    selected=[histories[away][k][::-1] for k in pt[away][-width:] if played[k[1]]==state]
+                    check(selected,"empty conditional window")
+                    windows.append(selected)
+                size=lcm(*map(len,windows))
+                restricted=[p for w in windows for p in w*(size//len(w))]
+                law=nba.candidate(restricted,bind(pt),**args,margin_ratio=RATIO,low_ratio=RATIO)
+                margin,total=grid(law,restricted)
+                rows.append(dict(id=key+("_in" if state else "_out"),event_id="NBA:"+key,
+                    scenario="positive minutes" if state else "no recorded minutes",windows=list(map(len,windows)),
+                    home_id=home,away_id=away,tip=tip.isoformat(),status="HOLD",pacific_lineage=pt,
+                    support_sha256=support_hash(restricted),pairs=restricted,ph=float(law.home_win),
+                    margin=float(law.mean_margin),total=float(law.mean_total),margin_grid=margin,total_grid=total))
         check(now() < first, "completion after start")
         report.update(rows=rows, computation="COMPLETE_RESEARCH_ONLY")
     except Exception as exc:

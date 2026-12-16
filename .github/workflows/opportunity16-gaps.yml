@@ -1,0 +1,83 @@
+name: Dec 16 held CBB calibration sensitivity
+on:
+  push:
+    branches: ['lab/dec16-opportunity-20261216']
+    paths:
+      - 'research/opportunity16_gaps/**'
+      - '.github/workflows/opportunity16-gaps.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  evidence:
+    if: github.repository == 'georgemunoz1-ui/sports-model'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retain repository health separately from historical research
+        run: |
+          python -m venv "$RUNNER_TEMP/health-env"
+          source "$RUNNER_TEMP/health-env/bin/activate"
+          python -m pip install -q -r requirements-consolidated.txt
+          mkdir "$RUNNER_TEMP/checks"
+          python -m pip freeze > "$RUNNER_TEMP/checks/health_requirements.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/checks/checkout.txt"
+          rc=0
+          python3 harness/healthcheck.py > "$RUNNER_TEMP/checks/health.txt" 2>&1 || rc=$?
+          echo "$rc" > "$RUNNER_TEMP/checks/health_exit.txt"
+          if [ "$rc" -ne 0 ]; then echo "::warning::Global health remains held. Historical research only."; fi
+          python3 scripts/model_defaults.py > "$RUNNER_TEMP/checks/defaults.txt" 2>&1 || echo "::warning::Inventory unavailable"
+      - name: Check settlement, shrinkage and rejection controls
+        working-directory: research/opportunity16_gaps
+        run: |
+          set -eo pipefail
+          python -m pip install -q numpy==2.3.5 scipy==1.16.3
+          export PYTHONPATH="$GITHUB_WORKSPACE"
+          python -B -m unittest discover -v 2>&1 | tee "$RUNNER_TEMP/checks/tests.txt"
+      - name: Read sealed original CBB archive
+        working-directory: research/opportunity16_gaps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir "$RUNNER_TEMP/archives"
+          for aid in 17002441494; do
+            curl --fail --silent --show-error --location --retry 3 --max-time 150 \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$aid/zip" \
+              -o "$RUNNER_TEMP/archives/$aid.zip"
+          done
+      - name: Evaluate all half lines on frozen native laws without odds or labels
+        working-directory: research/opportunity16_gaps
+        run: |
+          PYTHONPATH="$GITHUB_WORKSPACE" python -B -u sensitivity.py
+      - name: Verify internal output manifest
+        run: |
+          cd "$RUNNER_TEMP/report"
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gap-sensitivity-results
+          path: ${{ runner.temp }}/report/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gap-sensitivity-checks
+          path: ${{ runner.temp }}/checks/
+          if-no-files-found: error
+          retention-days: 14

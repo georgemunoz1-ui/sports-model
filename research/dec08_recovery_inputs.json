@@ -1,0 +1,71 @@
+{
+  "slate": "2026-12-08",
+  "repository": "georgemunoz1-ui/sports-model",
+  "source_commit": "7c9f77230dbba918a644168c8ebd59e1f5e0c631",
+  "run_id": 48187922976,
+  "attempt": 1,
+  "artifacts": {
+    "nhl": {
+      "id": 16231471072,
+      "digest": "sha256:f586c862ecfc0d1d32164709932baf5d2a6b7fc2cf74c957dbea87c56762dec8",
+      "name": "evidence-nhl-2026-12-08-48187922976-1"
+    },
+    "cbb": {
+      "id": 16231185228,
+      "digest": "sha256:1e2e8d440bde2defe56d974cbca835a0d00f53de917270c6abb471c19cdc1d01",
+      "name": "evidence-cbb-2026-12-08-48187922976-1"
+    },
+    "nba": {
+      "id": 16231005450,
+      "digest": "sha256:6d9c2698213a196457ff661ced592dbe19b5d71b5129893f1cf82cf7f1350101",
+      "name": "evidence-nba-2026-12-08-48187922976-1"
+    },
+    "cfb": {
+      "id": 16230960576,
+      "digest": "sha256:c3172a2066ab9a24e6b0ce577af4e75eed14056b9a205cf521f5211fc55ee1e7",
+      "name": "evidence-cfb-2026-12-08-48187922976-1"
+    },
+    "wnba": {
+      "id": 16230930577,
+      "digest": "sha256:835ecf3aa3d176d6e5db365d1393b77ee8947174ae78a4a3b84fe5856adb26ee",
+      "name": "evidence-wnba-2026-12-08-48187922976-1"
+    },
+    "refusal": {
+      "id": 16230801079,
+      "digest": "sha256:b6be432908846e0ec5695982548bbd1f0294d86dc877ae072da5ba45474fb20f",
+      "name": "admission-refusal-48187922976-1"
+    },
+    "mlb": {
+      "id": 16229962045,
+      "digest": "sha256:03ae62d3f153e9ba6c8892a71f19bc7911538495a61b1edb36b216fb3adc199c",
+      "name": "evidence-mlb-2026-12-08-48187922976-1"
+    },
+    "nfl": {
+      "id": 16229829222,
+      "digest": "sha256:1f6d67f7232b2634ded3cf1f24cf4d2a1b136c91b94a480cad65df70a6d007f9",
+      "name": "evidence-nfl-2026-12-08-48187922976-1"
+    },
+    "operational": {
+      "id": 16229409698,
+      "digest": "sha256:b58f444afaeead8dc2cb17ed227f7df92a30515674e5e75f32f71ca3cd1ba328",
+      "name": "evidence-raw-operational-2026-12-08-48187922976-1"
+    },
+    "recovery": {
+      "id": 16229079381,
+      "digest": "sha256:316bdc8465fe8acbeab59c72237f4f04f5c9db9c77ab86f73f0455dce89b5ced",
+      "name": "evidence-raw-recovery-2026-12-08-48187922976-1"
+    },
+    "mls": {
+      "id": 16228879992,
+      "digest": "sha256:4fa2f8eb57c66a2ce19328666f8e510644fd264cf35558919958dce64ddb0f29",
+      "name": "evidence-mls-2026-12-08-48187922976-1"
+    },
+    "cbb-early": {
+      "id": 16126521408,
+      "name": "evidence-cbb-2026-12-07-47967227499-1",
+      "digest": "sha256:8ef62e30df77907e370a670983b8af20b8b2c3945cdbe8a63d3744acfa776738",
+      "run_id": 47967227499,
+      "source_commit": "f5ca0a69fd9d70d155796be3f25c84171e5e5e05"
+    }
+  }
+}

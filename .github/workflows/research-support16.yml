@@ -1,0 +1,62 @@
+name: December 16 isolated distribution audit
+on:
+  push:
+    branches: ['lab/dec16-support-20261216']
+permissions:
+  contents: read
+jobs:
+  research:
+    if: github.repository == 'georgemunoz1-ui/sports-model' && github.ref == 'refs/heads/lab/dec16-support-20261216'
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [history, nba, cbb, fbs, nhl]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.track == 'cbb'
+        uses: actions/checkout@v4
+        with:
+          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          path: cbb-research
+          persist-credentials: false
+      - if: matrix.track == 'fbs'
+        uses: actions/checkout@v4
+        with:
+          ref: 8f22cb2dc3c3d94d88976afd9fd96fce4bc2b046
+          path: bowl-research
+          persist-credentials: false
+      - if: matrix.track != 'history' && matrix.track != 'nba'
+        run: python -m pip install -q -r requirements-consolidated.txt
+      - if: matrix.track == 'cbb'
+        run: python -m pip install -q -r cbb-research/requirements-consolidated.txt
+      - name: Run isolated research
+        env:
+          TRACK: ${{ matrix.track }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -eu
+          mkdir "$RUNNER_TEMP/result"
+          export PYTHONPATH="$PWD/research/support16:$PWD"
+          if [ "$TRACK" = history ]; then
+            python -m unittest nba_test football_test input_tests
+            python research/support16/football.py . > "$RUNNER_TEMP/result/nfl.json"
+            python research/support16/shadow_history.py data/research/distribution_replay_20261007 "$RUNNER_TEMP/result/paired.csv"
+          else
+            python research/support16/isolated.py
+          fi
+          cd "$RUNNER_TEMP/result"
+          find . -type f -print0 | sort -z | xargs -0 -r sha256sum > ../checksums
+          mv ../checksums SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-${{ matrix.track }}
+          path: ${{ runner.temp }}/result/
+          retention-days: 7
+          if-no-files-found: error

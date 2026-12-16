@@ -111,6 +111,9 @@ def dedupe(captures):
     for c in rows:
         if c.snapshot in bad:
             conflicts.append(c)
+            # A later quote cannot inherit first-publication status after a conflict.
+            if c.phase == 'pregame' and c.published:
+                published.add(c.quote)
         elif c.snapshot not in seen:
             seen.add(c.snapshot)
             unique.append(c)

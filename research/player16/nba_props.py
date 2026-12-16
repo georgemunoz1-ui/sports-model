@@ -63,6 +63,10 @@ def parse_box(data, event, tip, teams):
             s = dict(zip(stat["labels"], row["stats"], strict=True))
             a = row["athlete"]
             pid = str(a["id"])
+            if s["MIN"] == "--":
+                require(row.get("starter") is False and all(value in ("0","0-0") for col,value in s.items() if col != "MIN"), "ambiguous unrecorded minutes")
+                # No positive minutes recorded. Never convert this row to a scored appearance.
+                continue
             mins = int(s["MIN"])
             if mins == 0:
                 continue

@@ -49,3 +49,10 @@ class TestDedupe(unittest.TestCase):
         for kw in (dict(at='2026-01-01'), dict(player=''), dict(phase='?'), dict(line='NaN')):
             with self.assertRaises(ValueError):
                 dedupe([replace(base, **kw)])
+
+class FirstPublication(unittest.TestCase):
+    def test_ambiguous_first(self):
+        conflicting = replace(base, id='b', payload='conflict')
+        later = replace(base, id='c', at='2026-01-01T10:01:00Z')
+        d = dedupe([base, conflicting, later])
+        self.assertEqual((len(d.first),len(d.later),len(d.conflicts)), (0,1,2))

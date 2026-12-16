@@ -14,10 +14,19 @@ def grade(out,lg):
     import pandas as pd
     if lg=='nfl':
         df=pd.read_parquet(out/'scores.parquet')
+        if not np.isfinite(df[["actual","threshold"]].to_numpy()).all() or (df.actual==df.threshold).any():
+            raise ValueError("Invalid outcome or push")
         records=((r.game_id,r.player_id,r.stat,r.recent_role_p,int(r.actual>r.threshold)) for r in df.itertuples())
     else:
         with (out/('folds.csv' if lg=='nba' else 'backtest_details.csv')).open() as f:
             data=list(csv.DictReader(f))
+        for r in data:
+            if lg=='nhl' and r['status']!='scored':
+                continue
+            val=float(r['actual' if lg=='nhl' else 'observed'])
+            line=float(r['line'])
+            if not math.isfinite(val) or not math.isfinite(line) or val==line or (lg=='nba' and int(r['outcome_over'])!=int(val>line)):
+                raise ValueError("Unresolved or invalid outcome")
         records=((r['event'],r['player_id'],r['market'],float(r['over']),int(r['outcome_over']) if lg=='nba' else int(float(r['actual'])>float(r['line']))) for r in data if lg=='nba' or r['status']=='scored')
     seen=set()
     buckets=defaultdict(list)

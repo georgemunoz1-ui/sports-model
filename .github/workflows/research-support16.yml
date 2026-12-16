@@ -1,16 +1,17 @@
 name: December 16 isolated distribution audit
 on:
   push:
-    branches: ['lab/dec16-support-20261216']
+    branches: ['lab/dec16-opportunity-20261216']
+    paths: ['.github/workflows/research-support16.yml', 'research/support16/**']
 permissions:
   contents: read
 jobs:
   research:
-    if: github.repository == 'georgemunoz1-ui/sports-model' && github.ref == 'refs/heads/lab/dec16-support-20261216'
+    if: github.repository == 'georgemunoz1-ui/sports-model' && github.ref == 'refs/heads/lab/dec16-opportunity-20261216'
     strategy:
       fail-fast: false
       matrix:
-        track: [history, nba, cbb, fbs, nhl]
+        track: [nba, cbb, fbs, nhl]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

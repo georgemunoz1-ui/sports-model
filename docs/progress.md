@@ -5105,3 +5105,8 @@ Read-only replay of the December 7 evidence from hosted run `47800696576` valida
 Five paired December 6 NHL analytic winner probabilities agree. Comparing the retained native fits identifies 24 unequal coefficients with maximum absolute difference below 2.18e-15. The original hashes, fits, clocks, draws and receipts remain the historical record. The cause of the coefficient differences and prospective predictive quality remain unverified.
 
 Verification for this patch uses local unit tests, archived source bytes and synthetic failure controls. Hosted execution of the patch, ordinary scheduled issuance, permanent readback for a new slate and predictive qualification remain open. Research HOLD, 0 official units.
+
+
+## 2026-12-11 — P0 source-readiness successor and late-start attribution
+
+Read-only source recovery branch replays the original December 11 acquisition and original clock observer receipt. The committed September 14 runtime pointer is stale. The candidate pointer is isolated, not installed; source freshness is distinct from model readiness. The ordinary December 10 scheduled start was 17h36m34s late. RJ-005 and RJ-006 remain blocked on historical evidence; no health waiver or model change. See [P0 source-readiness successor](research/P0_SOURCE_READINESS_20261211.md). Hosted proof required before any integration; original forecasts and registration records untouched.

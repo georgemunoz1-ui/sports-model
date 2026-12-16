@@ -1,9 +1,13 @@
 --- a/scripts/capture_cbb_daily.py
 +++ b/scripts/capture_cbb_daily.py
-@@ -83,6 +83,12 @@
+@@ -83,6 +83,16 @@
  # Reviewed ESPN team ID -> exact NCAA (short name, SEO identity).
  # Do not extend this table from fuzzy matches or results.
  REVIEWED_NCAA_ALIASES = {
++    "2517": ("Regis (MA)", "regis-ma"),
++    "495": ("Bluefield Univ.", "bluefield-col"),
++    "292": ("UTRGV", "utrgv"),
++    "2393": ("Middle Tenn.", "middle-tenn"),
 +    "357": ("A&M-Corpus Christi", "am-corpus-chris"),
 +    "2711": ("Western Mich.", "western-mich"),
 +    "2309": ("Kent St.", "kent-st"),
@@ -13,7 +17,7 @@
      "2458": ("Northern Colo.", "northern-colo"),
      "2198": ("Eastern Ky.", "eastern-ky"),
      "2016": ("Alcorn", "alcorn"),
-@@ -639,6 +645,16 @@
+@@ -639,6 +649,27 @@
              # Candidate matches that fail venue admission still reserve the
              # contest in uniqueness accounting; never promote them silently.
              result["candidate_contest_ids"] = ids
@@ -26,6 +30,17 @@
 +                    reason = "NCAA_CONTEST_CLAIMED_BY_MULTIPLE_ESPN_EVENTS"
 +                else:
 +                    reason = "AMBIGUOUS_OR_UNVERIFIED_TEAM_ORIENTATION"
++                    # Trace the independent evidence required to resolve this
++                    # specific hold. This does not admit a contest or score.
++                    candidate, receipt = official[ids[0]]
++                    result["orientation_review"] = {
++                        "candidate_orientation": candidate_orientation(e, candidate),
++                        "candidate_contest_id": ids[0],
++                        "scoreboard_sha256": receipt["sha256"],
++                        "espn_neutral_site": e["competitions"][0]["neutralSite"],
++                        "ncaa_neutral_site": candidate.get("neutralSite"),
++                        "ncaa_venue_supplied": isinstance(candidate.get("venue"), dict),
++                    }
 +                result["identity_hold_reason"] = reason
              if n is not None:
                  row["pregame_cutoff_utc"] = result["pregame_cutoff_utc"]

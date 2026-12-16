@@ -40,6 +40,53 @@ def check_matcher():
     from scripts import capture_cbb_daily as collector
     from scripts.cbb_reconciliation_gate import load_evidence, target_gate
 
+    # December 15 pretip provider fields. UTRGV/Dayton (401911192, 6651239)
+    # is a direct match. Middle Tennessee/Auburn (401920802, 6654617)
+    # is reversed and must remain held without NCAA neutral-venue proof.
+    def team(number, location):
+        return {"id": number, "location": location}
+
+    def event_pair(home, away, neutral):
+        return {"competitions": [{"neutralSite": neutral, "competitors": [
+            {"id": t["id"], "homeAway": side, "team": t}
+            for t, side in ((home, "home"), (away, "away"))]}]}
+
+    utrgv = team("292", "UT Rio Grande Valley")
+    visiting = dict(isHome=False, nameShort="UTRGV", seoname="utrgv")
+    direct = event_pair(team("2168", "Dayton"), utrgv, False)
+    pairing = {"teams": [dict(isHome=True, nameShort="Dayton", seoname="dayton"), visiting]}
+    assert collector.candidate_orientation(direct, pairing) == "DIRECT"
+    assert collector.match_ncaa(direct, pairing)
+    assert not collector.same_team(utrgv, dict(visiting, seoname="other"))
+    assert not collector.same_team(utrgv, dict(visiting, nameShort="Other"))
+    assert not collector.same_team(team("999999", "Other"), visiting)
+    neutral = event_pair(team("2", "Auburn"), team("2393", "Middle Tennessee"), True)
+    reversed_pair = {"teams": [dict(isHome=True, nameShort="Middle Tenn.", seoname="middle-tenn"),
+                               dict(isHome=False, nameShort="Auburn", seoname="auburn")]}
+    assert collector.candidate_orientation(neutral, reversed_pair) == "REVERSED"
+    assert not collector.match_ncaa(neutral, reversed_pair)
+
+    # 401919854/6652381 and 401922057/6654203 remain outside the D1 pair
+    # scope. Identity coverage must not confer division membership.
+    for number, location, host_id, host, short, seo in [
+        ("2517", "Regis College", "284", "Stonehill", "Regis (MA)", "regis-ma"),
+        ("495", "Bluefield", "2515", "Radford", "Bluefield Univ.", "bluefield-col"),
+    ]:
+        visitor = team(number, location)
+        pair = event_pair(team(host_id, host), visitor, False)
+        official = dict(isHome=False, nameShort=short, seoname=seo)
+        game = {"teams": [dict(isHome=True, nameShort=host, seoname=host.lower()), official]}
+        assert collector.match_ncaa(pair, game)
+        assert not collector.same_team(visitor, dict(official, seoname="other"))
+        assert not collector.same_team(visitor, dict(official, nameShort="other"))
+        assert not collector.same_team(team("999999", "Other"), official)
+        for entry in pair["competitions"][0]["competitors"]:
+            entry["team"]["displayName"] = entry["team"]["location"]
+        pair.update(id="1", date="2026-12-15T16:00Z", season={"type": 2})
+        pair["competitions"][0].update(id="1", date=pair["date"], status={"type": {
+            "name": "STATUS_SCHEDULED", "state": "pre", "completed": False}})
+        assert collector.normalize(pair, {host_id})["both_d1"] is False
+
     fixture = json.loads(FIXTURE.read_text())
     event, contest = fixture["espn_event"], fixture["ncaa_contest"]
 
@@ -103,6 +150,15 @@ def check_matcher():
         ):
             row = capture([event], contests, root / label)["events"][0]
             assert row["identity_hold_reason"] == code and row["ncaa_contest_id"] is None
+            if label == "reversed":
+                proof = row["orientation_review"]
+                assert proof["candidate_orientation"] == "REVERSED"
+                assert proof["candidate_contest_id"] == 6652941
+                assert proof["ncaa_neutral_site"] is None
+                assert proof["ncaa_venue_supplied"] is False
+                assert len(proof["scoreboard_sha256"]) == 64
+            else:
+                assert "orientation_review" not in row
         changed = {**contest, "startTimeEpoch": contest["startTimeEpoch"] + 1800}
         assert capture([event], [changed], root / "changed-tip")["events"][0]["status"] == "TIP_RECONCILIATION_REQUIRED"
 

@@ -15,6 +15,35 @@ from scripts.card_admission import bound_file, NFL_EDITION_TTL
 from scripts.nfl_official_status import issued_at
 
 
+def kickoff_checks(games, issued, fetched):
+    """Report per-game clock eligibility without granting any team-input clearance."""
+    published = daily.instant(issued)
+    if published > fetched:
+        raise ValueError("NFL_WEEKLY_STATUS_EDITION_OR_CLOCK")
+    checks = []
+    for game in games:
+        start = daily.instant(game["start_time_utc"])
+        age = start - published
+        reason = ("NFL_WEEKLY_CAPTURE_AFTER_START" if fetched >= start else
+                  "NFL_REPORT_EDITION_STALE" if age > NFL_EDITION_TTL else None)
+        checks.append({"event_id": game["event_id"], "start_time_utc": game["start_time_utc"],
+                       "edition_age_seconds_at_kickoff": age.total_seconds(),
+                       "earliest_valid_edition_utc": (start - NFL_EDITION_TTL).isoformat(),
+                       "clock_hold": reason})
+    return checks
+
+
+def exit_code(result):
+    # Historical source status is measured at fetch. A fresh fetch may still be
+    # too old at kickoff. Keep the original evidence and surface every hold.
+    if result["status"] == "NO_REGULAR_SEASON_FIXTURES":
+        return 0 if result["fixtures"] == [] else 2
+    checks = result.get("kickoff_checks", [])
+    if result["status"] != "CAPTURED_SOURCE_ONLY" or not checks:
+        return 2
+    return 2 if any(check["clock_hold"] is not None for check in checks) else 0
+
+
 def collect(day, inputs, output):
     output.mkdir(parents=True, exist_ok=False)
     run_id, attempt = os.getenv("GITHUB_RUN_ID"), os.getenv("GITHUB_RUN_ATTEMPT")
@@ -60,6 +89,7 @@ def collect(day, inputs, output):
                 raise ValueError("NFL_WEEKLY_STATUS_EDITION_OR_CLOCK")
             fresh = fetched - daily.instant(issued) <= NFL_EDITION_TTL
             result.update(status="CAPTURED_SOURCE_ONLY" if fresh else "HELD_STALE_EDITION",
+                          kickoff_checks=kickoff_checks(games, issued, fetched),
                           issued_at_utc=issued, requested_at_utc=receipt["start_utc"], fetched_at_utc=receipt["fetched_utc"],
                           source_sha256=descriptor["source"]["sha256"], receipt_sha256=descriptor["receipt"]["sha256"],
                           fixtures=[{"event_id": g["event_id"], "start_time_utc": g["start_time_utc"],
@@ -86,4 +116,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = collect(args.date, args.inputs, args.output)
     print(json.dumps(result))
-    raise SystemExit(2 if result["status"].startswith("HELD") else 0)
+    raise SystemExit(exit_code(result))

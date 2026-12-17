@@ -28,10 +28,23 @@ jobs:
       - run: |
           pip install -q -r requirements-consolidated.txt
           pip install -q -r cbb-research/requirements-consolidated.txt
-      - run: python research/lab17/card.py
+      - uses: actions/checkout@v4
+        with:
+          ref: 7b21dc1b36aaa35224094a04cd862b69573751cf
+          path: historical
+          sparse-checkout: experiments/cbb_direction_01
+          persist-credentials: false
+      - name: Verify original control before challenger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/georgemunoz1-ui/sports-model/actions/artifacts/17099263342/zip > control.zip
+          echo '30785b29556ed2c631017710c303f2424c0b2553be704d6482bea57a1504a47e  control.zip' | sha256sum -c
+          unzip -q control.zip -d out/card
+      - run: python research/lab17/tail.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: control17
-          path: out/card/
+          name: tail17
+          path: out/tail/
           if-no-files-found: error

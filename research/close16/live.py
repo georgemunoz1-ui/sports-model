@@ -18,6 +18,8 @@ def write(f,x):(dest/f).write_text(json.dumps(x,indent=1))
 def main():
     check(os.environ.get('GITHUB_ACTIONS')=='true','hosted')
     info=dict(start=clock(),revision=os.environ['GITHUB_SHA'],run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],event=E,status='RED_HOLD',registered=False,market_input=False,units=0,tip=tip.isoformat())
+    from backtest import fit
+    info["training"]=fit(2026)
     board,info['schedule']=host.fetch(None)
     e,=[e for e in board['events'] if e['id']==E]
     _,ref,status,_=host.identity(e)
@@ -37,7 +39,9 @@ def main():
             played=parse_box(b,gid,datetime.fromisoformat(at),teams)[tid]
             check(sum(r[2] for r in played.values())==games[k][0],'team points')
             pid='3945274' if tid==A else '4594268'
+            rec['participant_ids']=sorted(played)
             if pid in played:check(('Luka' if tid==A else 'Edwards') in played[pid][0],'identity')
+            check(all(('Edwards' not in person[0] or 'Anthony' not in person[0] or ident=='4594268') for ident,person in played.items()), 'wrong Edwards ID')
             rec.update(player=pid,minutes=played[pid][1] if pid in played else 0,team=tid,at=at)
             proof[tid+'_'+gid]=rec
             return gid,(pid in played)==(tid==A)
@@ -56,9 +60,9 @@ def main():
     write('inputs.json',info)
     info['input_sha256']=sha((dest/'inputs.json').read_bytes())
     arms={}
-    for name in ('original','smooth','conditioned'):
-        weights=mixture(*histories,states if name=='conditioned' else None)
-        out=law(weights,name!='original',True)
+    for name in ('original','smooth','conditioned','corrected','scenario'):
+        weights=mixture(*histories,states if name in ('conditioned','scenario') else None)
+        out=law(weights,name!='original',True,info['training']['factor'] if name in ('corrected','scenario') else 1.)
         p,q=out[:2]
         row=dict(centers=[[e,x,y,w] for (e,x,y),w in weights.items()],margin=p.tolist(),total=q.tolist(),p_home=float(p[M>0].sum()),home_margin=float(p@M),mean_total=float(q@T))
         if len(out)==3:

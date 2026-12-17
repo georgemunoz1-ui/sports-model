@@ -36,7 +36,7 @@ def old(x,y):
 def normal(z,mu,sd):
     return np.exp(-.5*((z[None,:]-mu[:,None])/sd)**2)
 
-def law(w,repair,full=False):
+def law(w,repair,full=False,one_factor=1.):
     x,y,v=np.array([(x,y,v) for (_,x,y),v in w.items()]).T
     check(np.isclose(v.sum(),1) and (v>0).all() and (x!=y).all() and (abs(x-y)<100).all() and (x+y<410).all(),'centers')
     if not repair:
@@ -48,6 +48,13 @@ def law(w,repair,full=False):
     pm=normal(M,center(x-y),10.)
     pm[:,M==0]=0
     pm/=pm.sum(1,keepdims=True)
+    # Previous-season correction within each side of each matchup component.
+    check(.1<one_factor<3, 'factor')
+    for sign in (-1,1):
+        side=M*sign>0
+        prior=pm[:,side].sum(1)
+        pm[:,M==sign]*=one_factor
+        pm[:,side]*=(prior/pm[:,side].sum(1))[:,None]
     qt=normal(T,center(x+y),14.)
     # Conditional total given center and margin. Restrict to valid score pairs.
     # Reverse parity prefix sums enforce total >= |margin|.

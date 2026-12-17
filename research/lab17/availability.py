@@ -239,7 +239,7 @@ def nba():
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
         list(pool.map(team_roster,range(1,31)))
         past=defaultdict(list)
-        for day in pool.map(history,range(1,15)):
+        for day in pool.map(history,range(1,24)):
             for e in day:
                 if e['status']['type']['completed']:
                     for v in e['competitions'][0]['competitors']:

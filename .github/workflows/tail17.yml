@@ -40,6 +40,7 @@ jobs:
         run: |
           gh api repos/georgemunoz1-ui/sports-model/actions/artifacts/17099263342/zip > control.zip
           echo '30785b29556ed2c631017710c303f2424c0b2553be704d6482bea57a1504a47e  control.zip' | sha256sum -c
+          mkdir -p out/card
           unzip -q control.zip -d out/card
       - run: python research/lab17/tail.py
       - uses: actions/upload-artifact@v4

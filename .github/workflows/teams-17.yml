@@ -1,0 +1,29 @@
+name: Shadow teams Dec17
+on:
+  push:
+    branches: [lab/dec17-teams]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observe:
+    if: github.repository == 'georgemunoz1-ui/sports-model'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r requirements-consolidated.txt
+      - run: |
+          if [ -f research/lab17/test_teams.py ]; then PYTHONPATH=.:research/lab17 python -m unittest discover -s research/lab17; fi
+      - run: PYTHONPATH=. python research/lab17/card_teams.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: teams-17
+          path: out/teams/
+          if-no-files-found: error

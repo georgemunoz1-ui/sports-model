@@ -96,7 +96,7 @@ def scores(u,w,y):
     return dict(crps=float(w@np.abs(u-y)-np.sum(c*(1-c)*np.diff(u))),
                 mean=float(w@u),coverage80=int(q[1]<=y<=q[2]),coverage90=int(q[0]<=y<=q[3]))
 
-def run():
+def run(wide=False):
     check(os.getenv('RUNNER_ENVIRONMENT')=='github-hosted','hosted only')
     OUT.mkdir(parents=True,exist_ok=False)
     root=Path('out/card')
@@ -112,7 +112,7 @@ def run():
     original=len(data)
     data=data.dropna(subset=['pace'])
     fits={};rows=[];pmfs={};fail={}
-    for day,batch in data[data.day>='2026-03-03'].groupby('day'):
+    for day,batch in data[data.day>=('2025-12-01' if wide else '2026-03-03')].groupby('day'):
         # No same-day outcomes. Additional two complete calendar days embargoed.
         train=data[data.day<(pd.Timestamp(day)-pd.Timedelta(days=2)).date().isoformat()]
         f=fits[day]=fit(train)
@@ -129,12 +129,12 @@ def run():
             for prefix,t,v in [('control',a,b),('shadow',u,w)]:
                 item.update({prefix+'_'+k:x for k,x in scores(t,v,r.actual_margin).items()})
             rows.append(item)
-    fits[DAY]=fit(data)
+    if not wide:fits[DAY]=fit(data)
     write('fits.json',fits)
     write('failures.json',fail)
     live={}
     coverage=json.loads((root/'coverage.json').read_bytes())['cbb']
-    if coverage['status']!='HOLD':
+    if not wide and coverage['status']!='HOLD':
         raw=(root/'cbb/native/card.json').read_bytes()
         check(sha(raw)==coverage['sha256'],'unverified control')
         for r in json.loads(raw)['forecasts']:
@@ -201,4 +201,4 @@ def evaluate(rows,pmfs,idx):
         matched_brier=result['market']['brier']['ci'][1]<0,
         matched_logloss=result['market']['logloss']['ci'][1]<0)
     write('summary.json',result)
-if __name__=='__main__':run()
+if __name__=='__main__':run(os.getenv('HISTORICAL_ONLY')=='yes')

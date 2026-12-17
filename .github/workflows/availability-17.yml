@@ -1,0 +1,29 @@
+name: Shadow availability Dec17
+on:
+  push:
+    branches: [lab/dec17-availability]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observe:
+    if: github.repository == 'georgemunoz1-ui/sports-model'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy==2.3.5 scipy==1.17.0
+      - run: |
+          if [ -f research/lab17/test_availability.py ]; then PYTHONPATH=.:research/lab17 python -m unittest discover -s research/lab17; fi
+      - run: python research/lab17/availability.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: availability-17
+          path: out/availability/
+          if-no-files-found: error

@@ -1,0 +1,75 @@
+name: Council RSI v2 Live Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      case_id:
+        description: "Case ID to review (e.g. sf-lac-2026)"
+        required: true
+        default: "sf-lac-2026"
+      artifact_path:
+        description: "Path to verified forecast artifact in repo"
+        required: true
+        default: "README.md"
+      model:
+        description: "OpenAI model for live reviewer seats"
+        required: true
+        default: "gpt-4o-mini"
+      native_forecast:
+        description: "True only if artifact is a fresh native forecast"
+        type: boolean
+        default: false
+      market_blind:
+        description: "True only if forecast is market-blind"
+        type: boolean
+        default: false
+      authenticated_inputs:
+        description: "True only if inputs are authenticated current data"
+        type: boolean
+        default: false
+  schedule:
+    # 3:55 AM PST (11:55 UTC) daily RSI improvement review
+    - cron: "55 11 * * *"
+
+jobs:
+  council-rsi-live:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install cryptography pytest
+
+      - name: Pre-flight governance regression suite (12 tests)
+        env:
+          PYTHONPATH: council_rsi_v2
+        run: pytest -v council_rsi_v2/
+
+      - name: Execute 7-seat live autonomous council review
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PYTHONPATH: council_rsi_v2
+        run: |
+          FLAGS=""
+          if [ "${{ inputs.native_forecast }}" = "true" ]; then FLAGS="$FLAGS --native-forecast"; fi
+          if [ "${{ inputs.market_blind }}" = "true" ]; then FLAGS="$FLAGS --market-blind"; fi
+          if [ "${{ inputs.authenticated_inputs }}" = "true" ]; then FLAGS="$FLAGS --authenticated-inputs"; fi
+          python council_rsi_v2/live_runner.py \
+            --case-id "${{ inputs.case_id || 'daily-rsi-scheduled' }}" \
+            --artifact-path "${{ inputs.artifact_path || 'README.md' }}" \
+            --model "${{ inputs.model || 'gpt-4o-mini' }}" \
+            --state-dir "./rsi_state" \
+            $FLAGS
+
+      - name: Upload immutable RSI audit & telemetry logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: council-rsi-v2-audit-${{ github.run_id }}
+          path: rsi_state/

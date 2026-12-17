@@ -20,10 +20,10 @@ jobs:
       - run: pip install -q -r requirements-consolidated.txt
       - run: |
           if [ -f research/lab17/test_teams.py ]; then PYTHONPATH=.:research/lab17 python -m unittest discover -s research/lab17; fi
-      - run: PYTHONPATH=. python research/lab17/card_teams.py
+      - run: PYTHONPATH=.:research/lab17 python -c "import card_nhl,os;card_nhl.run(os.environ['RUNNER_TEMP']+'/preview')"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: teams-17
-          path: out/teams/
+          path: ${{ runner.temp }}/preview/
           if-no-files-found: error

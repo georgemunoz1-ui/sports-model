@@ -58,7 +58,20 @@ def _build(work, output, report):
                                "reason": fixture["reason"] or "PENDING_SOURCE_CHECKS"})
     if not fixtures or all(f["reason"] for f in fixtures.values()):
         return
-    daily.capture_nhl_history(history)
+    import time
+    from scripts.nhl_atomic_capture import access_denied
+    report["history_attempts"]=[]
+    for attempt in range(4):
+        daily.run("capture_team_histories", "--league", "nhl", "--season-scope", daily.SCOPE,
+                  "--output", history, *(["--resume"] if attempt else []), allowed=(0,2))
+        capture=daily.read(history/"report.json")
+        report["history_attempts"].append(capture["pending_requests"])
+        if any(access_denied(r) for r in capture["sources"]):
+            raise ValueError("SOURCE_ACCESS_DENIED")
+        if not capture["pending_requests"]: break
+        time.sleep(10)
+    else:
+        raise ValueError("HISTORY_INCOMPLETE")
     daily.verify_manifest(history)
     # The unmodified package builder performs its fixed-procedure research refit.
     daily.run("prepare_initial_baselines", "--league", LEAGUE, "--history", history,

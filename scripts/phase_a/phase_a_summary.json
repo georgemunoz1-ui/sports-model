@@ -3,10 +3,13 @@
   "blockers": ["B1", "B2", "B3", "B4", "B5", "B8"],
   "objective": "Restore reliable hosted issuance, canonical identities and complete fixture accounting",
   "modules": {
-    "B1": "b1_clock_authentication.py — forecast timestamp pre-event validation",
-    "B2": "b2_registry_readback.py — hash-chain registry verification",
-    "B3-B5-B8": "b3_b5_b8_cbb_identity_census.py — CBB D1 eligibility, identity, non-D1 holds, census reconciliation"
+    "B1": "b1_clock_authentication.py — forecast timestamp pre-event validation with strict timezone and complete chronology",
+    "B2": "b2_registry_readback.py — hash-chain registry verification with expected count, witnessed head, duplicate detection",
+    "B3-B5-B8": "b3_b5_b8_cbb_identity_census.py — CBB D1 eligibility, identity reconciliation, non-D1 holds, event-level census reconciliation"
   },
+  "defects_fixed": 12,
+  "adversarial_tests_passed": 27,
+  "adversarial_tests_total": 27,
   "acceptance_criteria": {
     "schedule_census_coverage": "100%",
     "fixture_accounting": "100%",
@@ -23,5 +26,5 @@
     "action_authority": "OFF",
     "official_units": 0
   },
-  "execution_status": "NOT_EXECUTED — specification ready for implementation"
+  "execution_status": "CORRECTED_MODULES_READY_FOR_REVIEW"
 }

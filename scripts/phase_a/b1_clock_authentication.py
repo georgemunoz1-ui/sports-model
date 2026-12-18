@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
-from pathlib import Path
+import json
 from typing import Any
 
 
@@ -12,6 +12,7 @@ class ClockStatus(Enum):
     MISSING = "MISSING"
     POST_EVENT = "POST_EVENT"
     AMBIGUOUS = "AMBIGUOUS"
+    NAIVE_TIMESTAMP = "NAIVE_TIMESTAMP"
 
 
 @dataclass(frozen=True)
@@ -24,13 +25,16 @@ class ClockCheck:
     reason: str | None
 
 
-def parse_utc(value: str | None) -> datetime | None:
-    if value is None:
-        return None
+def parse_utc(value: Any) -> datetime:
+    if not isinstance(value, str) or not value:
+        raise ValueError("TIMESTAMP_REQUIRED")
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except (ValueError, TypeError):
-        return None
+        stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (ValueError, TypeError) as exc:
+        raise ValueError("TIMESTAMP_UNPARSEABLE") from exc
+    if stamp.utcoffset() is None:
+        raise ValueError("TIMEZONE_REQUIRED")
+    return stamp.astimezone(timezone.utc)
 
 
 def check_forecast_clock(
@@ -38,8 +42,9 @@ def check_forecast_clock(
     forecast_timestamp_utc: str | None,
     event_start_utc: str,
 ) -> ClockCheck:
-    start = parse_utc(event_start_utc)
-    if start is None:
+    try:
+        start = parse_utc(event_start_utc)
+    except ValueError:
         return ClockCheck(
             event_id=event_id,
             forecast_timestamp_utc=forecast_timestamp_utc,
@@ -49,8 +54,7 @@ def check_forecast_clock(
             reason="unparseable_event_start",
         )
 
-    ft = parse_utc(forecast_timestamp_utc)
-    if ft is None:
+    if forecast_timestamp_utc is None or not isinstance(forecast_timestamp_utc, str) or not forecast_timestamp_utc:
         return ClockCheck(
             event_id=event_id,
             forecast_timestamp_utc=forecast_timestamp_utc,
@@ -60,10 +64,26 @@ def check_forecast_clock(
             reason="missing_or_unparseable_forecast_timestamp",
         )
 
-    if ft.tzinfo is None:
-        ft = ft.replace(tzinfo=timezone.utc)
-    if start.tzinfo is None:
-        start = start.replace(tzinfo=timezone.utc)
+    try:
+        ft = parse_utc(forecast_timestamp_utc)
+    except ValueError as exc:
+        if "TIMEZONE_REQUIRED" in str(exc):
+            return ClockCheck(
+                event_id=event_id,
+                forecast_timestamp_utc=forecast_timestamp_utc,
+                event_start_utc=event_start_utc,
+                status=ClockStatus.NAIVE_TIMESTAMP,
+                seconds_before_event=None,
+                reason="timezone_naive_forecast_timestamp",
+            )
+        return ClockCheck(
+            event_id=event_id,
+            forecast_timestamp_utc=forecast_timestamp_utc,
+            event_start_utc=event_start_utc,
+            status=ClockStatus.MISSING,
+            seconds_before_event=None,
+            reason="unparseable_forecast_timestamp",
+        )
 
     delta = (start - ft).total_seconds()
     if delta <= 0:
@@ -87,6 +107,16 @@ def check_forecast_clock(
 
 
 def audit_clock_evidence(forecasts: list[dict[str, Any]]) -> dict[str, Any]:
+    if not forecasts:
+        return {
+            "total_forecasts": 0,
+            "valid": 0,
+            "violations": [],
+            "all_valid": False,
+            "reason": "empty_forecast_population",
+            "checks": [],
+        }
+
     checks = []
     violations = []
     for f in forecasts:
@@ -122,9 +152,71 @@ def audit_clock_evidence(forecasts: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def validate_complete_chronology(
+    publication_utc: str | None,
+    acquisition_utc: str | None,
+    cutoff_utc: str | None,
+    execution_start_utc: str | None,
+    execution_end_utc: str | None,
+    issuance_utc: str | None,
+    event_start_utc: str,
+) -> dict[str, Any]:
+    clocks = {
+        "source_publication": publication_utc,
+        "source_acquisition": acquisition_utc,
+        "input_cutoff": cutoff_utc,
+        "model_execution_start": execution_start_utc,
+        "model_execution_end": execution_end_utc,
+        "forecast_issuance": issuance_utc,
+        "event_start": event_start_utc,
+    }
+
+    parsed = {}
+    for name, value in clocks.items():
+        if value is None or not isinstance(value, str) or not value:
+            return {
+                "valid": False,
+                "reason": f"missing_clock:{name}",
+                "clock": name,
+            }
+        try:
+            parsed[name] = parse_utc(value)
+        except ValueError:
+            return {
+                "valid": False,
+                "reason": f"unparseable_clock:{name}",
+                "clock": name,
+            }
+
+    order = [
+        ("source_publication", "source_acquisition"),
+        ("source_acquisition", "input_cutoff"),
+        ("input_cutoff", "model_execution_start"),
+        ("model_execution_start", "model_execution_end"),
+        ("model_execution_end", "forecast_issuance"),
+        ("forecast_issuance", "event_start"),
+    ]
+
+    for earlier, later in order:
+        if parsed[earlier] > parsed[later]:
+            return {
+                "valid": False,
+                "reason": f"chronology_violation:{earlier}_after_{later}",
+                "earlier": earlier,
+                "later": later,
+            }
+
+    if parsed["forecast_issuance"] >= parsed["event_start"]:
+        return {
+            "valid": False,
+            "reason": "forecast_not_strictly_before_event",
+        }
+
+    return {"valid": True, "reason": None}
+
+
 if __name__ == "__main__":
-    import json
-    result = audit_clock_evidence([
+    print(json.dumps(audit_clock_evidence([
         {
             "event_id": "CBB:12345",
             "forecast_timestamp_utc": "2026-12-18T00:00:00Z",
@@ -140,5 +232,21 @@ if __name__ == "__main__":
             "forecast_timestamp_utc": "2026-12-18T03:00:00Z",
             "event_start_utc": "2026-12-18T02:00:00Z",
         },
-    ])
-    print(json.dumps(result, indent=2))
+        {
+            "event_id": "CBB:12348",
+            "forecast_timestamp_utc": "2026-12-18T01:00:00-05:00",
+            "event_start_utc": "2026-12-18T02:00:00Z",
+        },
+    ]), indent=2))
+
+    print(json.dumps(audit_clock_evidence([]), indent=2))
+
+    print(json.dumps(validate_complete_chronology(
+        "2026-12-17T20:00:00Z",
+        "2026-12-17T21:00:00Z",
+        "2026-12-17T23:00:00Z",
+        "2026-12-18T00:00:00Z",
+        "2026-12-18T00:30:00Z",
+        "2026-12-18T01:00:00Z",
+        "2026-12-18T02:00:00Z",
+    ), indent=2))

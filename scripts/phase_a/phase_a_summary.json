@@ -1,0 +1,27 @@
+{
+  "phase": "A — Evidence and operational integrity",
+  "blockers": ["B1", "B2", "B3", "B4", "B5", "B8"],
+  "objective": "Restore reliable hosted issuance, canonical identities and complete fixture accounting",
+  "modules": {
+    "B1": "b1_clock_authentication.py — forecast timestamp pre-event validation",
+    "B2": "b2_registry_readback.py — hash-chain registry verification",
+    "B3-B5-B8": "b3_b5_b8_cbb_identity_census.py — CBB D1 eligibility, identity, non-D1 holds, census reconciliation"
+  },
+  "acceptance_criteria": {
+    "schedule_census_coverage": "100%",
+    "fixture_accounting": "100%",
+    "eligible_forecast_execution": "100%",
+    "missing_fixture_explanations": "100%",
+    "timestamp_violations": 0,
+    "registry_mismatches": 0,
+    "unsupported_numerical_forecasts": 0,
+    "unexplained_gaps": 0
+  },
+  "governance": {
+    "release_status": "RED_HOLD",
+    "market_overlay": "OFF",
+    "action_authority": "OFF",
+    "official_units": 0
+  },
+  "execution_status": "NOT_EXECUTED — specification ready for implementation"
+}

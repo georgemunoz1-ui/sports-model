@@ -10,12 +10,24 @@ import io
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 from urllib.request import Request, urlopen
 
 from scripts import daily_card_workflow as daily
 from scripts.card_admission import CAPTURE_TTL, bound_file, require, require_fresh_nfl_edition
 from scripts.nfl_official_status import ABBR, retain, words
 from scripts.nfl_personnel_evidence import _article, inactive_players
+
+# Concurrent club fetches can return identical index or error bytes.
+# Serialize only publication so a second writer cannot observe an empty
+# content-addressed file while the first is still flushing its response.
+_PUBLISH = Lock()
+
+
+def _publish(root, raw):
+    with _PUBLISH:
+        return retain(root, raw)
+
 
 CLUB = dict(zip(
     "ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LA LAC LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS".split(),
@@ -52,10 +64,10 @@ def _capture(root, url, scope, roster=False):
         raw = response.read(limit + 1)
     fetched = daily.now()
     require(0 < len(raw) <= limit, "STARTER_SOURCE_SIZE")
-    source = retain(root, raw)
+    source = _publish(root, raw)
     record = dict(url=url, scope=scope, status=200, start_utc=started.isoformat(),
                   fetched_utc=fetched.isoformat(), sha256=source["sha256"])
-    receipt = retain(root, json.dumps(record, sort_keys=True).encode())
+    receipt = _publish(root, json.dumps(record, sort_keys=True).encode())
     return dict(source=source, receipt=receipt)
 
 

@@ -155,3 +155,19 @@ class StarterCapture(unittest.TestCase):
         self.assertEqual(result["starter_changes"]["HOU"]["injured_inactives"][0]["player_id"],fixture.WR)
         self.assertFalse(result["action_authority"])
         self.assertEqual(packet["context"]["personnel"]["state"],dict(quarterbacks=qbs))
+
+    def test_identical_concurrent_sources(self):
+        from concurrent.futures import ThreadPoolExecutor
+        import threading
+        ready = threading.Barrier(8)
+        raw = b"same index" * 100000
+        def write(_):
+            ready.wait(timeout=10)
+            return s._publish(self.root, raw)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            refs = list(pool.map(write, range(8)))
+        self.assertTrue(all(r == refs[0] for r in refs))
+        self.assertEqual(s.bound_file(self.root, refs[0]), raw)
+        (self.root/refs[0]["path"]).write_bytes(b"corrupt")
+        with self.assertRaisesRegex(ValueError, "RETAINED_SOURCE_CONFLICT"):
+            s._publish(self.root, raw)

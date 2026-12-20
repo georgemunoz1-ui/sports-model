@@ -103,6 +103,24 @@ def check_matcher():
         ):
             row = capture([event], contests, root / label)["events"][0]
             assert row["identity_hold_reason"] == code and row["ncaa_contest_id"] is None
+        neutral = copy.deepcopy(event)
+        venue = {"fullName": "Test Arena", "address": {"city": "Frisco", "state": "TX"}}
+        neutral["competitions"][0].update(neutralSite=True, venue=venue)
+        flipped = {**contest, "teams": [{**t, "isHome": not t["isHome"]} for t in contest["teams"]]}
+        for label, candidate, code in (
+            ("missing-venue", flipped, "REVERSED_NEUTRAL_NCAA_EVIDENCE_MISSING"),
+            ("missing-flag", {**flipped, "venue": venue}, "REVERSED_NEUTRAL_NCAA_EVIDENCE_MISSING"),
+            ("opposite-flag", {**flipped, "neutralSite": False, "venue": venue}, "REVERSED_NEUTRAL_NCAA_EVIDENCE_CONFLICT"),
+            ("direct-conflict", {**contest, "neutralSite": False}, "EXPLICIT_VENUE_OR_NEUTRAL_SITE_CONFLICT"),
+            ("wrong-venue", {**contest, "neutralSite": True, "venue": {**venue, "fullName": "Elsewhere"}}, "EXPLICIT_VENUE_OR_NEUTRAL_SITE_CONFLICT"),
+        ):
+            row = capture([neutral], [candidate], root / label)["events"][0]
+            assert row["identity_hold_reason"] == code and row["ncaa_contest_id"] is None
+            assert row["candidate_contest_ids"] == [contest["contestId"]]
+            assert len(row["candidate_ncaa_sha256"]) == 64
+        verified = {**flipped, "neutralSite": True, "venue": venue}
+        row = capture([neutral], [verified], root / "verified-neutral")["events"][0]
+        assert row["ncaa_contest_id"] == contest["contestId"] and row["status"] == "PENDING"
         changed = {**contest, "startTimeEpoch": contest["startTimeEpoch"] + 1800}
         assert capture([event], [changed], root / "changed-tip")["events"][0]["status"] == "TIP_RECONCILIATION_REQUIRED"
 

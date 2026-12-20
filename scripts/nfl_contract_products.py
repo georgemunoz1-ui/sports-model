@@ -279,6 +279,15 @@ def _daily_events(package, day, card):
     return events
 
 
+def _verify_product_census(events, generated, records, holds):
+    """Every daily product has exactly one disposition and a valid parent."""
+    expected = {(eid, product) for eid in events for product in PRODUCTS}
+    held = [(r["event_id"], r["product"]) for r in holds]
+    check(len(set(held)) == len(held) and not set(held).intersection(records)
+          and set(held).union(records) == expected
+          and all(eid in generated for eid, _ in records), "NFL_PRODUCT_CENSUS_CONFLICT")
+
+
 def build_stage(day, inputs, stage, card, qb_review, prior=None):
     root = stage/"nfl-products"
     root.mkdir()
@@ -359,6 +368,7 @@ def build_stage(day, inputs, stage, card, qb_review, prior=None):
     for event_id in sorted(events.keys() - generated):
         for product in PRODUCTS:
             holds.append({"event_id":event_id, "product":product, "reason":"NFL_NATIVE_PARENT_UNAVAILABLE"})
+    _verify_product_census(events, generated, records, holds)
     refs = list(records.values())
     daily.write(root/"index.json", {"schema":"nfl.scheduled_research_contracts.v1","binding":binding,"receipts":refs,
                                   "holds":holds,"action_authority":False,"full_product_coverage":bool(refs) and not holds})

@@ -15,6 +15,14 @@ def data():
 
 
 class ValidationTests(unittest.TestCase):
+    def test_grading_reference(self):
+        row = dict(game_id="100",market="total",side_odds="-110",opposite_odds="-110")
+        self.assertAlmostEqual(v._recorded_reference([row])["100","total"],.5)
+        with self.assertRaises(ValueError):
+            v._recorded_reference([row,row])
+        with self.assertRaises(ValueError):
+            v._recorded_reference([dict(row,side_odds="0")])
+
     def test_leakage(self):
         rows = data()
         _,pool,tie,baseline = v._fold(rows, 2020)

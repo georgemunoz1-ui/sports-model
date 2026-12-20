@@ -14,6 +14,7 @@ from statistics import mean
 import numpy as np
 from models.nfl.contextual.joint_distribution import kernel
 from . import empirical
+from .select_pick import devig_power
 from .scoring import binary_scores, paired_bss_ci, distribution_scores
 
 
@@ -85,7 +86,24 @@ def _binary(records):
                 skill=paired_bss_ci(p, ref, y, ids))
 
 
-def _evaluate(rows, years, lines, law=_score_law):
+def _recorded_reference(rows):
+    """Untimed grading only. Source convention is home, home, over."""
+    def decimal(value):
+        price = int(value)
+        if abs(price) < 100:
+            raise ValueError("INVALID_AMERICAN_ODDS")
+        return 1 + (price/100 if price > 0 else 100/abs(price))
+
+    reference = {}
+    for r in rows:
+        key = r["game_id"], r["market"]
+        if key in reference:
+            raise ValueError("DUPLICATE_REFERENCE")
+        reference[key] = devig_power([decimal(r["side_odds"]),decimal(r["opposite_odds"])])[0]
+    return reference
+
+
+def _evaluate(rows, years, lines, law=_score_law, *, reference=None):
     folds, held = [], []
     dist = {k:{"candidate": [], "baseline": []} for k in ("margin", "total")}
     binary = {k:[] for k in ("moneyline", "spread", "total")}
@@ -123,7 +141,14 @@ def _evaluate(rows, years, lines, law=_score_law):
     scored = sum(f["n_scored"] for f in folds)
     if not scored:
         raise ValueError("EMPTY_EVALUATION")
-    return dict(folds=folds, held=held, n_scored=scored,
+    comparisons = {}
+    if reference is not None:
+        if set(reference) != {(game,key) for game in lines for key in binary}:
+            raise ValueError("REFERENCE_IDENTITY")
+        for key, records in binary.items():
+            matched = [(game,y,p,reference[game,key]) for game,y,p,_ in records if game in lines]
+            comparisons[key] = _binary(matched)
+    return dict(folds=folds, held=held, n_scored=scored, untimed_power=comparisons,
                 distributions={k:{name:_aggregate(v) for name,v in stats.items()} for k,stats in dist.items()},
                 binary={k:dict(_binary(v), n_push=pushes[k]) for k,v in binary.items()})
 
@@ -135,7 +160,8 @@ def report():
     lines = _lines()
     if set(lines) != {r["game_id"] for r in rows if r["season"] >= 2023}:
         raise ValueError("LINE_IDS")
-    result = _evaluate(rows, range(2020, 2026), lines)
+    result = _evaluate(rows, range(2020, 2026), lines,
+                       reference=_recorded_reference(empirical._csv(empirical.SCORES)))
     return dict(result, schema="nfl.reconstructed.validation.v2", status="RED/HOLD",
                 model="nfl.qb_oof_joint.full_game_ot.v1.shadow",
                 baseline="UNIFORM_EMPIRICAL_PRIOR_SEASONS_FINAL_SCORES",
@@ -153,6 +179,9 @@ def compact(result):
     out = dict(distributions=result["distributions"], n_scored=result["n_scored"],
                n_held=len(result["held"]), status=result["status"])
     for market, r in result["binary"].items():
+        ref = result["untimed_power"][market]
+        out["untimed_"+market] = dict(n=ref["n_decided"], brier=ref["candidate"]["brier"],
+                                      fair=ref["baseline"]["brier"], **ref["skill"])
         scores = r["candidate"]
         out[market] = dict(n=r["n_decided"], pushes=r["n_push"], brier=scores["brier"],
                            baseline_brier=r["baseline"]["brier"], bss_vs_climatology=r["skill"]["bss"],

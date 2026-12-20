@@ -138,6 +138,33 @@ def nfl_readback(inputs, coverage):
                 qb_conflicts=conflicts, personnel=personnel, joint=joint)
 
 
+def retain_forward(root, output):
+    """Bind forward counts to a persisted, reread diagnostic population."""
+    from . import forward_qualification, event_ledger
+    rows = []
+    report = forward_qualification.report(root, diagnostic_rows=rows)
+    if report["errors"]:
+        return report, dict(status="INVALID_LEDGER", rows=None)
+    if not rows:
+        return report, dict(status="NO_VERIFIED_FORWARD_DECISIONS", rows=0)
+    path = output/"forward-decisions.jsonl"
+    try:
+        require(len(rows) == report["diagnostic_n_picks"], "FORWARD_CENSUS")
+        records = [event_ledger.make_record(row, row.get("quarantine_gap")) for row in rows]
+        require(all((record["disposition"]=="QUARANTINE_12PP") ==
+                    (row["disposition"]=="QUARANTINE_12PP")
+                    for row,record in zip(rows,records,strict=True)), "GAP_BAND_CONFLICT")
+        receipt = event_ledger.write_ledger(path, records)
+        missing = sum(r["scale_status"]=="MISSING_NATIVE_BRIDGE" for r in records)
+        return report, dict(receipt, path=path.name, status="PAIRED_READBACK",
+                            missing_native_bridge=missing, qualification_authority=False)
+    except ERRORS as exc:
+        failure = dict(status="INVALID_EVENT_READBACK", errors=[str(exc)], **{
+            k:report[k] for k in ("action_authority","publication_eligible","market_overlay",
+                                 "official_units","selection")})
+        return failure, dict(status="INVALID_EVENT_READBACK", rows=None)
+
+
 def retain_diagnostics(inputs, output, coverage):
     from scripts.research_coverage_readback import digest
     report = dict(RESEARCH, schema="sports.accuracy_readback.v2",
@@ -153,8 +180,18 @@ def retain_diagnostics(inputs, output, coverage):
     report["starter_consumption"] = live
     report["empirical"] = empirical.report()
     report["selection"] = ledger_screen(ROOT/"data/grading/canonical")
-    from . import forward_qualification
-    report["forward_qualification"] = forward_qualification.report(ROOT/"data/grading/canonical")
+    report["forward_qualification"], report["forward_events"] = retain_forward(
+        ROOT/"data/grading/canonical", output)
+    # Archive has a separate namespace and is never input to the forward reader.
+    import os
+    if os.getenv("GITHUB_ACTIONS") == "true" and "stages" in coverage:
+        from .event_ledger import export_history
+        archive = output/"nfl-ml-discovery.jsonl"
+        try:
+            report["historical_events"] = dict(export_history(archive), path=archive.name,
+                                               status="ARCHIVE_READBACK")
+        except (*ERRORS, RuntimeError, ImportError) as exc:
+            report["historical_events"] = dict(status="HOLD", reason=str(exc), rows=None)
     path = output/"accuracy-v2.json"
     with path.open("x") as f:
         json.dump(report,f,sort_keys=True,allow_nan=False,indent=2)

@@ -5,13 +5,14 @@ or grant authority. The frozen Pacific boundary is shared with graded.py.
 """
 from collections import Counter
 from datetime import datetime, timezone
+from decimal import Decimal
 from hashlib import sha256
 import json
 import re
 
 from .empirical import TRACKS
 from .graded import _receipt, _observation
-from .oos_audit import run_oos_lambda_audit
+from .oos_audit import _groups, run_oos_lambda_audit
 from .select_pick import bh, instant, is_approved
 
 FIRST_TEST_DATE = "2026-12-21"
@@ -99,9 +100,79 @@ def _verify(root, grade, nfl, receipt, row, as_of):
         raise ValueError("SETTLEMENT_MISMATCH")
 
 
-def report(root):
+def _selection_index(values):
+    """Legacy forecast_receipt_id rows describe winner sidecars, not product receipts."""
+    index, ids = {}, set()
+    for raw in values:
+        item = json.loads(raw)
+        if "receipt_sha256" not in item:
+            continue
+        key, identity = item["receipt_sha256"], item["decision_id"]
+        if not all(re.fullmatch("[0-9a-f]{64}", x) for x in (key, identity)):
+            raise ValueError("INVALID_SELECTION_ID")
+        if key in index or identity in ids:
+            raise ValueError("DUPLICATE_SELECTION")
+        ids.add(identity)
+        index[key] = item
+    return index
+
+
+def _decision(contract, row, selections):
+    """Require a frozen product decision AND its matching graded ledger entry.
+
+    No producer means no eligible observations. A classified winner or an event ID
+    alone cannot establish who selected this particular priced product.
+    """
+    link = contract.get("research_selection")
+    item = selections.get(row["snapshot_hash"])
+    if link is None or item is None:
+        return "MISSING_SELECTION_LINK", None
+    if (link["decision_id"] != item["decision_id"] or item["event_id"] != row["event_id"]
+            or item["decision_class"] != link["disposition"]
+            or item["action_authority"] is not False
+            or not instant(row["captured_at"]) <= instant(link["decision_at_utc"]) <= instant(row["issued_at"])):
+        raise ValueError("SELECTION_BINDING")
+    if link["disposition"] == "SELECT":
+        if (item.get("selection_decision", "SELECT") != "SELECT" or item.get("blocking_reasons")
+                or link.get("blocking_reasons") or link.get("reason") == "FIT_QUARANTINE"):
+            raise ValueError("CONFLICTING_SELECT")
+        return "SELECT", item["decision_id"]
+    return "NON_SELECT", item["decision_id"]
+
+
+def _large_gap(row):
+    return abs(Decimal(str(row["model_prob"])) - Decimal(str(row["fair_prob"]))) >= Decimal("0.12")
+
+
+def _partition(candidates, exclusions):
+    # Apply holds across the fixture before selecting one issue per contract.
+    # A later SELECT cannot rescue an earlier unlinked or rejected issue.
+    flagged = {(r["league"], r["event_id"]) for r in candidates
+               if _large_gap(r)
+               or r["disposition"] == "FIT_QUARANTINE"}
+    groups, revisions = _groups(candidates)
+    for (track, product, _, _), n in revisions.items():
+        exclusions[track, product, "REVISION"] += n
+    rows, diagnostics = [], []
+    for key, games in groups.items():
+        for _, _, _, row, _ in games.values():
+            if _large_gap(row):
+                row["disposition"] = "QUARANTINE_12PP"
+            elif (row["league"], row["event_id"]) in flagged:
+                row["disposition"] = "FIT_QUARANTINE"
+            if row["date"] >= FIRST_TEST_DATE:
+                diagnostics.append(row)
+            if row["disposition"] == "SELECT":
+                rows.append(row)
+            else:
+                exclusions[key[0],key[1],row["disposition"]] += 1
+    return rows, diagnostics
+
+
+def report(root, diagnostic_rows=None):
     """Read all product grades and count unpaired ledgers only as inventory."""
-    rows, exclusions, scanned = [], Counter(), Counter()
+    rows, candidates, diagnostics = [], [], []
+    exclusions, scanned = Counter(), Counter()
     now = datetime.now(timezone.utc)
     errors, inventory = [], {}
     try:
@@ -109,6 +180,8 @@ def report(root):
             values = (root/(name+".jsonl")).read_bytes().splitlines()
             inventory[name] = len(values)
             if name == "selection_ledger":
+                selections = _selection_index(values)
+                inventory["product_links"] = len(selections)
                 inventory["decision_classes"] = dict(Counter(json.loads(x)["decision_class"] for x in values))
         source = root/"market_products/grades.jsonl"
         nfl_dir = root/"nfl_products/grades"
@@ -117,7 +190,7 @@ def report(root):
         market = source.read_bytes().splitlines()
         nfl_files = sorted(nfl_dir.glob("*.json"))
         inputs = [(False, None, x) for x in market] + [(True,p.stem,p.read_bytes()) for p in nfl_files]
-        seen = set()
+        seen, receipts = set(), set()
         for nfl, stem, raw in inputs:
             grade = json.loads(raw)
             uid = grade["product_key" if nfl else "grade_id"]
@@ -125,6 +198,9 @@ def report(root):
                 raise ValueError("DUPLICATE_OR_WRONG_GRADE")
             seen.add((nfl, uid))
             contract, _ = _receipt(root, grade, nfl)
+            if grade["receipt_sha256"] in receipts:
+                raise ValueError("DUPLICATE_RECEIPT")
+            receipts.add(grade["receipt_sha256"])
             model = contract["source"]["procedure"] if nfl else contract["model_id"]
             track = _track(contract["league"], model)
             product = PRODUCTS[contract["quote"]["product"]]
@@ -137,7 +213,19 @@ def report(root):
                 exclusions[track,product,str(exc)] += 1
                 continue
             _verify(root, grade, nfl, contract, row, now)
-            rows.append(dict(row, league=track))
+            # Symmetry is exact. The power solver can return 0.5000000000000001
+            # on -110/-110, losing the inclusive boundary on just one side.
+            q = contract["quote"]
+            if q["american_odds"] == q["opposite_american_odds"]:
+                row["fair_prob"] = .5
+            disposition, selection_id = _decision(contract, row, selections)
+            if (contract.get("research_selection") or {}).get("disposition") in {
+                    "FIT_QUARANTINE", "QUARANTINE_12PP"}:
+                disposition = "FIT_QUARANTINE"
+            if track == "NFL" and product == "ML":
+                row["quarantine_gap"] = contract.get("quarantine_gap")
+            candidates.append(dict(row, league=track, disposition=disposition, selection_id=selection_id))
+        rows, diagnostics = _partition(candidates, exclusions)
         cells, family = _matrix(rows)
     except (OSError, TypeError, KeyError, ValueError, ArithmeticError, AttributeError) as exc:
         errors.append(f"{type(exc).__name__}: {exc}")
@@ -146,7 +234,12 @@ def report(root):
         cells[t][m]["contracts"] = n
     for (t,m,reason), n in exclusions.items():
         cells[t][m]["excluded"][reason] = n
-    return dict(schema="sports.forward_qualification.v1", first_test_date=FIRST_TEST_DATE,
+    if not errors and diagnostic_rows is not None:
+        diagnostic_rows.extend(diagnostics)
+    return dict(schema="sports.forward_qualification.v2",
+                diagnostic_n_picks=None if errors else len(diagnostics),
+                diagnostic_n_games=None if errors else len({(r["league"], r["event_id"]) for r in diagnostics}),
+                qualification_basis="PREGAME_PRODUCT_SELECT_ONLY", first_test_date=FIRST_TEST_DATE,
                 status="INVALID_LEDGER" if errors else "RESEARCH_ONLY", errors=errors,
                 input_contracts=sum(scanned.values()), eligible_including_training=None if errors else len(rows),
                 unpaired_inventory=inventory, tracks=cells, family_size=family,

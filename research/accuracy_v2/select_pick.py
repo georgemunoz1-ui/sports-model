@@ -88,9 +88,10 @@ class LambdaBucket:
     min_games:int=MIN_GAMES
     model_id: str = ""
     settlement_id: str = ""
+    model_version: str = ""
     @property
     def approved(self):
-        return is_approved(**{k:v for k,v in vars(self).items() if k not in ('league','market_type','model_id','settlement_id')})
+        return bool(isinstance(self.model_version,str) and self.model_version.strip()) and is_approved(**{k:v for k,v in vars(self).items() if k not in ('league','market_type','model_id','settlement_id','model_version')})
 
 @dataclass(frozen=True)
 class SelectionDecision:
@@ -176,7 +177,7 @@ def _quote_gate(d, quote, model_id, settlement_id, line):
 def select_pick_lambda(event_id, status, league, market_type, side, model_prob, fair_prob,
                        best_offered_prob, bucket, min_edge_pp=1.5, *, net_offered_prob=None,
                        push=None, preferred=False, quote=None, model_id=None,
-                       settlement_id=None, line=None):
+                       settlement_id=None, line=None, model_version=None):
     """Conditional on decided outcomes. Never authorize a wager."""
     d = SelectionDecision(event_id, league, market_type, side, 'NO_LEAN', 'invalid_inputs',
                           model_prob, fair_prob, best_offered_prob, push,
@@ -204,7 +205,7 @@ def select_pick_lambda(event_id, status, league, market_type, side, model_prob, 
         return replace(d, reason='not_model_preferred')
     if type(min_edge_pp) not in (int, float) or not isfinite(min_edge_pp) or min_edge_pp < 0:
         return d
-    if not isinstance(bucket, LambdaBucket) or (
+    if not isinstance(bucket, LambdaBucket) or model_version != bucket.model_version or quote.get("model_version") != model_version or (
             bucket.league, bucket.market_type, bucket.model_id, bucket.settlement_id
     ) != (league, market_type, model_id, settlement_id):
         return replace(d, disposition='RESEARCH', reason='no_matching_bucket')

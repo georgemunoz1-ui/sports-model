@@ -10,12 +10,13 @@ from hashlib import sha256
 import json
 import re
 
+from . import candidate
 from .empirical import TRACKS
 from .graded import _receipt, _observation
 from .oos_audit import _groups, run_oos_lambda_audit
 from .select_pick import bh, instant, is_approved
 
-FIRST_TEST_DATE = "2026-12-21"
+FIRST_TEST_DATE = candidate.START
 PRODUCTS = {"moneyline": "ML", "margin": "ATS", "total": "TOTAL"}
 GATES = ("n_picks", "n_games", "bh_pass", "lam_fold_ci_lo", "brier_d_ci_hi")
 
@@ -40,15 +41,15 @@ def _bucket(s, passed):
     metrics = {k:s[k] for k in keep}
     metrics["bh_pass"] = passed
     valid = is_approved(**{k:metrics[k] for k in (*GATES, "lam_hat", "oos_brier_delta")})
-    return dict(metrics, gates=gates, remaining_picks=max(0, 200-s["n_picks"]),
+    return dict(metrics, model_version=s.get("model_version"), training_only_dates=s.get("training_only_dates", []), gates=gates, remaining_picks=max(0, 200-s["n_picks"]),
                 remaining_games=max(0, 100-s["n_games"]), missing_fit_dates=s["unavailable_dates"],
                 passes_oos=valid and not s["unavailable_dates"])
 
 
-def _matrix(rows):
+def _matrix(rows, *, prospective=False):
     cells = {track:{market:dict(contracts=0, excluded={}, buckets=[])
                     for market in PRODUCTS.values()} for track in TRACKS}
-    stats, _ = run_oos_lambda_audit(rows, first_test_date=FIRST_TEST_DATE)
+    stats, _ = run_oos_lambda_audit(rows, first_test_date=FIRST_TEST_DATE, prospective=prospective)
     # Missing cells stay in the family at p=1. Additional models and settlement
     # rules are separate hypotheses. Never correct only the promising subset.
     occupied = {(s["league"], s["market_type"]) for s in stats}
@@ -132,6 +133,13 @@ def _decision(contract, row, selections):
             or item["action_authority"] is not False
             or not instant(row["captured_at"]) <= instant(link["decision_at_utc"]) <= instant(row["issued_at"])):
         raise ValueError("SELECTION_BINDING")
+    if link["disposition"] == candidate.CLASS:
+        if (candidate.encode(item) != candidate.encode(candidate.entry(contract,row["snapshot_hash"]))
+                or link["model_prob"] != row["model_prob"] or link["fair_prob"] != row["fair_prob"]
+                or row["date"] < FIRST_TEST_DATE):
+            raise ValueError("CANDIDATE_BINDING")
+        row["model_version"] = link["model_version"]
+        return candidate.CLASS, item["decision_id"]
     if link["disposition"] == "SELECT":
         if (item.get("selection_decision", "SELECT") != "SELECT" or item.get("blocking_reasons")
                 or link.get("blocking_reasons") or link.get("reason") == "FIT_QUARANTINE"):
@@ -141,7 +149,7 @@ def _decision(contract, row, selections):
 
 
 def _large_gap(row):
-    return abs(Decimal(str(row["model_prob"])) - Decimal(str(row["fair_prob"]))) >= Decimal("0.12")
+    return candidate.gap(row["model_prob"],row["fair_prob"]) >= Decimal("0.12")
 
 
 def _partition(candidates, exclusions):
@@ -150,8 +158,12 @@ def _partition(candidates, exclusions):
     flagged = {(r["league"], r["event_id"]) for r in candidates
                if _large_gap(r)
                or r["disposition"] == "FIT_QUARANTINE"}
+    # Unversioned holds cannot be bypassed by a later versioned refresh.
+    def scope(r):
+        return tuple(r[k] for k in ("league","market_type","model_id","settlement_id","event_id"))
+    unversioned = {scope(r) for r in candidates if not r.get("model_version")}
     groups, revisions = _groups(candidates)
-    for (track, product, _, _), n in revisions.items():
+    for (track, product, *_), n in revisions.items():
         exclusions[track, product, "REVISION"] += n
     rows, diagnostics = [], []
     for key, games in groups.items():
@@ -160,9 +172,11 @@ def _partition(candidates, exclusions):
                 row["disposition"] = "QUARANTINE_12PP"
             elif (row["league"], row["event_id"]) in flagged:
                 row["disposition"] = "FIT_QUARANTINE"
+            elif row["disposition"] == candidate.CLASS and scope(row) in unversioned:
+                row["disposition"] = "NON_SELECT"
             if row["date"] >= FIRST_TEST_DATE:
                 diagnostics.append(row)
-            if row["disposition"] == "SELECT":
+            if row["disposition"] == candidate.CLASS and row["date"] >= FIRST_TEST_DATE:
                 rows.append(row)
             else:
                 exclusions[key[0],key[1],row["disposition"]] += 1
@@ -183,6 +197,14 @@ def report(root, diagnostic_rows=None):
                 selections = _selection_index(values)
                 inventory["product_links"] = len(selections)
                 inventory["decision_classes"] = dict(Counter(json.loads(x)["decision_class"] for x in values))
+        path = root/candidate.LEDGER
+        frozen = _selection_index(path.read_bytes().splitlines()) if path.exists() else {}
+        if (any(v["decision_class"] != candidate.CLASS for v in frozen.values())
+                or any(v["decision_class"] == candidate.CLASS for v in selections.values())
+                or frozen.keys() & selections.keys()):
+            raise ValueError("CANDIDATE_LEDGER_CONFLICT")
+        inventory["registered_candidates"] = len(frozen)
+        selections.update(frozen)
         source = root/"market_products/grades.jsonl"
         nfl_dir = root/"nfl_products/grades"
         if not nfl_dir.is_dir():
@@ -213,6 +235,13 @@ def report(root, diagnostic_rows=None):
                 exclusions[track,product,str(exc)] += 1
                 continue
             _verify(root, grade, nfl, contract, row, now)
+            if nfl:
+                reg = json.loads((root/"nfl_products/registry.json").read_bytes())["products"][uid]
+                registered = instant(reg["registered_at_utc"])
+                if (reg["ref"]["receipt_sha256"] != row["snapshot_hash"] or
+                        not instant(row["issued_at"]) <= registered < min(
+                            instant(row["start_time_utc"]), instant(row["expires_at"]))):
+                    raise ValueError("NFL_WRITER_BINDING")
             # Symmetry is exact. The power solver can return 0.5000000000000001
             # on -110/-110, losing the inclusive boundary on just one side.
             q = contract["quote"]
@@ -226,7 +255,7 @@ def report(root, diagnostic_rows=None):
                 row["quarantine_gap"] = contract.get("quarantine_gap")
             candidates.append(dict(row, league=track, disposition=disposition, selection_id=selection_id))
         rows, diagnostics = _partition(candidates, exclusions)
-        cells, family = _matrix(rows)
+        cells, family = _matrix(rows, prospective=True)
     except (OSError, TypeError, KeyError, ValueError, ArithmeticError, AttributeError) as exc:
         errors.append(f"{type(exc).__name__}: {exc}")
         cells, family = _matrix([])
@@ -236,10 +265,10 @@ def report(root, diagnostic_rows=None):
         cells[t][m]["excluded"][reason] = n
     if not errors and diagnostic_rows is not None:
         diagnostic_rows.extend(diagnostics)
-    return dict(schema="sports.forward_qualification.v2",
+    return dict(schema="sports.forward_qualification.v3",
                 diagnostic_n_picks=None if errors else len(diagnostics),
                 diagnostic_n_games=None if errors else len({(r["league"], r["event_id"]) for r in diagnostics}),
-                qualification_basis="PREGAME_PRODUCT_SELECT_ONLY", first_test_date=FIRST_TEST_DATE,
+                qualification_basis=candidate.RULE, monitored_selects=sum(r["disposition"]=="SELECT" for r in diagnostics), first_test_date=FIRST_TEST_DATE,
                 status="INVALID_LEDGER" if errors else "RESEARCH_ONLY", errors=errors,
                 input_contracts=sum(scanned.values()), eligible_including_training=None if errors else len(rows),
                 unpaired_inventory=inventory, tracks=cells, family_size=family,

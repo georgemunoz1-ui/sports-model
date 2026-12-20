@@ -7,7 +7,7 @@ from .select_pick import LambdaBucket, select_pick_lambda, evaluate_sides
 
 def sample(day=1, market='ML'):
     date = f'2026-12-{day:02d}'
-    return dict(event_id=str(day), league='NFL', model_id='m', settlement_id='full',
+    return dict(event_id=str(day), league='NFL', model_id='m', model_version='v1', settlement_id='full',
                 side='over' if market == 'TOTAL' else 'away', market_type=market,
                 line={'ML': None, 'TOTAL': 47, 'ATS': -3}[market],
                 snapshot_hash=str(day), captured_at=date+'T15:59:00Z',
@@ -18,14 +18,14 @@ def sample(day=1, market='ML'):
 
 def side(market='ML'):
     r = sample(market=market)
-    q = {k:r[k] for k in ('event_id', 'league', 'market_type', 'side', 'model_id',
+    q = {k:r[k] for k in ('event_id', 'league', 'market_type', 'side', 'model_id', 'model_version',
                           'settlement_id', 'line', 'fair_prob')}
     q.update(net_offered_prob=.61, best_offered_prob=.6)
     quote = dict(r, **q, away_p=.7, dk_novig=.6, away_implied=.63, home_implied=.42,
                  spread=-3, source='DraftKings')
     return dict(q, status='FRESH', quote=quote, push=0., preferred=True, model_prob=.7,
                 bucket=LambdaBucket('NFL',market,200,100,.5,.1,-.001,True,-.02,
-                                    model_id='m',settlement_id='full'))
+                                    model_id='m',model_version='v1',settlement_id='full'))
 
 
 class SelectionTests(TestCase):

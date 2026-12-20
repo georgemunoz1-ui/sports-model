@@ -85,6 +85,31 @@ class MarketContracts(unittest.TestCase):
                   "source_sha256": d.digest(path), "fetched_at_utc": FINAL}
         return contracts.canonical_results.parse_espn(body, self.parent, source)
 
+    def test_candidate_writer_binds_first_receipt_and_never_backfills(self):
+        path = self.root / "market_products/receipts/test.json"
+        record = dict(league="CBB", model_id=contracts.canonical_cbb.MODEL, artifact_created_utc=ARTIFACT,
+                      certified_calibration_eligible=False, action_authority=False, official_units=0)
+        # Isolate writer mechanics from candidate eligibility, covered in the research suite.
+        frozen = dict(record, research_selection={"decision_at_utc": REGISTER})
+        with patch.object(contracts.candidate, "freeze", return_value=frozen) as freeze, \
+                patch.object(contracts.candidate, "persist") as persist:
+            with patch.object(contracts, "utcnow", return_value=REGISTER):
+                self.assertEqual(contracts.save_receipt(path, record, START), "added")
+            freeze.assert_called_once_with(record, REGISTER, "v1")
+            self.assertEqual(d.read(path)["contract"], frozen)
+            with patch.object(contracts, "utcnow", return_value=FINAL):
+                self.assertEqual(contracts.save_receipt(path, record, START), "existing")
+                legacy = path.with_name("legacy.json")
+                d.write(legacy, dict(contract=record, registered_at_utc=REGISTER))
+                self.assertEqual(contracts.save_receipt(legacy, record, START), "existing")
+                self.assertEqual(d.read(legacy)["contract"], record)
+            persist.assert_called_once_with(self.root, frozen, d.digest(path))
+            self.assertEqual(freeze.call_count, 2)
+            freeze.assert_called_with(record, REGISTER, "v1")
+            self.assertEqual(contracts.freeze_candidate(self.row | {"league": "CBB"}, REGISTER),
+                             self.row | {"league": "CBB"})
+            self.assertEqual(freeze.call_count, 2)
+
     def test_registrations_settle_independently_and_retry_after_tip_is_byte_identical(self):
         before = (self.root / "registry.json").read_bytes()
         first = self.enroll(REGISTER)

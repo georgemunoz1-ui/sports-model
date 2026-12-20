@@ -13,6 +13,7 @@ from statistics import NormalDist
 import re
 
 from .live_margin import finite
+from .candidate import CLASS, gap
 from .quarantine import decompose_quarantine_gap, model_moments
 
 IDENTITY = ("league", "event_id", "market_type", "model_id", "settlement_id")
@@ -81,18 +82,18 @@ def make_record(row, bridge=None):
     sigma_status = {"DIAGNOSTIC":"proxy", "UNIDENTIFIED_MARKET_SCALE":"missing",
                     "MISSING_NATIVE_BRIDGE":"unverified", "UNSUPPORTED_METHOD":"unsupported"}[status]
     # Mirror forward_qualification._partition at the inclusive boundary.
-    large = abs(Decimal(str(p))-Decimal(str(q))) >= Decimal("0.12")
+    large = gap(p,q) >= Decimal("0.12")
     selection = row.get("selection_disposition", row.get("disposition", "UNLINKED"))
     link = row.get("selection_id")
-    _require(selection in ("UNLINKED","MISSING_SELECTION_LINK","NON_SELECT","SELECT",
+    _require(selection in ("UNLINKED","MISSING_SELECTION_LINK","NON_SELECT","SELECT",CLASS,
                            "FIT_QUARANTINE","QUARANTINE_12PP"), "BAD_SELECTION")
     if link is not None:
         _require(re.fullmatch("[0-9a-f]{64}", link), "BAD_SELECTION_ID")
-    _require(selection not in ("SELECT","NON_SELECT") or link is not None, "UNBOUND_SELECTION")
+    _require(selection not in ("SELECT","NON_SELECT",CLASS) or link is not None, "UNBOUND_SELECTION")
     _require(selection not in ("UNLINKED","MISSING_SELECTION_LINK") or link is None, "SPURIOUS_LINK")
     _require(selection != "QUARANTINE_12PP" or large, "GAP_DISPOSITION_CONFLICT")
     return dict({k:row[k] for k in (*IDENTITY, "side", "line", "snapshot_hash")},
-                model_prob=p, market_prob=q, outcome=y, model_brier=(p-y)**2,
+                **({"model_version":row["model_version"]} if "model_version" in row else {}), model_prob=p, market_prob=q, outcome=y, model_brier=(p-y)**2,
                 market_brier=(q-y)**2, sigma_status=sigma_status, scale_status=status, method=method,
                 disposition="QUARANTINE_12PP" if large else selection,
                 gap_band="GE_12PP" if large else "LT_12PP",
@@ -107,7 +108,7 @@ def _validate(records):
     keys, receipts, selections = set(), set(), set()
     for r in records:
         _require(isinstance(r,dict) and set(FIELDS) <= r.keys(), "MISSING_FIELD")
-        key = tuple(r[k] for k in IDENTITY)
+        key = tuple(r[k] for k in IDENTITY) + (r.get("model_version"),)
         _require(key not in keys and r["snapshot_hash"] not in receipts, "DUPLICATE_DECISION")
         _require("selection_id" in r and "selection_disposition" in r, "MISSING_SELECTION")
         if r["selection_id"] is not None:

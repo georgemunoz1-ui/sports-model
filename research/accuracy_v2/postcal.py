@@ -110,6 +110,8 @@ def prior_sample(history, current):
     """Decided native probabilities, same contract and side, prior Pacific dates."""
     from .oos_audit import _groups, PACIFIC
     key = tuple(current[k] for k in ("league", "market_type", "model_id", "settlement_id"))
+    if "model_version" in current:
+        key += (current["model_version"],)
     event, side = current["event_id"], current["side"]
     sides = ("over", "under") if key[1] == "TOTAL" else ("home", "away")
     if (not all(isinstance(v, str) and v and v.strip() == v for v in

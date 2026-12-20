@@ -40,13 +40,13 @@ class Tests(unittest.TestCase):
         self.assertEqual(s['away_ml'],(.5,.5,0))
 
     def test_side_cap(self):
-        b = LambdaBucket('NBA','ML',200,100,.5,.1,-.001,True,-.02,model_id='m',settlement_id='full')
+        b = LambdaBucket('NBA','ML',200,100,.5,.1,-.001,True,-.02,model_id='m',model_version='v1',settlement_id='full')
         self.assertFalse(replace(b,brier_d_ci_hi=0).approved)
         self.assertFalse(replace(b,lam_fold_ci_lo=0).approved)
         self.assertFalse(replace(b,n_games=99).approved)
         r = dict(event_id='e',league='NBA',market_type='ML',side='away',status='FRESH',
                  model_prob=.8,fair_prob=.5,best_offered_prob=.51,net_offered_prob=.55,bucket=b,
-                 preferred=True,push=0.,model_id='m',settlement_id='full')
+                 preferred=True,push=0.,model_id='m',model_version='v1',settlement_id='full')
         r['quote'] = dict(r, source='DraftKings',snapshot_hash='h',
                           issued_at='2026-12-20T16:00Z',captured_at='2026-12-20T15:59Z',
                           expires_at='2026-12-20T16:02Z',start_time_utc='2026-12-20T20:00Z')
@@ -62,7 +62,7 @@ class Tests(unittest.TestCase):
         for i in range(1,6):
             day = f'2026-12-0{i}'
             rows.append(dict(date=day,resolved_on=day,event_id=str(i),side='away',league='NFL',
-                             market_type='ML',model_id='m',settlement_id='full',
+                             market_type='ML',model_id='m',model_version='v1',settlement_id='full',
                              issued_at=day+'T16:00Z',captured_at=day+'T15:59Z',
                              expires_at=day+'T16:02Z',start_time_utc=day+'T20:00Z',
                              resolved_at=day+'T23:00Z',snapshot_hash=str(i),model_prob=.7,fair_prob=.5,outcome=1))

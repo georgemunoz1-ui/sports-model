@@ -23,6 +23,8 @@ def _groups(ledger):
     revisions = defaultdict(int)
     for r in ledger:
         key = r["league"], r["market_type"], r["model_id"], r["settlement_id"]
+        if "model_version" in r:
+            key += (r["model_version"],)
         game, snapshot = r["event_id"], r["snapshot_hash"]
         identity = key, game, snapshot
         if not all(isinstance(v, str) and v and v.strip() == v
@@ -58,7 +60,7 @@ def _summarize(sample):
     return mean(x[1] for x in sample), sum(x[2] for x in sample)/sum(x[3] for x in sample)
 
 
-def run_oos_lambda_audit(ledger, *, first_test_date, n_boot=1999, seed=20261220):
+def run_oos_lambda_audit(ledger, *, first_test_date, n_boot=1999, seed=20261220, prospective=False):
     if type(n_boot) is not int or n_boot < 99:
         raise ValueError("Insufficient resamples")
     start = date.fromisoformat(first_test_date)
@@ -67,9 +69,14 @@ def run_oos_lambda_audit(ledger, *, first_test_date, n_boot=1999, seed=20261220)
     for key, by_game in sorted(groups.items()):
         rows = [by_game[g][1:] for g in sorted(by_game)]
         folds = []
+        warmup = []
         offset = len(predictions)
         for day in sorted({d for d, *_ in rows if d >= start}):
             train = [point for d, end, _, point in rows if d < day and end < day]
+            if prospective and not train:
+                # No earlier resolved date yet. Never score a market fallback.
+                warmup.append(day.isoformat())
+                continue
             weight = fit(train)
             # Preserve dates without a fit as market-only diagnostics.
             w = 0. if weight is None else min(1., max(0., weight))
@@ -102,6 +109,7 @@ def run_oos_lambda_audit(ledger, *, first_test_date, n_boot=1999, seed=20261220)
         stats.append(dict(scores=scores, oos_bss=skill.get("bss"),
                           oos_bss_ci_lo=skill.get("ci_lo"), oos_bss_ci_hi=skill.get("ci_hi"),
                           league=key[0], market_type=key[1], model_id=key[2], settlement_id=key[3],
+                          model_version=key[4] if len(key)>4 else None, training_only_dates=warmup,
                           n_picks=n, n_games=n, revisions=revisions[key], n_dates=len(folds),
                           lam_hat=lam, lam_fold_ci_lo=lo, brier_d_ci_hi=hi, oos_brier_delta=delta,
                           p_value=pval, lam_by_date={x[0]:x[1] for x in folds},

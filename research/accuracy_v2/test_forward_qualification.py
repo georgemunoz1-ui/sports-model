@@ -132,7 +132,12 @@ class ForwardTests(unittest.TestCase):
             self.assertFalse(result["errors"],result["errors"])
             self.assertEqual((result["diagnostic_n_picks"],result["diagnostic_n_games"]),(200,200))
             self.assertEqual(sum(r["disposition"]=="QUARANTINE_12PP" for r in diagnostics),160)
-            bucket, = result["tracks"]["CBB"]["ML"]["buckets"]
+            self.assertEqual(result["monitored_selects"],40)
+            self.assertEqual(result["eligible_including_training"],0)
+            self.assertEqual(result["tracks"]["CBB"]["ML"]["buckets"],[])
+            # Independent floor regression on the 40 surviving paper decisions only.
+            matrix,_ = f._matrix([r for r in diagnostics if r["disposition"]=="SELECT"])
+            bucket, = matrix["CBB"]["ML"]["buckets"]
             self.assertEqual((bucket["n_picks"],bucket["n_games"]),(40,40))
             self.assertFalse(bucket["gates"]["n_picks"])
             self.assertFalse(bucket["gates"]["n_games"])

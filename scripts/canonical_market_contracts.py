@@ -16,6 +16,7 @@ from models.common import discrete_research as D
 from models.current import availability
 from pipelines.cards.forecast_review import BINARY_SETTLEMENT, score_contract, scoreboard_context
 from pipelines.cards.selection_integration import settle_target
+from research.accuracy_v2 import candidate
 from scripts import canonical_cbb, canonical_forecasts, canonical_results, daily_card_workflow as daily
 from scripts.card_market_directions import market_cells
 from scripts.card_summary_evidence import event_reviews
@@ -111,10 +112,26 @@ def product_key(r):
                      "line": float(q["line"]) or 0.0, "settlement": q["settlement"], "push": "REFUND"})
 
 
+def freeze_candidate(record, stamp):
+    """Only version tokens carried by registered procedures can start a cohort."""
+    model = record["model_id"]
+    expected = {"CBB": canonical_cbb.MODEL, "NBA": availability.IDS["nba"], "NHL": availability.IDS["nhl"]}
+    versions = [v for v in model.split(".") if v.startswith("v") and v[1:].isdigit()]
+    if model != expected.get(record["league"]) or len(versions) != 1:
+        return record
+    frozen = candidate.freeze(record, stamp, versions[0])
+    require({k: v for k, v in frozen.items() if k != "research_selection"} == record,
+            "QUALIFICATION_CHANGED_CONTRACT")
+    return frozen
+
+
 def save_receipt(path, record, deadline):
     """Caller holds the registry lock. Install complete bytes only before the original deadline."""
     if path.exists():
         saved = daily.read(path)
+        # An exact retry checks the original decision. Never stamp an old receipt.
+        if "research_selection" in saved["contract"]:
+            record = freeze_candidate(record, saved["registered_at_utc"])
         require(saved["contract"] == record and D.stamp(record["artifact_created_utc"]) <=
                 D.stamp(saved["registered_at_utc"]) < D.stamp(deadline), "FIRST_CONTRACT_CONFLICT")
         return "existing"
@@ -123,6 +140,7 @@ def save_receipt(path, record, deadline):
     if D.stamp(stamp) >= D.stamp(deadline):
         return "late"
     require(D.stamp(stamp) >= D.stamp(record["artifact_created_utc"]), "ARTIFACT_AFTER_WRITER")
+    record = freeze_candidate(record, stamp)
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as tmp:
         try:
             json.dump({"contract": record, "registered_at_utc": stamp}, tmp, sort_keys=True, allow_nan=False)
@@ -135,6 +153,9 @@ def save_receipt(path, record, deadline):
         finally:
             Path(tmp.name).unlink(missing_ok=True)
     require(daily.read(path)["contract"] == record, "REGISTERED_CONTRACT_READBACK")
+    if "research_selection" in record:
+        require(D.stamp(utcnow()) < D.stamp(deadline), "QUALIFICATION_AFTER_DEADLINE")
+        candidate.persist(path.parents[2], record, daily.digest(path))
     return "added"
 
 

@@ -80,6 +80,22 @@ def effective_status(card, now, blocked_sessions):
 
 def read_sessions(path):
     rows = [json.loads(s) for s in path.read_text().splitlines() if s.strip()] if path.exists() else []
+    # Keep the original ledger immutable. Subsequent sessions are individually
+    # create-only, still validated as one continuous chain below.
+    if path.resolve() == (ROOT / LEDGER).resolve():
+        directory = path.with_suffix("")
+        if not path.is_file() or not directory.is_dir() or directory.is_symlink():
+            raise ValueError("TRIAGE_SEGMENT_MISSING")
+        parts = sorted(directory.iterdir())
+        if not parts or len(rows) != 2:
+            raise ValueError("TRIAGE_PREFIX_OR_SEGMENT_MISSING")
+        for i, part in enumerate(parts, 3):
+            if part.is_symlink() or not part.is_file() or part.name != f"{i:08d}.jsonl":
+                raise ValueError("TRIAGE_SEGMENT_ORDER")
+            row = json.loads(part.read_text())
+            if i == 3 and row.get("record_sha256") != "a08017debdbe4227a7f191a1ea0a08ca3239904b1aa60432888f1c489d071d58":
+                raise ValueError("TRIAGE_REVIEW_PIN")
+            rows.append(row)
     previous = None
     ids = set()
     for row in rows:
@@ -185,7 +201,10 @@ def main():
                            previous_record_sha256=sessions[-1]["record_sha256"] if sessions else None))
         target = ROOT / args.ledger
         target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open("a") as handle:
+        segmented = target.resolve() == (ROOT / LEDGER).resolve()
+        if segmented:
+            target = target.with_suffix("") / f"{len(sessions)+1:08d}.jsonl"
+        with target.open("x" if segmented else "a") as handle:
             handle.write(json.dumps(result, sort_keys=True) + "\n")
     print(json.dumps(result, indent=2))
     return 1 if result["validation_errors"] else 0

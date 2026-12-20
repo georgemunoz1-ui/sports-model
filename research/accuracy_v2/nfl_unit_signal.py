@@ -130,6 +130,10 @@ def _evaluate(rows):
     for arm in ("native", "shadow", "archive"):
         s = binary_scores([r[arm] for r in rows], y)
         result[arm] = dict(brier=s["brier"], log_loss=s["log_loss"],
+                           base_rate=s["base_rate"], uncertainty=s["uncertainty"],
+                           bin_correction=s["binned"]["bin_correction"],
+                           within_variance=s["binned"]["within_variance"],
+                           within_covariance=s["binned"]["within_covariance"],
                            resolution10=s["binned"]["resolution"],
                            reliability10=s["binned"]["reliability"])
     return result

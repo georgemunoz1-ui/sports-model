@@ -132,7 +132,9 @@ def nfl_readback(inputs, coverage):
         from .personnel_stage import verify
         starters = bound("nfl_starter")
         verify(starters, card, receipt)
-    return dict(starter_shadow=starters, joint_rows=len(available), weekly_verified=weekly, personnel_holds=len(rows),
+    from .live_personnel_readback import verify_next
+    live = verify_next(inputs, root, coverage, card, receipt, starters, games)
+    return dict(starter_readback=live, starter_shadow=starters, joint_rows=len(available), weekly_verified=weekly, personnel_holds=len(rows),
                 qb_conflicts=conflicts, personnel=personnel, joint=joint)
 
 
@@ -144,6 +146,11 @@ def retain_diagnostics(inputs, output, coverage):
         report["nfl"] = nfl_readback(inputs, coverage)
     except ERRORS as exc:
         report["nfl"] = dict(status="HOLD",reason=f"{type(exc).__name__}: {exc}")
+    from .live_personnel_readback import TARGETS
+    report["dec20_personnel_ledger"] = TARGETS
+    live = report["nfl"].get("starter_readback", dict(status="HOLD", verified=None,
+        reason=report["nfl"].get("reason", "NO_NFL_EVIDENCE")))
+    report["starter_consumption"] = live
     report["empirical"] = empirical.report()
     report["selection"] = ledger_screen(ROOT/"data/grading/canonical")
     from . import forward_qualification
@@ -151,6 +158,6 @@ def retain_diagnostics(inputs, output, coverage):
     path = output/"accuracy-v2.json"
     with path.open("x") as f:
         json.dump(report,f,sort_keys=True,allow_nan=False,indent=2)
-    return dict(RESEARCH, path=path.name, sha256=digest(path),
+    return dict(RESEARCH, path=path.name, sha256=digest(path), starter_consumption=live,
                 calibration=report["empirical"]["status"], selection=report["selection"]["reason"],
                 **{k:report["nfl"].get(k) for k in ("joint_rows","weekly_verified","personnel_holds","qb_conflicts")})

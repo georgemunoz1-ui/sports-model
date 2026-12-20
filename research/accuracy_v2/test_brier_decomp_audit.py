@@ -23,15 +23,17 @@ class TestBrierDecompositionAudit(unittest.TestCase):
         self.assertAlmostEqual(d.resolution, d.uncertainty, 12)
 
     def test_within_bin_covariance(self):
-        for y, correction in (([0,1], -.1875), ([1,0], .3125)):
-            d = brier_decomposition([.25,.75], y, n_bins=1)
+        for y, correction in (([0,1], -.09), ([1,0], .11)):
+            d = brier_decomposition([.1,.3], y, n_bins=2)
             self.assertAlmostEqual(d.bin_correction, correction)
+            self.assertAlmostEqual(d.within_variance, .01)
+            self.assertAlmostEqual(d.within_variance-2*d.within_covariance, correction)
             self.assertAlmostEqual(d.brier, d.reliability-d.resolution+d.uncertainty+correction)
-        self.assertIn("bin sensitive", format_report("ATS", d, brier_decomposition([.5,.5], y, n_bins=1)))
+        self.assertIn("bin sensitive", format_report("ATS", d, brier_decomposition([.2,.2], y, n_bins=2)))
 
     def test_validation_errors(self):
-        for p,y,k in (([],[],1), ([.5],[1,0],10), ([.5],[1],0), ([.5],[.5],1),
-                      ([float("nan")],[0],1), ([1.1],[0],1), ([-.1],[0],1)):
+        for p,y,k in (([.5],[1],1), ([],[],2), ([.5],[1,0],10), ([.5],[1],0), ([.5],[.5],2),
+                      ([float("nan")],[0],2), ([1.1],[0],2), ([-.1],[0],2)):
             with self.assertRaises(ValueError):
                 brier_decomposition(p,y,n_bins=k)
 

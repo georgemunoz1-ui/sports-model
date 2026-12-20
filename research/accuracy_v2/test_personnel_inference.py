@@ -110,4 +110,15 @@ class ConfirmedPersonnel(unittest.TestCase):
         self.assertEqual(out["features"]["qb_change_diff"], -1)
         self.assertNotEqual(out["joint_delta"]["p_home_win_conditional_non_tie"], 0)
         self.assertNotEqual(out["joint_delta"]["sigma_margin"], 0)
+        from math import exp
+        audit = {}
+        for label, arm in (("before", out["baseline"]), ("after", out)):
+            law = arm["joint"]
+            z = arm["contribution_trace"]["home_win"]["linear_value"]
+            p = 1/(1+exp(-z))
+            self.assertAlmostEqual(p, law["p_home_win_conditional_non_tie"], 12)
+            self.assertAlmostEqual(p*(1-law["p_tie"]), law["p_home_win"], 12)
+            audit[label] = dict(logit=z, fitted=arm["prediction"], law=law)
+        self.assertNotEqual(audit["before"]["law"]["measure_sha256"], audit["after"]["law"]["measure_sha256"])
+        print("PERSONNEL_RECONCILIATION_SYNTHETIC", json.dumps(audit,allow_nan=False),flush=True)
         print("NFL_PERSONNEL_SYNTHETIC_ONLY", MODEL_SHA256, out["identity"], out["joint_delta"], flush=True)

@@ -120,7 +120,7 @@ def binary_scores(probabilities, outcomes, weights=None, bins=10):
     For exact probability groups the correction is zero. Wrong certainty
     has unbounded log loss and is flagged without serializing infinity.
     """
-    if type(bins) is not int or bins < 1:
+    if type(bins) is not int or bins < 2:
         raise ValueError("Invalid bins")
     p, y, w = _binary(probabilities, outcomes, weights)
     items = [(x, t, a) for x, t, a in zip(p, y, w) if a]
@@ -134,24 +134,26 @@ def binary_scores(probabilities, outcomes, weights=None, bins=10):
         blocks = defaultdict(list)
         for x, t, a in items:
             blocks[group(x)].append((x, t, a))
-        terms, residuals = [], []
+        terms, residuals, variances, covariances = [], [], [], []
         for label, rows in sorted(blocks.items()):
             mass = fsum(a for _, _, a in rows)
             avg = fsum(a*x for x, _, a in rows)/mass
             freq = fsum(a*t for _, t, a in rows)/mass
             # Within-bin forecast variance minus twice the within-bin
             # forecast/outcome covariance restores the unbinned Brier score.
+            variances.append(fsum(a*(x-avg)**2 for x,t,a in rows))
+            covariances.append(fsum(a*(x-avg)*(t-freq) for x,t,a in rows))
             residuals.append(fsum(a*(x-avg)*((x-avg)-2*(t-freq)) for x, t, a in rows))
             terms.append(dict(bin=label, n=len(rows), mass=mass, forecast=avg, frequency=freq))
         rel = fsum(r['mass']*(r['forecast']-r['frequency'])**2 for r in terms)
         res = fsum(r['mass']*(r['frequency']-rate)**2 for r in terms)
-        return rel, res, terms, fsum(residuals)
+        return rel, res, terms, fsum(residuals), fsum(variances), fsum(covariances)
 
-    rel, res, _, _ = decompose(lambda x: x)
-    br, bs, groups, correction = decompose(lambda x: min(int(x*bins), bins-1))
-    return dict(n=len(items), brier=brier, log_loss=loss, log_loss_unbounded=unbounded,
+    rel, res, *_ = decompose(lambda x: x)
+    br, bs, groups, correction, variance, covariance = decompose(lambda x: min(int(x*bins), bins-1))
+    return dict(n=len(items), base_rate=rate, brier=brier, log_loss=loss, log_loss_unbounded=unbounded,
                 reliability=rel, resolution=res, uncertainty=uncertainty,
-                bin_correction=0., binned=dict(reliability=br, resolution=bs,
+                bin_correction=0., binned=dict(base_rate=rate, brier=brier, within_variance=variance, within_covariance=covariance, reliability=br, resolution=bs,
                     uncertainty=uncertainty, bin_correction=correction, bins=groups))
 
 

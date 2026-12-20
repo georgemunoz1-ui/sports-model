@@ -194,6 +194,8 @@ def compact(result):
         out[market] = dict(n=r["n_decided"], pushes=r["n_push"], brier=scores["brier"],
                            baseline_brier=r["baseline"]["brier"], bss_vs_climatology=r["skill"]["bss"],
                            ci=[r["skill"]["ci_lo"],r["skill"]["ci_hi"]],
+                           base_rate=scores["base_rate"], uncertainty=scores["uncertainty"],
+                           bin_correction=scores["binned"]["bin_correction"],
                            reliability10=scores["binned"]["reliability"],
                            resolution10=scores["binned"]["resolution"])
     return out

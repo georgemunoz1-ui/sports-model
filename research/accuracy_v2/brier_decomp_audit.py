@@ -34,6 +34,8 @@ class BrierDecomposition:
     uncertainty: float
     bins: list[BinSummary]
     bin_correction: float = 0.0
+    within_variance: float = 0.0
+    within_covariance: float = 0.0
 
 
 def brier_decomposition(probs, outcomes, *, n_bins=10) -> BrierDecomposition:
@@ -50,7 +52,8 @@ def brier_decomposition(probs, outcomes, *, n_bins=10) -> BrierDecomposition:
         p, y, w = g["forecast"], g["frequency"], g["mass"]
         rows.append(BinSummary(g["bin"], g["n"], p, y, w*(p-y)**2, w*(y-rate)**2))
     return BrierDecomposition(score["n"], rate, score["brier"], b["reliability"],
-                              b["resolution"], b["uncertainty"], rows, b["bin_correction"])
+                              b["resolution"], b["uncertainty"], rows, b["bin_correction"],
+                              b["within_variance"], b["within_covariance"])
 
 
 def _market(name):
@@ -111,7 +114,7 @@ def format_report(label, mod, mkt):
     skill = f"{1-mod.brier/mkt.brier:.2%}" if mkt.brier else "undefined"
     lines = [f"=== {label} (n={mod.n}, base_rate={mod.base_rate:.6f}) ===",
              f"{'Metric':<16} {'Model':>11} {'Market':>11} {'Delta (M-K)':>12}"]
-    for name in ("brier", "reliability", "resolution", "uncertainty", "bin_correction"):
+    for name in ("base_rate", "brier", "reliability", "resolution", "uncertainty", "within_variance", "within_covariance", "bin_correction"):
         a, b = getattr(mod, name), getattr(mkt, name)
         lines.append(f"{name.capitalize():<16} {a:11.7f} {b:11.7f} {a-b:+12.7f}")
     lines.extend([f"BSS vs Market   {skill}", f"Diagnostic: {verdict} (descriptive only)"])
@@ -123,8 +126,8 @@ def main(argv=None):
     parser.add_argument("--csv", required=True)
     parser.add_argument("--bins", type=int, default=10)
     args = parser.parse_args(argv)
-    if args.bins < 1:
-        parser.error("--bins must be positive")
+    if args.bins < 2:
+        parser.error("--bins must be at least 2")
     count = 0
     for market in ("ML", "ATS", "TOTAL"):
         p, q, y = load_paired_csv(args.csv, market)

@@ -1,6 +1,8 @@
 """Run a separately identified, market-free starter shadow before stage sealing."""
 from copy import deepcopy
 import hashlib
+import os
+import shutil
 import json
 from pathlib import Path
 
@@ -89,6 +91,10 @@ def _one(row, prepared, cutoff, stage, cache):
     with producer_environment(work, evidence["seed_id"]):
         result = infer(cache["model"], cache["params"], packet["base"], context,
                        event, cutoff, roster, roster_sha256=roster_hash, artifact_sha256=MODEL_SHA256)
+    # The coverage reader downloads evidence-* only. Preserve all the sources
+    # on first success, including the exact hashes of both announcements.
+    if (folder/"stage_manifest.json").is_file() and not (stage/"starter-capture").exists():
+        shutil.copytree(folder, stage/"starter-capture", symlinks=True)
     computed = daily.now()
     require(computed < start, "PERSONNEL_COMPUTE_AFTER_START")
     return dict(status="RESEARCH_ONLY", computed_utc=computed.isoformat(), roster=roster,
@@ -113,11 +119,14 @@ def run_stage(day, inputs, stage, path, card):
         except ERRORS as exc:
             rows[key] = dict(status="HOLD", reason=str(exc) or type(exc).__name__)
     out = dict(RESEARCH, schema=SCHEMA, date=day, cutoff_utc=card["as_of_utc"],
+               trigger=os.getenv("GITHUB_EVENT_NAME"), source_run=os.getenv("GITHUB_RUN_ID"),
+               source_attempt=os.getenv("GITHUB_RUN_ATTEMPT"), code=os.getenv("GITHUB_SHA"),
                native_card_sha256=daily.digest(path), sources=sources, events=rows)
     count = sum(r["status"] == "RESEARCH_ONLY" for r in rows.values())
     dest = stage/"nfl-confirmed-starters.json"
     daily.write(dest, out)
     return dict(nfl_starter_path=dest.name, nfl_starter_sha256=daily.digest(dest),
+                nfl_starter_computed_utc={k:v["computed_utc"] for k,v in rows.items() if "computed_utc" in v},
                 nfl_starter_count=count, nfl_starter_hold_count=len(rows)-count)
 
 

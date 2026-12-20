@@ -10,6 +10,7 @@ from models.common.discrete_research import digest, stamp, source_hash
 from models.nfl.contextual.joint_distribution import kernel, summary, contract
 from scripts.daily_nfl_recovery import MODEL_ID, MODEL_SHA256
 from .diagnostics import compare
+from .quarantine import model_moments, decompose_quarantine_gap
 from .live_margin import finite
 from .select_pick import devig_power
 
@@ -87,15 +88,20 @@ def paired_quotes(quotes, event, cutoff, p_home):
     away_line = pairs['margin','AWAY']['line']
     require(away_line == -pairs['margin','HOME']['line']
             and pairs['total','UNDER']['line'] == pairs['total','OVER']['line'] >= 0, 'DK_LINE_PAIR')
-    decimals = []
-    for side in ('AWAY', 'HOME'):
-        odds = pairs['moneyline',side]['american_odds']
-        decimals.append(1 + (odds/100 if odds>0 else -100/odds))
+    decimals = _ml_decimals(pairs)
     fair = devig_power(decimals)[0]
     flag = compare(1-p_home, fair, 1/decimals[0], 1/decimals[1], away_line)
     require(flag != 'CONFLICT_UNRESOLVED', flag)
     return pairs, dict(flag=flag, dk_away_power=fair, model_away_decisive=1-p_home,
                        gap_pp=100*(1-p_home-fair), review_threshold_pp=12)
+
+
+def _ml_decimals(pairs):
+    decimals = []
+    for side in ('AWAY', 'HOME'):
+        odds = pairs['moneyline',side]['american_odds']
+        decimals.append(1 + (odds/100 if odds>0 else -100/odds))
+    return decimals
 
 
 def settle(prediction, pool, pairs):
@@ -105,6 +111,9 @@ def settle(prediction, pool, pairs):
     law = summary(scores, weights)
     require(math.isclose(law['p_home_win_conditional_non_tie'],prediction['home_win'],
                          rel_tol=0,abs_tol=1e-12), 'QB_ML_DRIFT')
+    mu, sd = model_moments(scores[:,1]-scores[:,0],weights)
+    bridge = decompose_quarantine_gap(mu,sd,-pairs["margin","AWAY"]["line"],
+                                       1-prediction["home_win"],devig_power(_ml_decimals(pairs))[0])
     markets = {}
     for product,(market,a,b) in PRODUCTS.items():
         sides = {}
@@ -115,6 +124,6 @@ def settle(prediction, pool, pairs):
             require(math.isclose(p['win']+p['push_or_refund']+p['loss'],1,rel_tol=0,abs_tol=1e-12),
                     'QB_SETTLEMENT_MASS')
         markets[product] = sides
-    return dict(markets=markets, joint=law, tie_rate=tie, residual_count=len(residuals),
+    return dict(markets=markets, joint=law, quarantine_gap=bridge, tie_rate=tie, residual_count=len(residuals),
                 residual_sha256=digest(residuals), settlement='FULL_GAME_OT_REGULAR',
                 push_policy='STAKE_REFUNDED', tie_prior='JEFFREYS_QB_OOF_2019_2025')

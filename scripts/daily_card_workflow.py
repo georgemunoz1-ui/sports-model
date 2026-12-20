@@ -1017,6 +1017,13 @@ def nfl_recovery(day, inputs, output, checkout, resume_from=None):
     if result.get("card") and digest(inside(output, result["card"])) != result.get("card_sha256"):
         raise ValueError("NFL_RECOVERY_CARD_HASH")
     if result.get("card") and research_only_stage():
+        # Never issue a contract from the research arm. Keep the verified winner
+        # even when weekly observations, replay or the independent worker fail.
+        try:
+            from scripts.research_designation_totals import run_stage
+            run_stage(day, inputs, output, checkout, result)
+        except Exception as exc:
+            result["designation_research_hold"] = type(exc).__name__ + ":" + str(exc)
         # A winner trace does not certify any downstream settlement contract.
         # Keep this separate from the ordinary issued-product index.
         result["nfl_settlement_execution"] = {

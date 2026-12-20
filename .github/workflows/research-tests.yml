@@ -35,6 +35,11 @@ jobs:
       - name: Exercise offline comparison and evidence contracts
         run: python3 -m unittest discover -s tests -p 'test_p0p1_*.py' -v
 
+      - name: Verify canonical writer and retain the candidate inventory
+        run: |
+          python3 -m unittest discover -s tests -p 'test_canonical_market_contracts.py' -v
+          python3 -m research.accuracy_v2.forward_qualification > "$RUNNER_TEMP/dec21-evidence/forward-qualification.json"
+
       - name: Retain verified historical NFL research and audit receipt
         uses: actions/upload-artifact@v4
         with:

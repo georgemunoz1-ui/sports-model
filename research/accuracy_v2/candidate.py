@@ -34,6 +34,12 @@ def freeze(contract, decision_at_utc, model_version):
             or not isinstance(model_version,str) or not model_version.strip()
             or model_version.strip() != model_version or c.get("model_version",model_version) != model_version):
         return c
+    model = c.get("model_id") or c.get("source",{}).get("procedure")
+    if not isinstance(model,str) or not model.strip():
+        return c
+    versions = [token for token in model.split(".") if re.fullmatch("v[0-9]+",token)]
+    if versions and versions != [model_version]:
+        return c
     q = c["quote"]
     stamp = instant(decision_at_utc)
     market = {"moneyline":"ML","margin":"ATS","total":"TOTAL"}[q["product"]]

@@ -91,7 +91,10 @@ class LambdaBucket:
     model_version: str = ""
     @property
     def approved(self):
-        return bool(isinstance(self.model_version,str) and self.model_version.strip()) and is_approved(**{k:v for k,v in vars(self).items() if k not in ('league','market_type','model_id','settlement_id','model_version')})
+        if not isinstance(self.model_version,str) or not self.model_version.strip():
+            return False
+        identity = {"league","market_type","model_id","settlement_id","model_version"}
+        return is_approved(**{k:v for k,v in vars(self).items() if k not in identity})
 
 @dataclass(frozen=True)
 class SelectionDecision:

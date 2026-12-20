@@ -9,6 +9,7 @@ from random import Random
 from statistics import mean
 from zoneinfo import ZoneInfo
 
+from .scoring import brier_skill_score, crps_discrete, crps_for_ensemble, score_breakdown
 from .select_pick import (
     bh, fit, logit, blend_logit, is_approved, issue_clock, instant, valid_line,
 )
@@ -66,6 +67,7 @@ def run_oos_lambda_audit(ledger, *, first_test_date, n_boot=1999, seed=20261220)
     for key, by_game in sorted(groups.items()):
         rows = [by_game[g][1:] for g in sorted(by_game)]
         folds = []
+        offset = len(predictions)
         for day in sorted({d for d, *_ in rows if d >= start}):
             train = [point for d, end, _, point in rows if d < day and end < day]
             weight = fit(train)
@@ -95,7 +97,11 @@ def run_oos_lambda_audit(ledger, *, first_test_date, n_boot=1999, seed=20261220)
             if min(y for _, y in pairs) < max(y for _, y in pairs) and all(x[4] for x in folds):
                 pval = (1+sum(y-delta <= delta for _, y in pairs))/(n_boot+1)
         n = sum(x[3] for x in folds)
-        stats.append(dict(league=key[0], market_type=key[1], model_id=key[2], settlement_id=key[3],
+        scores = score_breakdown(predictions[offset:], n_boot=n_boot, seed=seed)
+        skill = scores["blend"]["bss_vs_fair"] if scores else {}
+        stats.append(dict(scores=scores, oos_bss=skill.get("bss"),
+                          oos_bss_ci_lo=skill.get("ci_lo"), oos_bss_ci_hi=skill.get("ci_hi"),
+                          league=key[0], market_type=key[1], model_id=key[2], settlement_id=key[3],
                           n_picks=n, n_games=n, revisions=revisions[key], n_dates=len(folds),
                           lam_hat=lam, lam_fold_ci_lo=lo, brier_d_ci_hi=hi, oos_brier_delta=delta,
                           p_value=pval, lam_by_date={x[0]:x[1] for x in folds},

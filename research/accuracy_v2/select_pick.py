@@ -249,3 +249,15 @@ def evaluate_sides(rows):
         if (d.league, d.event_id) in flagged and issued[index]["status"] == "FRESH":
             decisions[index] = replace(d, disposition="RESEARCH", reason="FIT_QUARANTINE")
     return cluster_picks(decisions), issued
+
+
+def calibration_diagnostic(history, current):
+    """Optional pregame native-score diagnostic, separate from decision authority."""
+    from .postcal import prior_sample, venn_abers
+    rows = prior_sample(history, current)
+    result = dict(status="RESEARCH", action=False, official_units=0, n_games=len(rows))
+    if len({y for _, y in rows}) < 2:
+        return dict(result, reason="MISSING_CLASS", p0=None, p1=None, width=None)
+    scores, labels = zip(*rows)
+    p0, p1 = venn_abers(scores, labels, current["model_prob"])
+    return dict(result, reason="VENN_ABERS_DIAGNOSTIC", p0=p0, p1=p1, width=p1-p0)

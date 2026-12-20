@@ -48,4 +48,19 @@ def current_jobs():
         if "quarantine" in change:
             row["quarantine"] = change["quarantine"]
         registry[key] = row
+    # Append a verified successor. Neither legacy registry nor December 5 disposition changes.
+    from scripts import rj006_recovery as nfl
+    parent = registry[nfl.JOB]
+    if digest(parent) != "d308c62ed4d8887e3b1bcb00e3c5f985ee98a836116b3b7072d2a2bb7e879ae0":
+        raise ValueError("Reconcile changed RJ-006 parent")
+    proof = nfl.verify(ROOT)
+    row, error = recovery.advance(
+        parent, now_utc="2026-12-20T23:40:12Z", status=recovery.BLOCKED_EXTERNAL,
+        units_done=4, note="Restored immutable v2, v1 invalidation and original source pins. "
+        "Raw schedule and PBP verified in owner backup. No activation or workflow arming.")
+    if error:
+        raise ValueError(error)
+    row["verified_recovery"] = proof
+    row["remaining_components"] = parent["components"][4:]
+    registry[nfl.JOB] = row
     return registry

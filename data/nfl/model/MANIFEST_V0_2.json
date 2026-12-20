@@ -1,0 +1,33 @@
+{
+  "record_id": "NFL-RS-EPA-0.2-MANIFEST",
+  "sport": "NFL",
+  "created_utc": "2026-08-10T22:43:43Z",
+  "status": "REGULAR-SEASON VALIDATED SHADOW / PRESEASON DATA-CAPTURE-ONLY / NO_PROMOTE / $0",
+  "model_id": "nfl.rs.epa_logit_ridge.v0_2.shadow",
+  "components": {
+    "legacy_section_manifest": "data/nfl/MANIFEST.json (protected byte-exact integration artifact)",
+    "board": "data/nfl/odds/{range}_preseason_board.json",
+    "integration_risk": "data/nfl/INTEGRATION_RISK.json",
+    "source_manifest": "data/nfl/source/nflverse_2026-08-10T1930Z/SOURCE_MANIFEST.json",
+    "preregistration": "data/nfl/model/NFL_RS_EPA_0_2_PREREG.json",
+    "input_contract": "data/nfl/model/INPUT_CONTRACT_V0_2.json",
+    "accepted_run": "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2",
+    "rejected_run_record": "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v1/INVALIDATION.json"
+  },
+  "historical_data": {
+    "completed_games_with_pbp": 2895,
+    "completed_games_without_pbp": 0,
+    "pbp_rows": 508914,
+    "walk_forward_games": 1865,
+    "evaluation_seasons": "2019-2025"
+  },
+  "governance": {
+    "feature_firewall": "odds, prices, spreads, totals, and implied probabilities are rejected as predictive inputs",
+    "causality": "week W is featurized from state through W-1; W updates occur only after all W rows are frozen",
+    "regular_season_authority": "retrospective artifact only; live QB/OL/injury and prospective gates remain open",
+    "preseason_authority": "NONE; substitution intent is not reconstructed from postgame snaps",
+    "score_simulation": "WITHDRAWN until a separately versioned key-number-preserving NFL simulator passes explicit 3/7 and push tests",
+    "gate_impact": "NO_PROMOTE",
+    "ledger_impact": "NONE ($0)"
+  }
+}

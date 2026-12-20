@@ -1,0 +1,15 @@
+{
+  "record_id": "NFL-RS-EPA-0.1-RUN-INVALIDATION-2026-08-10",
+  "recorded_utc": "2026-08-10T22:35:50Z",
+  "run_id": "2026-08-10_nflverse_2015_2025_oof_v1",
+  "model_id": "nfl.rs.epa_logit_ridge.v0_1.shadow",
+  "disposition": "REJECTED_DO_NOT_USE",
+  "reason": "The schedule admitted completed 2011-2014 games while the source-bound PBP begins in 2015. Those rows updated score state without PBP-derived state, so the training history was not input-complete.",
+  "detected_by": "post-run source_audit review before registry/status acceptance",
+  "files_preserved": "All original run bytes remain intact under R3; this append-only record invalidates rather than overwrites them.",
+  "bound_original_hashes": {
+    "RUN_STATUS.json": "dca513c3d53d531cb01a566753f992ebab14d04f085413e8ae20ab6a7cc6e8e3",
+    "walk_forward_metrics.json": "a44f32f6a614ddac339410389bf75426e8fce1d30a61aaf93e14b3ce6a77ffa6"
+  },
+  "replacement_policy": "A new model_id and preregistration are required. V0.2 starts at season 2015 and hard-fails if any completed retained game lacks PBP."
+}

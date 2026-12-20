@@ -10,7 +10,7 @@ from hashlib import sha256
 import json
 import re
 
-from . import candidate
+from . import candidate, paired_registration
 from .empirical import TRACKS
 from .graded import _receipt, _observation
 from .oos_audit import _groups, run_oos_lambda_audit
@@ -197,6 +197,11 @@ def report(root, diagnostic_rows=None):
                 selections = _selection_index(values)
                 inventory["product_links"] = len(selections)
                 inventory["decision_classes"] = dict(Counter(json.loads(x)["decision_class"] for x in values))
+        # Pregame receipts are inventory only. Never admit a price pair as
+        # an outcome, or infer durable registration from local file presence.
+        paired = paired_registration.inventory(root)
+        inventory["paired_receipts"] = paired["registered"]
+        inventory["paired_candidates_pending_certified_grade"] = paired["candidates"]
         path = root/candidate.LEDGER
         frozen = _selection_index(path.read_bytes().splitlines()) if path.exists() else {}
         if (any(v["decision_class"] != candidate.CLASS for v in frozen.values())

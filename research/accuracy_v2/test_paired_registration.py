@@ -52,6 +52,15 @@ class RegistrationTests(unittest.TestCase):
             self.assertEqual((report["registered"],report["candidates"]),(27,27))
             self.assertEqual(len(set(r["decision_id"] for r in proof)),27)
             self.assertFalse(report["qualification_authority"])
+            from .forward_qualification import report as forward
+            for name in ("ledger.jsonl","selection_ledger.jsonl","market_products/grades.jsonl"):
+                (root/name).parent.mkdir(exist_ok=True,parents=True)
+                (root/name).touch()
+            (root/"nfl_products/grades").mkdir(parents=True)
+            status = forward(root)
+            self.assertEqual(status["errors"],[])
+            self.assertEqual(status["unpaired_inventory"]["paired_candidates_pending_certified_grade"],27)
+            self.assertEqual(status["eligible_including_training"],0)
             (folder/candidate.LEDGER).write_bytes(b"{}")
             with self.assertRaisesRegex(ValueError,"DECISION_BINDING"):
                 writer.inventory(root)

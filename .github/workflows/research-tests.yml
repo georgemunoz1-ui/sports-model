@@ -47,9 +47,9 @@ jobs:
           python3 -m research.accuracy_v2.paired_registration > "$RUNNER_TEMP/dec21-evidence/paired-inventory.json"
           python3 -m research.accuracy_v2.run_resolution_sweep --jsonl "$RUNNER_TEMP/dec21-evidence/nfl-ml-discovery.jsonl" --n-boot 500 --nfl-weeks --output "$RUNNER_TEMP/dec21-evidence/resolution.json"
 
-      - name: Check December 21 public exchange series once without credentials
-        if: github.event_name == 'push' && github.event.before == 'c1a7101225f1337382cab70c75a9b848f34a3626' && github.run_attempt == 1
-        run: python3 -m research.accuracy_v2.exchange_check "$RUNNER_TEMP/dec21-evidence/exchange.json"
+      - name: Check eight unmatched December 21 series by exact event identifier
+        if: github.event_name == 'push' && github.event.before == 'ea3c30d16e2b82724e9a4d824f2e464ee971e514' && github.run_attempt == 1
+        run: python3 -m research.accuracy_v2.exchange_check "$RUNNER_TEMP/dec21-evidence/targeted.json" --followup
 
       - name: Retain verified historical NFL research and audit receipt
         uses: actions/upload-artifact@v4

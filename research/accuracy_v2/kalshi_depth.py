@@ -78,7 +78,7 @@ def _ticker(value):
     return _identity(value) and re.fullmatch(r"[A-Z0-9][A-Z0-9._-]{0,126}",value)
 
 
-def probe(*, series=None, ticker=None, day_code=None):
+def probe(*, series=None, ticker=None, day_code=None, event=None):
     """One page, then one orderbook, no fallback ticker or price selection."""
     log = []
     result = dict(schema="kalshi.public_depth.v1",requests=log,series=series,ticker=ticker,
@@ -96,13 +96,20 @@ def probe(*, series=None, ticker=None, day_code=None):
             market = _get(MARKETS+"/"+ticker,log)["market"]
             _check(market["ticker"]==ticker,"MARKET_IDENTITY")
         else:
-            query = urlencode(dict(series_ticker=series,status="open",limit=100,mve_filter="exclude"))
+            if event is not None:
+                _check(_ticker(event) and event.startswith(series+"-"),"INVALID_EVENT")
+                result["expected_event"] = event
+                query = urlencode(dict(event_ticker=event))
+            else:
+                query = urlencode(dict(series_ticker=series,status="open",limit=100,mve_filter="exclude"))
             page = _get(MARKETS+"?"+query,log)
             markets = page["markets"]
             _check(isinstance(markets,list),"MARKET_LIST")
             result.update(first_page_count=len(markets),more_pages=bool(page.get("cursor")))
             active = [m for m in markets if m["status"]=="active" and m["market_type"]=="binary"
                       and m["event_ticker"].startswith(series+"-")]
+            if event is not None:
+                active = [m for m in active if m["event_ticker"]==event]
             if day_code:
                 active = [m for m in active if m["event_ticker"].startswith(series+"-"+day_code)]
                 result["date_code_matches_on_page"] = len(active)

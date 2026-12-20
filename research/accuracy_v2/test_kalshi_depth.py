@@ -12,7 +12,7 @@ class Kalshi(TestCase):
         self.book = dict(orderbook_fp=dict(yes_dollars=[["0.4100","22.00"],["0.4200","5.00"]],
                                            no_dollars=[["0.5400","7.00"]]))
 
-    def run_probe(self,status=200):
+    def run_probe(self,status=200,**options):
         def response(body):
             r = Mock(status=status)
             r.getheader.return_value="application/json"
@@ -21,7 +21,7 @@ class Kalshi(TestCase):
         with patch.object(k,"_utc",return_value="2026-12-21T11:00Z"), \
                 patch.object(k.http.client,"HTTPSConnection") as c:
             c.return_value.getresponse.side_effect=[response(dict(markets=[self.market])),response(self.book)]
-            result = k.probe(series="KXNFLGAME")
+            result = k.probe(series="KXNFLGAME",**options)
             for call in c.return_value.request.call_args_list:
                 self.assertEqual(call.args[0],"GET")
             return result
@@ -56,3 +56,8 @@ class Kalshi(TestCase):
 
     def test_ticker_injection(self):
         self.assertEqual(k.probe(ticker="../unsafe")["requests"],[])
+
+    def test_targeted_event_is_exact(self):
+        self.assertFalse(self.run_probe(event="KXNFLGAME-26DEC21BBB")["two_sided"])
+        self.assertTrue(self.run_probe(event=self.market["event_ticker"])["two_sided"])
+        self.assertEqual(self.run_probe(event="KXNFLGAME-../")["requests"],[])

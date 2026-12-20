@@ -603,7 +603,7 @@ def shared(league, day, inputs, output, operational_inputs=None):
             roots=[recovery,operational]
     elif league == "cfb":
         verify_manifest(recovery)
-        run("prepare_cfb_current", "--source", recovery, "--output", packages)
+        run("prepare_cfb_current", "--source", recovery, "--output", packages, "--fixture-date", day)
         roots = [recovery]
     else:
         verify_manifest(operational)

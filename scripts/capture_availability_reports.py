@@ -11,7 +11,7 @@ from scripts.prepare_rosters import capture, write_once
 from sports.rosters import ROUTES
 
 
-def collect(league, events, root):
+def collect(league, events, root, journal="attempts"):
     rows = {}
     for event in events:
         eid = event["event_id"]
@@ -24,7 +24,21 @@ def collect(league, events, root):
         if stamp(event["start_time_utc"]) <= stamp(writer_clock()):
             rows[eid] = {**item, "hold": {"reason": "POST_START"}}
             continue
-        record=capture(root,league,url)
+        attempts = []
+        for attempt in range(2):
+            if stamp(event["start_time_utc"]) <= stamp(writer_clock()):
+                record = {"status":"HELD", "reason":"POST_START"}
+                break
+            try:
+                record = capture(root, league, url)
+            except (OSError, TimeoutError) as exc:
+                record = {"status":"FAILED", "reason":type(exc).__name__+":"+str(exc)}
+            attempts.append(record)
+            transient = str(record.get("reason","")).startswith(("TimeoutError:", "IncompleteRead:", "ConnectionResetError:"))
+            if not transient or record.get("http_status") in (401,403,429):
+                break
+        if root is not None:
+            write_once(root / journal / (number + ".json"), attempts)
         if record.get("status")=="CAPTURED":
             ref={"path":record["raw_path"], "sha256":record["raw_sha256"]}
             item["team_report"]=put(root,{k:record[k] for k in ("url","final_url","http_status","retrieved_at_utc")} |
@@ -75,6 +89,19 @@ def main():
         parser.error("The native package must cover the requested date and league")
     args.output.mkdir(parents=True,exist_ok=False)
     rows=collect(league,[e for e in pkg["events"] if e["slate_date"]==args.date],args.output)
+    # A dated injury can expire before start. Retain the first observation.
+    # Never upgrade an unchanged injury by changing the retrieval clock.
+    for eid, item in list(rows.items()):
+        if item.get("hold") or stamp(item["event"]["start_time_utc"]) <= stamp(writer_clock()):
+            continue
+        try:
+            report_features(args.output, {"league":league, **item}, writer_clock())
+        except (KeyError, TypeError, ValueError) as exc:
+            if str(exc) not in ("AVAILABILITY_STALE", "AVAILABILITY_MISSING"):
+                continue
+            write_once(args.output / "first" / (eid.split(":")[1]+".json"), item)
+            replacement = collect(league, [item["event"]], args.output, "refresh")[eid]
+            rows[eid] = replacement
     cutoff = writer_clock()
     for item in rows.values():
         if item.get("hold"):

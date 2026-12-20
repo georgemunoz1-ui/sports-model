@@ -294,6 +294,12 @@ def stage(output, day, label, fn):
         if getattr(exc, "findings", None):
             receipt["gate_failures"] = exc.findings
         rc = 2
+    # Isolate research persistence from both qualification and aggregate publication.
+    try:
+        from scripts.fixture_recovery import journal
+        journal(output, receipt)
+    except Exception as exc:
+        receipt["journal_error"] = type(exc).__name__ + ":" + str(exc)
     inventory = output / "fixture_inventory.json"
     if inventory.is_file():
         receipt["fixture_inventory_sha256"] = digest(inventory)

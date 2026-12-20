@@ -40,6 +40,15 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_canonical_market_contracts.py' -v
           python3 -m research.accuracy_v2.forward_qualification > "$RUNNER_TEMP/dec21-evidence/forward-qualification.json"
 
+      - name: Audit prospective inventory and historical resolution separately
+        run: |
+          python3 -m research.accuracy_v2.paired_registration > "$RUNNER_TEMP/dec21-evidence/paired-inventory.json"
+          python3 -m research.accuracy_v2.run_resolution_sweep --jsonl "$RUNNER_TEMP/dec21-evidence/nfl-ml-discovery.jsonl" --n-boot 500 --nfl-weeks --output "$RUNNER_TEMP/dec21-evidence/resolution.json"
+
+      - name: Check public NFL exchange depth once without credentials
+        if: github.event_name == 'push' && github.event.before == '34646ef72198e3084f776fa4addcdde0b4fe8e65' && github.run_attempt == 1
+        run: python3 -m research.accuracy_v2.kalshi_depth --series KXNFLGAME --output "$RUNNER_TEMP/dec21-evidence/kalshi.json"
+
       - name: Retain verified historical NFL research and audit receipt
         uses: actions/upload-artifact@v4
         with:

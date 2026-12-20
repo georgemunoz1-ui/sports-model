@@ -122,3 +122,60 @@ def pace_ot_audit(rows, first_date):
         groups[key].append((abs(r['actual_total']-r['challenger_total'])
                             -abs(r['actual_total']-r['native_total'])))
     return {k:dict(n=len(v),delta_mae=mean(v)) for k,v in groups.items()}
+
+
+def _fixed(probs,outcomes,bins):
+    from .murphy_psl import breakdown, check
+    pairs = list(zip(probs,outcomes,strict=True))
+    if not pairs or type(bins) is not int or bins<2:
+        raise ValueError("Missing sample or too few bins")
+    for p,y in pairs:
+        check(p,y)
+    return breakdown(pairs,[min(bins-1,int(p*bins)) for p,_ in pairs])
+
+
+def resolution_star(probs,outcomes,bins=10):
+    return _fixed(probs,outcomes,bins)["resolution_penalized"]
+
+
+def conditional_resolution(rows,strata,prob_key="model_prob",outcome_key="outcome",
+                           market_key=None,bins=8,min_n=20,dir_eps=.02):
+    """Legacy 'indep' fields describe marginal disagreement. No conditioning claim."""
+    rows = list(rows)
+    if not rows:
+        return {"__all__":{}}
+    if not finite(dir_eps) or not 0<=dir_eps<1 or type(min_n) is not int or min_n<1:
+        raise ValueError("Invalid cutoffs")
+
+    def stats(group):
+        y = [r[outcome_key] for r in group]
+        p = [r[prob_key] for r in group]
+        native = _fixed(p,y,bins)
+        out = dict(n=len(y),bins=bins,small_n=len(y)<min_n,native=native,
+                   unc=native["uncertainty"],res_star=native["resolution_penalized"])
+        if market_key is None:
+            return out
+        if any(r.get(market_key) is None for r in group):
+            return dict(out,market_status="UNPAIRED")
+        m = [r[market_key] for r in group]
+        market = _fixed(m,y,bins)
+        delta = [a-b for a,b in zip(p,m)]
+        raw = resolution_star([(d+1)/2 for d in delta],y,bins)
+        plus = [v for v,d in zip(y,delta) if d>dir_eps]
+        minus = [v for v,d in zip(y,delta) if d < -dir_eps]
+        diff = mean(plus)-mean(minus) if plus and minus else None
+        sign = None if diff is None else int(diff>0)-int(diff<0)
+        return dict(out,market=market,market_res=market["resolution_penalized"],
+                    delta_res=out["res_star"]-market["resolution_penalized"],
+                    market_indep_res=raw,market_indep_dir_gap=diff,market_indep_dir=sign,
+                    n_positive=len(plus),n_negative=len(minus),
+                    signed_market_indep_res=None if sign is None else sign*max(0.,raw),
+                    market_residual_alignment=mean(d*(v-b) for d,v,b in zip(delta,y,m)))
+    surface = {"__all__":stats(rows)}
+    for label,fn in strata.items():
+        groups = defaultdict(list)
+        for row in rows:
+            level = fn(row)
+            groups["MISSING" if level is None else level].append(row)
+        surface[label] = {k:stats(g) for k,g in groups.items()}
+    return surface

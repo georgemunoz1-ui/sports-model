@@ -20,6 +20,11 @@ def stage_diagnostics(day, inputs, stage, path):
     if not card.get("forecasts") or not card.get("as_of_utc"):
         return dict(nfl_joint_error="NO_FORECAST_ROWS_OR_CUTOFF", nfl_joint_count=None)
     result = build_personnel(day, inputs, stage, card)
+    from .personnel_stage import run_stage
+    try:
+        result.update(run_stage(day, inputs, stage, path, card))
+    except ERRORS as exc:
+        result.update(nfl_starter_error=f"{type(exc).__name__}: {exc}", nfl_starter_count=None)
     try:
         result.update(build_joint_stage(day, inputs, stage, card))
     except ERRORS as exc:
@@ -122,7 +127,12 @@ def nfl_readback(inputs, coverage):
     require(len(available)==receipt["nfl_joint_count"] and weekly==receipt["nfl_weekly_verified"]
             and len(joint["events"])-len(available)==receipt["nfl_joint_hold_count"]
             and receipt["nfl_personnel_holds"]==len(rows), "COUNT_DISAGREEMENT")
-    return dict(joint_rows=len(available), weekly_verified=weekly, personnel_holds=len(rows),
+    starters = None
+    if "nfl_starter_path" in receipt:
+        from .personnel_stage import verify
+        starters = bound("nfl_starter")
+        verify(starters, card, receipt)
+    return dict(starter_shadow=starters, joint_rows=len(available), weekly_verified=weekly, personnel_holds=len(rows),
                 qb_conflicts=conflicts, personnel=personnel, joint=joint)
 
 
@@ -136,6 +146,8 @@ def retain_diagnostics(inputs, output, coverage):
         report["nfl"] = dict(status="HOLD",reason=f"{type(exc).__name__}: {exc}")
     report["empirical"] = empirical.report()
     report["selection"] = ledger_screen(ROOT/"data/grading/canonical")
+    from . import forward_qualification
+    report["forward_qualification"] = forward_qualification.report(ROOT/"data/grading/canonical")
     path = output/"accuracy-v2.json"
     with path.open("x") as f:
         json.dump(report,f,sort_keys=True,allow_nan=False,indent=2)

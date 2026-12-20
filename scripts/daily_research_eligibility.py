@@ -80,8 +80,12 @@ def verify_health(receipt, transcript, run_id, attempt, sha):
             or receipt["release_clearance"] is not False or receipt["action_authority"] is not False):
         raise ValueError("Health receipt identity, exit code or authority mismatch")
     lines = transcript.splitlines()
-    if any(lines.count(control) != 1 for control in REQUIRED_CONTROLS):
-        raise ValueError("Missing required safety controls")
+    invalid = [f"{control} (observed {lines.count(control)})" for control in REQUIRED_CONTROLS
+               if lines.count(control) != 1]
+    if invalid:
+        raise ValueError("Missing required safety controls or duplicate evidence: " + ", ".join(invalid))
+    if any(line.lstrip().startswith("TRIAGE_ERROR:") for line in lines):
+        raise ValueError("Contradictory triage error despite successful standing-health check")
     for field in ("accepted_risk_release_override:", "official_release_eligible:"):
         if [line for line in lines if line.startswith(field)] != [field + " false"]:
             raise ValueError("Conflicting authority indicators")

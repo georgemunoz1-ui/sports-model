@@ -7,6 +7,7 @@ This helper grants no canonical registration, publication, promotion or wagering
 from __future__ import annotations
 
 import argparse
+import ast
 from concurrent.futures import ProcessPoolExecutor
 import csv
 import datetime as dt
@@ -554,6 +555,32 @@ def verify_recovered_winner_scope(card, receipt):
             raise ValueError("NFL_RECOVERY_PRODUCT_RECEIPT_BINDING")
 
 
+def remaining_after_kickoff(log, games, expected, now):
+    """Recognize only a writer-clock refusal followed by order failures."""
+    prefix = "ValueError: NFL_CHECKPOINT_INFERENCE_FAILED:"
+    lines = log.strip().splitlines()
+    if not lines or not lines[-1].startswith(prefix) or len(lines[-1]) > 16384:
+        return set()
+    try:
+        incidents = ast.literal_eval(lines[-1][len(prefix):])
+        times = {g["event_id"]: dt.datetime.fromisoformat(g["start_time_utc"]) for g in games}
+        if (len(times) != len(games) or not expected <= times.keys()
+                or not isinstance(incidents, list) or not incidents):
+            return set()
+        seen = set()
+        for index, issue in enumerate(incidents):
+            eid = issue["event_id"]
+            detail = "NFL_CHECKPOINT_EVENT_ORDER" if index else "START_CROSSED_BEFORE_PERSISTENCE"
+            if (eid in seen or eid not in expected or issue["incident"] != "FORECAST_COVERAGE_BREACH"
+                    or issue["detail"] != "ValueError:" + detail or (not index and times[eid] > now)):
+                return set()
+            seen.add(eid)
+        remaining = {eid for eid in expected if times[eid] > now}
+        return remaining if remaining <= seen else set()
+    except (KeyError, TypeError, ValueError, SyntaxError, RecursionError):
+        return set()
+
+
 def execute(day, inputs, output, checkout, prior=None):
     # State replay loads every weekly object and PBP frame. Release its entire
     # process before starting the inference worker, including allocator caches.
@@ -587,7 +614,30 @@ def execute(day, inputs, output, checkout, prior=None):
             timeout = min(timeout, issued["timeout_seconds"] - elapsed)
             if timeout <= 0:
                 raise ValueError("NFL_ORIGINAL_INFERENCE_BUDGET_EXHAUSTED")
-    run_inference(args, checkout, output, env, timeout)
+    deadline = time.monotonic() + timeout
+    retry_ids = None
+    try:
+        run_inference(args, checkout, output, env, timeout)
+    except RuntimeError as exc:
+        if (str(exc) != "NFL_NATIVE_COMMAND_FAILED:fresh-native-inference:1"
+                or prior or card_dir.exists() or card_dir.is_symlink()
+                or os.getenv("DAILY_NATIVE_SCOPE") != "research_only"):
+            raise
+        log = (output / "commands/fresh-native-inference.stderr.log").read_bytes()
+        receipt = d.read(output / "commands/fresh-native-inference.receipt.json")
+        if receipt["returncode"] != 1 or receipt["stderr_sha256"] != sha256(log):
+            raise
+        retry_ids = remaining_after_kickoff(log.decode(), d.read(output / "schedule.json")["games"],
+                                            expected, d.now())
+        if not retry_ids or time.monotonic() >= deadline:
+            raise
+        # Keep the failed prefix intact. The unchanged wrapper takes a new
+        # writer clock and rechecks the sources in a separate empty journal.
+        successor = output / "remaining-checkpoints"
+        successor.mkdir(exist_ok=False)
+        retry_args = [*args[:-1], str(successor)]
+        run_command("remaining-native-inference", retry_args, checkout, output, env,
+                    timeout=deadline - time.monotonic())
     path = card_dir / "diagnostic_card.json"
     native = d.read(card_dir / "fresh_run_receipt.json")
     if (native.get("forecast_consumption_verified") is not True or native.get("card_sha256") != d.digest(path)
@@ -599,6 +649,11 @@ def execute(day, inputs, output, checkout, prior=None):
     verify_recovered_winner_scope(d.read(path), native)
     result = d.verify_draws(path, day, "nfl", expected_model=MODEL_ID)
     actual = set(result["verified_event_ids"])
+    if retry_ids is not None:
+        if actual != retry_ids or result["late_event_ids"]:
+            raise ValueError("NFL_REMAINING_EVENT_CENSUS")
+        result["kickoff_exclusions"] = sorted(expected - retry_ids)
+        result["remaining_research_only"] = True
     if actual - expected:
         raise ValueError("NFL_UNREQUESTED_FORECAST_IDENTITY")
     result["missing_pregame_ids"] = sorted(expected - actual)

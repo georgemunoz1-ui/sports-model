@@ -151,6 +151,21 @@ def test_red_nfl_card_stops_before_supplements(tmp_path, monkeypatch):
     r = daily.nfl_recovery("2026-12-12", tmp_path, tmp_path, tmp_path)
     assert r["card"] == "winner.json" and "nfl_product_index" not in r
     assert not (tmp_path / "forecast_review.json").exists()
+    scope = r["nfl_settlement_execution"]
+    assert scope["status"] == "NOT_RUN" and scope["issued_count"] == 0
+    assert scope["products"] == ["moneyline", "margin", "total"]
+
+
+def test_nfl_daily_contract_census():
+    from scripts.nfl_contract_products import _verify_product_census
+    held = [{"event_id": "A", "product": p} for p in ("margin", "total")]
+    records = {("A", "moneyline"): {}}
+    _verify_product_census({"A"}, {"A"}, records, held)
+    for invalid in (held[:1], held + held, held + [{"event_id": "A", "product": "moneyline"}]):
+        with pytest.raises(ValueError, match="NFL_PRODUCT_CENSUS_CONFLICT"):
+            _verify_product_census({"A"}, {"A"}, records, invalid)
+    with pytest.raises(ValueError, match="NFL_PRODUCT_CENSUS_CONFLICT"):
+        _verify_product_census({"A"}, set(), records, held)
 
 
 def test_diagnostic_readback_is_a_terminal_consumer():

@@ -19,8 +19,12 @@ def collect(league, events, root):
         if prefix.lower()!=league or not number.isdecimal() or eid in rows:
             raise ValueError("AVAILABILITY_SCHEDULE_IDENTITY")
         url=f"https://site.api.espn.com/apis/site/v2/sports/{ROUTES[league]}/summary?event={number}"
-        record=capture(root,league,url)
         item={"event":{k:event[k] for k in ("event_id","home_id","away_id","home_team","away_team","start_time_utc")}}
+        # Keep the census without retrieving in-play or completed event summaries.
+        if stamp(event["start_time_utc"]) <= stamp(writer_clock()):
+            rows[eid] = {**item, "hold": {"reason": "POST_START"}}
+            continue
+        record=capture(root,league,url)
         if record.get("status")=="CAPTURED":
             ref={"path":record["raw_path"], "sha256":record["raw_sha256"]}
             item["team_report"]=put(root,{k:record[k] for k in ("url","final_url","http_status","retrieved_at_utc")} |

@@ -9,6 +9,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REGISTER = "docs/releases/official_release_blocker_register.json"
 LEDGER = "data/governance/health_triage_sessions.jsonl"
+# The original journal is a protected data file. Continue its same hash chain
+# in a separate append-only segment. Pin the first successor against removal.
+CONTINUATION = "data/governance/health_triage_sessions_since_20261220.jsonl"
+FIRST_SUCCESSOR = "a08017debdbe4227a7f191a1ea0a08ca3239904b1aa60432888f1c489d071d58"
 STATES = {"RESOLVED", "FIX-IN-PROGRESS", "ACCEPTED-RISK", "DESCOPED", "BLOCKED", "OVERDUE-ESCALATED"}
 
 def stamp(value):
@@ -80,6 +84,12 @@ def effective_status(card, now, blocked_sessions):
 
 def read_sessions(path):
     rows = [json.loads(s) for s in path.read_text().splitlines() if s.strip()] if path.exists() else []
+    if path.resolve() == (ROOT / LEDGER).resolve():
+        extension = ROOT / CONTINUATION
+        tail = [json.loads(line) for line in extension.read_text().splitlines() if line.strip()]
+        if not rows or not tail or tail[0].get("record_sha256") != FIRST_SUCCESSOR:
+            raise ValueError("TRIAGE_SUCCESSOR_MISSING")
+        rows.extend(tail)
     previous = None
     ids = set()
     for row in rows:
@@ -184,6 +194,8 @@ def main():
         result = seal(dict(result, session_id=args.append_session,
                            previous_record_sha256=sessions[-1]["record_sha256"] if sessions else None))
         target = ROOT / args.ledger
+        if target.resolve() == (ROOT / LEDGER).resolve():
+            target = ROOT / CONTINUATION
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("a") as handle:
             handle.write(json.dumps(result, sort_keys=True) + "\n")

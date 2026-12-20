@@ -86,3 +86,21 @@ class RegistrationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"OFFER_CLOCK"):
                     writer.register(root,None,p,bind(p))
             self.assertEqual(writer.inventory(root)["registered"],0)
+
+    def test_daily_no_implicit_calls(self):
+        from . import paired_daily
+        with patch.object(paired_feed,"_request") as request,TemporaryDirectory() as tmp:
+            context = {"date":"2026-12-21"}
+            with patch.object(paired_daily,"AUTHORIZED",()):
+                self.assertEqual(paired_daily.run(Path(tmp),None,context,"shared")["status"],
+                                 "NO_AUTHORIZED_PLANS")
+                request.assert_not_called()
+            p = plan("CBB","moneyline")
+            with patch.object(paired_daily,"AUTHORIZED",({"date":context["date"],"contract":p},)), \
+                    patch.object(paired_daily,"_bind",return_value=p),simulated_feed(Path(tmp),p,OBS,GOT,END), \
+                    patch.object(writer,"_native",return_value=dict(win=.54,loss=.46,push=0)), \
+                    patch.object(writer,"_now",return_value=NOW):
+                self.assertFalse(paired_daily.run(Path(tmp),None,context,"shared")["rows"])
+                out = paired_daily.run(Path(tmp),None,context,"cbb")
+                self.assertEqual(out["status"],"PENDING_REMOTE_READBACK")
+                self.assertTrue(out["rows"][0]["candidate"])

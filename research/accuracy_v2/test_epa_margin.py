@@ -40,4 +40,11 @@ class EPATests(unittest.TestCase):
             self.assertIsNone(result["n"])
         else:
             self.assertEqual(result["n"],816)
+            for arm in result["metrics"].values():
+                for market,n in (("moneyline",815),("spread",797)):
+                    s = arm[market]
+                    self.assertEqual(s["n"],n)
+                    self.assertAlmostEqual(s["base_rate"],s["positives"]/n)
+                    self.assertAlmostEqual(s["brier"],s["reliability"]-s["resolution"]+
+                                           s["uncertainty"]+s["within_variance"]-2*s["within_covariance"])
         print("EPA_R2",json.dumps(result,allow_nan=False),flush=True)

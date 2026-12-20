@@ -10,7 +10,7 @@ from zipfile import ZipFile
 FAILURE = "recovery jobs (9 registered, 2 overdue, 4 defect(s) still owned)"
 OVERDUE = {
     "! OVERDUE RJ-005-WNBA-FEATURE-PIPELINE 11/17 due 2026-09-16T17:00:00Z",
-    "! OVERDUE RJ-006-NFL-MODEL-RESTORATION 4/6 due 2026-09-09T00:00:00Z",
+    "! OVERDUE RJ-006-NFL-MODEL-RESTORATION 5/6 due 2026-09-09T00:00:00Z",
 }
 ENFORCEMENT = "Enforce retained repository health as the final checks verdict"
 REQUIRED_STEPS = {

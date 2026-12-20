@@ -19,6 +19,9 @@ from .candidate import encode
 from .select_pick import instant
 
 SPORTS = {"KXNFLGAME","KXNBAGAME","KXNHLGAME","KXMLBGAME","KXWNBAGAME","KXNCAAFGAME","KXNCAAMBGAME","KXMLSGAME"}
+SERIES = {stem+suffix for stem in ("KXNFL","KXNBA","KXNHL","KXMLB","KXWNBA","KXNCAAF","KXNCAAMB","KXMLS")
+          for suffix in ("GAME","SPREAD","TOTAL")}
+SPORTS.update(SERIES)
 HOST = "external-api.kalshi.com"
 MARKETS = "/trade-api/v2/markets"
 MAX_BYTES = 2 * 1024 * 1024
@@ -75,7 +78,7 @@ def _ticker(value):
     return _identity(value) and re.fullmatch(r"[A-Z0-9][A-Z0-9._-]{0,126}",value)
 
 
-def probe(*, series=None, ticker=None):
+def probe(*, series=None, ticker=None, day_code=None):
     """One page, then one orderbook, no fallback ticker or price selection."""
     log = []
     result = dict(schema="kalshi.public_depth.v1",requests=log,series=series,ticker=ticker,
@@ -100,7 +103,10 @@ def probe(*, series=None, ticker=None):
             result.update(first_page_count=len(markets),more_pages=bool(page.get("cursor")))
             active = [m for m in markets if m["status"]=="active" and m["market_type"]=="binary"
                       and m["event_ticker"].startswith(series+"-")]
-            _check(active,"NO_ACTIVE_BINARY_MARKET")
+            if day_code:
+                active = [m for m in active if m["event_ticker"].startswith(series+"-"+day_code)]
+                result["date_code_matches_on_page"] = len(active)
+            _check(active,"NO_ACTIVE_BINARY_MARKET_ON_PAGE")
             _check(len({m["ticker"] for m in active})==len(active),"DUPLICATE_TICKER")
             market = min(active,key=lambda m:m["ticker"])
             ticker = result["ticker"] = market["ticker"]

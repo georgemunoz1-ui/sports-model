@@ -128,7 +128,7 @@ def report():
                 ps.append(prices[key,market] if name=="archive" else _decision(values[name],line))
                 outcomes.append(int(m>line))
             s = binary_scores(ps,outcomes)
-            scores[market] = dict(n=len(ps),base_rate=fmean(outcomes),brier=s["brier"],
+            scores[market] = dict(n=len(ps),positives=sum(outcomes),bin_count=10,
                                   log_loss=s["log_loss"],**s["binned"])
         metrics[name] = scores
     return dict(output,status="RESEARCH_ONLY",n=len(frozen),fits=fits,metrics=metrics,

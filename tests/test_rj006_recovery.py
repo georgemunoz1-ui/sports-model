@@ -11,11 +11,22 @@ from scripts import rj006_recovery as n, daily_research_eligibility as gate
 class Recovery(unittest.TestCase):
     def test_restored_but_quarantined(self):
         job = c.current_jobs()[n.JOB]
-        self.assertEqual((job["units_done"],job["units_total"],job["status"]),(4,6,"BLOCKED_EXTERNAL"))
+        self.assertEqual((job["units_done"],job["units_total"],job["status"]),(5,6,"BLOCKED_EXTERNAL"))
         self.assertFalse(job["quarantine"]["eligible_for_features"])
         self.assertFalse(job["quarantine"]["eligible_for_grading"])
         self.assertEqual(job["deadline_utc"],"2026-09-09T00:00:00Z")
-        self.assertFalse(job["verified_recovery"]["registry_activated"])
+        self.assertTrue(job["verified_recovery"]["offline_lookup"])
+        self.assertFalse(job["verified_recovery"]["default_eligible"])
+        self.assertFalse(job["verified_recovery"]["prospective_paper_armed"])
+        self.assertEqual(job["remaining_components"],["PROSPECTIVE_PAPER_WORKFLOW_ARMED"])
+
+    def test_offline_lookup_is_required(self):
+        from unittest.mock import patch
+        from scripts import nfl_shadow_registry
+        entry = nfl_shadow_registry.lookup(c.ROOT)
+        with patch.object(nfl_shadow_registry,"lookup",return_value=dict(entry,live_authority=True)):
+            with self.assertRaisesRegex(ValueError,"OFFLINE_SCOPE"):
+                c.current_jobs()
 
     def test_tamper(self):
         with tempfile.TemporaryDirectory() as d:
@@ -40,6 +51,6 @@ class Recovery(unittest.TestCase):
         self.assertTrue(out["overdue_transcript_matches"])
         self.assertFalse(out["registration_authority"])
         self.assertIsNotNone(out["research_exception_transcript_rejection"])
-        self.assertFalse(h.report(r,body.replace("4/6","1/6"),**args)["overdue_transcript_matches"])
+        self.assertFalse(h.report(r,body.replace("5/6","4/6"),**args)["overdue_transcript_matches"])
         with self.assertRaises(ValueError):
             h.report(dict(r,run_id="2"),body,**args)

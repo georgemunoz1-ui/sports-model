@@ -1,9 +1,7 @@
 """Offline two-sided conditional selection audit. SELECT is a paper label only."""
-from collections import defaultdict
+from datetime import datetime
 from dataclasses import dataclass, replace
 from math import isfinite, log, log1p, exp, sqrt, fsum
-from random import Random
-from statistics import mean
 from typing import Optional, Literal
 
 MIN_PICKS, MIN_GAMES = 200, 100
@@ -72,7 +70,7 @@ def is_approved(*,n_picks,n_games,bh_pass,lam_hat,lam_fold_ci_lo,
                     for x in (lam_hat,lam_fold_ci_lo,oos_brier_delta,brier_d_ci_hi))
             and n_picks>=max(200,min_picks) and max(100,min_games)<=n_games<=n_picks
             and bh_pass is True and 0<lam_fold_ci_lo<=lam_hat<=1
-            and oos_brier_delta<0 and brier_d_ci_hi<0)
+            and -1 <= oos_brier_delta <= brier_d_ci_hi < 0)
 
 
 @dataclass(frozen=True)
@@ -88,9 +86,11 @@ class LambdaBucket:
     oos_brier_delta:Optional[float]
     min_picks:int=MIN_PICKS
     min_games:int=MIN_GAMES
+    model_id: str = ""
+    settlement_id: str = ""
     @property
     def approved(self):
-        return is_approved(**{k:v for k,v in vars(self).items() if k not in ('league','market_type')})
+        return is_approved(**{k:v for k,v in vars(self).items() if k not in ('league','market_type','model_id','settlement_id')})
 
 @dataclass(frozen=True)
 class SelectionDecision:
@@ -113,31 +113,118 @@ class SelectionDecision:
     action:bool=False
     official_units:float=0.
 
-def select_pick_lambda(event_id,status,league,market_type,side,model_prob,fair_prob,best_offered_prob,bucket,
-                       min_edge_pp=1.5,*,net_offered_prob, push=0.,preferred=True):
-    # Conditional win probabilities on decided outcomes. push is unconditional.
-    d=SelectionDecision(event_id,league,market_type,side,'NO_LEAN','invalid_inputs',model_prob,fair_prob,best_offered_prob,push)
-    if status in ('LIVE','LIVE_HOLD','IN_PROGRESS'):
-        return replace(d,disposition='LIVE_HOLD',reason='in_progress_pregame_kept_for_grading')
-    if status=='FINAL_IMMUTABLE':return replace(d,disposition='IMMUTABLE',reason='past_start')
-    if status!='FRESH':return replace(d,disposition='STALE_HOLD',reason='freshness_failed')
-    if preferred is not True:return replace(d,reason='not_model_preferred')
-    if not all(valid(p) for p in (model_prob,fair_prob,best_offered_prob)):return replace(d,reason='incomplete_probabilities')
-    if not side or not event_id or type(min_edge_pp) not in (int,float) or not isfinite(min_edge_pp) or min_edge_pp<0:return d
-    if bucket is None or (bucket.league,bucket.market_type)!=(league,market_type):
-        return replace(d,disposition='RESEARCH',reason='no_matching_bucket')
+def instant(value):
+    if not isinstance(value, str):
+        raise ValueError("Missing timestamp")
+    stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if stamp.utcoffset() is None:
+        raise ValueError("Timestamp needs timezone")
+    return stamp
+
+
+def issue_clock(row):
+    """The executable quote must be usable at the pregame decision."""
+    captured, issued, expires, start = (
+        instant(row[k]) for k in ("captured_at", "issued_at", "expires_at", "start_time_utc")
+    )
+    if not captured <= issued < min(expires, start):
+        raise ValueError("Stale, future or in-play quote")
+    return issued, start
+
+
+def valid_line(market, line):
+    if market == "ML":
+        return line is None
+    return (market in ("ATS", "TOTAL") and type(line) in (float, int)
+            and isfinite(line) and (2*line) % 1 == 0 and (market != "TOTAL" or line > 0))
+
+
+def _quote_gate(d, quote, model_id, settlement_id, line):
+    from .diagnostics import compare
+    try:
+        if not isinstance(quote, dict):
+            return "CONFLICT_UNRESOLVED"
+        for key in ("event_id", "league", "market_type", "side", "fair_prob",
+                    "best_offered_prob", "net_offered_prob"):
+            if quote[key] != getattr(d, key):
+                return "CONFLICT_UNRESOLVED"
+        if (quote["model_id"] != model_id or quote["settlement_id"] != settlement_id
+                or quote.get("line") != line or not valid_line(d.market_type, line)
+                or not all(isinstance(v, str) and v.strip() for v in
+                           (model_id, settlement_id, quote["source"], quote["snapshot_hash"]))):
+            return "CONFLICT_UNRESOLVED"
+        issue_clock(quote)
+        if d.league != "NFL":
+            return "OK"
+        # This is the same snapshot's separate, away-oriented ML reference.
+        # Neither an ATS probability nor an over probability is an ML anchor.
+        if quote["source"] != "DraftKings":
+            return "CONFLICT_UNRESOLVED"
+        if d.market_type == "ML":
+            away = d.model_prob if d.side == "away" else 1-d.model_prob
+            fair = d.fair_prob if d.side == "away" else 1-d.fair_prob
+            if (abs(away-quote["away_p"]) > 1e-12 or abs(fair-quote["dk_novig"]) > 1e-12):
+                return "CONFLICT_UNRESOLVED"
+        if d.market_type == "ATS" and quote["spread"] != (line if d.side == "away" else -line):
+            return "CONFLICT_UNRESOLVED"
+        return compare(quote["away_p"], quote["dk_novig"], quote["away_implied"],
+                       quote["home_implied"], quote["spread"])
+    except (KeyError, ValueError, TypeError, OverflowError):
+        return "CONFLICT_UNRESOLVED"
+
+
+def select_pick_lambda(event_id, status, league, market_type, side, model_prob, fair_prob,
+                       best_offered_prob, bucket, min_edge_pp=1.5, *, net_offered_prob=None,
+                       push=None, preferred=False, quote=None, model_id=None,
+                       settlement_id=None, line=None):
+    """Conditional on decided outcomes. Never authorize a wager."""
+    d = SelectionDecision(event_id, league, market_type, side, 'NO_LEAN', 'invalid_inputs',
+                          model_prob, fair_prob, best_offered_prob, push,
+                          net_offered_prob=net_offered_prob)
+    if status in ('LIVE', 'LIVE_HOLD', 'IN_PROGRESS'):
+        return replace(d, disposition='LIVE_HOLD', reason='in_progress_pregame_kept_for_grading')
+    if status == 'FINAL_IMMUTABLE':
+        return replace(d, disposition='IMMUTABLE', reason='past_start')
+    if status in ('FIT_QUARANTINE', 'CONFLICT_UNRESOLVED'):
+        return replace(d, disposition='RESEARCH', reason=status)
+    if status != 'FRESH':
+        return replace(d, disposition='STALE_HOLD', reason='freshness_failed')
+    if not all(isinstance(x, str) and x.strip() == x and x for x in
+               (event_id, league, market_type, side)) or league != league.upper():
+        return d
+    sides = ("over", "under") if market_type == "TOTAL" else ("away", "home")
+    if side not in sides or not valid_line(market_type, line):
+        return d
+    if not all(valid(p) for p in (model_prob, fair_prob, best_offered_prob)):
+        return replace(d, reason='incomplete_probabilities')
+    flag = _quote_gate(d, quote, model_id, settlement_id, line)
+    if flag != "OK":
+        return replace(d, disposition='RESEARCH', reason=flag)
+    if preferred is not True:
+        return replace(d, reason='not_model_preferred')
+    if type(min_edge_pp) not in (int, float) or not isfinite(min_edge_pp) or min_edge_pp < 0:
+        return d
+    if not isinstance(bucket, LambdaBucket) or (
+            bucket.league, bucket.market_type, bucket.model_id, bucket.settlement_id
+    ) != (league, market_type, model_id, settlement_id):
+        return replace(d, disposition='RESEARCH', reason='no_matching_bucket')
     if not bucket.approved:
-        return replace(d,disposition='RESEARCH',reason=f'unapproved picks={bucket.n_picks} games={bucket.n_games} lambda={bucket.lam_hat} lower={bucket.lam_fold_ci_lo} BH={bucket.bh_pass} delta={bucket.oos_brier_delta}')
-    if type(push) not in (int,float) or not 0<=push<1:return replace(d,disposition='RESEARCH',reason='push_rate_unknown')
-    w=min(1.,bucket.lam_hat)
-    pred=blend_logit(model_prob,fair_prob,w)
-    if not valid(net_offered_prob) or net_offered_prob<best_offered_prob:
-        return replace(d,disposition='RESEARCH',reason='invalid_fee_adjusted_price')
-    edge=100*(pred-net_offered_prob)
-    roi=100*(pred/net_offered_prob-1)
-    eligible=edge+1e-12>=min_edge_pp and roi>0
-    return replace(d,disposition='SELECT' if eligible else 'NO_LEAN',reason='paper_only' if eligible else 'offered_threshold',
-                   blended_prob=pred,lam_used=w,edge_pp=edge,edge_vs_fair_pp=100*(pred-fair_prob),roi_pct=roi,net_offered_prob=net_offered_prob)
+        return replace(d, disposition='RESEARCH', reason='unapproved_bucket')
+    if type(push) not in (int, float) or not 0 <= push < 1 or (
+            line is not None and line % 1 and push != 0):
+        return replace(d, disposition='RESEARCH', reason='push_rate_unknown')
+    if not valid(net_offered_prob) or net_offered_prob < best_offered_prob:
+        return replace(d, disposition='RESEARCH', reason='invalid_fee_adjusted_price')
+    w = bucket.lam_hat
+    pred = blend_logit(model_prob, fair_prob, w)
+    edge = 100*(pred-net_offered_prob)
+    roi = 100*(pred/net_offered_prob-1)
+    eligible = edge + 1e-12 >= min_edge_pp and roi > 0
+    return replace(d, disposition='SELECT' if eligible else 'NO_LEAN',
+                   reason='paper_only' if eligible else 'offered_threshold',
+                   blended_prob=pred, lam_used=w, edge_pp=edge,
+                   edge_vs_fair_pp=100*(pred-fair_prob), roi_pct=roi)
+
 
 def cluster_picks(decisions):
     # Accuracy first. EV never reverses a side.
@@ -146,7 +233,7 @@ def cluster_picks(decisions):
     for i,d in enumerate(decisions):
         if d.disposition!='SELECT':continue
         key=(d.league,d.event_id)
-        rank=(d.blended_prob*(1-d.push),d.roi_pct,-i)
+        rank=(d.model_prob*(1-d.push),-i)
         if key not in best or rank>best[key][0]:best[key]=(rank,i)
     return [replace(d,disposition='NO_LEAN',reason='game_cap') if d.disposition=='SELECT'
             and best[(d.league,d.event_id)][1]!=i else d for i,d in enumerate(decisions)]
@@ -154,18 +241,11 @@ def cluster_picks(decisions):
 
 def evaluate_sides(rows):
     """Retain all issued rows for grading, including holds and cap losers."""
-    from .diagnostics import compare
     issued = list(rows)
-    decisions = []
-    for row in issued:
-        args = dict(row)
-        quote = args.pop('quote', None)
-        if args['status']=='FRESH' and args['league']=='NFL':
-            flag = compare(**quote) if quote else 'CONFLICT_UNRESOLVED'
-            if flag!='OK':
-                args['status']=flag
-        decision = select_pick_lambda(**args)
-        if args['status'] in ('FIT_QUARANTINE','CONFLICT_UNRESOLVED'):
-            decision = replace(decision,disposition='RESEARCH',reason=args['status'])
-        decisions.append(decision)
+    decisions = [select_pick_lambda(**r) for r in issued]
+    # Quarantine is fixture-wide, including rows earlier in the input.
+    flagged = {(d.league, d.event_id) for d in decisions if d.reason == "FIT_QUARANTINE"}
+    for index, d in enumerate(decisions):
+        if (d.league, d.event_id) in flagged and issued[index]["status"] == "FRESH":
+            decisions[index] = replace(d, disposition="RESEARCH", reason="FIT_QUARANTINE")
     return cluster_picks(decisions), issued

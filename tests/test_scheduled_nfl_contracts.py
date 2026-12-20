@@ -32,6 +32,8 @@ def market_event():
         return {s:{"close":{"odds":"-110", "line":line}} for s,line in ((a,line_a),(b,line_b))}
     odds = {"provider":{"name":"Synthetic board"},"pointSpread":pair("home","away","-3","+3"),
             "total":pair("over","under","o44.5","u44.5"),"moneyline":pair("home","away")}
+    odds["moneyline"]["home"]["close"]["odds"] = "-150"
+    odds["moneyline"]["away"]["close"]["odds"] = "+130"
     return {"id":"123","date":START,"season":{"type":2,"year":2026},"week":{"number":1},
             "status":{"type":{"state":"pre"}},"competitions":[{"competitors":teams,"odds":[odds]}]}
 
@@ -96,6 +98,10 @@ def test_three_product_issue_resume_registration_and_grades(tmp_path,monkeypatch
     stage = tmp_path/"stage"
     inputs = source_archive(tmp_path)
     card = synthetic_winner(stage)
+    teams = {t:dict(qb_linked=True, qb_name="Test "+t, scheduled_qb_out=False,
+                    scheduled_qb_inactive=None, inactive_qb_unresolved=False) for t in ("DEN","KC")}
+    daily.write(stage/"nfl-personnel.json",dict(date=DAY, cutoff_utc=CUTOFF, action_authority=False,
+                events={EVENT:dict(weekly_verified=True,teams=teams)}))
     review = forecast_review.build(card)
     info = products.build_stage(DAY,inputs,stage,card,review)
     root = stage/"nfl-products"

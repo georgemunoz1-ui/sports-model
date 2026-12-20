@@ -72,3 +72,38 @@ The reported lambda is a mean of deployed folds. The bootstrap resamples
 whole dates jointly, weighting Brier by observations. Small date samples
 and overlapping training histories limit interpretation. No real bucket
 has been admitted by these synthetic tests.
+
+## December 20 council integration
+
+Both Daily Card NFL scopes attach nfl-personnel.json and nfl-joint.json
+before sealing the stage. Research-only never invokes the ordinary contract
+publisher. The frozen native winner and already issued receipts remain
+available for uncensored grading. The original injury-unaware QB model
+receives no imputed substitute. New ordinary contracts require linked team
+IDs and a verified weekly report without a contradicted or unresolved QB.
+Those checks establish eligibility for research evidence only. They do not
+confirm a starter. The optional Sunday inactive edition can contradict an
+assignment. Other days have no inactive edition adapter.
+
+The NFL full-game challenger uses the selected QB prediction heads and
+1,871 paired historical QB residuals, including OT. It rounds team scores
+before settling all six sides, aligns decisive winner mass to the parent,
+and estimates tie frequency with a Jeffreys prior. It requires one matching
+DraftKings capture, checks the spread direction, and flags a 12 pp
+absolute gap against Power fair probability. Retrieval-only prices and
+an unconfirmed starter never authorize selection. The challenger has no
+registered predictive qualification. No other arm receives its residuals.
+
+The existing research coverage job retains accuracy-v2.json and links its
+digest from research-coverage.json. It checks event coverage, side symmetry,
+mass, authority and source identities separately from native winner counts.
+It computes historical residual diagnostics from pinned sources. Legacy
+grade receipts lack paired executable clocks, so the OOS gate stays held.
+A new model, settlement contract, or later snapshot cannot multiply the
+same event inside an OOS bucket. Whole-date resamples include unfitted
+dates with zero weight and suppress admission if a date lacked a fit.
+
+Run python -m unittest discover -s research -p 'test_*.py' and the NFL
+personnel and scheduled contract tests. Verify the ordinary scheduled
+artifact before claiming observed production coverage. No change to
+registry, fitted defaults, scheduling, market overlay or wagering authority.

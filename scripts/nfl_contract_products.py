@@ -27,7 +27,7 @@ def check(ok, reason):
         raise ValueError(reason)
 
 
-def quotes_for_event(native, captures, cutoff):
+def quotes_for_event(native, captures, cutoff, *, paired=False, new_issue=False):
     """Require provider regular-season identity, both team codes and exact kickoff."""
     from pipelines.cards import forecast_review
 
@@ -49,7 +49,19 @@ def quotes_for_event(native, captures, cutoff):
         matches.append((eid, packet["events"].get("NFL:"+eid, [])))
     check(len(matches) == 1, "NFL_EXACT_PROVIDER_MATCH_REQUIRED")
     eid, quotes = matches[0]
+    if paired:
+        return [dict(q, provider_event_id=eid) for q in quotes]
     selected = {}
+    from research.accuracy_v2.live_margin import ingest
+    for provider in ({q["provider"] for q in quotes} if new_issue else ()):
+        group = [q for q in quotes if q["provider"] == provider]
+        ml = {q["side"]:q["american_odds"] for q in group if q["product"]=="moneyline"}
+        spreads = [q["line"] for q in group if q["product"]=="margin" and q["side"]=="AWAY"]
+        if set(ml)=={"HOME","AWAY"} and len(spreads)==1:
+            def implied(price):
+                return 100/(price+100) if price>0 else -price/(100-price)
+            check(ingest(implied(ml["AWAY"]),implied(ml["HOME"]),spreads[0])=="OK",
+                  "CONFLICT_UNRESOLVED")
     for product, side in SIDES.items():
         sides = ("OVER", "UNDER") if product == "total" else ("HOME", "AWAY")
         groups = {}
@@ -307,6 +319,12 @@ def build_stage(day, inputs, stage, card, qb_review, prior=None):
                "run":os.environ["GITHUB_RUN_ID"], "status_manifest":daily.digest(status/"stage_manifest.json") if status else None}
     source = {"repository":os.environ["GITHUB_REPOSITORY"]}
     records, holds = {}, []
+    # Earlier registered receipts stay immutable. New contracts require the
+    # independent, cutoff-bound weekly check on both sides.
+    from research.accuracy_v2.hosted import personnel_gate
+    personnel = daily.read(stage/"nfl-personnel.json")
+    check(personnel["date"]==day and personnel["cutoff_utc"]==cutoff
+          and personnel["action_authority"] is False, "NFL_PERSONNEL_BINDING")
     if prior is not None:
         for folder in sorted((prior/"nfl-products/commits").glob("*")):
             if folder.is_dir() and not folder.name.startswith("."):
@@ -323,7 +341,7 @@ def build_stage(day, inputs, stage, card, qb_review, prior=None):
         try:
             if acquisition_error is not None:
                 raise ValueError(acquisition_error)
-            quotes = quotes_for_event(event,captures,cutoff)
+            quotes = quotes_for_event(event,captures,cutoff,new_issue=True)
             quote_error = None
         except (KeyError,ValueError,TypeError) as exc:
             quotes, quote_error = {}, str(exc)
@@ -332,6 +350,7 @@ def build_stage(day, inputs, stage, card, qb_review, prior=None):
                 continue
             try:
                 check(daily.now() < daily.instant(event["start_time_utc"]), "NFL_PRODUCT_ISSUE_AFTER_START")
+                personnel_gate(personnel["events"][event_id], (row["away_team"],row["home_team"]))
                 check(product in quotes, quote_error or "TWO_SIDED_EXACT_QUOTE_REQUIRED")
                 if product == "total" and status_error:
                     raise ValueError(status_error)
@@ -436,3 +455,88 @@ def display_products(visible, refs, original=()):
         else:
             visible["spread_forecast" if kind == "margin" else "total_forecast"] = label
     return visible
+
+
+def build_joint_stage(day, inputs, stage, card):
+    """Shadow only. No issuance, product-index mutation or inferred joint draws."""
+    from research.accuracy_v2 import nfl_joint as joint
+    from scripts.daily_nfl_recovery import verify_recovered_winner_scope
+
+    cutoff = card["as_of_utc"]
+    operational = inputs / "operational"
+    card_path = stage / "card/diagnostic_card.json"
+    personnel_path = stage / "nfl-personnel.json"
+    schedule_path = stage / "schedule.json"
+    rows = {r["event_id"]: r for r in card["forecasts"]}
+    events = {key: r for key, r in rows.items()}
+    personnel, results, errors = {}, {}, {}
+    exceptions = (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, ArithmeticError)
+    try:
+        schedule = daily.read(schedule_path)
+        census = {e["event_id"]: e for e in schedule["games"]}
+        events.update(census)
+        check(schedule["date"] == day and len(rows) == len(card["forecasts"])
+              and len(census) == len(schedule["games"]) and rows.keys() <= census.keys(), "QB_CENSUS")
+        native = daily.read(stage / "card/fresh_run_receipt.json")
+        check(native["forecast_consumption_verified"] is True
+              and native["card_sha256"] == daily.digest(card_path) and card == daily.read(card_path)
+              and card["card_date"] == day and native["market_overlay_enabled"] is False
+              and native["action_authority"] is False, "QB_NATIVE_RECEIPT")
+        verify_recovered_winner_scope(card, native)
+        report = daily.read(personnel_path)
+        check(report["schema"] == "sports.nfl.personnel_evidence.v1" and report["date"] == day
+              and report["cutoff_utc"] == cutoff and report["action_authority"] is False
+              and report["events"].keys() == rows.keys(), "QB_PERSONNEL_SCOPE")
+        personnel = report["events"]
+        pool = joint.qb_pool()
+        daily.verify_manifest(operational)
+        _, captures = daily.captured_schedule(operational, "nfl", day, cutoff=daily.instant(cutoff))
+    except exceptions as exc:
+        errors["source"] = str(exc)
+    for key, event in sorted(events.items()):
+        evidence = personnel.get(key, {})
+        if not isinstance(evidence, dict):
+            evidence = {}
+        out = results[key] = dict(event_id=key, model_id=joint.MODEL, status="HOLD",
+                                  qualification="NO_PICK", action_authority=False,
+                                  personnel_reasons=evidence.get("reasons", ["PERSONNEL_UNAVAILABLE"]),
+                                  diagnostic_status="HOLD", markets={})
+        try:
+            check(not errors, errors.get("source"))
+            row = rows.get(key)
+            check(row and row["forecast_status"] == "FORECAST_GENERATED", "QB_PARENT_UNAVAILABLE")
+            check(daily.instant(cutoff) <= daily.instant(card["generated_at_utc"])
+                  <= daily.now() < daily.instant(event["start_time_utc"]), "QB_NOT_PREGAME")
+            p = joint.validate_parent(row, event, cutoff)
+            teams = evidence["teams"]
+            check(evidence["weekly_verified"] is True, "QB_WEEKLY_UNVERIFIED")
+            check(set(teams) == {event["home_team"],event["away_team"]}
+                  and all(t["qb_linked"] is True and t["scheduled_qb_out"] is False
+                          and t["scheduled_qb_inactive"] is not True and not t.get("inactive_qb_unresolved")
+                          for t in teams.values()), "QB_UNLINKED_OR_INACTIVE")
+            quotes = quotes_for_event(event, captures, cutoff, paired=True)
+            pairs, comparison = joint.paired_quotes(quotes, event, cutoff, p["home_win"])
+            quoted = list(pairs.values())
+            sha = D.source_hash(quoted[0]["source_sha256"])
+            check(daily.digest(operational/"raw"/(sha+".json")) == sha, "DK_SOURCE_DIGEST")
+            out.update(comparison=comparison, quotes=quoted)
+            settled = joint.settle(p, pool, pairs)
+            created = daily.now()
+            check(created < daily.instant(event["start_time_utc"]), "QB_CLOCK_CROSSED")
+            out.update(**settled, diagnostic_status="AVAILABLE", computed_utc=created.isoformat(),
+                       parent_identity=row["diagnostics"]["identity"], parent_sha256=D.digest(row),
+                       input_sha256=row["input_snapshot_hash"], fit_sha256=row["model_state_config_hash"])
+        except exceptions as exc:
+            out["reason"] = str(exc)
+    path = stage / "nfl-joint.json"
+    daily.write(path, dict(schema="nfl.same_arm_shadow.v1", date=day, cutoff_utc=cutoff,
+                           model_id=joint.MODEL, parent_model_id=joint.MODEL_ID,
+                           native_card_sha256=daily.digest(card_path), pool_sha256=joint.POOL_SHA,
+                           personnel_sha256=daily.digest(personnel_path) if personnel_path.exists() else None,
+                           events=results, errors=errors, qualification="NO_PICK", market_overlay=False,
+                           registration_eligible=False, publication_eligible=False, official_units=0,
+                           predictive_validation="HOLD", action_authority=False,
+                           injury_inputs_consumed=False, research_only=True))
+    count = sum(r["diagnostic_status"] == "AVAILABLE" for r in results.values())
+    return dict(nfl_joint_path=path.name, nfl_joint_sha256=daily.digest(path),
+                nfl_joint_count=count, nfl_joint_hold_count=len(results)-count)

@@ -252,13 +252,17 @@ def status_directory(inputs, day):
         return None
     daily.verify_manifest(status,"stage_manifest.json")
     report = daily.read(status/"capture_result.json")
-    if report["status"] != "CAPTURED_SOURCE_ONLY":
-        return None
     check(report["date"] == day and report["run_id"] == os.environ["GITHUB_RUN_ID"]
           and report["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
           and report["source_code_sha"] == os.environ["GITHUB_SHA"]
           and report["operational_stage_manifest_sha256"] == daily.digest(inputs.parent/"stage_manifest.json"),
           "NFL_STATUS_STAGE_BINDING")
+    # Report the originating hold only after verifying this run's identity.
+    # build_stage handles status errors exclusively in the total branch.
+    if report["status"] == "HELD_STALE_EDITION":
+        raise ValueError("NFL_REPORT_EDITION_STALE")
+    if report["status"] != "CAPTURED_SOURCE_ONLY":
+        return None
     return status
 
 

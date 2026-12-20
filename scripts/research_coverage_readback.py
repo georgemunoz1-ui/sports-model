@@ -323,6 +323,127 @@ def validate_status(root,r,m):
         need(label=="nfl" and r.get("native_forecast_count")==0 and r["native_scheduled"]>0,"POST_START_EVIDENCE")
 
 
+def availability_blockers(root, receipt, members, holds, fixtures):
+    """Read both preflight failures. A reported source status never grants clearance."""
+    bundle = read(member(root, receipt["source_bundle"], members))
+    evaluated = stamp(bundle["evaluated_utc"])
+    need(bundle["league"] == receipt["stage"] and
+         stamp(receipt["started_at_utc"]) <= evaluated <= stamp(receipt["finished_at_utc"]),
+         "HOLD_BUNDLE_IDENTITY")
+    by_id = {f["event_id"]: f for f in fixtures}
+    need(set(bundle["events"]) <= set(by_id), "HOLD_BUNDLE_SCOPE")
+    no_fit = receipt["status"] == "AVAILABILITY_FIT_UNENROLLED"
+    need(no_fit == ("fit" not in bundle), "HOLD_FIT_STATUS")
+    expected = {key for key, item in bundle["events"].items()
+                if stamp(by_id[key]["start_time_utc"]) > evaluated and
+                (no_fit or item.get("hold") or not item.get("team_report"))}
+    need(expected <= set(holds), "HOLD_CENSUS_INCOMPLETE")
+    result = {}
+    for key, record in holds.items():
+        item = bundle["events"].get(key, {})
+        need(stamp(record["evaluation_utc"]) == evaluated < stamp(by_id[key]["start_time_utc"])
+             and item.get("team_report") == record.get("team_report"), "HOLD_CAPTURE_BINDING")
+        source = item.get("hold")
+        if not source and not item.get("team_report"):
+            source = {"reason": "AVAILABILITY_MISSING"}
+        if not source:
+            event = item.get("event", {})
+            if (any(str(event.get(k)) != str(by_id[key][k]) for k in
+                    ("event_id", "home_id", "away_id", "home_team", "away_team")) or
+                    stamp(event["start_time_utc"]) != stamp(by_id[key]["start_time_utc"])):
+                source = {"reason": "AVAILABILITY_SCHEDULE_BINDING"}
+        need(record.get("source_hold") == source, "HOLD_SOURCE_MISMATCH")
+        reason = source["reason"] if source else None
+        need(record["reason"] == (receipt["status"] if no_fit else reason), "HOLD_REASON_MISMATCH")
+        result[key] = {"availability_fit_unenrolled": no_fit,
+                       "availability_source_hold": reason,
+                       "availability_evaluated_utc": record["evaluation_utc"]}
+    return result
+
+
+def replay_availability_sources(root, receipt, members, fixtures, blockers):
+    """Validate retained NBA/NHL evidence at the original clock, without inference.
+
+    Coverage and injury freshness are independent. A failed acquisition cannot
+    supply dates, and a verified report alone cannot establish model consumption.
+    """
+    from models.current import availability
+
+    path = member(root, receipt["source_bundle"], members)
+    bundle = read(path)
+    evaluated = stamp(bundle["evaluated_utc"])
+    started = stamp(receipt["started_at_utc"])
+    league = receipt["stage"]
+
+    def evidence(ref, folder, suffix=""):
+        sha = ref["sha256"]
+        need(isinstance(sha, str) and len(sha) == 64 and
+             ref["path"] == f"{folder}/{sha}{suffix}", "HOLD_REFERENCE_PATH")
+        name = str((path.parent / ref["path"]).relative_to(root.resolve()))
+        file = member(root, name, members)
+        need(members[name] == sha, "HOLD_REFERENCE_HASH")
+        return read(file)
+
+    if "fit" in bundle:
+        fit = bundle["fit"]
+        evidence(fit, "availability/evidence")
+        need(fit["sha256"] in availability.ENROLLED_FITS[league], "HOLD_UNREVIEWED_FIT")
+
+    for fixture in fixtures:
+        eid = fixture["event_id"]
+        start = stamp(fixture["start_time_utc"])
+        if start <= evaluated or fixture.get("reason"):
+            continue
+        item = bundle["events"].get(eid, {})
+        if not item or not item.get("team_report"):
+            need(eid in blockers and blockers[eid]["availability_source_hold"],
+                 "HOLD_MISSING_CAPTURE_UNREPORTED")
+            blockers[eid]["availability_replay"] = "NO_REPORT_CAPTURED"
+            continue
+
+        event = item["event"]
+        need(all(str(event[k]) == str(fixture[k]) for k in
+                 ("event_id", "home_id", "away_id", "home_team", "away_team")) and
+             stamp(event["start_time_utc"]) == start, "HOLD_EVENT_BINDING")
+        capture = evidence(item["team_report"], "availability/evidence")
+        body = evidence(capture["response"], "raw", ".json")
+        received = stamp(capture["retrieved_at_utc"])
+        need(started <= received <= evaluated, "HOLD_REPORT_CLOCK")
+        try:
+            availability.report_features(path.parent, {"league":league, "event":event,
+                                         "team_report":item["team_report"]}, bundle["evaluated_utc"])
+            refusal = None
+        except (KeyError, TypeError, ValueError) as exc:
+            refusal = str(exc)
+        need(refusal == (item.get("hold") or {}).get("reason"), "HOLD_REPORT_REPLAY")
+        if eid not in blockers:
+            need(refusal is None, "HOLD_CENSUS_INCOMPLETE")
+            continue
+        rec = blockers[eid]
+        rec.update(availability_replay="REFUSAL_REPRODUCED" if refusal else "SOURCE_VERIFIED_ONLY",
+                   availability_body_sha256=capture["response"]["sha256"],
+                   availability_capture_age_seconds=(evaluated - received).total_seconds(),
+                   availability_used=False)
+        if refusal not in (None, "AVAILABILITY_STALE"):
+            continue
+        # Reproduce time failure separately from the six-hour capture TTL.
+        # Invalid individual dates never count as recent observations.
+        dates = []
+        invalid = 0
+        for group in body.get("injuries") or []:
+            for player in group.get("injuries") or []:
+                try:
+                    dates.append(stamp(player["date"]))
+                except (AttributeError, KeyError, ValueError, TypeError):
+                    invalid += 1
+        rec.update(availability_statuses_dated=len(dates),
+                   availability_statuses_undated=invalid,
+                   availability_statuses_future=sum(d > received for d in dates),
+                   availability_statuses_expired_at_start=sum(
+                       start - d > availability.REPORT_TTL for d in dates),
+                   availability_capture_expired=evaluated - received > availability.CAPTURE_TTL)
+
+
 def stage_report(root,label,day,run,attempt,sha):
     r,m=receipt(root,label,day,run,attempt,sha)
     validate_status(root,r,m)
@@ -344,12 +465,19 @@ def stage_report(root,label,day,run,attempt,sha):
             match_rows(read(root/r["card"])["forecasts"],inv["fixtures"])
         if not s["fixture_rows"]:
             holds={}
+            blockers={}
             if r.get("availability_holds"):
                 records=read(member(root,r["availability_holds"],m))
                 match_rows(records,inv["fixtures"])
                 holds={h["event_id"]:h for h in records}
                 need(records and len(records)==len(holds) and all(h["reason"] for h in records),"HOLD_CENSUS")
-            s["fixture_rows"]=[{"event_id":x["event_id"],"home":x["home_team"],"away":x["away_team"],"start":x["start_time_utc"],
+                if r["status"] in HELD:
+                    blockers = availability_blockers(root, r, m, holds, inv["fixtures"])
+                    replay_availability_sources(root, r, m, inv["fixtures"], blockers)
+                    reasons = [b["availability_source_hold"] for b in blockers.values() if b["availability_source_hold"]]
+                    s["availability_source_hold_counts"] = {why: reasons.count(why) for why in sorted(set(reasons))}
+                    s["availability_fit_unenrolled_count"] = sum(b["availability_fit_unenrolled"] for b in blockers.values())
+            s["fixture_rows"]=[{**blockers.get(x["event_id"], {}), "event_id":x["event_id"],"home":x["home_team"],"away":x["away_team"],"start":x["start_time_utc"],
                                 "status":"NO_VERIFIED_PREGAME","reason":x.get("reason") or holds.get(x["event_id"],{}).get("reason") or r["status"],
                                 "winner_draws":None,"paired_scores":None} for x in inv["fixtures"]]
     if r["status"]=="BLOCKED_OR_FAILED" or label.startswith("raw-"):
@@ -412,6 +540,8 @@ def main():
            "| Stage | Receipt status | Winner rows read back | Paired draws read back |","|---|---|---:|---:|"]
     for k,s in r["stages"].items():
         lines.append("| "+k+" | "+s["receipt_status"]+" | "+str(s.get("winner_rows_readback"))+" | "+str(s.get("paired_score_draws_readback"))+" |")
+    from scripts.daily_research_board import render
+    lines.extend(render(r))
     lines.extend(["","No release, registration, official units or delivery clearance. Unknown counts remain unknown."])
     (a.output/"research-coverage.md").write_text("\n".join(lines)+"\n")
     print(json.dumps({k:v for k,v in r.items() if k!="stages"}))

@@ -983,6 +983,11 @@ def nfl_recovery(day, inputs, output, checkout, resume_from=None):
         raise ValueError("NFL_RECOVERY_BLOCKED_CARD_LINK")
     if result.get("card") and digest(inside(output, result["card"])) != result.get("card_sha256"):
         raise ValueError("NFL_RECOVERY_CARD_HASH")
+    if result.get("card"):
+        # Keep the reviewed winner bytes and ordinary contracts immutable.
+        # Both scopes retain separate research evidence before manifest sealing.
+        from research.accuracy_v2.hosted import stage_diagnostics
+        result.update(stage_diagnostics(day, inputs, output, inside(output, result["card"])))
     if result.get("card") and not research_only_stage():
         from pipelines.cards.forecast_review import write_review
         path = inside(output, result["card"])

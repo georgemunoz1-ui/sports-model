@@ -407,11 +407,21 @@ def main():
     p.add_argument("--attempt",required=True);p.add_argument("--producer-sha",required=True);p.add_argument("--output",type=Path,required=True)
     a=p.parse_args();r=build(a.inputs,a.date,a.run_id,a.attempt,a.producer_sha,datetime.now(timezone.utc).isoformat())
     a.output.mkdir(parents=True,exist_ok=False)
+    from research.accuracy_v2.hosted import retain_diagnostics
+    accuracy = retain_diagnostics(a.inputs, a.output, r)
+    r["accuracy_v2"] = accuracy
     with (a.output/"research-coverage.json").open("x") as f:json.dump(r,f,indent=2,sort_keys=True,allow_nan=False)
     lines=["# Research evidence only — not a production card","",f"Source run {r['source_run_id']} · {r['date']}","",
            "| Stage | Receipt status | Winner rows read back | Paired draws read back |","|---|---|---:|---:|"]
     for k,s in r["stages"].items():
         lines.append("| "+k+" | "+s["receipt_status"]+" | "+str(s.get("winner_rows_readback"))+" | "+str(s.get("paired_score_draws_readback"))+" |")
+    lines.extend(["", "## Accuracy research · RED/HOLD",
+                  "NFL joint rows verified: " + str(accuracy.get("joint_rows")),
+                  "NFL personnel holds: " + str(accuracy.get("personnel_holds")),
+                  "NFL weekly matches verified: " + str(accuracy.get("weekly_verified")),
+                  "NFL scheduled QB conflicts: " + str(accuracy.get("qb_conflicts")),
+                  "Calibration status: " + accuracy["calibration"],
+                  "Selection status: " + accuracy["selection"]])
     lines.extend(["","No release, registration, official units or delivery clearance. Unknown counts remain unknown."])
     (a.output/"research-coverage.md").write_text("\n".join(lines)+"\n")
     print(json.dumps({k:v for k,v in r.items() if k!="stages"}))

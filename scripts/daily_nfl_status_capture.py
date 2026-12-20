@@ -69,6 +69,10 @@ def collect(day, inputs, output):
             result.update(status="NO_REGULAR_SEASON_FIXTURES", fixtures=[])
     except Exception as exc:
         result.update(status="HELD_SOURCE_UNVERIFIED", reason=f"{type(exc).__name__}: {exc}")
+    # Independent of weekly designations. Never mutate the pinned QB packet.
+    if result.get("scheduled_fixtures") and all("away_team" in g for g in result["scheduled_fixtures"]):
+        from scripts.nfl_personnel_evidence import capture_inactives
+        result["inactive_source"] = capture_inactives(day, result["season"], result["week"], output)
     descriptor_path = output / "weekly/manifest.json"
     if descriptor_path.is_file():
         result.update(descriptor="weekly/manifest.json", descriptor_sha256=daily.digest(descriptor_path))

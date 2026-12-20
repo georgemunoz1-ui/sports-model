@@ -4,6 +4,7 @@ on:
     paths:
       - 'models/nfl/contextual/**'
       - 'scripts/*nfl*'
+      - 'data/nfl/weekly_acceptance/**'
       - 'tests/test_nfl*'
       - '.github/workflows/nfl-weekly-state.yml'
 permissions:
@@ -23,12 +24,11 @@ jobs:
         run: |
           set -o pipefail
           python -m unittest discover -s tests -p 'test_nfl*.py' -v 2>&1 | tee nfl-tests.txt
-      - name: Download pinned evidence only
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Reassemble pinned evidence from the original retained ZIP bytes
         run: |
-          gh api repos/georgemunoz1-ui/sports-model/actions/artifacts/10525312986/zip > frozen.zip
-          gh api repos/georgemunoz1-ui/sports-model/actions/artifacts/10536523716/zip > captured.zip
+          set -euo pipefail
+          cat data/nfl/weekly_acceptance/frozen.zip.00{0..6} > frozen.zip
+          cat data/nfl/weekly_acceptance/captured.zip.00{0..6} > captured.zip
           echo '12babe78049b69d07e41dfd4568b36c9f0fe41d511d73dd796364f7a19b52074  frozen.zip' | sha256sum -c -
           echo 'e3bb75c06ec7851879b95d15d49e8d3d8d3f11e7980dd315534e398478f548a8  captured.zip' | sha256sum -c -
           unzip -q frozen.zip -d frozen

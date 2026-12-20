@@ -5105,3 +5105,27 @@ Read-only replay of the December 7 evidence from hosted run `47800696576` valida
 Five paired December 6 NHL analytic winner probabilities agree. Comparing the retained native fits identifies 24 unequal coefficients with maximum absolute difference below 2.18e-15. The original hashes, fits, clocks, draws and receipts remain the historical record. The cause of the coefficient differences and prospective predictive quality remain unverified.
 
 Verification for this patch uses local unit tests, archived source bytes and synthetic failure controls. Hosted execution of the patch, ordinary scheduled issuance, permanent readback for a new slate and predictive qualification remain open. Research HOLD, 0 official units.
+
+## 2026-12-20 — PR #206 council review and hosted research integration
+
+The December 20 Daily Card check at 0c6923451460b42e87c1a95c85741e073e7eab00
+(run 50674684779) refused on two overdue historical recovery jobs and the
+standing review. Import the existing December 20 review from #201 at
+442534dcd3bec14105a397b5e890af8a25d41696. Its 24 evidence pins were checked
+against this revision. No change to the original deadlines, claimed units,
+release gates or review ages. RJ-005 remains 11/17 and RJ-006 remains 1/6.
+
+The NFL stage now retains separate personnel and QB-specific full-game
+diagnostics. The weekly report and an optional Sunday inactive list can
+contradict a scheduled QB but cannot establish the active starter. No
+injury-aware winner, replacement-QB fit or registry promotion is claimed.
+Run 50674684822 exercised the pinned historical audit. NFL QB full-game
+margin residual SD 13.1352, total SD 13.4658 across 1,871 reconstructed games.
+Decisive Brier 0.222912 on 1,865 non-ties versus 0.25. No regulation fit
+was installed. Proof of an ordinary scheduled run remains separate.
+
+Run 50674684813 passed NFL regressions then found the September archive
+endpoints unavailable. Original GitHub artifacts 10525312986 and 10536523716
+were recovered from retained copies and verified against the unchanged
+September ZIP digests and all 61 manifest entries. The source replay remains
+retrospective only. RED/HOLD, NO_PICK, ACTION_OFF, official units 0.

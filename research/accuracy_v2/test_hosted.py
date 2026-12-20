@@ -25,7 +25,7 @@ class HostedTests(unittest.TestCase):
             self.assertFalse(record["action_authority"])
             self.assertEqual(record["nfl"]["status"],"HOLD")
             self.assertIsNone(receipt["joint_rows"])
-            self.assertEqual(record["selection"]["reason"],"NO_ELIGIBLE_LEDGER")
+            self.assertFalse(record["selection"]["action"])
 
     def test_gate_never_infers_starter_from_missing_report(self):
         row = dict(qb_name="fixture",qb_linked=True,scheduled_qb_inactive=None,
@@ -50,3 +50,23 @@ class HostedTests(unittest.TestCase):
         data["margin"]["HOME"]["loss"] = .3
         with self.assertRaisesRegex(ValueError,"OPPOSITES"):
             hosted.verify_markets(data)
+
+    def test_committed_grade_census(self):
+        import os
+        if os.getenv("GITHUB_ACTIONS") != "true":
+            self.skipTest("Requires hosted canonical ledger")
+        audit = hosted.ledger_screen(hosted.ROOT/"data/grading/canonical")
+        self.assertFalse(audit["action"])
+        self.assertNotEqual(audit["reason"],"INVALID_LEDGER",audit)
+        self.assertEqual(audit["n_scanned"],audit["input_rows"]+sum(audit["exclusions"].values()))
+        print("ACCURACY_GRADE_CENSUS",audit["n_scanned"],audit["exclusions"],flush=True)
+
+    def test_corrupt_receipt_blocks_population(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            p = root/"market_products/grades.jsonl"
+            p.parent.mkdir()
+            p.write_text(json.dumps(dict(grade_id="a"*64,receipt_sha256="b"*64))+"\n")
+            report = hosted.ledger_screen(root)
+            self.assertEqual(report["reason"],"INVALID_LEDGER")
+            self.assertEqual(report["exclusions"],{"INVALID_OR_UNBOUND_GRADE":1})

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from . import empirical
-from .oos_audit import audit_retained
+from .graded import ledger_screen
 
 ROOT = Path(__file__).resolve().parents[2]
 RESEARCH = dict(status="RED/HOLD", qualification="NO_PICK", action_authority=False,
@@ -124,19 +124,6 @@ def nfl_readback(inputs, coverage):
             and receipt["nfl_personnel_holds"]==len(rows), "COUNT_DISAGREEMENT")
     return dict(joint_rows=len(available), weekly_verified=weekly, personnel_holds=len(rows),
                 qb_conflicts=conflicts, personnel=personnel, joint=joint)
-
-
-def ledger_screen(root):
-    """Never turn retrieval-only or one-sided legacy grades into executable pairs."""
-    legacy = root/"market_products/grades.jsonl"
-    files = sorted((root/"nfl_products/grades").glob("*.json"))
-    counts = {"nfl":len(files), "market":None}
-    if legacy.exists():
-        counts["market"] = sum(1 for line in legacy.read_bytes().splitlines() if line.strip())
-    # Neither canonical v1 schema binds executable paired prices and expiries.
-    # No upgrade from outcome-only records. First prospective date after this review.
-    return dict(audit_retained([],first_test_date="2026-12-21"),
-                excluded_v1=counts, exclusion="NO_VERIFIED_EXECUTABLE_PAIR_CLOCKS")
 
 
 def retain_diagnostics(inputs, output, coverage):

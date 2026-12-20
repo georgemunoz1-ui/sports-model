@@ -1,6 +1,7 @@
 """Recompute already-issued NFL shadows. No network, issuance or live authority."""
+import json
 from copy import deepcopy
-from math import isclose
+from math import isclose, isfinite
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -17,13 +18,27 @@ TARGETS = {
 
 def _compare(a, b):
     if isinstance(a, dict):
-        require(a.keys() == b.keys(), "TRACE_KEYS")
+        require(isinstance(b, dict) and a.keys() == b.keys(), "TRACE_KEYS")
         for k in a:
             _compare(a[k], b[k])
+    elif isinstance(a, list):
+        require(isinstance(b, (tuple, list)) and len(a) == len(b), "TRACE_LENGTH")
+        for left, right in zip(a, b):
+            _compare(left, right)
     elif type(a) is float:
-        require(type(b) in (float,int) and isclose(a,b,abs_tol=1e-10,rel_tol=1e-12), "TRACE_FLOAT")
+        require(type(b) in (float,int) and isfinite(a) and isclose(a,b,abs_tol=1e-10,rel_tol=1e-12), "TRACE_FLOAT")
     else:
-        require(a == b, "TRACE_MISMATCH")
+        require(type(a) is type(b) and a == b, "TRACE_MISMATCH")
+
+
+def _session_check(report, package, binding, day, cutoff, file_hash, model_hash):
+    require(report["schema"] == "sports.daily_nfl_weekly_status_capture.v1"
+            and report["action_authority"] is False and binding["action_authority"] is False
+            and binding["date"] == report["date"] == day
+            and binding["model_file_sha256"] == file_hash
+            and package["model_digest"] == model_hash, "SESSION_ORIGIN")
+    require(daily.instant(report["finished_at_utc"]) <= daily.instant(package["captured_at_utc"])
+            <= daily.instant(cutoff), "PERSONNEL_SOURCE_AFTER_PACKAGE")
 
 
 def _prepare(inputs, root, coverage, out):
@@ -36,6 +51,7 @@ def _prepare(inputs, root, coverage, out):
     raw = inputs/f"evidence-raw-operational-{day}-{run}-{attempt}"
     folder = root/"starter-capture"
     manifest(folder)
+    manifest(raw)
     report = daily.read(folder/"capture_result.json")
     cutoff = out["cutoff_utc"]
     src = out["sources"]
@@ -65,9 +81,11 @@ def _prepare(inputs, root, coverage, out):
             and b["seed_id"] == src["seed_id"] == SEED_ID
             and daily.digest(model) == MODEL_FILE_SHA256
             and daily.digest(params) == b["parameters_sha256"] == src["parameters_sha256"], "SESSION")
+    package = daily.read(session/"event_package.json")
+    _session_check(report, package, b, day, cutoff, MODEL_FILE_SHA256, MODEL_SHA256)
     fit = load_artifact(model)
     require(digest(fit) == MODEL_SHA256, "MODEL")
-    return schedule, folder, report, articles, daily.read(session/"event_package.json"), fit, daily.read(params)
+    return schedule, folder, report, articles, package, fit, daily.read(params)
 
 
 def _replay(bundle, root, row, item, src, cutoff):
@@ -88,7 +106,11 @@ def _replay(bundle, root, row, item, src, cutoff):
             "SOURCE_REPLAY")
     result = item["result"]
     event, = [e for e in package["events"] if e["event_id"] == key]
-    require(event == result["event"] and row["model_state_config_hash"] == MODEL_SHA256, "EVENT_BINDING")
+    require(event == result["event"] and row["model_state_config_hash"] == MODEL_SHA256
+            and row["forecast_status"] == "FORECAST_GENERATED"
+            and daily.instant(event["start_time_utc"]) == daily.instant(row["start_time_utc"])
+            and event["gameday"] == report["date"]
+            and all(event[k] == row[k] for k in ("home_team","away_team")), "EVENT_BINDING")
     local = deepcopy(package)
     packet = local["event_inputs"][key]
     with TemporaryDirectory() as tmp:
@@ -105,15 +127,27 @@ def _replay(bundle, root, row, item, src, cutoff):
             replay = infer(fit,recovered,packet["base"],ctx,event,cutoff,roster,
                            roster_sha256=digest(roster),artifact_sha256=MODEL_SHA256)
     # Store relocation changes context hashes. The original contexts were checked above.
-    for k in ("baseline","features","starter_changes","prediction","joint","joint_delta","contribution_trace"):
-        _compare(result[k], replay[k])
-    for k in ("feature_sha256","code_sha256","base_sha256","recovered_sha256"):
-        require(result["trace"][k] == replay["trace"][k], "INFERENCE_HASH")
+    replay = json.loads(json.dumps(replay, allow_nan=False))
+    for k in ("parent_context_sha256", "applied_context_sha256"):
+        replay["trace"][k] = result["trace"][k]
+    # Both identities include the original store path. The sealed identity was
+    # independently checked by personnel_stage.verify before this replay.
+    _compare({k:v for k,v in result.items() if k != "identity"},
+             {k:v for k,v in replay.items() if k != "identity"})
     def changed(names):
         return [k for k in names if replay["features"][k] != replay["baseline"]["features"][k]]
     return dict(status="VERIFIED_REPLAY", computed_utc=item["computed_utc"],
                 roster_sha256=digest(roster), confirmed={t:v["qb_id"] for t,v in roster["teams"].items()},
                 qb_features_changed=changed(QB_FEATURES), availability_features_changed=changed(AVAIL_FEATURES),
+                team_source_sha256={t:v["source_sha256"] for t,v in roster["teams"].items()},
+                weekly_sha256=src["weekly"]["sha256"], inactive_sha256=src["inactive"]["sha256"],
+                retrieved_at_utc=roster["retrieved_at_utc"], cutoff_utc=cutoff,
+                start_time_utc=row["start_time_utc"], feature_sha256=replay["trace"]["feature_sha256"],
+                model_id=replay["model_id"], artifact_sha256=MODEL_SHA256,
+                support_sha256=digest(fit["final_score_residuals"]),
+                tie_rate=fit["simulation_v2"]["tie_rate"], horizon="FULL_GAME_INCLUDING_OT",
+                probability_link="LOGISTIC_CONDITIONAL_NON_TIE",
+                fitted_before=replay["baseline"]["prediction"], fitted_after=replay["prediction"],
                 before=replay["baseline"]["joint"], after=replay["joint"], delta=replay["joint_delta"])
 
 
@@ -133,12 +167,27 @@ def verify_next(inputs, root, coverage, card, receipt, out, games):
                     and out["code"] == coverage["source_code_sha"]
                     and receipt["nfl_starter_computed_utc"][key] == item["computed_utc"]
                     and key in receipt["verified_event_ids"] and key in events, "NOT_LIVE_HOSTED")
+            producer = receipt["producer"]
+            require(producer["commit"] == out["code"] and str(producer["run_id"]) == out["source_run"]
+                    and str(producer["run_attempt"]) == out["source_attempt"]
+                    and out["date"] == coverage["date"] and item["status"] == "RESEARCH_ONLY",
+                    "STARTER_PRODUCER")
+            computed = daily.instant(item["computed_utc"])
+            require(daily.instant(out["cutoff_utc"]) == daily.instant(card["as_of_utc"])
+                    <= daily.instant(card["generated_at_utc"]) <= computed
+                    < daily.instant(rows[key]["start_time_utc"])
+                    and daily.instant(receipt["started_at_utc"]) <= computed
+                    <= daily.instant(receipt["finished_at_utc"]), "STARTER_CLOCK")
             if bundle is None:
                 bundle = _prepare(inputs,root,coverage,out)
             events[key] = _replay(bundle,root,rows[key],item,out["sources"],out["cutoff_utc"])
         except ERRORS as exc:
             events[key] = dict(status="HOLD", reason=str(exc))
     verified = [v for v in events.values() if v["status"]=="VERIFIED_REPLAY"]
-    return dict(status="VERIFIED_REPLAY" if verified else "HOLD", verified=len(verified),
+    complete = bool(verified) and len(verified) == len(events)
+    return dict(status="VERIFIED_REPLAY" if complete else "HOLD", verified=len(verified),
+                scheduled=len(events), held=len(events)-len(verified), complete=complete,
+                scope="CONFIRMED_PERSONNEL_SHADOW_ONLY", native_consumption_verified=False,
+                qb_feature_changes=sum(bool(v["qb_features_changed"]) for v in verified),
                 injury_feature_changes=sum(bool(v["availability_features_changed"]) for v in verified),
                 events=events, action_authority=False, publication_eligible=False, official_units=0)

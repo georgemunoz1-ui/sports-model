@@ -38,7 +38,7 @@ def _fit(history):
 
 def _scores(rows, predictions):
     y = [r["outcome"] for r in rows]
-    result = {"n": len(y)}
+    result = {"n": len(y), "constant_half_brier": .25}
     for name, ps in (("native", [r["model_prob"] for r in rows]),
                      ("archive", [r["market_prob"] for r in rows]),
                      ("shadow", predictions)):
@@ -70,7 +70,9 @@ def forward(rows):
         scores["skill_vs_" + name] = paired_bss_ci(
             predictions, [r[key] for r in tested], [r["outcome"] for r in tested],
             [r["game_id"] for r in tested])
-    return dict(folds=folds, pooled=scores, warmup=years[0], status="RESEARCH_ONLY")
+    return dict(folds=folds, pooled=scores, warmup=years[0], status="RESEARCH_ONLY",
+                candidate="nfl.qb_oof_joint.annual_logit_attenuation.v1.shadow",
+                prospective=False, action_authority=False, publication_eligible=False)
 
 
 def audit(rows):
@@ -80,6 +82,10 @@ def audit(rows):
     model, archive = [brier_decomposition([r[k] for r in rows], outcomes)
                       for k in ("model_prob", "market_prob")]
     print(format_report(rows[0]["market"], model, archive), flush=True)
+    for k in (5, 20):
+        pair = [brier_decomposition([r[key] for r in rows], outcomes, n_bins=k)
+                for key in ("model_prob", "market_prob")]
+        print(format_report(f"{rows[0]['market']} bins={k}", *pair), flush=True)
     return model, archive, summary
 
 

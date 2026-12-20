@@ -77,6 +77,9 @@ def collect(day, inputs, output):
     if descriptor_path.is_file():
         result.update(descriptor="weekly/manifest.json", descriptor_sha256=daily.digest(descriptor_path))
     result["finished_at_utc"] = daily.now().isoformat()
+    if result.get("scheduled_fixtures"):
+        from scripts.nfl_personnel_evidence import capture_coverage
+        result["personnel_coverage"] = capture_coverage(day, inputs / day, output, result)
     daily.write(output / "capture_result.json", result)
     daily.write(output / "stage_manifest.json", daily.manifest(output, "stage_manifest.json"))
     return result

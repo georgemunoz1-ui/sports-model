@@ -21,3 +21,48 @@ Run `python -m unittest discover -s research -p 'test_*.py'` in hosted research-
 ## Evidence still needed
 
 Require matched, dated cohorts for CFB-FBS, CFB-FCS, NBA, WNBA, CBB, NHL, MLB and MLS. Do not transfer the NFL results or WNBA residual-only sample. Retain QB and injury holds. Resolve missing recovery receipts independently of statistical work. Sparse ticks, absent real fills, and rare replacement starts cannot support flash-cascade attribution, live adverse-selection filters or individual causal effects. Reserve rest/travel for a separately designed overlap and cross-fitting study. Keep portfolio sizing disabled.
+
+## Council follow-up on December 20
+
+Research run 50679576349 at 42de3c6 replicated 815 ML, 797 ATS and 811 totals decisions.
+Use the same hosted research suite for the paired estimates. For an independent
+CSV readback on a hosted checkout, run
+
+    python -m research.accuracy_v2.paired_calibration --csv paired.csv
+    python -m research.accuracy_v2.brier_decomp_audit --csv paired.csv --bins 10
+
+Rows are one home win, home cover or over per game and market, conditional on
+decision. Keep the threshold, game ID, season and side. The input needs aligned
+model_prob, market_prob, outcome and market columns. Pushes are excluded.
+The raw Brier gap equals reliability gap minus resolution gap plus the difference
+in within-bin corrections. The correction averages forecast variance minus twice
+forecast-outcome covariance inside bins. Inspect five and twenty bins as sensitivity
+checks. Attribution is descriptive and depends on binning.
+
+| 2023–25 | Δ Brier | Δ reliability | Δ resolution | Δ correction |
+|---|---:|---:|---:|---:|
+| ML | .0116782 | −.0006184 | −.0122690 | .0000275 |
+| ATS | .0083284 | .0117240 | .0040799 | .0006843 |
+| Total | .0088124 | .0094878 | .0014312 | .0007559 |
+
+The shadow slope minimizes prior-season log loss with unit ridge toward one,
+constrained to [0,1]. It uses only the native probability and past binary results.
+Train first on 2023, then expand through 2024 for 2025. Paired intervals resample
+games conditional on fitted history. These are reused seasons with untimed prices.
+
+| 2024–25 | n | Native | Shadow | Archive | Shadow skill vs archive, 95% interval |
+|---|---:|---:|---:|---:|---:|
+| ML | 543 | .218994 | .219494 | .205819 | −10.72% to −3.01% |
+| ATS | 539 | .259234 | .250216 | .250358 | −0.68% to +0.79% |
+| Total | 541 | .259951 | .250299 | .250105 | −0.73% to +0.61% |
+
+Retain ML unchanged. Both attenuated spread and total scores exceed the constant
+0.50 probability loss of .25. Neither establishes predictive lift over the archive.
+Require prospective date-clustered validation before any promotion.
+
+The separate track audit verifies the pinned historical snapshot and nine selector
+responses. It counts exclusions and keeps missing cells null. Only 111 historical
+ML pairs are available in that table. None is authenticated at the forecast cutoff.
+Do not pool them with the NFL comparison. Weekly personnel receipts describe
+source coverage only. An OUT contradiction remains a hold. The selected QB arm
+does not consume these injuries or confirm starters.

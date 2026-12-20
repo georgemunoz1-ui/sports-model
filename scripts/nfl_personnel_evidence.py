@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 
 from scripts import daily_card_workflow as daily
 from scripts.card_admission import CAPTURE_TTL, bound_file, require, require_fresh_nfl_edition
-from scripts.nfl_official_status import ABBR, decode, issued_at, retain, words
+from scripts.nfl_official_status import ABBR, POSITION, decode, issued_at, retain, words
 
 ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError)
 
@@ -50,11 +50,11 @@ def inactive_players(raw, team):
     require(len(sections) == 1, "INACTIVE_TEAM_SECTION")
     players = []
     for li in re.findall(r"<li\b[^>]*>(.*?)</li>", sections[0], re.S):
-        match = re.fullmatch(r"([A-Z]{1,6})\s+([^():,]+?)(?:\s+\(([^()]*)\))?", words(li))
+        match = re.fullmatch(rf"({POSITION})\s+([^():,]+?)(?:\s+\(([^()]*)\))?", words(li))
         require(match, "UNPARSED_INACTIVE_PLAYER")
         position, name, note = match.groups()
         require(name.strip() and name not in {p["name"] for p in players}, "DUPLICATE_INACTIVE")
-        players.append(dict(position=position, name=name.strip(), note=note))
+        players.append(dict(position=position.upper(), name=name.strip(), note=note))
     require(players, "INACTIVE_TEAM_EMPTY")
     return players
 
@@ -139,16 +139,24 @@ def _event(row, schedule, digest, articles, cutoff):
             "NFL_PERSONNEL_FIXTURE_MISMATCH")
     qbs = d["audit"]["recovered_model"]["context_admission"]["personnel"]["state"]["quarterbacks"]
     require(set(qbs) == {away, home}, "NFL_PERSONNEL_TEAM_KEYS")
+    return _review(game, start, articles, cutoff, qbs)
+
+
+def _review(game, start, articles, cutoff, qbs=None):
+    away, home = game["away_team"], game["home_team"]
     teams, reasons = {}, ["STARTERS_UNCONFIRMED"]
     for side, team in (("away", away), ("home", home)):
         qid, name = game[side+"_qb_id"], game.get(side+"_qb_name", "").strip()
-        linked = bool(re.fullmatch(r"00-\d{7}", qid) and qid == qbs[team].get("id")
-                      and game["away_qb_id"] != game["home_qb_id"])
+        assigned = bool(re.fullmatch(r"00-\d{7}", qid) and game["away_qb_id"] != game["home_qb_id"])
+        linked = qbs is not None and assigned and qid == qbs[team].get("id")
+        # Schedule matches support contradiction checks in the independent capture.
+        # They never establish a native link or starter confirmation.
+        comparable = assigned if qbs is None else linked
         info = teams[team] = dict(qb_id=qid, qb_name=name, qb_linked=linked, qb_confirmed=False,
                                   weekly_report="MISSING", designations=None, qb_designations=None,
                                   inactive_players=None, scheduled_qb_inactive=None, scheduled_qb_out=None,
                                   inactive_qb_unresolved=False)
-        if not linked or not name:
+        if not comparable or not _name(name):
             reasons.append(team + ":QB_ID_OR_NAME_UNRESOLVED")
         for kind in ("weekly", "inactive"):
             try:
@@ -162,10 +170,10 @@ def _event(row, schedule, digest, articles, cutoff):
                     info.update(weekly_report="VERIFIED", designations=players,
                                 qb_designations=[p for p in players if p["position"] == "QB"])
                     out = [p for p in info["qb_designations"] if p["report_status"] == "OUT"]
-                    if linked and _name(name) and not out:
+                    if comparable and _name(name) and not out:
                         # This says only that no QB is listed OUT on this complete report.
                         info["scheduled_qb_out"] = False
-                    elif linked and _name(name) and any(_name(p["full_name"]) == _name(name) for p in out):
+                    elif comparable and _name(name) and any(_name(p["full_name"]) == _name(name) for p in out):
                         info["scheduled_qb_out"] = True
                         reasons.append(team + ":SCHEDULED_QB_OUT")
                     elif out:
@@ -176,7 +184,7 @@ def _event(row, schedule, digest, articles, cutoff):
                     players = inactive_players(raw, team)
                     info["inactive_players"] = players
                     inactive = [p for p in players if p["position"] == "QB"]
-                    if linked and _name(name) and any(_name(p["name"]) == _name(name) for p in inactive):
+                    if comparable and _name(name) and any(_name(p["name"]) == _name(name) for p in inactive):
                         info["scheduled_qb_inactive"] = True
                         reasons.append(team + ":SCHEDULED_QB_INACTIVE")
                     elif inactive:
@@ -186,6 +194,47 @@ def _event(row, schedule, digest, articles, cutoff):
                 reasons.append(f"{team}:{kind}:{exc}")
     return dict(status="HOLD", reasons=reasons, teams=teams, qb_confirmed=False,
                 weekly_verified=all(t["weekly_report"] == "VERIFIED" for t in teams.values()))
+
+
+def capture_coverage(day, inputs, folder, report):
+    """Retain source-only personnel coverage even when native inference fails."""
+    cutoff = report["finished_at_utc"]
+    events, articles, errors, evidence = {}, {}, {}, {}
+    for kind in ("weekly", "inactive"):
+        try:
+            raw, meta = _article(folder, report, kind, day, cutoff)
+            meta.update(season=report["season"], week=report["week"])
+            articles[kind] = raw, meta
+        except ERRORS as exc:
+            errors[kind] = str(exc)
+    try:
+        schedule = _sources(day, inputs, cutoff, evidence)
+        require(evidence["schedule_sha256"] == report["schedule_sha256"], "NFL_CAPTURE_SCHEDULE")
+        ids = [f["event_id"] for f in report["scheduled_fixtures"]]
+        require(len(ids) == len(set(ids)) and set(ids) == set(schedule), "NFL_CAPTURE_CENSUS")
+    except ERRORS as exc:
+        errors["schedule"] = str(exc)
+        schedule = {}
+    for fixture in report["scheduled_fixtures"]:
+        key = fixture["event_id"]
+        try:
+            game = schedule[key]
+            start = dt.datetime.fromisoformat(day + "T" + game["gametime"]).replace(tzinfo=daily.EASTERN)
+            away, home = game["away_team"], game["home_team"]
+            require(away != home and (away, home) == (fixture["away_team"], fixture["home_team"])
+                    and key == f'{report["season"]}_{int(report["week"]):02d}_{away}_{home}'
+                    and daily.instant(fixture["start_time_utc"]) == start, "NFL_CAPTURE_FIXTURE")
+            require(daily.instant(cutoff) < start, "NFL_CAPTURE_AFTER_START")
+            events[key] = _review(game, start, articles, cutoff)
+        except ERRORS as exc:
+            events[key] = dict(status="HOLD", teams={}, weekly_verified=False,
+                               qb_confirmed=False, reasons=[str(exc)])
+    return dict(events=events, errors=errors, cutoff_utc=cutoff, action_authority=False,
+                starters_confirmed=0, inactive_both_teams=sum(
+                    len(e["teams"]) == 2 and all(t["inactive_players"] is not None for t in e["teams"].values())
+                    for e in events.values()),
+                weekly_verified=sum(e["weekly_verified"] for e in events.values()),
+                scheduled=len(report["scheduled_fixtures"]), source_only=True, injury_inputs_consumed=False)
 
 
 def build_personnel(day, inputs, stage, card):

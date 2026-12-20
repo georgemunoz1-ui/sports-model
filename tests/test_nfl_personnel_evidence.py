@@ -136,3 +136,43 @@ class Personnel(unittest.TestCase):
         with patch.object(audit,"urlopen") as request:
             self.assertEqual(audit.capture_inactives("2026-12-21",2026,15,self.folder)["status"],"HOLD")
             request.assert_not_called()
+
+    def test_weekly_edge_around_qb_and_inactive(self):
+        raw = article(URL, "OUT: Edge First Name (knee), QB Trevor Lawrence (ankle), Edge Last Name (rib)",
+                      "No game status designations")
+        rows = audit.decode(raw, "JAX", self.report, URL, DAY+"T16:00Z")
+        self.assertEqual([r["position"] for r in rows], ["EDGE", "QB", "EDGE"])
+        self.assertEqual(rows[1]["full_name"], "Trevor Lawrence")
+        self.assertEqual(audit.inactive_players(article(URL, "Edge First Name", "QB Another"), "JAX")[0]
+                         ["position"], "EDGE")
+        with self.assertRaises(ValueError):
+            audit.decode(raw.replace(b"Edge", b"Unknown"), "JAX", self.report, URL, DAY+"T16:00Z")
+
+    def test_capture_independent_of_native_card(self):
+        self.report["scheduled_fixtures"] = [self.card["forecasts"][0]["diagnostics"]["event"]]
+        def coverage():
+            return audit.capture_coverage(DAY, self.inputs, self.folder, self.report)
+        result = coverage()
+        self.assertEqual(result["scheduled"], 1)
+        self.assertEqual(result["weekly_verified"], 1)
+        self.assertFalse(result["injury_inputs_consumed"])
+        event = result["events"][KEY]
+        self.assertEqual(event["status"], "HOLD")
+        self.assertTrue(event["teams"]["JAX"]["scheduled_qb_out"])
+        self.assertFalse(event["teams"]["JAX"]["qb_linked"])
+        self.assertFalse(event["qb_confirmed"])
+        self.report["finished_at_utc"] = START
+        self.assertEqual(coverage()["events"][KEY]["reasons"], ["NFL_CAPTURE_AFTER_START"])
+        self.report["schedule_sha256"] = "a"*64
+        self.assertEqual(coverage()["errors"]["schedule"], "NFL_CAPTURE_SCHEDULE")
+        self.assertEqual(coverage()["weekly_verified"], 0)
+
+    def test_capture_census(self):
+        fixture = self.card["forecasts"][0]["diagnostics"]["event"]
+        for fixtures in ([], [fixture, fixture], [dict(fixture, event_id="wrong")]):
+            self.report["scheduled_fixtures"] = fixtures
+            result = audit.capture_coverage(DAY, self.inputs, self.folder, self.report)
+            self.assertEqual(result["errors"]["schedule"], "NFL_CAPTURE_CENSUS")
+            self.assertEqual(result["weekly_verified"], 0)
+            self.assertEqual(result["starters_confirmed"], 0)
+            self.assertEqual(result["inactive_both_teams"], 0)

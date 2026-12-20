@@ -32,13 +32,13 @@ def decode(raw, team, event, url, issued):
     for li in entries:
         state, names = words(li).split(":",1)
         require(state in {"OUT","QUESTIONABLE","DOUBTFUL"}, "NFL_UNKNOWN_DESIGNATION")
-        for entry in re.split(r",\s*(?=[A-Z]{1,6}\s+[^,()]+\s*\()", names.strip()):
+        for entry in re.split(r",\s*(?=(?:[A-Z]{1,6}|Edge)\s+[^,()]+\s*\()", names.strip()):
             # Some source editions use an opening parenthesis in place of the final closing one.
             # The full match still requires a complete name, position and injury field.
-            match = re.fullmatch(r"([A-Z]{1,6})\s+([^(),]+?)\s*\([^()]+[()]\.?", entry.strip())
+            match = re.fullmatch(r"((?:[A-Z]{1,6}|Edge))\s+([^(),]+?)\s*\([^()]+[()]\.?", entry.strip())
             require(match, "NFL_UNPARSED_PLAYER")
             pos, name = match.groups()
-            players.append(dict(team=team, position=pos, full_name=name.strip(), report_status=state, practice_status=None))
+            players.append(dict(team=team, position=pos.upper(), full_name=name.strip(), report_status=state, practice_status=None))
     require(bool(players), "NFL_NO_AFFIRMATIVE_TEAM_REPORT")
     return players
 

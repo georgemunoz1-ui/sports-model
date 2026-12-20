@@ -10,6 +10,22 @@ import sys
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.recovery_capture import ROUTES,capture,save_json
 
+def capture_history(output, spec):
+    """Retry interrupted NBA reads only. Preserve failed attempts for audit."""
+    import time
+    failures = []
+    for attempt in range(3):
+        record, data = capture(output, spec)
+        if (spec[0] != 'nba' or record.get('status') != 'FAILED' or
+                record.get('error_type') not in {'IncompleteRead', 'TimeoutError', 'ConnectionResetError'}
+                or attempt == 2):
+            if failures:
+                record = dict(record, prior_failed_reads=failures)
+            return record, data
+        failures.append(dict(record))
+        time.sleep(2 ** attempt)
+
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--league',choices=('nba','nhl','mls'),action='append');p.add_argument('--season-scope',type=Path);p.add_argument('--resume',action='store_true');p.add_argument('--nba-current-bundle',type=Path);p.add_argument('--as-of-utc');a=p.parse_args()
     if a.nba_current_bundle is not None and (a.league!=['nba'] or a.season_scope is not None or a.resume):raise ValueError('NBA_ACQUISITION_REQUIRES_EXPLICIT_SEPARATE_SCOPE')
@@ -24,7 +40,7 @@ def main():
     a.output.mkdir(parents=True,exist_ok=False);results=[];specs=[];nba_scope=None
     for league in (a.league or ('nba','nhl','mls')):
         u=f'https://site.api.espn.com/apis/site/v2/sports/{ROUTES[league]}/teams?limit=1000'
-        rec,j=capture(a.output,(league,'team_directory',u,2));results.append((rec,j))
+        rec,j=capture_history(a.output,(league,'team_directory',u,2));results.append((rec,j))
         if not j:continue
         if a.nba_current_bundle is not None:
             from scripts.nba_history_scope import build_scope,history_urls
@@ -39,7 +55,7 @@ def main():
                 u=f'https://site.api.espn.com/apis/site/v2/sports/{ROUTES[league]}/teams/{tid}/schedule?season={year}'
                 if league in ('nba','nhl'):u+='&seasontype=2'
                 specs.append((league,'team_season_schedule',u,2))
-    with ThreadPoolExecutor(max_workers=6) as pool:results.extend(pool.map(lambda s:capture(a.output,s),specs))
+    with ThreadPoolExecutor(max_workers=6) as pool:results.extend(pool.map(lambda s:capture_history(a.output,s),specs))
     report={'sources':[r for r,_ in results],'created_at_utc':dt.datetime.now(dt.timezone.utc).isoformat(),'action_authority':False}
     if a.nba_current_bundle is not None:
         if nba_scope is None:raise ValueError('NBA_TEAM_DIRECTORY_UNACQUIRED')

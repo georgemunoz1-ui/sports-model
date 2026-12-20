@@ -23,7 +23,7 @@ def prepare(event, packet, directory, source, cutoff):
 
 
 def run_stage(day, inputs, output, checkout, result):
-    from scripts.daily_nfl_recovery import verify_checkout, SEED_ID
+    from scripts.daily_nfl_recovery import verify_checkout, SEED_ID, WEEK12_SEED_ID
     from scripts.nfl_contract_products import status_directory
     from scripts.fixture_recovery import save, digest, stamp, OFF
     checkout = verify_checkout(checkout)
@@ -34,8 +34,11 @@ def run_stage(day, inputs, output, checkout, result):
     card = output/result['card']
     receipt = json.loads((card.parent/'fresh_run_receipt.json').read_bytes())
     raw = (card.parent/'event_package.json').read_bytes()
-    if (digest(raw) != receipt['package_sha256'] or digest(card.read_bytes()) != receipt['card_sha256']
-            or receipt['seed_id'] != SEED_ID or not receipt['forecast_consumption_verified']):
+    # The reviewed controller selects a seed for the target week.
+    seed = result.get('seed_id')
+    if (seed not in (SEED_ID, WEEK12_SEED_ID) or receipt.get('state_id') != result.get('state_id')
+            or digest(raw) != receipt['package_sha256'] or digest(card.read_bytes()) != receipt['card_sha256']
+            or receipt['seed_id'] != seed or not receipt['forecast_consumption_verified']):
         raise ValueError('UNBOUND_PARENT')
     package = json.loads(raw)
     allowed = set(result['verified_event_ids'])
@@ -61,7 +64,7 @@ def run_stage(day, inputs, output, checkout, result):
     if tasks:
         subprocess.run([sys.executable, str(Path(__file__).resolve()), str(directory.resolve())],
                        cwd=checkout, env={**os.environ, 'PYTHONPATH':str(checkout),
-                       'PYTHONDONTWRITEBYTECODE':'1', 'NFL_WEEKLY_STATE_SEED_SHA256':SEED_ID},
+                       'PYTHONDONTWRITEBYTECODE':'1', 'NFL_WEEKLY_STATE_SEED_SHA256':seed},
                        check=True, timeout=1200)
 
 

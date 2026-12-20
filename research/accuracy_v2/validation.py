@@ -103,7 +103,7 @@ def _recorded_reference(rows):
     return reference
 
 
-def _evaluate(rows, years, lines, law=_score_law, *, reference=None):
+def _evaluate(rows, years, lines, law=_score_law, *, reference=None, paired=None):
     folds, held = [], []
     dist = {k:{"candidate": [], "baseline": []} for k in ("margin", "total")}
     binary = {k:[] for k in ("moneyline", "spread", "total")}
@@ -145,15 +145,23 @@ def _evaluate(rows, years, lines, law=_score_law, *, reference=None):
     if reference is not None:
         if set(reference) != {(game,key) for game in lines for key in binary}:
             raise ValueError("REFERENCE_IDENTITY")
+        seasons = {r['game_id']: r['season'] for r in rows}
         for key, records in binary.items():
             matched = [(game,y,p,reference[game,key]) for game,y,p,_ in records if game in lines]
             comparisons[key] = _binary(matched)
+            if paired is not None:
+                label = {"moneyline": "ML", "spread": "ATS", "total": "TOTAL"}[key]
+                for game, y, p, fair in matched:
+                    paired.append(dict(game_id=game, season=seasons[game], market=label,
+                                       side="over" if key == "total" else "home",
+                                       threshold=0 if key == "moneyline" else lines[game][key],
+                                       outcome=y, model_prob=p, market_prob=fair))
     return dict(folds=folds, held=held, n_scored=scored, untimed_power=comparisons,
                 distributions={k:{name:_aggregate(v) for name,v in stats.items()} for k,stats in dist.items()},
                 binary={k:dict(_binary(v), n_push=pushes[k]) for k,v in binary.items()})
 
 
-def report():
+def report(*, paired=None):
     if os.getenv("GITHUB_ACTIONS") != "true":
         raise RuntimeError("Archive validation is hosted only")
     rows = empirical.nfl_rows()
@@ -161,7 +169,7 @@ def report():
     if set(lines) != {r["game_id"] for r in rows if r["season"] >= 2023}:
         raise ValueError("LINE_IDS")
     result = _evaluate(rows, range(2020, 2026), lines,
-                       reference=_recorded_reference(empirical._csv(empirical.SCORES)))
+                       reference=_recorded_reference(empirical._csv(empirical.SCORES)), paired=paired)
     return dict(result, schema="nfl.reconstructed.validation.v2", status="RED/HOLD",
                 model="nfl.qb_oof_joint.full_game_ot.v1.shadow",
                 baseline="UNIFORM_EMPIRICAL_PRIOR_SEASONS_FINAL_SCORES",

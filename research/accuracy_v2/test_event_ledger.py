@@ -94,3 +94,31 @@ class EventLedger(unittest.TestCase):
     def test_hosted_only(self):
         with self.assertRaises(RuntimeError):
             ledger.export_history(self.path)
+
+    def test_location_only(self):
+        from statistics import NormalDist
+        for q in (.5, .4953593421115594):
+            bridge = decompose_quarantine_gap(-2., 13., 1., .6, q)
+            record = ledger.make_record(dict(self.row, fair_prob=q), bridge)
+            self.assertEqual(record["sigma_status"], "missing")
+            self.assertEqual(record["method"], "GAUSSIAN_LOCATION_ONLY_FIXED_NATIVE_SD")
+            self.assertAlmostEqual(record["mu_component_pp"],
+               100*(NormalDist(-2,13).cdf(0)*-1 + NormalDist(1,13).cdf(0)))
+            for key in ("sigma_mkt","sigma_component_pp","shape_pp","sigma_ratio"):
+                self.assertIsNone(record[key])
+            self.assertEqual(ledger._validate([record]), [record])
+        self.assertEqual(ledger.make_record(self.row)["sigma_status"], "unverified")
+        self.assertEqual(self.record["sigma_status"], "proxy")
+
+    @unittest.skipUnless(ledger.os.getenv("GITHUB_ACTIONS") == "true", "Hosted NFL export")
+    def test_hosted_archive_readback(self):
+        import json
+        folder = Path(ledger.os.environ["RUNNER_TEMP"])/"dec21-evidence"
+        folder.mkdir(exist_ok=True)
+        path = folder/"nfl-ml-discovery.jsonl"
+        result = ledger.export_history(path)
+        result.update(sha=ledger.os.environ["GITHUB_SHA"], run_id=ledger.os.environ["GITHUB_RUN_ID"],
+                      attempt=ledger.os.environ["GITHUB_RUN_ATTEMPT"], filename=path.name)
+        with (folder/"nfl-ml-readback.json").open("x") as f:
+            json.dump(result, f, sort_keys=True, allow_nan=False, indent=2)
+        print("NFL_ARCHIVE_READBACK", json.dumps(result, allow_nan=False), flush=True)

@@ -34,3 +34,10 @@ jobs:
 
       - name: Exercise offline comparison and evidence contracts
         run: python3 -m unittest discover -s tests -p 'test_p0p1_*.py' -v
+
+      - name: Retain verified historical NFL research and audit receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: nfl-ml-discovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dec21-evidence/
+          if-no-files-found: error

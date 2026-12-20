@@ -9,6 +9,7 @@ import json
 import math
 import os
 from pathlib import Path
+from statistics import NormalDist
 import re
 
 from .live_margin import finite
@@ -69,6 +70,16 @@ def make_record(row, bridge=None):
                 parts[k] *= sign
             _require(math.isclose(parts["mu_pp"] + parts["sigma_pp"] + parts["shape_pp"],
                                   100*(p-q), rel_tol=0, abs_tol=1e-10), "GAP_MISMATCH")
+        elif status == "UNIDENTIFIED_MARKET_SCALE":
+            # Only the path holding the native SD fixed exists. It is not
+            # the symmetric split. Never impute a market SD or a remainder.
+            method = "GAUSSIAN_LOCATION_ONLY_FIXED_NATIVE_SD"
+            cdf = NormalDist().cdf
+            parts["mu_pp"] = sign * 100 * (
+                cdf(parts["mu_mod"] / parts["sigma_mod"]) -
+                cdf(parts["mu_mkt_proxy"] / parts["sigma_mod"]))
+    sigma_status = {"DIAGNOSTIC":"proxy", "UNIDENTIFIED_MARKET_SCALE":"missing",
+                    "MISSING_NATIVE_BRIDGE":"unverified", "UNSUPPORTED_METHOD":"unsupported"}[status]
     # Mirror forward_qualification._partition at the inclusive boundary.
     large = abs(Decimal(str(p))-Decimal(str(q))) >= Decimal("0.12")
     selection = row.get("selection_disposition", row.get("disposition", "UNLINKED"))
@@ -82,7 +93,7 @@ def make_record(row, bridge=None):
     _require(selection != "QUARANTINE_12PP" or large, "GAP_DISPOSITION_CONFLICT")
     return dict({k:row[k] for k in (*IDENTITY, "side", "line", "snapshot_hash")},
                 model_prob=p, market_prob=q, outcome=y, model_brier=(p-y)**2,
-                market_brier=(q-y)**2, scale_status=status, method=method,
+                market_brier=(q-y)**2, sigma_status=sigma_status, scale_status=status, method=method,
                 disposition="QUARANTINE_12PP" if large else selection,
                 gap_band="GE_12PP" if large else "LT_12PP",
                 selection_disposition=selection, selection_id=link,
@@ -168,4 +179,15 @@ def export_history(path):
     report = write_ledger(path, records)
     _require(tuple(report[k] for k in ("rows","quarantine","identified","identified_quarantine"))
              == (815,158,813,158), "ARCHIVE_CENSUS")
-    return dict(report, source_sha256=pins, prospective=False, scope="NFL_2023_2025_UNTIMED")
+    saved = read_ledger(path, report["sha256"])
+    missing = sorted(r["event_id"] for r in saved if r["sigma_status"] == "missing")
+    _require(missing == ["2023_02_IND_HOU","2024_17_TEN_JAX"], "ARCHIVE_MISSING_SCALE")
+    _require(all(r["mu_component_pp"] is not None and
+                 (all(r[k] is None for k in ("sigma_component_pp","shape_pp","sigma_ratio","sigma_mkt"))
+                  if r["event_id"] in missing else
+                  all(r[k] is not None for k in FIELDS)) for r in saved), "ARCHIVE_FIELDS")
+    means = {k:math.fsum(r[k] for r in saved)/len(saved) for k in ("model_brier","market_brier")}
+    _require(abs(means["model_brier"]-.22188551780735472)<1e-12 and
+             abs(means["market_brier"]-.21020734259274151)<1e-12, "ARCHIVE_BRIER")
+    return dict(report, source_sha256=pins, prospective=False, scope="NFL_2023_2025_UNTIMED",
+                qualification_eligible=False, missing_sigma=missing, **means)

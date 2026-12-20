@@ -13,7 +13,19 @@
      "2458": ("Northern Colo.", "northern-colo"),
      "2198": ("Eastern Ky.", "eastern-ky"),
      "2016": ("Alcorn", "alcorn"),
-@@ -639,6 +645,16 @@
+@@ -251,5 +257,11 @@
+ def match_ncaa(e, contest):
+     orientation = candidate_orientation(e, contest)
++    if orientation == "DIRECT" and "neutralSite" in contest:
++        # Missing optional fields are distinct from an explicit conflict.
++        if contest["neutralSite"] is not e["competitions"][0]["neutralSite"]:
++            return False
++        if contest["neutralSite"] and "venue" in contest:
++            return neutral_venue_verified(e, contest)
+     return orientation == "DIRECT" or (
+         orientation == "REVERSED" and neutral_venue_verified(e, contest)
+     )
+@@ -639,6 +651,28 @@
              # Candidate matches that fail venue admission still reserve the
              # contest in uniqueness accounting; never promote them silently.
              result["candidate_contest_ids"] = ids
@@ -25,7 +37,19 @@
 +                elif claims[ids[0]] > 1:
 +                    reason = "NCAA_CONTEST_CLAIMED_BY_MULTIPLE_ESPN_EVENTS"
 +                else:
++                    candidate, receipt = official[ids[0]]
++                    orientation = candidate_orientation(e, candidate)
++                    result["candidate_orientation"] = orientation
++                    result["candidate_ncaa_sha256"] = receipt["sha256"]
 +                    reason = "AMBIGUOUS_OR_UNVERIFIED_TEAM_ORIENTATION"
++                    if orientation == "DIRECT":
++                        reason = "EXPLICIT_VENUE_OR_NEUTRAL_SITE_CONFLICT"
++                    elif orientation == "REVERSED" and e["competitions"][0]["neutralSite"]:
++                        missing = [key for key in ("neutralSite", "venue")
++                                   if candidate.get(key) is None]
++                        result["missing_ncaa_fields"] = missing
++                        reason = ("REVERSED_NEUTRAL_NCAA_EVIDENCE_MISSING" if missing
++                                  else "REVERSED_NEUTRAL_NCAA_EVIDENCE_CONFLICT")
 +                result["identity_hold_reason"] = reason
              if n is not None:
                  row["pregame_cutoff_utc"] = result["pregame_cutoff_utc"]

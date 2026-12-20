@@ -58,6 +58,10 @@
         {
           "path": "docs/releases/2026-12-05-archive/mlb-schedule.json.gz",
           "sha256": "c0f08900f6289c389dd6f7adcd450706bf37f733e31db20aa5f9f1fcea6217c5"
+        },
+        {
+          "path": "docs/releases/2026-12-20-standing-review/review.json",
+          "sha256": "2342dc7f43be39984357c8fa153c2bb2afdaee9137f2f3e525e1a8deeed9e817"
         }
       ],
       "dependency_assessment": "Global health dependency retained; official_pregame_v1 is a requested profile name, not an implemented verified dependency graph.",
@@ -110,7 +114,20 @@
         "scope": "Software/triage contracts and archive candidate; not unperformed historical recovery",
         "url": "https://github.com/georgemunoz1-ui/sports-model/actions/runs/35055900817"
       },
-      "record_sha256": "f9d7e148b68bed2e34a489f89380d26aedfeae8648ccd98d8f6f4259fd8cd26e"
+      "record_sha256": "6a0677208ca4e03c32752ceebe55480d0991251f06e0afe8ed833420ef973fb3",
+      "escalation": {
+        "owner_confirmed": "data-platform maintainer (Codex)",
+        "escalation_owner": "data-platform maintainer (Codex)",
+        "decision": "CONTINUE_REMEDIATION",
+        "recorded_at_utc": "2026-12-20T10:12:19.056658+00:00",
+        "next_action_at_utc": "2026-12-22T18:00:00Z",
+        "blocker": "This recovery proves published objects and game-ID coverage. Production deployment, original historical availability and per-pitch completeness are unverified.",
+        "last_completed_action": "Reconciled the retained coverage file with its registered digest. All 788 game IDs matched. Per-pitch completeness and point-in-time historical retrieval remain unverified.",
+        "last_completed_action_evidence": "docs/releases/2026-12-20-standing-review/review.json",
+        "next_action": "Verify the pinned archive hydration on the hosted health workflow and retain the deployed run identity.",
+        "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
+        "release_override": false
+      }
     },
     {
       "issue_id": "REL-RECOVERY-001",
@@ -149,6 +166,10 @@
         {
           "path": "docs/releases/2026-12-12-standing-review/review.json",
           "sha256": "de338f2621b660cc770bd81fa8e47f8e5a54d7197ef6f499c66e8dccfb6ae712"
+        },
+        {
+          "path": "docs/releases/2026-12-20-standing-review/review.json",
+          "sha256": "2342dc7f43be39984357c8fa153c2bb2afdaee9137f2f3e525e1a8deeed9e817"
         }
       ],
       "dependency_assessment": "Global health dependency retained; official_pregame_v1 is a requested profile name, not an implemented verified dependency graph.",
@@ -206,16 +227,31 @@
         "owner_confirmed": "repository maintainer (Codex)",
         "escalation_owner": "repository maintainer (Codex)",
         "decision": "CONTINUE_REMEDIATION",
-        "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
-        "next_action_at_utc": "2026-12-18T18:00:00Z",
-        "blocker": "Reporter and job schema diverged; factual repair was not previously made. Other child jobs still require actual recovery.",
-        "last_completed_action": "Reviewed hosted run 49066703739 and the current nine-job inventory. All 11 recovery mutations were detected. RJ-005 and RJ-006 remain overdue.",
-        "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
-        "next_action": "Reconcile the underlying recovery-job phases and retain a separate resolution for each open job.",
-        "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+        "recorded_at_utc": "2026-12-20T10:12:19.056658+00:00",
+        "next_action_at_utc": "2026-12-22T18:00:00Z",
+        "blocker": "Two historical jobs remain overdue with explicit quarantine. The MLB and dateless-join recovery successors have been exercised.",
+        "last_completed_action": "Reconciled job 155867462015 with the current nine-job register. RJ-005 remains 11/17 and RJ-006 remains 1/6. Neither deadline moved.",
+        "last_completed_action_evidence": "docs/releases/2026-12-20-standing-review/review.json",
+        "next_action": "Run negative regressions and remote health; retain child blockers and phase counts.",
+        "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
         "release_override": false
       },
-      "record_sha256": "915acc8a0a8e530141d99f23d29aeb1a2311012fc26d847946214cb36109991c"
+      "record_sha256": "4fadff8e24ffda965284b03ed5b5489d2e852d10005404b0beb770ba21cc0fd4",
+      "prior_escalations": [
+        {
+          "owner_confirmed": "repository maintainer (Codex)",
+          "escalation_owner": "repository maintainer (Codex)",
+          "decision": "CONTINUE_REMEDIATION",
+          "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
+          "next_action_at_utc": "2026-12-18T18:00:00Z",
+          "blocker": "Reporter and job schema diverged; factual repair was not previously made. Other child jobs still require actual recovery.",
+          "last_completed_action": "Reviewed hosted run 49066703739 and the current nine-job inventory. All 11 recovery mutations were detected. RJ-005 and RJ-006 remain overdue.",
+          "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+          "next_action": "Reconcile the underlying recovery-job phases and retain a separate resolution for each open job.",
+          "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+          "release_override": false
+        }
+      ]
     },
     {
       "issue_id": "REL-HISTORICAL-001",
@@ -258,6 +294,10 @@
         {
           "path": "docs/releases/2026-12-05-cbb-rc/validation.json",
           "sha256": "c278c0642eaa90e19d5a10c672e308f6cf6819db3d993d7429418b7fc03c0d8d"
+        },
+        {
+          "path": "docs/releases/2026-12-20-standing-review/review.json",
+          "sha256": "2342dc7f43be39984357c8fa153c2bb2afdaee9137f2f3e525e1a8deeed9e817"
         }
       ],
       "dependency_assessment": "September 3 is verified as immutable. The new CBB collection profile validates the exact study evidence separately. All-sport and wagering release remain ineligible.",
@@ -315,18 +355,33 @@
       "revision_verification": "Current escalation/card revision requires its own test receipt; prior verification field refers only to the cited earlier commit.",
       "escalation": {
         "owner_confirmed": "release maintainer (Codex)",
-        "escalation_owner": "repository maintainer (Codex)",
+        "escalation_owner": "release maintainer (Codex)",
         "decision": "CONTINUE_REMEDIATION",
-        "recorded_at_utc": "2026-12-05T08:32:31.668665+00:00",
-        "next_action_at_utc": "2026-12-12T18:00:00Z",
-        "blocker": "Its past inputs/registration cannot be supplied prospectively now; green historical eligibility would misrepresent chronology. Keeping this gate RED is deliberate while a new prospective profile is specified.",
-        "last_completed_action": "Replayed the September 3 manifest against its source. It reproduces BLOCKED with zero contract and artifact defects.",
-        "last_completed_action_evidence": "docs/releases/2026-12-05-archive/escalation-review.json",
-        "next_action": "Keep September 3 evidence immutable; define a separate current-profile check and prove dependencies before replacing any current-health coupling.",
-        "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+        "recorded_at_utc": "2026-12-20T10:12:19.056658+00:00",
+        "next_action_at_utc": "2026-12-22T18:00:00Z",
+        "blocker": "Global production eligibility remains unproven. The scoped CBB collection assessment is operational.",
+        "last_completed_action": "Verified the archived September 3 release remains BLOCKED with no action authority and rechecked its acquisition digest. The hosted checks reported successful blocked-decision replay.",
+        "last_completed_action_evidence": "docs/releases/2026-12-20-standing-review/review.json",
+        "next_action": "Monitor dated CBB research receipts and retain the historical all-sports release decision.",
+        "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
         "release_override": false
       },
-      "record_sha256": "586a36c9c463b1aea58c89303c22622c8918d288359fe1bbe07bb8f08e4db8f1"
+      "record_sha256": "0edec75535e58e943f4ea5487ee1877037b9dee381d96f897c331a6e82b1a3bc",
+      "prior_escalations": [
+        {
+          "owner_confirmed": "release maintainer (Codex)",
+          "escalation_owner": "repository maintainer (Codex)",
+          "decision": "CONTINUE_REMEDIATION",
+          "recorded_at_utc": "2026-12-05T08:32:31.668665+00:00",
+          "next_action_at_utc": "2026-12-12T18:00:00Z",
+          "blocker": "Its past inputs/registration cannot be supplied prospectively now; green historical eligibility would misrepresent chronology. Keeping this gate RED is deliberate while a new prospective profile is specified.",
+          "last_completed_action": "Replayed the September 3 manifest against its source. It reproduces BLOCKED with zero contract and artifact defects.",
+          "last_completed_action_evidence": "docs/releases/2026-12-05-archive/escalation-review.json",
+          "next_action": "Keep September 3 evidence immutable; define a separate current-profile check and prove dependencies before replacing any current-health coupling.",
+          "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+          "release_override": false
+        }
+      ]
     },
     {
       "issue_id": "RJ-001-PROVENANCE",
@@ -753,6 +808,10 @@
         {
           "path": "docs/releases/2026-12-12-standing-review/review.json",
           "sha256": "de338f2621b660cc770bd81fa8e47f8e5a54d7197ef6f499c66e8dccfb6ae712"
+        },
+        {
+          "path": "docs/releases/2026-12-20-standing-review/review.json",
+          "sha256": "2342dc7f43be39984357c8fa153c2bb2afdaee9137f2f3e525e1a8deeed9e817"
         }
       ],
       "dependency_assessment": "Historical records quarantined from CBB collection. Original availability or run provenance is still required for use in the affected sport.",
@@ -812,18 +871,33 @@
       "revision_verification": "Current escalation/card revision requires its own test receipt; prior verification field refers only to the cited earlier commit.",
       "escalation": {
         "owner_confirmed": "wnba_features maintainer (Codex)",
-        "escalation_owner": "repository maintainer (Codex)",
+        "escalation_owner": "wnba_features maintainer (Codex)",
         "decision": "BLOCKED_EXTERNALLY",
-        "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
-        "next_action_at_utc": "2026-12-18T18:00:00Z",
+        "recorded_at_utc": "2026-12-20T10:12:19.056658+00:00",
+        "next_action_at_utc": "2026-12-22T18:00:00Z",
         "blocker": "Current code cannot supply missing historical report bytes or their pregame retrieval proof. Current WNBA data is a separate fresh-packet task.",
-        "last_completed_action": "Checked six unbound slots against the archived August 27 personnel evidence and August 28 checkpoint. The rolling count still lacks a dated team and event mapping.",
-        "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+        "last_completed_action": "Rechecked all six child records and the historical binding audit. Team, date and event identities remain unbound. No current report can retroactively satisfy these units.",
+        "last_completed_action_evidence": "docs/releases/2026-12-20-standing-review/review.json",
         "next_action": "Resolve the six-slot historical team/date obligation mapping from source-bound incident/slate records; only then credit independently retained official availability sections.",
-        "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+        "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
         "release_override": false
       },
-      "record_sha256": "9ec4b2ad505afb8257a68fc558ef599ede624b4fcbfe7509fc2450a67521d07b"
+      "record_sha256": "813759865fa4d7bdac983d6010866f0971aa3d6f94fa2e44fbcfb8816ae0478d",
+      "prior_escalations": [
+        {
+          "owner_confirmed": "wnba_features maintainer (Codex)",
+          "escalation_owner": "repository maintainer (Codex)",
+          "decision": "BLOCKED_EXTERNALLY",
+          "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
+          "next_action_at_utc": "2026-12-18T18:00:00Z",
+          "blocker": "Current code cannot supply missing historical report bytes or their pregame retrieval proof. Current WNBA data is a separate fresh-packet task.",
+          "last_completed_action": "Checked six unbound slots against the archived August 27 personnel evidence and August 28 checkpoint. The rolling count still lacks a dated team and event mapping.",
+          "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+          "next_action": "Resolve the six-slot historical team/date obligation mapping from source-bound incident/slate records; only then credit independently retained official availability sections.",
+          "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+          "release_override": false
+        }
+      ]
     },
     {
       "issue_id": "RJ-006-NFL-MODEL-RESTORATION",
@@ -866,6 +940,10 @@
         {
           "path": "docs/releases/2026-12-12-standing-review/review.json",
           "sha256": "de338f2621b660cc770bd81fa8e47f8e5a54d7197ef6f499c66e8dccfb6ae712"
+        },
+        {
+          "path": "docs/releases/2026-12-20-standing-review/review.json",
+          "sha256": "2342dc7f43be39984357c8fa153c2bb2afdaee9137f2f3e525e1a8deeed9e817"
         }
       ],
       "dependency_assessment": "Historical records quarantined from CBB collection. Original availability or run provenance is still required for use in the affected sport.",
@@ -923,19 +1001,34 @@
       },
       "escalation": {
         "owner_confirmed": "model_registry maintainer (Codex)",
-        "escalation_owner": "repository maintainer (Codex)",
+        "escalation_owner": "model_registry maintainer (Codex)",
         "decision": "BLOCKED_EXTERNALLY",
-        "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
-        "next_action_at_utc": "2026-12-18T18:00:00Z",
+        "recorded_at_utc": "2026-12-20T10:12:19.056658+00:00",
+        "next_action_at_utc": "2026-12-22T18:00:00Z",
         "blocker": "Three recovered metadata files do not contain the original full run; the selected QB successor is a different model identity.",
-        "last_completed_action": "Checked the tracked tree and default-branch path history for the original August 10 run. Neither contained the run. The two modes_v1 invalidations concern overtime clocks and do not establish the required invalidation.",
-        "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+        "last_completed_action": "Rechecked the six-component binding audit and recovery registry. No new restoration evidence is bound to this card. Owner backup access was not evaluated.",
+        "last_completed_action_evidence": "docs/releases/2026-12-20-standing-review/review.json",
         "next_action": "Locate original data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2 and invalidation record in owner backup; verify exact source pins before assigning units.",
-        "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+        "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
         "release_override": false
       },
       "revision_verification": "Current escalation/card revision requires its own test receipt; prior verification field refers only to the cited earlier commit.",
-      "record_sha256": "fa5130ae4ee7d091e96bbdd47cc47ba893f223b7d21a09978b99139902045e4b"
+      "record_sha256": "2726c01dbc210c9f4eef89aa3f006e6e6a96d3451fc71027523d32b35ba858bd",
+      "prior_escalations": [
+        {
+          "owner_confirmed": "model_registry maintainer (Codex)",
+          "escalation_owner": "repository maintainer (Codex)",
+          "decision": "BLOCKED_EXTERNALLY",
+          "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
+          "next_action_at_utc": "2026-12-18T18:00:00Z",
+          "blocker": "Three recovered metadata files do not contain the original full run; the selected QB successor is a different model identity.",
+          "last_completed_action": "Checked the tracked tree and default-branch path history for the original August 10 run. Neither contained the run. The two modes_v1 invalidations concern overtime clocks and do not establish the required invalidation.",
+          "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+          "next_action": "Locate original data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2 and invalidation record in owner backup; verify exact source pins before assigning units.",
+          "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+          "release_override": false
+        }
+      ]
     },
     {
       "issue_id": "RJ-007-DATELESS-JOIN-REMEDIATION",
@@ -1255,6 +1348,10 @@
         {
           "path": "docs/releases/2026-12-12-standing-review/review.json",
           "sha256": "de338f2621b660cc770bd81fa8e47f8e5a54d7197ef6f499c66e8dccfb6ae712"
+        },
+        {
+          "path": "docs/releases/2026-12-20-standing-review/review.json",
+          "sha256": "2342dc7f43be39984357c8fa153c2bb2afdaee9137f2f3e525e1a8deeed9e817"
         }
       ],
       "residual_claim": {
@@ -1278,18 +1375,33 @@
       "last_touched_at_utc": "2026-12-13T07:03:51.063602+00:00",
       "escalation": {
         "owner_confirmed": "wnba_features maintainer (Codex)",
-        "escalation_owner": "repository maintainer (Codex)",
+        "escalation_owner": "wnba_features maintainer (Codex)",
         "decision": "BLOCKED_EXTERNALLY",
-        "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
-        "next_action_at_utc": "2026-12-18T18:00:00Z",
+        "recorded_at_utc": "2026-12-20T10:12:19.056658+00:00",
+        "next_action_at_utc": "2026-12-22T18:00:00Z",
         "blocker": "The inherited 6-unit count rolls between slates; assigning original Aug 25 teams to these slots would invent historical identities.",
-        "last_completed_action": "Checked slot 1 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
-        "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+        "last_completed_action": "Rechecked obligation slot 1 and its evidence pins. No complete team, event, date and official artifact binding. Kept the child blocked.",
+        "last_completed_action_evidence": "docs/releases/2026-12-20-standing-review/review.json",
         "next_action": "Recover the historical mapping for slot 1; bind its team, date and event, then hash the matching official report or document a justified reclassification.",
-        "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+        "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
         "release_override": false
       },
-      "record_sha256": "30d225da89466afc094f574bc75113f92283bb7dab0e829497fea39736c827ef"
+      "record_sha256": "877906d59e9c0b265daa7aa197305ea46de743d3c0e9b6c3034ff881bb8c44e1",
+      "prior_escalations": [
+        {
+          "owner_confirmed": "wnba_features maintainer (Codex)",
+          "escalation_owner": "repository maintainer (Codex)",
+          "decision": "BLOCKED_EXTERNALLY",
+          "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
+          "next_action_at_utc": "2026-12-18T18:00:00Z",
+          "blocker": "The inherited 6-unit count rolls between slates; assigning original Aug 25 teams to these slots would invent historical identities.",
+          "last_completed_action": "Checked slot 1 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
+          "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+          "next_action": "Recover the historical mapping for slot 1; bind its team, date and event, then hash the matching official report or document a justified reclassification.",
+          "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+          "release_override": false
+        }
+      ]
     },
     {
       "owner": "wnba_features maintainer (Codex)",
@@ -1336,6 +1448,10 @@
         {
           "path": "docs/releases/2026-12-12-standing-review/review.json",
           "sha256": "de338f2621b660cc770bd81fa8e47f8e5a54d7197ef6f499c66e8dccfb6ae712"
+        },
+        {
+          "path": "docs/releases/2026-12-20-standing-review/review.json",
+          "sha256": "2342dc7f43be39984357c8fa153c2bb2afdaee9137f2f3e525e1a8deeed9e817"
         }
       ],
       "residual_claim": {
@@ -1359,18 +1475,33 @@
       "last_touched_at_utc": "2026-12-13T07:03:51.063602+00:00",
       "escalation": {
         "owner_confirmed": "wnba_features maintainer (Codex)",
-        "escalation_owner": "repository maintainer (Codex)",
+        "escalation_owner": "wnba_features maintainer (Codex)",
         "decision": "BLOCKED_EXTERNALLY",
-        "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
-        "next_action_at_utc": "2026-12-18T18:00:00Z",
+        "recorded_at_utc": "2026-12-20T10:12:19.056658+00:00",
+        "next_action_at_utc": "2026-12-22T18:00:00Z",
         "blocker": "The inherited 6-unit count rolls between slates; assigning original Aug 25 teams to these slots would invent historical identities.",
-        "last_completed_action": "Checked slot 2 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
-        "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+        "last_completed_action": "Rechecked obligation slot 2 and its evidence pins. No complete team, event, date and official artifact binding. Kept the child blocked.",
+        "last_completed_action_evidence": "docs/releases/2026-12-20-standing-review/review.json",
         "next_action": "Recover the historical mapping for slot 2; bind its team, date and event, then hash the matching official report or document a justified reclassification.",
-        "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+        "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
         "release_override": false
       },
-      "record_sha256": "a93f71d7def1446a0c057f691a14c571b6979624334b897a563d02b4a05805c5"
+      "record_sha256": "a4fe3cd487448b8b98c6d136142ccbb24e135e2e7cd6cabc6e2c3ea5d1cb2b98",
+      "prior_escalations": [
+        {
+          "owner_confirmed": "wnba_features maintainer (Codex)",
+          "escalation_owner": "repository maintainer (Codex)",
+          "decision": "BLOCKED_EXTERNALLY",
+          "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
+          "next_action_at_utc": "2026-12-18T18:00:00Z",
+          "blocker": "The inherited 6-unit count rolls between slates; assigning original Aug 25 teams to these slots would invent historical identities.",
+          "last_completed_action": "Checked slot 2 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
+          "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+          "next_action": "Recover the historical mapping for slot 2; bind its team, date and event, then hash the matching official report or document a justified reclassification.",
+          "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+          "release_override": false
+        }
+      ]
     },
     {
       "owner": "wnba_features maintainer (Codex)",
@@ -1417,6 +1548,10 @@
         {
           "path": "docs/releases/2026-12-12-standing-review/review.json",
           "sha256": "de338f2621b660cc770bd81fa8e47f8e5a54d7197ef6f499c66e8dccfb6ae712"
+        },
+        {
+          "path": "docs/releases/2026-12-20-standing-review/review.json",
+          "sha256": "2342dc7f43be39984357c8fa153c2bb2afdaee9137f2f3e525e1a8deeed9e817"
         }
       ],
       "residual_claim": {
@@ -1440,18 +1575,33 @@
       "last_touched_at_utc": "2026-12-13T07:03:51.063602+00:00",
       "escalation": {
         "owner_confirmed": "wnba_features maintainer (Codex)",
-        "escalation_owner": "repository maintainer (Codex)",
+        "escalation_owner": "wnba_features maintainer (Codex)",
         "decision": "BLOCKED_EXTERNALLY",
-        "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
-        "next_action_at_utc": "2026-12-18T18:00:00Z",
+        "recorded_at_utc": "2026-12-20T10:12:19.056658+00:00",
+        "next_action_at_utc": "2026-12-22T18:00:00Z",
         "blocker": "The inherited 6-unit count rolls between slates; assigning original Aug 25 teams to these slots would invent historical identities.",
-        "last_completed_action": "Checked slot 3 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
-        "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+        "last_completed_action": "Rechecked obligation slot 3 and its evidence pins. No complete team, event, date and official artifact binding. Kept the child blocked.",
+        "last_completed_action_evidence": "docs/releases/2026-12-20-standing-review/review.json",
         "next_action": "Recover the historical mapping for slot 3; bind its team, date and event, then hash the matching official report or document a justified reclassification.",
-        "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+        "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
         "release_override": false
       },
-      "record_sha256": "41186b68c1d924777ba02e237c35c4f7a2fb91bbbabd2e5f3f09d3f74af7bd9c"
+      "record_sha256": "c14a9b31fc8a7b4ab3b24f9b8a5162dc72d9fc29f390e9a286ec115f4c702187",
+      "prior_escalations": [
+        {
+          "owner_confirmed": "wnba_features maintainer (Codex)",
+          "escalation_owner": "repository maintainer (Codex)",
+          "decision": "BLOCKED_EXTERNALLY",
+          "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
+          "next_action_at_utc": "2026-12-18T18:00:00Z",
+          "blocker": "The inherited 6-unit count rolls between slates; assigning original Aug 25 teams to these slots would invent historical identities.",
+          "last_completed_action": "Checked slot 3 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
+          "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+          "next_action": "Recover the historical mapping for slot 3; bind its team, date and event, then hash the matching official report or document a justified reclassification.",
+          "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+          "release_override": false
+        }
+      ]
     },
     {
       "owner": "wnba_features maintainer (Codex)",
@@ -1498,6 +1648,10 @@
         {
           "path": "docs/releases/2026-12-12-standing-review/review.json",
           "sha256": "de338f2621b660cc770bd81fa8e47f8e5a54d7197ef6f499c66e8dccfb6ae712"
+        },
+        {
+          "path": "docs/releases/2026-12-20-standing-review/review.json",
+          "sha256": "2342dc7f43be39984357c8fa153c2bb2afdaee9137f2f3e525e1a8deeed9e817"
         }
       ],
       "residual_claim": {
@@ -1521,18 +1675,33 @@
       "last_touched_at_utc": "2026-12-13T07:03:51.063602+00:00",
       "escalation": {
         "owner_confirmed": "wnba_features maintainer (Codex)",
-        "escalation_owner": "repository maintainer (Codex)",
+        "escalation_owner": "wnba_features maintainer (Codex)",
         "decision": "BLOCKED_EXTERNALLY",
-        "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
-        "next_action_at_utc": "2026-12-18T18:00:00Z",
+        "recorded_at_utc": "2026-12-20T10:12:19.056658+00:00",
+        "next_action_at_utc": "2026-12-22T18:00:00Z",
         "blocker": "The inherited 6-unit count rolls between slates; assigning original Aug 25 teams to these slots would invent historical identities.",
-        "last_completed_action": "Checked slot 4 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
-        "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+        "last_completed_action": "Rechecked obligation slot 4 and its evidence pins. No complete team, event, date and official artifact binding. Kept the child blocked.",
+        "last_completed_action_evidence": "docs/releases/2026-12-20-standing-review/review.json",
         "next_action": "Recover the historical mapping for slot 4; bind its team, date and event, then hash the matching official report or document a justified reclassification.",
-        "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+        "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
         "release_override": false
       },
-      "record_sha256": "6fa95d9cd3b48c699cb47447537657c4e3f0ca855f9d0bbf69e809f1a84ab111"
+      "record_sha256": "cd122ce0c909044aa30c016cb1142e29e1c5b5235ff8420b49cc44f89e74fd5c",
+      "prior_escalations": [
+        {
+          "owner_confirmed": "wnba_features maintainer (Codex)",
+          "escalation_owner": "repository maintainer (Codex)",
+          "decision": "BLOCKED_EXTERNALLY",
+          "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
+          "next_action_at_utc": "2026-12-18T18:00:00Z",
+          "blocker": "The inherited 6-unit count rolls between slates; assigning original Aug 25 teams to these slots would invent historical identities.",
+          "last_completed_action": "Checked slot 4 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
+          "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+          "next_action": "Recover the historical mapping for slot 4; bind its team, date and event, then hash the matching official report or document a justified reclassification.",
+          "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+          "release_override": false
+        }
+      ]
     },
     {
       "owner": "wnba_features maintainer (Codex)",
@@ -1579,6 +1748,10 @@
         {
           "path": "docs/releases/2026-12-12-standing-review/review.json",
           "sha256": "de338f2621b660cc770bd81fa8e47f8e5a54d7197ef6f499c66e8dccfb6ae712"
+        },
+        {
+          "path": "docs/releases/2026-12-20-standing-review/review.json",
+          "sha256": "2342dc7f43be39984357c8fa153c2bb2afdaee9137f2f3e525e1a8deeed9e817"
         }
       ],
       "residual_claim": {
@@ -1602,18 +1775,33 @@
       "last_touched_at_utc": "2026-12-13T07:03:51.063602+00:00",
       "escalation": {
         "owner_confirmed": "wnba_features maintainer (Codex)",
-        "escalation_owner": "repository maintainer (Codex)",
+        "escalation_owner": "wnba_features maintainer (Codex)",
         "decision": "BLOCKED_EXTERNALLY",
-        "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
-        "next_action_at_utc": "2026-12-18T18:00:00Z",
+        "recorded_at_utc": "2026-12-20T10:12:19.056658+00:00",
+        "next_action_at_utc": "2026-12-22T18:00:00Z",
         "blocker": "The inherited 6-unit count rolls between slates; assigning original Aug 25 teams to these slots would invent historical identities.",
-        "last_completed_action": "Checked slot 5 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
-        "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+        "last_completed_action": "Rechecked obligation slot 5 and its evidence pins. No complete team, event, date and official artifact binding. Kept the child blocked.",
+        "last_completed_action_evidence": "docs/releases/2026-12-20-standing-review/review.json",
         "next_action": "Recover the historical mapping for slot 5; bind its team, date and event, then hash the matching official report or document a justified reclassification.",
-        "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+        "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
         "release_override": false
       },
-      "record_sha256": "5bd39747ac00bda4f13af1ec6d178ee3513751c09630480eda5a35a6ef7cdc86"
+      "record_sha256": "6dda3fb476f267ea2b229bca541d9602624b2a0527882b626033c9ff44f9d9f2",
+      "prior_escalations": [
+        {
+          "owner_confirmed": "wnba_features maintainer (Codex)",
+          "escalation_owner": "repository maintainer (Codex)",
+          "decision": "BLOCKED_EXTERNALLY",
+          "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
+          "next_action_at_utc": "2026-12-18T18:00:00Z",
+          "blocker": "The inherited 6-unit count rolls between slates; assigning original Aug 25 teams to these slots would invent historical identities.",
+          "last_completed_action": "Checked slot 5 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
+          "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+          "next_action": "Recover the historical mapping for slot 5; bind its team, date and event, then hash the matching official report or document a justified reclassification.",
+          "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+          "release_override": false
+        }
+      ]
     },
     {
       "owner": "wnba_features maintainer (Codex)",
@@ -1660,6 +1848,10 @@
         {
           "path": "docs/releases/2026-12-12-standing-review/review.json",
           "sha256": "de338f2621b660cc770bd81fa8e47f8e5a54d7197ef6f499c66e8dccfb6ae712"
+        },
+        {
+          "path": "docs/releases/2026-12-20-standing-review/review.json",
+          "sha256": "2342dc7f43be39984357c8fa153c2bb2afdaee9137f2f3e525e1a8deeed9e817"
         }
       ],
       "residual_claim": {
@@ -1683,21 +1875,36 @@
       "last_touched_at_utc": "2026-12-13T07:03:51.063602+00:00",
       "escalation": {
         "owner_confirmed": "wnba_features maintainer (Codex)",
-        "escalation_owner": "repository maintainer (Codex)",
+        "escalation_owner": "wnba_features maintainer (Codex)",
         "decision": "BLOCKED_EXTERNALLY",
-        "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
-        "next_action_at_utc": "2026-12-18T18:00:00Z",
+        "recorded_at_utc": "2026-12-20T10:12:19.056658+00:00",
+        "next_action_at_utc": "2026-12-22T18:00:00Z",
         "blocker": "The inherited 6-unit count rolls between slates; assigning original Aug 25 teams to these slots would invent historical identities.",
-        "last_completed_action": "Checked slot 6 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
-        "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+        "last_completed_action": "Rechecked obligation slot 6 and its evidence pins. No complete team, event, date and official artifact binding. Kept the child blocked.",
+        "last_completed_action_evidence": "docs/releases/2026-12-20-standing-review/review.json",
         "next_action": "Recover the historical mapping for slot 6; bind its team, date and event, then hash the matching official report or document a justified reclassification.",
-        "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+        "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
         "release_override": false
       },
-      "record_sha256": "e9402662c7889cffc7478cdc0affa183393148e16ab785af3e00e4bde7591287"
+      "record_sha256": "61f836bd036be6f7218467fb944095b651377692e57799b3af4268dde8543b2f",
+      "prior_escalations": [
+        {
+          "owner_confirmed": "wnba_features maintainer (Codex)",
+          "escalation_owner": "repository maintainer (Codex)",
+          "decision": "BLOCKED_EXTERNALLY",
+          "recorded_at_utc": "2026-12-13T07:03:51.063602+00:00",
+          "next_action_at_utc": "2026-12-18T18:00:00Z",
+          "blocker": "The inherited 6-unit count rolls between slates; assigning original Aug 25 teams to these slots would invent historical identities.",
+          "last_completed_action": "Checked slot 6 against the historical binding audit and rolling personnel records. No source identifies its team, date, event and official report.",
+          "last_completed_action_evidence": "docs/releases/2026-12-12-standing-review/review.json",
+          "next_action": "Recover the historical mapping for slot 6; bind its team, date and event, then hash the matching official report or document a justified reclassification.",
+          "rationale": "Maintain the existing release block until the recorded dependency is verified.",
+          "release_override": false
+        }
+      ]
     }
   ],
-  "revision_note": "Carry forward the nine verified December 12 Pacific escalation reviews. Historical recovery progress, original deadlines, and release eligibility are preserved.",
+  "revision_note": "December 20 evidence review of 11 escalations. Original deadlines, material ages and release decisions stand.",
   "obligation_groups": [
     {
       "parent_issue_id": "RJ-005-WNBA-FEATURE-PIPELINE",
@@ -1705,7 +1912,7 @@
       "component": "OFFICIAL_INJURY_AVAILABILITY"
     }
   ],
-  "updated_at_utc": "2026-12-13T07:03:51.063602+00:00",
+  "updated_at_utc": "2026-12-20T10:12:19.056658+00:00",
   "trend_baseline": {
     "week_of": "2026-09-15",
     "aged_items": 2,

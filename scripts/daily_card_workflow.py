@@ -235,6 +235,24 @@ def run(script, *args, cwd=ROOT, env=None, allowed=(0,)):
     return rc
 
 
+def mixed_availability_scope(bundle, holds, enrolled, research):
+    """Permit partial research only when the writer sees every explicit source hold."""
+    if not (research and enrolled and holds and bundle.get("fit")):
+        return set()
+    events = bundle["events"]
+    excluded = {h["event_id"] for h in holds}
+    if len(excluded) != len(holds) or any(
+        not events.get(h["event_id"], {}).get("hold")
+        or events[h["event_id"]]["hold"] != h.get("source_hold")
+        for h in holds
+    ):
+        return set()
+    cutoff = instant(bundle["evaluated_utc"])
+    return {eid for eid, row in events.items()
+            if eid not in excluded and not row.get("hold") and row.get("team_report")
+            and instant(row["event"]["start_time_utc"]) > cutoff}
+
+
 def research_only_stage():
     scope = os.environ.get("DAILY_NATIVE_SCOPE", "ordinary")
     if scope not in {"ordinary", "research_only"}:
@@ -276,6 +294,12 @@ def stage(output, day, label, fn):
         if getattr(exc, "findings", None):
             receipt["gate_failures"] = exc.findings
         rc = 2
+    # Isolate research persistence from both qualification and aggregate publication.
+    try:
+        from scripts.fixture_recovery import journal
+        journal(output, receipt)
+    except Exception as exc:
+        receipt["journal_error"] = type(exc).__name__ + ":" + str(exc)
     inventory = output / "fixture_inventory.json"
     if inventory.is_file():
         receipt["fixture_inventory_sha256"] = digest(inventory)
@@ -603,7 +627,7 @@ def shared(league, day, inputs, output, operational_inputs=None):
             roots=[recovery,operational]
     elif league == "cfb":
         verify_manifest(recovery)
-        run("prepare_cfb_current", "--source", recovery, "--output", packages)
+        run("prepare_cfb_current", "--source", recovery, "--output", packages, "--fixture-date", day)
         roots = [recovery]
     else:
         verify_manifest(operational)
@@ -631,6 +655,7 @@ def shared(league, day, inputs, output, operational_inputs=None):
     env = dict(os.environ, SPORTS_RESEARCH_PACKAGE_DIR=str(packages), SPORTS_SOURCE_BUNDLES=json.dumps([str(p.resolve()) for p in roots]))
     flags = ["--initial-research-baselines"] if league in {"nba", "nhl","mls"} else []
     context_args = []
+    partial_ids = set()
     expected_model = pkg["model_id"]
     if league in {"nba","nhl"}:
         from models.current import availability
@@ -655,6 +680,8 @@ def shared(league, day, inputs, output, operational_inputs=None):
         holds = preflight_holds(bundle, pkg["events"], day, league, fit_enrolled=bool(fit_args))
         if holds:
             write(output / "availability-holds.json", holds)
+            partial_ids = mixed_availability_scope(bundle, holds, bool(fit_args), research_only_stage())
+        if holds and not partial_ids:
             # Separate, non-registerable display lane. Never substitute for the
             # approved availability model or populate the canonical card field.
             from scripts.availability_fallback_preview import write_fallback
@@ -695,6 +722,12 @@ def shared(league, day, inputs, output, operational_inputs=None):
                   native_exit_code=native_rc, card="card/diagnostic_card.json",
                   package_sha256=digest(packages / league / "package.json"), scope="NATIVE_PACKAGE_SCOPE_ONLY",
                   market_comparison="NOT_PERFORMED", independent_full_slate_census_verified=False)
+    if partial_ids:
+        generated = set(result["verified_event_ids"]) | set(result["late_event_ids"])
+        if not generated.issubset(partial_ids):
+            raise ValueError("AVAILABILITY_HELD_EVENT_GENERATED")
+        result.update(status="PARTIAL_NATIVE_OUTPUT", availability_holds="availability-holds.json",
+                      source_bundle="availability/bundle.json", registration_eligible=False)
     if league in {"mlb", "wnba", "mls"}:
         result["observed_provider_events"] = len(target)
         result["provider_ids"] = sorted(str(rec["event"]["id"]) for rec in target)
@@ -983,7 +1016,24 @@ def nfl_recovery(day, inputs, output, checkout, resume_from=None):
         raise ValueError("NFL_RECOVERY_BLOCKED_CARD_LINK")
     if result.get("card") and digest(inside(output, result["card"])) != result.get("card_sha256"):
         raise ValueError("NFL_RECOVERY_CARD_HASH")
-    if result.get("card") and not research_only_stage():
+    if result.get("card") and research_only_stage():
+        # Never issue a contract from the research arm. Keep the verified winner
+        # even when weekly observations, replay or the independent worker fail.
+        try:
+            from scripts.research_designation_totals import run_stage
+            run_stage(day, inputs, output, checkout, result)
+        except Exception as exc:
+            result["designation_research_hold"] = type(exc).__name__ + ":" + str(exc)
+        # A winner trace does not certify any downstream settlement contract.
+        # Keep this separate from the ordinary issued-product index.
+        result["nfl_settlement_execution"] = {
+            "status": "NOT_RUN", "reason": "RESEARCH_ONLY_WINNER_SCOPE",
+            "products": ["moneyline", "margin", "total"],
+            "verified_winner_event_ids": result.get("verified_event_ids", []),
+            "post_start_event_ids": result.get("post_start_event_ids", []),
+            "issued_count": 0,
+        }
+    elif result.get("card"):
         from pipelines.cards.forecast_review import write_review
         path = inside(output, result["card"])
         from scripts.nfl_contract_products import build_stage

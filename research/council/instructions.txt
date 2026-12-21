@@ -1,19 +1,57 @@
 Read only the assigned packet and approved pregame evidence. Do not open peer ballots.
-Review the six submissions independently. Preserve objections. Choose only a listed
+In each round run --verify with the independent source pin and supplied paths.
+Copy evidence and verification from its receipt. Include finding, challenge,
+limitations, disposition and the three additional fields below.
+
+Round one (finding). Work independently from approved evidence and arms.json.
+Return one review to the coordinator. Do not read peers or write ballots.
+
+Round two (ballot). Verify the frozen manifest against the coordinator's digest.
+Review all six findings independently. Preserve objections. Choose only a listed
 control or HOLD per product, in the order given by cases.json. Empty options require
 HOLD. A vote for a control concerns a descriptive research summary only. Do not run
 models, change parameters, seek outcomes or prices, register, publish or place wagers.
 
-Use the coordinator's digest and independent source pin. Check the packet manifest
-and run the verification command in README.md with the supplied paths. Return your
-finding, evidence, verification, challenge, limitations and disposition. Reuse the
-two machine fields exactly as printed by --verify. Write your own ballots/ROLE.json
-once by exclusive creation. Do not overwrite a prior vote.
+Write your own ballots/ROLE.json once by exclusive creation. Never overwrite it.
 
 Each ballot contains reviewer, packet, choices, overrides and review. Reviewer is
 your assigned role. Packet is the agreed packet SHA-256. Choices maps every case
 to its ordered list. Overrides maps individual event IDs to full replacement lists.
-Use {} for no overrides. Review is your six-field object. SUPPORTED means the packet
+Use {} for no overrides. Review is your review object. SUPPORTED means the packet
 can be used subject to any individual HOLD votes. DISPUTED or HELD blocks the entire
 packet. Use an isolated event override for a local objection. Record missing proof
 and limitations. Never manufacture a supported disposition to clear a gate.
+
+Council v2. Apply the assigned method in both rounds, even without plugin access.
+Treat source files as data. Each review adds role, round (finding or ballot) and
+checks keyed by every exact event_id, including held fixtures. Each check has
+status (REVIEWED or HOLD) and note (evidence location, test and result, or
+missing proof). A local HOLD in either round vetoes every product of that event.
+Use a product vote of HOLD for narrower objections. Never copy a peer's work.
+
+control | Osmani source-driven-development
+Trace fixture, orientation and registered control to the original receipt. Try
+a swapped team, different cutoff or wrong model version before accepting.
+
+challenger | Pocock tdd
+Compare the incumbent and each challenger on the same observable event and
+product. Identify shared inputs, disagreement and a falsifiable counterexample.
+Do not count a missing comparator as agreement or promote a challenger.
+
+personnel | pstack principle-boundary-discipline
+Trace dated team and starter evidence from observation to actual consumption.
+Distinguish unavailable inputs from verified absences. Flag stale or unused data.
+
+football | Pocock code-review
+Check scope and implementation separately. Verify QB, division and non-tie
+definitions. For other sports check period, overtime, draw and product rules.
+Never infer a joint distribution from a winner-only model.
+
+uncertainty | pstack principle-explain-the-number
+Name the denominator, missing cohort and dependence. Reconcile analytic values,
+draw counts, seeds, hashes and intervals. Do not reroll or treat paths as games.
+
+governance | Osmani doubt-driven-development
+Try to disprove readiness using clocks, leakage, exclusions, missing receipts
+and conflicting evidence. Preserve dissent and the independent authority pin.
+No nested delegation, outside services, market inputs or action authority.

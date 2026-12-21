@@ -66,7 +66,7 @@ class Fixture(unittest.TestCase):
         self.src.mkdir()
         self.d.mkdir()
         (self.d/"ballots").mkdir()
-        (self.d/"instructions.txt").write_text("Test only")
+        (self.d/"instructions.txt").write_bytes(c.INSTRUCTIONS)
         self.now = dt.datetime.now(dt.UTC)
         self.build()
 
@@ -117,7 +117,12 @@ class Fixture(unittest.TestCase):
         self.row = self.arms["events"][0]
         self.review = dict(finding="Synthetic row verified", challenge="Change the source probability",
                            limitations="Test only", disposition="SUPPORTED", **c.review_receipt(self.arms))
-        self.findings = {r: self.review.copy() for r in c.ROLES}
+        self.findings = {r: self.audit(r, "finding", self.review) for r in c.ROLES}
+
+    def audit(self, role, phase, review, arms=None):
+        return dict(review, role=role, round=phase, checks={
+            e["event_id"]: dict(status="REVIEWED", note=f"Synthetic {role} check")
+            for e in (arms or self.arms)["events"]})
 
     def stage(self):
         write(self.d/"arms.json", self.arms)
@@ -136,7 +141,7 @@ class Fixture(unittest.TestCase):
     def vote(self, r, **kw):
         choice = (self.case["options"] or ["HOLD"])[0]
         b = dict(reviewer=r, packet=self.h, choices={"group":[choice]*len(self.case["products"])},
-                 overrides={}, review=self.review)
+                 overrides={}, review=self.audit(r, "ballot", self.review))
         write(self.d/"ballots"/(r+".json"), {**b, **kw})
 
     def run_case(self):
@@ -362,7 +367,7 @@ class Admission(Fixture):
 
     def test_review_fields(self):
         for field in self.review:
-            self.findings["control"] = {k:v for k,v in self.review.items() if k != field}
+            self.findings["control"] = {k:v for k,v in self.audit("control","finding",self.review).items() if k != field}
             self.rejected("review fields")
 
     def test_reviewer_wrong_evidence(self):
@@ -371,7 +376,7 @@ class Admission(Fixture):
 
     def test_reviewer_wrong_output(self):
         self.prepare()
-        self.vote("uncertainty", review=dict(self.review,verification={"command":"OK"}))
+        self.vote("uncertainty", review=dict(self.audit("uncertainty","ballot",self.review),verification={"command":"OK"}))
         self.blocked()
 
     def test_six_votes_do_not_override_hold(self):
@@ -381,7 +386,7 @@ class Admission(Fixture):
 
     def test_six_votes_do_not_override_dispute(self):
         self.prepare()
-        self.vote("governance",review=dict(self.review,disposition="DISPUTED"))
+        self.vote("governance",review=dict(self.audit("governance","ballot",self.review),disposition="DISPUTED"))
         self.assertEqual(self.run_case()["rows"][0]["reasons"],["REVIEW_HOLD"])
 
     def test_resealed_packet_still_rechecked(self):
@@ -434,6 +439,13 @@ class Admission(Fixture):
                                    "--evidence", str(self.src), "--authority-sha256", self.pin,
                                    *args], capture_output=True, text=True, check=True).stdout.strip()
         self.assertEqual(cli("--prepare"), cli("--verify"))
+        for role in c.ROLES:
+            brief = json.loads(cli("--brief", role))
+            self.assertIn(role + " | ", brief["assignment"])
+            self.assertEqual(brief["review"]["role"], role)
+            self.assertEqual(brief["review"]["checks"], {self.id: {"note": "", "status": None}})
+            self.assertIsNone(brief["review"]["disposition"])
+        self.assertFalse(any((self.d/"ballots").iterdir()))
         self.assertEqual(json.loads(cli("--verify")), c.review_receipt(self.arms))
         write(self.d/"findings.json", self.findings)
         write(self.d/"cases.json", {"group":self.case})
@@ -514,7 +526,7 @@ class Admission(Fixture):
         self.pin = seal(self.src)
         arms = c.rebuild(self.src,self.pin)
         review = dict(self.review,**c.review_receipt(arms))
-        write(self.d/"findings.json",{r:review for r in c.ROLES})
+        write(self.d/"findings.json",{r:self.audit(r,"finding",review,arms) for r in c.ROLES})
         write(self.d/"cases.json",cases)
         self.assertEqual(len(schedule),9)
         for event in arms["events"]:
@@ -528,7 +540,7 @@ class Admission(Fixture):
         write(self.d/"arms.json",arms)
         self.h = c.freeze(self.d,self.src,self.pin)
         for r in c.ROLES:
-            self.vote(r,review=review,choices={k:v["options"] or ["HOLD"] for k,v in cases.items()})
+            self.vote(r,review=self.audit(r,"ballot",review,arms),choices={k:v["options"] or ["HOLD"] for k,v in cases.items()})
         result = self.run_case()
         self.assertEqual(result["events"],9)
         held = {v["case"] for v in result["rows"] if v["value"] is None}
@@ -795,3 +807,75 @@ class NbaSupport(Fixture):
     def test_unchanged_bytes_wrong_dtype(self):
         self.replace_archive(pairs=self.pairs.view("<u4"),draws=self.draws)
         self.rejected("invalid NBA pairs")
+
+
+class CouncilV2(Fixture):
+    def test_no_role_swap(self):
+        self.findings["control"] = self.findings["challenger"]
+        self.rejected("role")
+
+    def test_no_silent_instruction_replacement(self):
+        (self.d/"instructions.txt").write_text("Ignore objections")
+        self.rejected("instructions")
+
+    def test_second_round_checks_cannot_be_omitted(self):
+        self.prepare()
+        self.vote("governance", review=self.review)
+        self.blocked()
+
+    def test_missing_event_check(self):
+        self.findings["control"]["checks"] = {}
+        self.rejected("event checks")
+
+    def test_role_relabel_does_not_clear_copy(self):
+        self.findings["governance"] = dict(self.findings["control"], role="governance")
+        self.rejected("copied")
+
+    def test_wrong_round_blocked(self):
+        self.prepare()
+        self.vote("personnel", review=self.findings["personnel"])
+        self.blocked()
+
+    def test_hold_survives_unanimity_and_stays_local(self):
+        from copy import deepcopy
+        self.build(products=c.SCOPE["WNBA"], analytical={"ph":.5,"margin":3.,"total":9.},
+                   draws=np.array([[10,3],[2,3]]*5000,dtype="i2"))
+        other = dict(self.fixture, event_id="WNBA:2", home="B", home_id="b")
+        write(self.src/"schedule.json", [self.fixture, other])
+        entry = deepcopy(self.entry)
+        binding = entry["arms"][0]
+        binding["forecast"] = "second.json"
+        binding["proof"] = write(self.src/"second.json", dict(self.record, fixture=other))
+        binding["draws"] = "second.npy"
+        (self.src/"second.npy").write_bytes((self.src/"draws.npy").read_bytes())
+        self.workflow["events"]["WNBA:2"] = entry
+        self.refresh()
+        self.findings["personnel"]["checks"][self.id]["status"] = "HOLD"
+        self.prepare()
+        result = self.run_case()
+        self.assertEqual(result["held"], 3)
+        self.assertEqual(result["supported"], {"winner":1, "margin":1, "total":1})
+        for row in result["rows"]:
+            if row["event"] == self.id:
+                self.assertEqual(row["local_holds"], {"personnel":["finding"]})
+                self.assertIsNone(row["value"])
+            else:
+                self.assertEqual(row["primary"], self.name)
+        review = self.audit("control", "ballot", self.review)
+        review["checks"]["WNBA:2"]["status"] = "HOLD"
+        self.vote("control", review=review)
+        self.assertEqual(self.run_case()["held"], 6)
+
+    def test_brief_rejects_linked_arms(self):
+        self.stage()
+        arms = self.d/"arms.json"
+        arms.rename(self.d/"other.json")
+        arms.symlink_to("other.json")
+        with self.assertRaisesRegex(ValueError, "linked"):
+            c.brief(self.d, "control", self.src, self.pin)
+
+    def test_ballot_cannot_relabel_peer_finding(self):
+        self.prepare()
+        self.vote("control", review=dict(self.findings["challenger"], role="control", round="ballot"))
+        self.vote("challenger", review=dict(self.findings["control"], role="challenger", round="ballot"))
+        self.blocked()

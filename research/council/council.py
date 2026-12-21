@@ -13,17 +13,40 @@ else:
                               review_receipt, review_valid, schema, text)
 
 ROLES = ("control", "challenger", "personnel", "football", "uncertainty", "governance")
+INSTRUCTIONS = Path(__file__).with_name("instructions.txt").read_bytes()
 FILES = ("arms.json", "findings.json", "cases.json", "instructions.txt")
 RED = dict(release="RED_HOLD", qualification="NO_PICK", action="ACTION_OFF",
            official_units=0, market_overlay=False, publication="INELIGIBLE",
            predictive_validation="HOLD", model_change=False, registered=False)
 
 
+def read_packet_file(folder, name):
+    path = folder/name
+    check(path.is_file() and not path.is_symlink(), "missing or linked packet file")
+    return path.read_bytes()
+
+
+def check_instructions(raw):
+    check(INSTRUCTIONS.strip() and raw == INSTRUCTIONS, "council v2 instructions required")
+
+
+def brief(folder, role, evidence, pin):
+    """Generate a blank first-round worksheet without opening peer submissions."""
+    check_instructions(read_packet_file(folder, "instructions.txt"))
+    arms = parse(read_packet_file(folder, "arms.json"))
+    receipt = verify(arms, evidence, pin)
+    sections = INSTRUCTIONS.decode().replace("\r\n", "\n").strip().split("\n\n")
+    matches = [s for s in sections if s.startswith(role + " | ")]
+    check(len(matches) == 1, "missing or ambiguous role assignment")
+    checks = {e["event_id"]: dict(status=None, note="") for e in arms["events"]}
+    return dict(protocol="council.v2", instructions_sha256=SHA(INSTRUCTIONS),
+                assignment=matches[0], review=dict(role=role, round="finding", checks=checks,
+                finding="", challenge="", limitations="", disposition=None, **receipt))
+
+
 def packet(folder):
-    check(all((folder/name).is_file() and not (folder/name).is_symlink() for name in FILES),
-          "missing or linked packet file")
-    raw = {f: (folder/f).read_bytes() for f in FILES}
-    check(raw["instructions.txt"].strip(), "missing instructions")
+    raw = {f: read_packet_file(folder, f) for f in FILES}
+    check_instructions(raw["instructions.txt"])
     manifest = "".join(f"{SHA(b)}  {k}\n" for k, b in raw.items()).encode()
     return manifest, [parse(raw[f]) for f in FILES[:3]]
 
@@ -57,15 +80,36 @@ def verify(arms, evidence, pin):
     return review_receipt(expected)
 
 
+def validate_review(review, role, phase, events, receipt):
+    check(type(review) is dict and review.get("role") == role, "incorrect review role")
+    check(review.get("round") == phase, "incorrect review round")
+    checks = review.get("checks")
+    check(type(checks) is dict and checks.keys() == events.keys(), "incomplete event checks")
+    for item in checks.values():
+        schema(item, "status note", "event check")
+        check(item["status"] in ("REVIEWED", "HOLD") and text(item["note"]), "invalid event check")
+    review_valid({k: v for k, v in review.items() if k not in ("role", "round", "checks")}, receipt)
+
+
+def reject_copies(reviews):
+    # The receipt and assigned role cannot establish independent review.
+    seen = {}
+    for review in reviews:
+        content = canonical({k: review[k] for k in ("finding", "challenge", "limitations", "checks")})
+        owner = seen.setdefault(content, review["role"])
+        check(owner == review["role"], "copied review across roles")
+
+
 def validate(inputs, evidence, pin):
     arms, findings, cases = inputs
     receipt = verify(arms, evidence, pin)
     check(type(findings) is dict and findings.keys() == set(ROLES), "missing findings")
-    for finding in findings.values():
-        review_valid(finding, receipt)
     groups = arms["groups"]
     check(type(cases) is dict and groups.keys() == cases.keys(), "case mismatch")
     events = {e["event_id"]: e for e in arms["events"]}
+    for role, finding in findings.items():
+        validate_review(finding, role, "finding", events, receipt)
+    reject_copies(findings.values())
     lookup = {}
     for key, ids in groups.items():
         case = cases[key]
@@ -116,7 +160,7 @@ def freeze(folder, evidence, pin):
 def assess(folder, evidence, expected, pin):
     separate(folder, evidence)
     manifest, inputs = packet(folder)
-    check(expected == SHA(manifest) and manifest == (folder/"packet.sha256").read_bytes(), "packet changed")
+    check(expected == SHA(manifest) and manifest == read_packet_file(folder, "packet.sha256"), "packet changed")
     receipt, events, lookup = validate(inputs, evidence, pin)
     arms, findings, cases = inputs
     ballot_dir = folder/"ballots"
@@ -130,7 +174,7 @@ def assess(folder, evidence, expected, pin):
         b = parse(raw)
         schema(b, "reviewer packet choices overrides review", "ballot")
         check(b["reviewer"] == role and b["packet"] == expected, "invalid ballot " + role)
-        review_valid(b["review"], receipt)
+        validate_review(b["review"], role, "ballot", events, receipt)
         check(type(b["choices"]) is dict and type(b["overrides"]) is dict
               and b["choices"].keys() == cases.keys() and b["overrides"].keys() <= events.keys(),
               "missing or extra votes")
@@ -140,6 +184,7 @@ def assess(folder, evidence, expected, pin):
         ballots[role] = b
         hashes[role] = SHA(raw)
 
+    reject_copies([*findings.values(), *(b["review"] for b in ballots.values())])
     objections = {r: [findings[r]["disposition"], ballots[r]["review"]["disposition"]] for r in ROLES}
     objections = {r: ds for r, ds in objections.items() if ds != ["SUPPORTED", "SUPPORTED"]}
     now = dt.datetime.now(dt.UTC)
@@ -148,6 +193,9 @@ def assess(folder, evidence, expected, pin):
         key = lookup[eid]
         case = cases[key]
         models = {a["name"]: a for a in e["arms"]}
+        local_holds = {r: [review["round"] for review in (findings[r], ballots[r]["review"])
+                           if review["checks"][eid]["status"] == "HOLD"] for r in ROLES}
+        local_holds = {r: phases for r, phases in local_holds.items() if phases}
         for j, product in enumerate(case["products"]):
             votes = {r: b["overrides"].get(eid, b["choices"][key])[j] for r, b in ballots.items()}
             choice = next(iter(votes.values()))
@@ -158,6 +206,8 @@ def assess(folder, evidence, expected, pin):
                 reasons.append("SCHEDULE_HOLD")
             if not case["options"]:
                 reasons.append("NO_ADMISSIBLE_ARM")
+            if local_holds:
+                reasons.append("EVENT_REVIEW_HOLD")
             if objections:
                 reasons.append("REVIEW_HOLD")
             if len(set(votes.values())) != 1:
@@ -167,8 +217,9 @@ def assess(folder, evidence, expected, pin):
             value = None if reasons else models[choice][FIELDS[product]]
             rows.append(dict(event=eid, away=e["away"], home=e["home"], start=e["start_utc"],
                              product=product, case=key, primary=None if reasons else choice,
-                             value=value, votes=votes, reasons=reasons, context=case["issue"], issues=e["issues"]))
-    return dict(scope="Existing research descriptions only", **RED, slate=arms["slate"],
+                             value=value, votes=votes, local_holds=local_holds, reasons=reasons, context=case["issue"], issues=e["issues"]))
+    return dict(protocol="council.v2", instructions_sha256=SHA(INSTRUCTIONS), findings=findings,
+                scope="Existing research descriptions only", **RED, slate=arms["slate"],
                 revision=arms["revision"], packet=expected, reviewed=now.isoformat(),
                 receipt=receipt, objections=objections, ballot_hashes=hashes,
                 review={r: b["review"] for r, b in ballots.items()}, events=len(events),
@@ -190,6 +241,7 @@ def main():
     p.add_argument("--authority-sha256", dest="pin", required=True)
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--prepare", action="store_true")
+    mode.add_argument("--brief", choices=ROLES)
     mode.add_argument("--verify", action="store_true")
     mode.add_argument("--freeze", action="store_true")
     mode.add_argument("--expected")
@@ -200,8 +252,10 @@ def main():
         arms = rebuild(evidence, pin)
         write_json(folder/"arms.json", arms)
         print(json.dumps(review_receipt(arms), sort_keys=True))
+    elif args.brief:
+        print(json.dumps(brief(folder, args.brief, evidence, pin), indent=2))
     elif args.verify:
-        receipt = verify(parse((folder/"arms.json").read_bytes()), evidence, pin)
+        receipt = verify(parse(read_packet_file(folder, "arms.json")), evidence, pin)
         print(json.dumps(receipt, sort_keys=True))
     elif args.freeze:
         print(freeze(folder, evidence, pin))

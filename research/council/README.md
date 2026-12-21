@@ -1,4 +1,4 @@
-# Sports forecast council
+# Sports forecast council v2
 
 This is a local review stage for existing arms. The coordinator alone assembles the final report. A selection means that a particular frozen estimate can lead a descriptive research summary. It does not establish accuracy, authorize publication or create a trade. There is no minimum number of selections.
 
@@ -25,7 +25,13 @@ Preparation writes arms.json once. Verification prints a reproducible receipt an
 
 ### Collect independent submissions
 
-Under the user's council request, dispatch six real agents with separate first-round contexts using the collaboration tools when permitted. Give each only the relevant sources and this research scope. Request findings, limitations, evidence references, dates and abstentions. The coordinator transcribes first-round six-field objects into findings.json and retains the source messages. No shared discussion until all submit.
+Each reviewer runs the following command with their own role. It rechecks the pinned evidence and prints the assigned method and a blank worksheet. It reads no peer submissions. Complete the nested review object and return only that object to the coordinator. Blank checks and null dispositions cannot pass. For the second round use `ballot` in the round field and reassess the frozen evidence.
+
+```bash
+python3 -B council.py "$RUN_DIR" --evidence "$SOURCE_DIR" --authority-sha256 "$PIN" --brief control
+```
+
+Under the user's council request, dispatch six real agents with separate first-round contexts using the collaboration tools when permitted. Give each only the relevant sources and this research scope. Request findings, limitations, evidence references, dates and abstentions. The coordinator transcribes first-round nine-field reviews into findings.json and retains the source messages. No shared discussion until all submit.
 
 | Reviewer | First assignment |
 |---|---|
@@ -38,6 +44,8 @@ Under the user's council request, dispatch six real agents with separate first-r
 
 Where a reviewer has no applicable submissions, require an explicit coverage finding. Distinct reviewers do not create independent statistical observations. On busy slates batch by arm and league while retaining every event ID. Use the existing governed entry points and keep every arm's original ID, hashes and limitations.
 
+Use the method assigned in [instructions.txt](instructions.txt). The pinned Osmani skills, pstack and Matt Pocock plugins inform how reviewers test claims. The instructions include the required checks for reviewers without those tools. The verifier reads no plugin code. Use only the approved evidence and keep reviews separate. Role and round checks plus rejection of identical submissions catch transcription errors. They cannot authenticate reviewers or judge the quality of free text.
+
 ## 3. Freeze the overview
 
 Use cases.json to map every group in arms.json to an object with products, options and issue. Never expand an arm's product set. Keep empty options for cases with no available control. A sample case follows.
@@ -46,10 +54,13 @@ Use cases.json to map every group in arms.json to an object with products, optio
 {"NFL_non_tie":{"products":["winner_non_tie"],"options":["nfl.integrated_context.qb.v1.research"],"issue":"Reduced context. No total or margin authority."}}
 ```
 
-Both findings.json (one object per role) and the review inside each ballot require these six fields.
+Both findings.json (one object per role) and the review inside each ballot require these nine fields.
 
 | Field | Required content |
 |---|---|
+| role | Exact seat name from the assignment table, matching the enclosing role. |
+| round | `finding` before freeze, `ballot` after freeze. |
+| checks | Object keyed by every event ID including held events. Each entry requires `status` (REVIEWED or HOLD) and a nonempty `note` with the evidence and test result or missing proof. |
 | finding | A falsifiable claim with the affected event, product and source field. |
 | evidence | Copy the evidence object from the verified receipt. |
 | verification | Copy the command and output object from that receipt. The digest covers every unrounded arm field. |
@@ -63,6 +74,10 @@ Use overrides for event-specific holds. The contract checks completeness and equ
 python3 -B council.py "$RUN_DIR" --evidence "$SOURCE_DIR" --authority-sha256 "$PIN" --freeze
 ```
 
+For example, the checks field for one event might be `{"NBA:17":{"status":"HOLD","note":"The roster receipt has no as-of time for the away team."}}`. A HOLD in either round suppresses all products of that event, even after unanimous second-round votes. Other events in the same group remain independently reviewable. For a product-only concern vote HOLD on that product. The decision retains both rounds and lists the roles and rounds behind each local hold.
+
+Use the exact bundled instructions. Start fresh for v2. Historical packets stay unchanged and require their original verifier revision for replay.
+
 Record the returned digest independently as PACKET_DIGEST. This is SHA-256 over four GNU sha256sum lines for arms.json, findings.json, cases.json and instructions.txt in that order. A failure produces no new packet seal.
 
 ## 4. Cross-review and decide
@@ -74,6 +89,10 @@ python3 -B council.py "$RUN_DIR" --evidence "$SOURCE_DIR" --authority-sha256 "$P
 ```
 
 Any missing reviewer, changed evidence, invalid options or stale packet blocks finalization. A disputed product stays on HOLD. Only unanimity on the same allowed existing control permits a primary research description. Unanimity never changes a probability or validates a selector. Inspect decision.json and the raw outputs. Keep original numbers, simulation identities, range qualifications, coverage, held cases, data gaps, dissent and authority flags visible. Record the new digest. Never overwrite a previous decision. Revisions get fresh directories with parent hashes.
+
+## Daily dashboard boundary
+
+The initial and refreshed dashboard report observed, expected, priced and missing sides per event for ML, ATS and totals. The census includes MLS draws and games without forecasts. It reads market data only after generation. It never supplies ballots, verifies price freshness or certifies a wager. A completed dashboard alone is no evidence that reviewers convened.
 
 ## 5. Evaluate separately
 

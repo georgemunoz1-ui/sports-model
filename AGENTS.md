@@ -31,6 +31,10 @@ R7 Separate identifiable increments and freeze protocols before confirmation res
 
 R8 Retain source receipts, as-of cutoffs, exact event/team/market/settlement identities, model/state/code hashes and simulation metadata. Use available approved connectors/acquisition paths; do not bypass access denials or claim external sources were verified when they were not.
 
+## Find the owner of a feature
+
+Use the [agent feature map](docs/feature-map/README.md) for task routing. From the repository root, run `python3 scripts/feature_map.py --track NFL report_missing_count` or `python3 scripts/feature_map.py --agent personnel --json`. Use `--inventory` with a filename or symbol when a curated search is empty. Check the actual source and run evidence before claiming a feature was used. Blind reviewers must stay inside the assigned evidence packet.
+
 ## Actual research paths
 
 Use `scripts/generate_card_force.py` for shared cards and `scripts/run_nfl_integrated.py` for NFL contextual inference. Fresh source-bound packages are required. A missing package is unacquired, not a verified empty slate; a started event cannot receive a newly backdated pregame prediction.

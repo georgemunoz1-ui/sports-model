@@ -1,0 +1,371 @@
+group,name,role,evidence,queue,routes,source
+NBA simulation parameters,home_court_points_per100,parameter,NO_TRACE,FIT_CUTOFF,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation parameters,league_ortg,parameter,NO_TRACE,FIT_CUTOFF,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation parameters,margin_logistic_scale,parameter,NO_TRACE,FIT_CUTOFF,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation parameters,pace_sd,parameter,NO_TRACE,FIT_CUTOFF,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation parameters,shared_eff_sd,parameter,NO_TRACE,FIT_CUTOFF,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation parameters,team_eff_sd,parameter,NO_TRACE,FIT_CUTOFF,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+Shared card identity,event_id,evidence,NO_TRACE,LINEAGE,card|admission,scripts/generate_card_force.py
+Shared card identity,forecast_status,evidence,NO_TRACE,LINEAGE,card|admission,scripts/generate_card_force.py
+Shared card identity,input_snapshot_hash,evidence,NO_TRACE,LINEAGE,card|admission,scripts/generate_card_force.py
+Shared card identity,model_id,evidence,NO_TRACE,LINEAGE,card|admission,scripts/generate_card_force.py
+Shared card identity,model_state_config_hash,evidence,NO_TRACE,LINEAGE,card|admission,scripts/generate_card_force.py
+Shared card identity,start_time_utc,evidence,NO_TRACE,LINEAGE,card|admission,scripts/generate_card_force.py
+Basketball game state,away_rotation_state,live,NO_TRACE,LIVE_CLOCK,live-basketball,pipelines/cards/live_forecast.py
+Basketball game state,away_score,live,NO_TRACE,LIVE_CLOCK,live-basketball,pipelines/cards/live_forecast.py
+Basketball game state,away_team_fouls,live,NO_TRACE,LIVE_CLOCK,live-basketball,pipelines/cards/live_forecast.py
+Basketball game state,home_rotation_state,live,NO_TRACE,LIVE_CLOCK,live-basketball,pipelines/cards/live_forecast.py
+Basketball game state,home_score,live,NO_TRACE,LIVE_CLOCK,live-basketball,pipelines/cards/live_forecast.py
+Basketball game state,home_team_fouls,live,NO_TRACE,LIVE_CLOCK,live-basketball,pipelines/cards/live_forecast.py
+Basketball game state,period,live,NO_TRACE,LIVE_CLOCK,live-basketball,pipelines/cards/live_forecast.py
+Basketball game state,possession,live,NO_TRACE,LIVE_CLOCK,live-basketball,pipelines/cards/live_forecast.py
+Basketball game state,seconds_left_in_period,live,NO_TRACE,LIVE_CLOCK,live-basketball,pipelines/cards/live_forecast.py
+Live football state,away_score,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,away_timeouts,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,down,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,home_score,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,home_timeouts,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,margin,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,margin_time_scaled,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,possession_field_position,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,possession_home,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,pregame_logit,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,quarter,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,quarter_seconds_remaining,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,seconds_remaining,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,yardline_100,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Live football state,yards_to_go,live,NO_TRACE,LIVE_CLOCK,nfl-live,models/nfl/modes/core.py
+Observed offer,away_ats,benchmark,NO_TRACE,MARKET_FIREWALL,quotes|contracts,scripts/slate_sources.py
+Observed offer,away_ml,benchmark,NO_TRACE,MARKET_FIREWALL,quotes|contracts,scripts/slate_sources.py
+Observed offer,book,benchmark,NO_TRACE,MARKET_FIREWALL,quotes|contracts,scripts/slate_sources.py
+Observed offer,captured,benchmark,NO_TRACE,MARKET_FIREWALL,quotes|contracts,scripts/slate_sources.py
+Observed offer,home_ats,benchmark,NO_TRACE,MARKET_FIREWALL,quotes|contracts,scripts/slate_sources.py
+Observed offer,home_line,benchmark,NO_TRACE,MARKET_FIREWALL,quotes|contracts,scripts/slate_sources.py
+Observed offer,home_ml,benchmark,NO_TRACE,MARKET_FIREWALL,quotes|contracts,scripts/slate_sources.py
+Observed offer,over,benchmark,NO_TRACE,MARKET_FIREWALL,quotes|contracts,scripts/slate_sources.py
+Observed offer,total,benchmark,NO_TRACE,MARKET_FIREWALL,quotes|contracts,scripts/slate_sources.py
+Observed offer,under,benchmark,NO_TRACE,MARKET_FIREWALL,quotes|contracts,scripts/slate_sources.py
+WNBA optional scenarios,away_availability_per100,scenario,NO_TRACE,SCENARIO_ONLY,wnba-pace,models/wnba/efficiency_monte_carlo_v1_1.py
+WNBA optional scenarios,home_availability_per100,scenario,NO_TRACE,SCENARIO_ONLY,wnba-pace,models/wnba/efficiency_monte_carlo_v1_1.py
+Availability fit,away_out,predictor,NO_TRACE,TRACE_OR_RETIRE,availability,models/current/availability.py
+Availability fit,away_uncertain,predictor,NO_TRACE,TRACE_OR_RETIRE,availability,models/current/availability.py
+Availability fit,home_out,predictor,NO_TRACE,TRACE_OR_RETIRE,availability,models/current/availability.py
+Availability fit,home_uncertain,predictor,NO_TRACE,TRACE_OR_RETIRE,availability,models/current/availability.py
+Availability fit,native_home_margin,predictor,NO_TRACE,TRACE_OR_RETIRE,availability,models/current/availability.py
+College basketball pace and strength,away_defense,input,NO_TRACE,TRACE_OR_RETIRE,cbb-pace,pipelines/cards/cbb_pace_scoring.py
+College basketball pace and strength,away_offense,input,NO_TRACE,TRACE_OR_RETIRE,cbb-pace,pipelines/cards/cbb_pace_scoring.py
+College basketball pace and strength,division_average,input,NO_TRACE,TRACE_OR_RETIRE,cbb-pace,pipelines/cards/cbb_pace_scoring.py
+College basketball pace and strength,home_defense,input,NO_TRACE,TRACE_OR_RETIRE,cbb-pace,pipelines/cards/cbb_pace_scoring.py
+College basketball pace and strength,home_offense,input,NO_TRACE,TRACE_OR_RETIRE,cbb-pace,pipelines/cards/cbb_pace_scoring.py
+College basketball pace and strength,projected_possessions,input,NO_TRACE,TRACE_OR_RETIRE,cbb-pace,pipelines/cards/cbb_pace_scoring.py
+College efficiency control,away_ewma_margin,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College efficiency control,away_ewma_points_against,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College efficiency control,away_ewma_points_for,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College efficiency control,conference_game,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College efficiency control,elo_diff_with_home_advantage,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College efficiency control,home_ewma_margin,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College efficiency control,home_ewma_points_against,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College efficiency control,home_ewma_points_for,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College efficiency control,neutral_site,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College efficiency control,rest_days_diff,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College personnel,away_defense_returning_snap_share,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College personnel,away_offense_returning_snap_share,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College personnel,away_qb_availability,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College personnel,home_defense_returning_snap_share,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College personnel,home_offense_returning_snap_share,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+College personnel,home_qb_availability,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+NBA matchup efficiency,home_court,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA matchup efficiency,opponent_def_efficiency,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA matchup efficiency,opponent_def_efg,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA matchup efficiency,opponent_def_ftr,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA matchup efficiency,opponent_def_orb,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA matchup efficiency,opponent_def_tov,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA matchup efficiency,opponent_rest,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA matchup efficiency,own_efficiency,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA matchup efficiency,own_efg,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA matchup efficiency,own_ftr,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA matchup efficiency,own_orb,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA matchup efficiency,own_rest,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA matchup efficiency,own_tov,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA personnel,away_personnel_impact_per100,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA personnel,home_personnel_impact_per100,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA possession pace,away_possessions,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA possession pace,away_rest,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA possession pace,home_possessions,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA possession pace,home_rest,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA possession pace,neutral,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+NBA simulation snapshot,away_adj_drtg,input,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation snapshot,away_adj_ortg,input,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation snapshot,away_availability_epm_per100,input,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation snapshot,away_pace,input,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation snapshot,away_team,input,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation snapshot,event_id,input,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation snapshot,home_adj_drtg,input,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation snapshot,home_adj_ortg,input,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation snapshot,home_availability_epm_per100,input,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation snapshot,home_pace,input,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+NBA simulation snapshot,home_team,input,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/nba/efficiency_monte_carlo_shadow_v1_1.py
+Pass and rush efficiency,away_pass_epa,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+Pass and rush efficiency,away_pass_epa_success,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+Pass and rush efficiency,away_rush_epa,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+Pass and rush efficiency,away_rush_epa_success,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+Pass and rush efficiency,home_pass_epa,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+Pass and rush efficiency,home_pass_epa_success,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+Pass and rush efficiency,home_rush_epa,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+Pass and rush efficiency,home_rush_epa_success,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb-eff,models/experiments/cfb_efficiency.py
+Position availability and missingness,DB_dnp_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DB_dnp_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DB_doubtful_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DB_doubtful_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DB_out_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DB_out_snap_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DB_out_snap_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DB_out_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DB_questionable_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DB_questionable_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DL_dnp_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DL_dnp_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DL_doubtful_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DL_doubtful_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DL_out_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DL_out_snap_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DL_out_snap_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DL_out_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DL_questionable_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,DL_questionable_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,LB_dnp_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,LB_dnp_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,LB_doubtful_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,LB_doubtful_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,LB_out_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,LB_out_snap_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,LB_out_snap_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,LB_out_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,LB_questionable_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,LB_questionable_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,OL_dnp_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,OL_dnp_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,OL_doubtful_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,OL_doubtful_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,OL_out_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,OL_out_snap_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,OL_out_snap_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,OL_out_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,OL_questionable_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,OL_questionable_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,QB_dnp_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,QB_dnp_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,QB_doubtful_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,QB_doubtful_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,QB_out_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,QB_out_snap_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,QB_out_snap_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,QB_out_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,QB_questionable_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,QB_questionable_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,RB_dnp_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,RB_dnp_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,RB_doubtful_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,RB_doubtful_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,RB_out_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,RB_out_snap_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,RB_out_snap_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,RB_out_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,RB_questionable_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,RB_questionable_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,WRTE_dnp_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,WRTE_dnp_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,WRTE_doubtful_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,WRTE_doubtful_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,WRTE_out_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,WRTE_out_snap_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,WRTE_out_snap_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,WRTE_out_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,WRTE_questionable_diff,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,WRTE_questionable_sum,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,out_role_unknown_count,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Position availability and missingness,report_missing_count,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Run environment,pf,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Run environment,ra_a,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Run environment,ra_h,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Run environment,rf_a,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Run environment,rf_h,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Score history and rest,away_against,predictor,NO_TRACE,TRACE_OR_RETIRE,nba|nhl|mls|physical-rest,models/current/baseline.py
+Score history and rest,away_cold,predictor,NO_TRACE,TRACE_OR_RETIRE,nba|nhl|mls|physical-rest,models/current/baseline.py
+Score history and rest,away_for,predictor,NO_TRACE,TRACE_OR_RETIRE,nba|nhl|mls|physical-rest,models/current/baseline.py
+Score history and rest,away_rest,predictor,NO_TRACE,TRACE_OR_RETIRE,nba|nhl|mls|physical-rest,models/current/baseline.py
+Score history and rest,home_against,predictor,NO_TRACE,TRACE_OR_RETIRE,nba|nhl|mls|physical-rest,models/current/baseline.py
+Score history and rest,home_cold,predictor,NO_TRACE,TRACE_OR_RETIRE,nba|nhl|mls|physical-rest,models/current/baseline.py
+Score history and rest,home_for,predictor,NO_TRACE,TRACE_OR_RETIRE,nba|nhl|mls|physical-rest,models/current/baseline.py
+Score history and rest,home_rest,predictor,NO_TRACE,TRACE_OR_RETIRE,nba|nhl|mls|physical-rest,models/current/baseline.py
+Score history and rest,neutral,predictor,NO_TRACE,TRACE_OR_RETIRE,nba|nhl|mls|physical-rest,models/current/baseline.py
+Selected FBS vector,away_ewma_margin,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb,models/current/cfb.py
+Selected FBS vector,away_ewma_points_against,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb,models/current/cfb.py
+Selected FBS vector,away_ewma_points_for,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb,models/current/cfb.py
+Selected FBS vector,conference_game,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb,models/current/cfb.py
+Selected FBS vector,elo_diff_with_home_advantage,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb,models/current/cfb.py
+Selected FBS vector,home_ewma_margin,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb,models/current/cfb.py
+Selected FBS vector,home_ewma_points_against,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb,models/current/cfb.py
+Selected FBS vector,home_ewma_points_for,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb,models/current/cfb.py
+Selected FBS vector,neutral_site,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb,models/current/cfb.py
+Selected FBS vector,rest_days_diff,predictor,NO_TRACE,TRACE_OR_RETIRE,cfb,models/current/cfb.py
+Starting pitcher state,sp_a.bb,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Starting pitcher state,sp_a.era,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Starting pitcher state,sp_a.gs,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Starting pitcher state,sp_a.k,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Starting pitcher state,sp_h.bb,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Starting pitcher state,sp_h.era,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Starting pitcher state,sp_h.gs,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Starting pitcher state,sp_h.k,input,NO_TRACE,TRACE_OR_RETIRE,mlb,harness/run_v13_historical.py
+Team rates and sample sizes,away_def_efficiency,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,away_def_efg,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,away_def_ftr,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,away_def_orb,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,away_def_tov,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,away_games,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,away_off_efficiency,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,away_off_efg,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,away_off_ftr,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,away_off_orb,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,away_off_tov,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,away_possessions,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,away_rest,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_def_efficiency,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_def_efg,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_def_ftr,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_def_orb,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_def_tov,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_games,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_off_efficiency,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_off_efg,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_off_ftr,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_off_orb,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_off_tov,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_possessions,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,home_rest,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Team rates and sample sizes,neutral,predictor,NO_TRACE,TRACE_OR_RETIRE,nba-eff,models/experiments/nba_efficiency.py
+Travel and body clock,away_early_body_clock,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Travel and body clock,away_east_hours,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Travel and body clock,away_travel_1000km,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Travel and body clock,away_west_hours,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+Travel and body clock,travel_unknown,predictor,PRESENT_ONLY,TRACE_OR_RETIRE,nfl-context,models/nfl/contextual/features.py
+V13 run inputs and lineage,away_form,input,NO_TRACE,TRACE_OR_RETIRE,mlb,models/current/mlb.py
+V13 run inputs and lineage,cutoff,input,NO_TRACE,TRACE_OR_RETIRE,mlb,models/current/mlb.py
+V13 run inputs and lineage,event_id,input,NO_TRACE,TRACE_OR_RETIRE,mlb,models/current/mlb.py
+V13 run inputs and lineage,home_form,input,NO_TRACE,TRACE_OR_RETIRE,mlb,models/current/mlb.py
+V13 run inputs and lineage,model_id,input,NO_TRACE,TRACE_OR_RETIRE,mlb,models/current/mlb.py
+V13 run inputs and lineage,n,input,NO_TRACE,TRACE_OR_RETIRE,mlb,models/current/mlb.py
+V13 run inputs and lineage,package_sha256,input,NO_TRACE,TRACE_OR_RETIRE,mlb,models/current/mlb.py
+V13 run inputs and lineage,park_factor,input,NO_TRACE,TRACE_OR_RETIRE,mlb,models/current/mlb.py
+V13 run inputs and lineage,sp_away,input,NO_TRACE,TRACE_OR_RETIRE,mlb,models/current/mlb.py
+V13 run inputs and lineage,sp_home,input,NO_TRACE,TRACE_OR_RETIRE,mlb,models/current/mlb.py
+WNBA regular season,b2b_edge,predictor,NO_TRACE,TRACE_OR_RETIRE,wnba,harness/wnba_model_v1.py
+WNBA regular season,efg_edge,predictor,NO_TRACE,TRACE_OR_RETIRE,wnba,harness/wnba_model_v1.py
+WNBA regular season,ftr_edge,predictor,NO_TRACE,TRACE_OR_RETIRE,wnba,harness/wnba_model_v1.py
+WNBA regular season,net_rtg_edge,predictor,NO_TRACE,TRACE_OR_RETIRE,wnba,harness/wnba_model_v1.py
+WNBA regular season,orb_edge,predictor,NO_TRACE,TRACE_OR_RETIRE,wnba,harness/wnba_model_v1.py
+WNBA regular season,rest_edge,predictor,NO_TRACE,TRACE_OR_RETIRE,wnba,harness/wnba_model_v1.py
+WNBA regular season,tov_edge,predictor,NO_TRACE,TRACE_OR_RETIRE,wnba,harness/wnba_model_v1.py
+WNBA required snapshot,away_drtg,input,NO_TRACE,TRACE_OR_RETIRE,wnba-pace,models/wnba/efficiency_monte_carlo_v1_1.py
+WNBA required snapshot,away_ortg,input,NO_TRACE,TRACE_OR_RETIRE,wnba-pace,models/wnba/efficiency_monte_carlo_v1_1.py
+WNBA required snapshot,away_pace,input,NO_TRACE,TRACE_OR_RETIRE,wnba-pace,models/wnba/efficiency_monte_carlo_v1_1.py
+WNBA required snapshot,away_team,input,NO_TRACE,TRACE_OR_RETIRE,wnba-pace,models/wnba/efficiency_monte_carlo_v1_1.py
+WNBA required snapshot,event_id,input,NO_TRACE,TRACE_OR_RETIRE,wnba-pace,models/wnba/efficiency_monte_carlo_v1_1.py
+WNBA required snapshot,home_drtg,input,NO_TRACE,TRACE_OR_RETIRE,wnba-pace,models/wnba/efficiency_monte_carlo_v1_1.py
+WNBA required snapshot,home_ortg,input,NO_TRACE,TRACE_OR_RETIRE,wnba-pace,models/wnba/efficiency_monte_carlo_v1_1.py
+WNBA required snapshot,home_pace,input,NO_TRACE,TRACE_OR_RETIRE,wnba-pace,models/wnba/efficiency_monte_carlo_v1_1.py
+WNBA required snapshot,home_team,input,NO_TRACE,TRACE_OR_RETIRE,wnba-pace,models/wnba/efficiency_monte_carlo_v1_1.py
+Basketball events,BACK_TO_BACK_LOAD,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/basketball_event_taxonomy.v1.json
+Basketball events,INJURY_DESIGNATION,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/basketball_event_taxonomy.v1.json
+Basketball events,LATE_SCRATCH,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/basketball_event_taxonomy.v1.json
+Basketball events,MINUTES_RESTRICTION,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/basketball_event_taxonomy.v1.json
+Basketball events,REST_STATUS,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/basketball_event_taxonomy.v1.json
+Basketball events,STARTER_CONFIRMED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/basketball_event_taxonomy.v1.json
+Football events,DEPTH_CHART_CHANGE,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/football_event_taxonomy.v1.json
+Football events,INACTIVE_CONFIRMED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/football_event_taxonomy.v1.json
+Football events,NEUTRAL_SITE_STATUS,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/football_event_taxonomy.v1.json
+Football events,OL_INJURY_CLUSTER,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/football_event_taxonomy.v1.json
+Football events,PRACTICE_PARTICIPATION,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/football_event_taxonomy.v1.json
+Football events,QB_LIMITED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/football_event_taxonomy.v1.json
+Football events,QB_OUT,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/football_event_taxonomy.v1.json
+Football events,QB_STATUS,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/football_event_taxonomy.v1.json
+Football events,SECONDARY_INJURY_CLUSTER,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/football_event_taxonomy.v1.json
+Football events,SNAP_LIMIT,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/football_event_taxonomy.v1.json
+Hockey events,CALLUP,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/hockey_event_taxonomy.v1.json
+Hockey events,DEMOTION,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/hockey_event_taxonomy.v1.json
+Hockey events,GOALIE_CONFIRMED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/hockey_event_taxonomy.v1.json
+Hockey events,GOALIE_LIMITED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/hockey_event_taxonomy.v1.json
+Hockey events,GOALIE_REST,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/hockey_event_taxonomy.v1.json
+Hockey events,LINE_COMBINATION_CHANGE,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/hockey_event_taxonomy.v1.json
+Hockey events,SKATER_SCRATCHED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/hockey_event_taxonomy.v1.json
+Mlb events,BULLPEN_AVAILABLE,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/mlb_event_taxonomy.v1.json
+Mlb events,BULLPEN_LIMITED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/mlb_event_taxonomy.v1.json
+Mlb events,BULLPEN_UNAVAILABLE,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/mlb_event_taxonomy.v1.json
+Mlb events,ROOF_STATUS,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/mlb_event_taxonomy.v1.json
+Mlb events,STARTER_CONFIRMED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/mlb_event_taxonomy.v1.json
+Mlb events,STARTER_PITCH_LIMIT,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/mlb_event_taxonomy.v1.json
+Mlb events,STARTER_SCRATCHED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/mlb_event_taxonomy.v1.json
+Soccer events,FIXTURE_CONGESTION,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/soccer_event_taxonomy.v1.json
+Soccer events,GOALKEEPER_CONFIRMED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/soccer_event_taxonomy.v1.json
+Soccer events,INTERNATIONAL_DUTY,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/soccer_event_taxonomy.v1.json
+Soccer events,STARTING_XI_CONFIRMED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/soccer_event_taxonomy.v1.json
+Sports events,LINEUP_CONFIRMED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,LINEUP_PROJECTED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,PLAYER_ACTIVE,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,PLAYER_DOUBTFUL,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,PLAYER_LIMITED,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,PLAYER_OUT,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,PLAYER_PROBABLE,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,PLAYER_QUESTIONABLE,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,PLAYER_REST,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,ROSTER_CALLUP,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,ROSTER_OPTION,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,ROSTER_TRANSACTION,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,SUSPENSION,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,TRAVEL_DISRUPTION,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,WEATHER_CHANGE,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Sports events,WEATHER_DELAY_RISK,fact,NO_TRACE,VERIFY_FACT,news,research/news_information/taxonomies/sports_event_taxonomy.v1.json
+Basketball information state,availability,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Basketball information state,injury_designations,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Basketball information state,lineup.late_scratch_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Basketball information state,lineup.starter_confirmed_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Basketball information state,load.back_to_back_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Basketball information state,load.rest_statuses,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Basketball information state,load.travel_disruption_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Basketball information state,minutes.restriction_values,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Football information state,availability.inactive_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Football information state,availability.ol_injury_cluster_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Football information state,availability.secondary_injury_cluster_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Football information state,availability.snap_limit_values,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Football information state,availability.suspension_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Football information state,practice,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Football information state,quarterback.limited_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Football information state,quarterback.out_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Football information state,quarterback.qb_statuses,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Football information state,venue.neutral_site_statuses,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Hockey information state,goaltender.confirmed_statuses,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Hockey information state,goaltender.limited_statuses,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Hockey information state,goaltender.rest_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Hockey information state,roster.callup_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Hockey information state,roster.demotion_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Hockey information state,skaters.line_combination_change_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Hockey information state,skaters.scratched_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,bullpen.available_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,bullpen.limited_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,bullpen.unavailable_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,environment.roof_statuses,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,environment.weather_change_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,environment.weather_delay_risk_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,lineup.confirmed_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,lineup.player_out_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,lineup.player_rest_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,lineup.projected_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,starter.confirmed_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,starter.pitch_limit_values,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Mlb information state,starter.scratched_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Soccer information state,availability.international_duty_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Soccer information state,availability.suspension_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Soccer information state,lineup.goalkeeper_confirmed_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Soccer information state,lineup.starting_xi_confirmed_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Soccer information state,load.fixture_congestion_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py
+Soccer information state,load.travel_disruption_count,observation,NO_TRACE,VERIFY_TRANSFORM,news,research/news_information/league_transforms.py

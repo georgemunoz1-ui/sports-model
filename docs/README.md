@@ -4,6 +4,7 @@
 
 | New V3 research entry | Contents |
 |---|---|
+| [Agent feature map](feature-map/README.md) | Find a field, model, workflow, verification test or evidence handoff by sport and product. |
 | [Unified V3 architecture](research/V3_UNIFIED_ARCHITECTURE_20261211.md) | AI agents, conditional location-scale, L5/L10/L15, personnel, simulation, ATS/total, gates and mathematical corrections |
 | [December 10 structural audit](research/DEC10_STRUCTURAL_FORECAST_AUDIT_20261211.md) | Six weaknesses, corrected push/reversals, cohort and source limitations |
 | [Machine-readable execution plan](research/V3_EXECUTION_PLAN_20261211.json) | P0–P3, E01–E14, V3-T01–20, required artifact bundle; proposed, not runtime config |

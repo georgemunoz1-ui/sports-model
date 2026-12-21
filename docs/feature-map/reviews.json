@@ -1,0 +1,116 @@
+[
+  {
+    "number": 210,
+    "title": "Add project skills and enable Osmani, pstack and Matt Pocock plugins",
+    "revision": "fc36ee0c201231f1331a8553f7344e0b337f63b5",
+    "base": "main",
+    "draft": true,
+    "related": [
+      "health"
+    ],
+    "scope": "Project tooling and plugin installation"
+  },
+  {
+    "number": 211,
+    "title": "Rebuild forecast council with role-specific evidence checks and event holds",
+    "revision": "dae6c93721a565bee170bbd5f7e5c2c084cb01d8",
+    "base": "tooling/addyosmani-skills",
+    "draft": true,
+    "related": [
+      "council"
+    ],
+    "scope": "Reviewer briefs, role checks and event holds"
+  },
+  {
+    "number": 212,
+    "title": "Isolate NFL historical recovery and reject conflicting WNBA intake evidence",
+    "revision": "76a67233c6b483c21a2099824ea40a099171a652",
+    "base": "main",
+    "draft": true,
+    "related": [
+      "recovery",
+      "wnba-recovery",
+      "nfl-state"
+    ],
+    "scope": "Archived NFL lookup and WNBA conflicts"
+  },
+  {
+    "number": 213,
+    "title": "Log seat disagreement and replay December 4 with six blinded reviewers",
+    "revision": "06540021ac0016238b3b0dc060e0df5626a74bb8",
+    "base": "research/council-skills-v2",
+    "draft": true,
+    "related": [
+      "council",
+      "evaluation"
+    ],
+    "scope": "Blinded retrospective replay and disagreement"
+  },
+  {
+    "number": 214,
+    "title": "Run independent numerical council challengers in prospective shadow across nine tracks",
+    "revision": "1f14e7e6946c666fa53ed87629b817c76c954325",
+    "base": "research/council-shadow-replay",
+    "draft": true,
+    "related": [
+      "council",
+      "history",
+      "evaluation",
+      "close"
+    ],
+    "scope": "Form L5/L10/L15, Elo and pace analogs, prior-season comparison, independent frozen cohorts"
+  },
+  {
+    "number": 215,
+    "title": "Attach verified diagnostics to both daily card passes and score shadow seats versus market",
+    "revision": "e9de172bd6b4e9c8d185a41ba19470a6d04a1e87",
+    "base": "research/council-numerical-shadow",
+    "draft": true,
+    "related": [
+      "panels",
+      "dashboard",
+      "council",
+      "evaluation"
+    ],
+    "scope": "Initial and refresh diagnostic panels, paired scoring against prices"
+  },
+  {
+    "number": 216,
+    "title": "Fix P0 fail-open on corrupt evidence JSON in result_content_checks.py",
+    "revision": "73fb9ec4bdf45561127819d6ea41b4c18e0ee02e",
+    "base": "main",
+    "draft": false,
+    "related": [
+      "results",
+      "evidence"
+    ],
+    "scope": "Malformed evidence handling"
+  },
+  {
+    "number": 217,
+    "title": "Pass 2 · Harden evidence, board probes, MLB factors and CFB provenance",
+    "revision": "2496fcc91c972e9f29633bb20a946a70dc8eba23",
+    "base": "fix/audit-p0-result-content-checks",
+    "draft": true,
+    "related": [
+      "results",
+      "mlb",
+      "cfb",
+      "evidence"
+    ],
+    "scope": "Archive integrity, board probes and source provenance"
+  },
+  {
+    "number": 218,
+    "title": "Verify five WNBA archive sections and replay the NFL model into a paper-only workflow",
+    "revision": "207a9a73733400f132884498066fc97b4685b925",
+    "base": "repair/historical-recovery-proof",
+    "draft": true,
+    "related": [
+      "wnba-recovery",
+      "nfl-state",
+      "recovery"
+    ],
+    "scope": "WNBA section-level binding and NFL paper replay"
+  }
+]

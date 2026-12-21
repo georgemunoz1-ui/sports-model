@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""Expanding, season-ordered validation for the frozen NFL regular model."""
+
+from __future__ import annotations
+
+import math
+from typing import Iterable
+
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import log_loss, mean_absolute_error, roc_auc_score
+
+from nfl_regular_data import MODEL_ID, TARGET_COLUMNS, assert_feature_firewall
+from nfl_regular_model import fit_frozen_models, predict_frozen
+
+
+EARLIEST_EVAL_SEASON = 2019
+MIN_TRAINING_GAMES = 500
+BOOTSTRAP_REPS = 20_000
+BOOTSTRAP_SEED = 20_260_810
+
+
+def walk_forward_predictions(
+    frame: pd.DataFrame,
+    earliest_eval_season: int = EARLIEST_EVAL_SEASON,
+    minimum_training_games: int = MIN_TRAINING_GAMES,
+) -> tuple[pd.DataFrame, list[dict]]:
+    """Fit on seasons < S and predict completed games in season S."""
+    assert_feature_firewall(frame)
+    complete = frame.dropna(subset=TARGET_COLUMNS).copy()
+    complete.sort_values(["season", "week", "gameday", "game_id"], inplace=True)
+    if complete["game_id"].duplicated().any():
+        raise ValueError("feature table contains duplicate game_id")
+
+    outputs: list[pd.DataFrame] = []
+    folds: list[dict] = []
+    seasons = [int(x) for x in sorted(complete["season"].unique()) if int(x) >= earliest_eval_season]
+    for season in seasons:
+        train = complete[complete["season"] < season]
+        test = complete[complete["season"] == season]
+        if len(train) < minimum_training_games or test.empty:
+            continue
+        if train["home_win"].nunique() != 2:
+            raise ValueError(f"training fold before {season} has only one home_win class")
+
+        models = fit_frozen_models(train)
+        pred = predict_frozen(models, test)
+        pred["home_win"] = test["home_win"].to_numpy(dtype=float)
+        pred["home_margin"] = test["home_margin"].to_numpy(dtype=float)
+        pred["total_points"] = test["total_points"].to_numpy(dtype=float)
+        pred["base_home_win_prob"] = float(train["home_win"].mean())
+        pred["base_home_margin_pred"] = float(train["home_margin"].mean())
+        pred["base_total_points_pred"] = float(train["total_points"].mean())
+        pred["evaluation_season"] = season
+        outputs.append(pred)
+        folds.append(
+            {
+                "evaluation_season": season,
+                "train_first_season": int(train["season"].min()),
+                "train_last_season": int(train["season"].max()),
+                "training_games": int(len(train)),
+                "evaluation_games": int(len(test)),
+                "base_home_win_prob": float(train["home_win"].mean()),
+                "base_home_margin_pred": float(train["home_margin"].mean()),
+                "base_total_points_pred": float(train["total_points"].mean()),
+            }
+        )
+    if not outputs:
+        raise ValueError(
+            "no eligible walk-forward fold; supply enough seasons/games or keep status DATA_BLOCKED"
+        )
+    out = pd.concat(outputs, ignore_index=True)
+    if out["game_id"].duplicated().any():
+        raise RuntimeError("a game was predicted in more than one walk-forward fold")
+    return out, folds
+
+
+def equal_count_ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
+    order = np.argsort(p)
+    chunks = np.array_split(order, min(bins, len(order)))
+    weighted = 0.0
+    for idx in chunks:
+        if len(idx):
+            weighted += len(idx) * abs(float(np.mean(y[idx])) - float(np.mean(p[idx])))
+    return weighted / len(y)
+
+
+def calibration_intercept_slope(y: np.ndarray, p: np.ndarray) -> tuple[float, float]:
+    if len(np.unique(y)) < 2:
+        return math.nan, math.nan
+    clipped = np.clip(p, 1e-6, 1.0 - 1e-6)
+    logit = np.log(clipped / (1.0 - clipped)).reshape(-1, 1)
+    calibrator = LogisticRegression(C=1e6, solver="lbfgs", max_iter=2000)
+    calibrator.fit(logit, y)
+    return float(calibrator.intercept_[0]), float(calibrator.coef_[0, 0])
+
+
+def paired_block_bootstrap_ci(
+    frame: pd.DataFrame,
+    values: np.ndarray,
+    reps: int = BOOTSTRAP_REPS,
+    seed: int = BOOTSTRAP_SEED,
+) -> dict:
+    """Resample season-week blocks and return a paired mean-difference CI."""
+    if len(frame) != len(values):
+        raise ValueError("bootstrap values are not aligned to prediction rows")
+    block_keys = frame["season"].astype(str) + "-W" + frame["week"].astype(str)
+    blocks = []
+    for key in sorted(block_keys.unique()):
+        arr = np.asarray(values[block_keys.to_numpy() == key], dtype=float)
+        arr = arr[np.isfinite(arr)]
+        if len(arr):
+            blocks.append((float(arr.sum()), int(len(arr))))
+    if len(blocks) < 2:
+        raise ValueError("at least two season-week blocks are required")
+    sums = np.asarray([x[0] for x in blocks], dtype=float)
+    counts = np.asarray([x[1] for x in blocks], dtype=float)
+    rng = np.random.default_rng(seed)
+    draws = np.empty(reps, dtype=float)
+    n_blocks = len(blocks)
+    for i in range(reps):
+        selected = rng.integers(0, n_blocks, size=n_blocks)
+        draws[i] = sums[selected].sum() / counts[selected].sum()
+    estimate = float(np.mean(values))
+    return {
+        "estimate": estimate,
+        "ci95_low": float(np.quantile(draws, 0.025)),
+        "ci95_high": float(np.quantile(draws, 0.975)),
+        "bootstrap_reps": int(reps),
+        "bootstrap_seed": int(seed),
+        "blocks": n_blocks,
+    }
+
+
+def holm_adjust(p_values: Iterable[float]) -> list[float]:
+    p_values = np.asarray(list(p_values), dtype=float)
+    order = np.argsort(p_values)
+    adjusted = np.empty(len(p_values), dtype=float)
+    running = 0.0
+    m = len(p_values)
+    for rank, idx in enumerate(order):
+        running = max(running, (m - rank) * p_values[idx])
+        adjusted[idx] = min(1.0, running)
+    return adjusted.tolist()
+
+
+def evaluate_predictions(
+    predictions: pd.DataFrame,
+    bootstrap_reps: int = BOOTSTRAP_REPS,
+) -> dict:
+    required = {
+        "season", "week", "home_win", "home_margin", "total_points",
+        "home_win_prob", "home_margin_pred", "total_points_pred",
+        "base_home_win_prob", "base_home_margin_pred", "base_total_points_pred",
+    }
+    missing = sorted(required - set(predictions.columns))
+    if missing:
+        raise ValueError(f"prediction table missing columns: {missing}")
+    if predictions.empty:
+        raise ValueError("prediction table is empty")
+
+    y = predictions["home_win"].to_numpy(dtype=float)
+    p = np.clip(predictions["home_win_prob"].to_numpy(dtype=float), 1e-12, 1 - 1e-12)
+    base_p = np.clip(predictions["base_home_win_prob"].to_numpy(dtype=float), 1e-12, 1 - 1e-12)
+    model_brier = (p - y) ** 2
+    base_brier = (base_p - y) ** 2
+    brier_diff = model_brier - base_brier
+    intercept, slope = calibration_intercept_slope(y, p)
+    auc = float(roc_auc_score(y, p)) if len(np.unique(y)) == 2 else math.nan
+
+    margin_abs = np.abs(
+        predictions["home_margin_pred"].to_numpy(dtype=float) -
+        predictions["home_margin"].to_numpy(dtype=float)
+    )
+    margin_base_abs = np.abs(
+        predictions["base_home_margin_pred"].to_numpy(dtype=float) -
+        predictions["home_margin"].to_numpy(dtype=float)
+    )
+    total_abs = np.abs(
+        predictions["total_points_pred"].to_numpy(dtype=float) -
+        predictions["total_points"].to_numpy(dtype=float)
+    )
+    total_base_abs = np.abs(
+        predictions["base_total_points_pred"].to_numpy(dtype=float) -
+        predictions["total_points"].to_numpy(dtype=float)
+    )
+
+    brier_ci = paired_block_bootstrap_ci(predictions, brier_diff, reps=bootstrap_reps)
+    margin_ci = paired_block_bootstrap_ci(predictions, margin_abs - margin_base_abs, reps=bootstrap_reps)
+    total_ci = paired_block_bootstrap_ci(predictions, total_abs - total_base_abs, reps=bootstrap_reps)
+
+    return {
+        "model_id": MODEL_ID,
+        "role": "WALK_FORWARD_DIAGNOSTIC; NO WAGER AUTHORITY",
+        "games": int(len(predictions)),
+        "seasons": [int(x) for x in sorted(predictions["season"].unique())],
+        "home_win": {
+            "model_brier": float(np.mean(model_brier)),
+            "base_rate_brier": float(np.mean(base_brier)),
+            "paired_brier_difference_model_minus_base": brier_ci,
+            "primary_gate_pass": bool(brier_ci["ci95_high"] < 0.0),
+            "model_log_loss": float(log_loss(y, p, labels=[0.0, 1.0])),
+            "base_rate_log_loss": float(log_loss(y, base_p, labels=[0.0, 1.0])),
+            "roc_auc": auc,
+            "accuracy_at_0_5": float(np.mean((p >= 0.5) == y)),
+            "ece_equal_count_10": float(equal_count_ece(y, p, bins=10)),
+            "calibration_intercept": intercept,
+            "calibration_slope": slope,
+        },
+        "home_margin": {
+            "model_mae": float(mean_absolute_error(predictions["home_margin"], predictions["home_margin_pred"])),
+            "training_mean_baseline_mae": float(mean_absolute_error(predictions["home_margin"], predictions["base_home_margin_pred"])),
+            "paired_mae_difference_model_minus_base": margin_ci,
+        },
+        "total_points": {
+            "model_mae": float(mean_absolute_error(predictions["total_points"], predictions["total_points_pred"])),
+            "training_mean_baseline_mae": float(mean_absolute_error(predictions["total_points"], predictions["base_total_points_pred"])),
+            "paired_mae_difference_model_minus_base": total_ci,
+        },
+        "market_benchmark": "NOT_AVAILABLE unless separately supplied as a coherent evaluation-only board",
+        "promotion": "NO_PROMOTE; prospective and operational gates remain unsatisfied regardless of retrospective metrics",
+    }

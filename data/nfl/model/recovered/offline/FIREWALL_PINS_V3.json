@@ -1,0 +1,48 @@
+{
+  "record_id": "NFL-RS-EPA-0.2-FIREWALL-PINS-V3-WNBA-ACTIVATION-DISPOSITION",
+  "parent_commit": "f29bcfa76a8a1f8a9622b7add99749ba2d92469f",
+  "supersedes": "data/nfl/model/FIREWALL_PINS_V2.json",
+  "superseded_pins_sha256": "903a4cd74d6689900905f052c4eb5005591695054a756e53cb795c4cb7a3f3e4",
+  "repin_authority": "Append-only integration disposition only: the shared healthcheck now invokes the active WNBA v0.5 successor instead of historical v0.4 after three v0.5 forecasts were immutably registered. NFL source, feature, estimator, split, accepted-run, forecast-authority, and wager-authority identities remain unchanged. V1 and V2 pin files remain immutable and V2's hash is verified by nfl_model_registry_v3.py.",
+  "protected_preexisting_files": {
+    "data/backfill/mlb/2026/results.csv": "31cdcac4a8d5db5f74006e5f7437bcf441034d02d66368a1ad955992e469068a",
+    "data/nfl/INTEGRATION_RISK.json": "163836d48213cb3afb4b02fa45f9abf954a755bf22c1f0380e94d97926f4f5ed",
+    "data/nfl/MANIFEST.json": "6982184f1da2757b45dfeacef9a94933cc248cf307a5440e9914d7eca7fa4c38",
+    "data/nfl/odds/2026-08-13_16_preseason_board.json": "ec7f0f9705cd710012ac9864e57646f47e183dce8df9892e528f387af6ab61d2",
+    "harness/healthcheck.py": "81b65feb681fc2b40331acd496ac5d36c2f5b3db50d4744a65cd8caf0f23e0b1",
+    "harness/model_registry.py": "05b7243495bb5fe6a5f9b28f1f5a719dd17a7777fe2de73f626491653fd5829c"
+  },
+  "superseded_v0_1_files": {
+    "data/nfl/model/INPUT_CONTRACT.json": "ac0673db47108739224afb7a3dc749b337600945b4ff7acea985b6fa9ab26a18",
+    "data/nfl/model/NFL_RS_EPA_0_1_PREREG.json": "e5b188d101d7114db3967e2dd32aa053db577923124d927b8d343eb6fe5001c2",
+    "data/nfl/model/NFL_RS_EPA_0_1_SOURCE_SCHEMA_AMENDMENT.json": "ade8877d3bbb5cd7d2de2957638d3c14a1503a25912219cecfc7b916ad5e0b38",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v1/INVALIDATION.json": "e1caf83ada38b8eb80f6515665b3366f9270e2448ec5f778bb03389107c98e8a"
+  },
+  "frozen_model_files": {
+    "data/nfl/model/INPUT_CONTRACT_V0_2.json": "0fd19b7b09a1042efd621943188f9b9c0945b4bc07fff81149503d816192a2a4",
+    "data/nfl/model/NFL_RS_EPA_0_2_PREREG.json": "8e8c935db36c73852d0a4c0cea7c2ed79483d122cc0e585c2cd479e62667fa6b",
+    "data/nfl/model/MANIFEST_V0_2.json": "7925d7137e2345cce3116f1a174077b707f60a2f47d7366e7153c8f381fb5f82",
+    "data/nfl/model/STATUS.json": "6935de06e3f4d25e93880b2f29f29252aaf711260fbf35342c6b3bb6bd0469ef",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/SOURCE_MANIFEST.json": "0ed62004d5e51979b8da56f2da52aaa1d222fb2fdc78d026f4b6d444c2b191b4",
+    "harness/nfl_healthcheck.py": "848697da496e71b0c53a28357d16be40103e2f6cb0a2205cb918ca2c5cb11513",
+    "harness/nfl_model_registry.py": "2ba8b14d36680991de37b0554a8b417d6b217f5b5723407470d7e7ab8471fd8d",
+    "harness/nfl_regular_data.py": "f017a95578e056c1da799aaf29d218bf46bd480fbb4d214ecaad120f7f88cf68",
+    "harness/nfl_regular_model.py": "5e3d91d12d35facbe0a27932ec44c701b2b650ed938ce17a2290b2f90d4114d9",
+    "harness/nfl_regular_pipeline.py": "1d53dc7640e2055b3cc0b873c6caad1dcc0926bf312ed1169020a0ec39e85dc1",
+    "harness/nfl_regular_selftest.py": "0b3e065d5a80b2fc30c54b70463b070c6e4546972e76c1bfaba2d611b6b0c12f",
+    "harness/nfl_regular_validate.py": "bd8dca4ccb7eca8c42d79517c5574b22949b62eb08eec3e1afdec717a1a51ba6"
+  },
+  "accepted_run_files": {
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/RUN_STATUS.json": "74d47d99c33663fb259747cc06744f57f80b8d6fdbf0e04cc5c26b9abcd5623b",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/features.csv": "fa1bfdf5fd41c084762f321ed4cab566fbd90ce1c08ad158e1cfc21c842d2755",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/final_shadow.joblib": "1d72eb8f27d5edfda781373455167ea921ef01a0b736e1096f337bf2a81cf18b",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/final_shadow_metadata.json": "1042de457955baaf9fed1e7531834c9ea0bd304a85a8cedbbdba151e328ccab3",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/source_audit.json": "b38af59f1f265b488a22175bf9a0520720d093d26698589ee17d106ed121665a",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/standardized_coefficients.csv": "6f4f1ae3891030692319f058d2f3a64411ac9feca3b052eba7d8ee386b1057a6",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/walk_forward_folds.json": "881caa7d0060f9a2b8dc2ddcac40e7e49fedd1ac05ef4abdb8133168b42859b8",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/walk_forward_metrics.json": "9ae70459bf8762aba12ec9f52f7b611a2ab00e85c23ece0e1ee54bdae805a8aa",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/walk_forward_predictions.csv": "4e883ac469a84fa19485346f13c4ae8968adec2d3bced5d67487aa6da9be9220"
+  },
+  "source_hash_rule": "nfl_model_registry.py verifies every captured games/PBP byte against SOURCE_MANIFEST.json in addition to pinning the manifest itself.",
+  "change_rule": "V0.1 and v0.2 model/source bytes are immutable. Any source boundary, feature, estimator, split, gate, accepted-run, or authority change requires a new model_id/preregistration. A shared-governance integration change requires another append-only disposition; silent repinning is forbidden."
+}

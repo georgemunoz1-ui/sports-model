@@ -1,0 +1,109 @@
+{
+  "record_id": "nflverse_regular_2015_2025_2026-08-10T1930Z",
+  "captured_utc": "2026-08-10T19:32:35Z",
+  "publisher": "nflverse",
+  "license": "CC-BY-4.0",
+  "notes": [
+    "These are immutable captured source bytes, not regenerated model inputs.",
+    "nfl_games.csv is the schedule snapshot retrieved at 19:30:36Z; nflverse published a later same-day schedule revision after this capture.",
+    "Each PBP hash is bound independently so a changed season cannot pass validation under the same manifest."
+  ],
+  "files": [
+    {
+      "role": "games",
+      "filename": "nfl_games.csv",
+      "sha256": "59b06a7d7975da88f72fa370fe72cc4fd3aa551cda256c4c1e42e10c720cb850",
+      "source_method": "WebFetch",
+      "retrieved_utc": "2026-08-10T19:30:36Z",
+      "evidence": "https://github.com/nflverse/nflverse-data/releases/tag/schedules ; asset games.csv; immutable captured snapshot"
+    },
+    {
+      "role": "pbp",
+      "filename": "play_by_play_2015.csv.gz",
+      "sha256": "837811471df06c43d55faede7a363274484da11e71f49d8e0801baede3a5965d",
+      "source_method": "WebFetch",
+      "retrieved_utc": "2026-08-10T19:32:18Z",
+      "evidence": "https://github.com/nflverse/nflverse-data/releases/tag/pbp ; asset play_by_play_2015.csv.gz"
+    },
+    {
+      "role": "pbp",
+      "filename": "play_by_play_2016.csv.gz",
+      "sha256": "dc1703d9aae3ec697ac2787617f82b6f074d0c151e1a54f8217f570a63dcb5ed",
+      "source_method": "WebFetch",
+      "retrieved_utc": "2026-08-10T19:32:18Z",
+      "evidence": "https://github.com/nflverse/nflverse-data/releases/tag/pbp ; asset play_by_play_2016.csv.gz"
+    },
+    {
+      "role": "pbp",
+      "filename": "play_by_play_2017.csv.gz",
+      "sha256": "74032964ca6bdfc5bbe186253231a533d2d82aa531fac02b9382da01b3a8b34e",
+      "source_method": "WebFetch",
+      "retrieved_utc": "2026-08-10T19:32:17Z",
+      "evidence": "https://github.com/nflverse/nflverse-data/releases/tag/pbp ; asset play_by_play_2017.csv.gz"
+    },
+    {
+      "role": "pbp",
+      "filename": "play_by_play_2018.csv.gz",
+      "sha256": "d37899610b397b96a90da6902827de5b46c5457b93e0e16d5f95a8eb524e4a7d",
+      "source_method": "WebFetch",
+      "retrieved_utc": "2026-08-10T19:32:18Z",
+      "evidence": "https://github.com/nflverse/nflverse-data/releases/tag/pbp ; asset play_by_play_2018.csv.gz"
+    },
+    {
+      "role": "pbp",
+      "filename": "play_by_play_2019.csv.gz",
+      "sha256": "b764668137052be23745953cbc33fa17e537a70c81e9b73785a19a15e7288216",
+      "source_method": "WebFetch",
+      "retrieved_utc": "2026-08-10T19:32:27Z",
+      "evidence": "https://github.com/nflverse/nflverse-data/releases/tag/pbp ; asset play_by_play_2019.csv.gz"
+    },
+    {
+      "role": "pbp",
+      "filename": "play_by_play_2020.csv.gz",
+      "sha256": "8f8be4e1f53aa8b504b52b1a4f38559b4d9a6bf5885a4e70bb50fba4228f4838",
+      "source_method": "WebFetch",
+      "retrieved_utc": "2026-08-10T19:32:27Z",
+      "evidence": "https://github.com/nflverse/nflverse-data/releases/tag/pbp ; asset play_by_play_2020.csv.gz"
+    },
+    {
+      "role": "pbp",
+      "filename": "play_by_play_2021.csv.gz",
+      "sha256": "e8743a568f99667a8bdcd29ba12224ee1782ad2b7916bee78ee335c099383739",
+      "source_method": "WebFetch",
+      "retrieved_utc": "2026-08-10T19:32:28Z",
+      "evidence": "https://github.com/nflverse/nflverse-data/releases/tag/pbp ; asset play_by_play_2021.csv.gz"
+    },
+    {
+      "role": "pbp",
+      "filename": "play_by_play_2022.csv.gz",
+      "sha256": "0c69a71eb39498956c7b1d5c1ca52ce7fe679934a95d1af249facb5ea9829ea4",
+      "source_method": "WebFetch",
+      "retrieved_utc": "2026-08-10T19:32:26Z",
+      "evidence": "https://github.com/nflverse/nflverse-data/releases/tag/pbp ; asset play_by_play_2022.csv.gz"
+    },
+    {
+      "role": "pbp",
+      "filename": "play_by_play_2023.csv.gz",
+      "sha256": "4649804ee0f0a40b41e51ec75a1ce921949d7fab5459213488656b92f78560e8",
+      "source_method": "WebFetch",
+      "retrieved_utc": "2026-08-10T19:32:35Z",
+      "evidence": "https://github.com/nflverse/nflverse-data/releases/tag/pbp ; asset play_by_play_2023.csv.gz"
+    },
+    {
+      "role": "pbp",
+      "filename": "play_by_play_2024.csv.gz",
+      "sha256": "f7075073401727c98e2c22f88b5ee9a178a98f1e53e10033f972c8bd6f0e940a",
+      "source_method": "WebFetch",
+      "retrieved_utc": "2026-08-10T19:32:34Z",
+      "evidence": "https://github.com/nflverse/nflverse-data/releases/tag/pbp ; asset play_by_play_2024.csv.gz"
+    },
+    {
+      "role": "pbp",
+      "filename": "play_by_play_2025.csv.gz",
+      "sha256": "9c25c980f103d58fae5a0675f572aa4857e4672f6599973c1bc8a50e586a04e6",
+      "source_method": "WebFetch",
+      "retrieved_utc": "2026-08-10T19:31:54Z",
+      "evidence": "https://github.com/nflverse/nflverse-data/releases/tag/pbp ; asset play_by_play_2025.csv.gz"
+    }
+  ]
+}

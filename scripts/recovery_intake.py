@@ -38,16 +38,16 @@ def inspect_wnba(catalog, pin, folder, now):
     table = read_pinned(catalog, pin)
     check(table['schema'] == 'rj005.catalog.v1' and set(table['slots']) == set(SLOTS),
           'INCOMPLETE_COHORT')
-    seen = set()
+    sections, events, identities = {}, {}, {}
     result = {}
     for slot in SLOTS:
         try:
             r = table['slots'][slot]
             identity = (r['event_id'], r['team_id'])
             check(all(isinstance(v, str) and v.strip() == v and v for v in identity), 'IDENTITY')
-            check(identity not in seen, 'REPEATED_TEAM_EVENT')
-            seen.add(identity)
+            identities.setdefault(identity, []).append(slot)
             start = utc(r['start_utc'])
+            events.setdefault(identity[0], {})[slot] = start
             published = utc(r['published_utc'])
             captured = utc(r['captured_utc'])
             check(published <= captured <= now and published < start, 'TIME_CONFLICT')
@@ -61,9 +61,18 @@ def inspect_wnba(catalog, pin, folder, now):
             lo, hi = r['section_bytes']
             check(type(lo) is type(hi) is int and 0 <= lo < hi <= len(raw), 'SECTION_BOUNDS')
             check(hashlib.sha256(raw[lo:hi]).hexdigest() == r['section_sha256'], 'SECTION_DIGEST')
+            sections.setdefault((r['report_sha256'], lo, hi), []).append(slot)
             result[slot] = 'ARCHIVE_ONLY' if captured >= start else 'PRESTART_REVIEW_REQUIRED'
         except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
             result[slot] = 'BLOCKED ' + str(exc)
+    # Reject both sides of contradictory evidence, independent of catalog order.
+    for group in events.values():
+        if len(set(group.values())) > 1:
+            result.update(dict.fromkeys(group, 'BLOCKED CONFLICTING_TIP'))
+    for groups, reason in ((sections, 'REPEATED_REPORT_SECTION'), (identities, 'REPEATED_TEAM_EVENT')):
+        for slots in groups.values():
+            if len(slots) > 1:
+                result.update(dict.fromkeys(slots, 'BLOCKED ' + reason))
     return result
 
 

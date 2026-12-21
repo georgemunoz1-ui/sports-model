@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Sports Model · Agent feature map</title>
+<style>
+:root{--ink:#132f35;--muted:#526b70;--line:#d6e1df;--teal:#086456;--mint:#d7f2e5;--white:#fff;--rust:#8c4b19;--paper:#f1f5f3}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:15px/1.5 system-ui,sans-serif;color:var(--ink)}a{color:var(--teal);text-underline-offset:3px;overflow-wrap:anywhere}code,.mono,.tag{font-family:ui-monospace,Consolas,monospace}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid var(--line);background:white;border-radius:7px}button:hover,a:hover{color:#03594a;background:#ecfaf3}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #df9855;outline-offset:2px}
+.frame{max-width:1440px;padding:0 4vw;margin:auto}header{background:#103338;color:#f6ffff;padding:24px 0 28px}.brand,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:12px;font-weight:750;letter-spacing:.14em}.brand i{display:inline-block;width:13px;height:13px;border:3px solid #8ce8b9;transform:rotate(45deg);vertical-align:-1px;margin:0 11px 0 2px}.guard{color:#f6d693;letter-spacing:.05em}.hero{display:flex;justify-content:space-between;align-items:end;gap:22px;flex-wrap:wrap}h1{font-size:clamp(29px,4vw,48px);letter-spacing:-.045em;margin:16px 0 2px;line-height:1.18}header p{margin:5px 0 0;color:#c7dedc}.stats{display:flex;gap:25px;color:#c7dedc;font-size:12px}.stats b{display:block;font-size:26px;line-height:1.25;color:#96f1bf;font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:22px 0 16px}nav button{position:relative;text-align:left;padding:11px 14px 13px;font-weight:680;font-size:14px}nav button:not(:last-child):after{content:"›";position:absolute;right:-11px;top:25%;color:#668783;font-size:19px}nav button small{display:block;font:12px ui-monospace,monospace;margin-bottom:5px;opacity:.8}nav button[aria-pressed=true],.active{background:var(--teal);color:white;border-color:var(--teal)}
+.search{display:grid;grid-template-columns:minmax(220px,2fr) 1fr 1fr 1.4fr auto;gap:10px;margin:14px 0}.search>*{border:1px solid #b9ceca;background:white;padding:10px 12px;min-width:0;border-radius:8px;font-size:14px}.search button{color:var(--teal);font-weight:650}.tracks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.tracks button,.chip{font-size:13px;font-weight:650;padding:5px 12px}.tracks button:last-child{margin-left:auto}
+main{display:grid;grid-template-columns:minmax(265px,32%) minmax(0,1fr);gap:16px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}.index{position:sticky;top:12px}.list{max-height:calc(100vh - 96px);overflow:auto}.count{background:#e5eeeb;padding:13px 16px;font-weight:700;font-size:13px}.item{border:0;border-top:1px solid #e5edeb;border-radius:0;display:block;text-align:left;width:100%;padding:13px 16px;line-height:1.38;font-size:14px;font-weight:600}.item small{display:block;font-weight:500;margin-bottom:3px;color:#587071;font-size:12px}.picked{background:#e3f6ed;box-shadow:inset 4px 0 var(--teal)}article{padding:22px 26px}.tag{font-size:12px;color:var(--teal);font-weight:bold;letter-spacing:.05em}.badge{display:inline-block;border-radius:5px;background:var(--mint);color:#145343;padding:3px 9px;font-size:12px;font-weight:700}
+h2{font-size:clamp(21px,2.1vw,29px);line-height:1.24;letter-spacing:-.025em;margin:12px 0 6px}h3{font-size:16px;line-height:1.4;margin:19px 0 9px}p{margin:6px 0 12px}.muted,small{color:var(--muted)}.flow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 12px}.flow>div,.notice,.role{border-radius:8px;background:#f0f6f4;padding:12px 15px;font-size:14px}.flow b,.notice b,.role b{font-size:11px;letter-spacing:.09em;display:block;margin-bottom:4px;text-transform:uppercase}.notice{color:#75400e;background:#fff2df;border-left:3px solid #dfa357}.role{margin-bottom:14px;background:#dff1ed}.link{display:block;font:13px/1.5 ui-monospace,monospace;padding:4px 0}.links{margin-top:12px;display:flex;gap:7px;flex-wrap:wrap}.query{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:#13363c;color:#f0fffa;font-size:13px;border-radius:8px;overflow-wrap:anywhere}.query button{font-size:12px;padding:5px 10px;color:var(--ink)}.field{background:#eaf2f0;padding:4px 7px;font-size:12px;color:#264e4a;overflow-wrap:anywhere;border-radius:4px}.match{background:#ffdf99}.fields{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}details{border-top:1px solid var(--line);padding:11px 0}summary{cursor:pointer;font-size:14px;font-weight:650}summary small{font-weight:500}.reviews{margin-top:19px}.reviews p{font-size:14px}.fine{padding:18px 0 30px;font-size:13px;color:var(--muted)}.fine span{overflow-wrap:anywhere}.fine a{font-weight:650}#aux{margin-bottom:14px}.empty{padding:20px}.small{font-size:13px}.back{display:none}.no{display:none!important}
+@media(max-width:920px){nav{grid-template-columns:repeat(3,1fr)}nav button:nth-child(3):after{display:none}.search{grid-template-columns:1fr 1fr 1fr auto}.search input{grid-column:1/-1}article{padding:18px}.flow{grid-template-columns:1fr}}
+@media(max-width:680px){.frame{padding:0 15px}.hero{gap:15px}header{padding:20px 0}.brand{font-size:10px}.stats{gap:17px}.stats b{font-size:22px}nav{gap:8px;margin:14px 0}nav button{padding:9px;font-size:12px}nav button:not(:last-child):after{content:""}nav button small{font-size:10px}.search{grid-template-columns:1fr 1fr;gap:7px}.search>*{font-size:14px;padding:9px}.tracks button:last-child{margin-left:0}main{display:block}.index{position:static;margin-bottom:12px}.list{max-height:200px}.back{display:block}article{padding:16px}h3{margin-top:15px}.query{font-size:12px}.guard{letter-spacing:0}.tracks button{padding:6px 10px}.item{padding:10px 13px}}
+</style></head>
+<body><header><div class="frame"><div class="brand"><span><i></i>SPORTS MODEL &nbsp; / &nbsp; RESEARCH</span><span class="guard">HOLD &nbsp; · &nbsp; AUTO-PROMOTION OFF</span></div>
+<div class="hero"><div><h1>Agent feature map</h1><p>Find the input, trace the model and check the evidence.</p></div><div class="stats" id="stats"></div></div></div></header>
+<div class="frame"><nav aria-label="Explore by stage" id="stages"></nav>
+<div class="search"><input type="search" id="q" aria-label="Find a feature or file" placeholder="Search features, files, IDs or PRs"><select id="market" aria-label="Market"><option value="">All markets</option></select><select id="kind" aria-label="Route type"><option value="">All types</option></select><select id="agent" aria-label="Agent role"><option value="">All agent roles</option></select><button id="reset">Reset</button></div>
+<div class="tracks" id="tracks"></div><div id="aux" hidden class="panel"></div><div id="role"></div>
+<main><aside class="panel index" id="directory"><div class="count" aria-live="polite" id="count"></div><div class="list" id="list"></div></aside><article class="panel" id="detail"></article></main>
+<div class="fine">Source snapshot <span id="rev"></span> · Static definitions cannot verify usage in a particular run. Confirm the model, cutoff, input hashes and numeric trace. Review snapshots are separate from the source baseline.</div></div>
+<script id="data" type="application/json">__PAYLOAD__</script>
+<script>
+const el=id=>document.getElementById(id), D=JSON.parse(el('data').textContent), base='https://github.com/georgemunoz1-ui/sports-model/';
+const e=v=>String(v).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const link=p=>'<a class="link" rel="noopener" target="_blank" href="'+base+'blob/'+D.revision+'/'+p.split('/').map(encodeURIComponent).join('/')+'">'+e(p)+'</a>';
+const groups=[['Acquire',['Inputs']],['Forecast',['Football','Basketball','Other sports']],['Simulate',['Forecasting']],['Compare',['Markets']],['Review',['Council and delivery','Special investigations']],['Verify',['Operations','Evidence and evaluation']]];
+let stage=-1, track='', chosen='daily', shown=[];
+const option=(id,key,label)=>el(id).add(new Option(label,key));
+D.markets.forEach(x=>option('market',x,({ML:'Moneyline',ATS:'Spread / ATS',TOTAL:'Totals',PROP:'Props',SEASON:'Season'})[x]));
+[...new Set(D.routes.map(x=>x.kind))].sort().forEach(x=>option('kind',x,x));
+D.handoffs.forEach(x=>option('agent',x.id,x.title));
+el('rev').innerHTML='<a target="_blank" rel="noopener" href="'+base+'commit/'+D.revision+'">'+e(D.revision.slice(0,10))+'</a>';
+el('stats').innerHTML=[[D.tracks.length,'Tracks'],[D.routes.length,'Routes'],[D.groups.reduce((n,g)=>n+g.names.length,0),'Field entries'],[D.workflowCount,'Workflows']].map(([v,k])=>'<span><b>'+v+'</b>'+k+'</span>').join('');
+const reviewHTML=items=>items.length?'<div class="reviews"><h3>Separate reviews · verify merge status</h3>'+items.map(x=>'<p><a target="_blank" rel="noopener" href="'+base+'pull/'+x.number+'">#'+x.number+'</a> &nbsp;'+e(x.scope)+' <small>· '+e(x.revision.slice(0,8))+'</small></p>').join('')+'</div>':'';
+function fields(r){return D.groups.filter(g=>g.routes.includes(r.id)&&(!track||!g.tracks.length||g.tracks.includes(track)))}
+function tokens(){return el('q').value.toLowerCase().trim().split(/\s+/).filter(Boolean)}
+function matches(s){return tokens().every(t=>s.toLowerCase().includes(t))}
+function active(id){return D.handoffs.find(x=>x.id===el('agent').value)}
+function render(){
+ const agent=active(),market=el('market').value,kind=el('kind').value;
+ el('role').innerHTML=agent?'<div class="role"><b>'+e(agent.id)+' · suggested handoff</b>'+e(agent.return)+(agent.id.startsWith('AGENT-')?'':' During a blind review, use assigned evidence only.')+'</div>':'';
+ const pool=D.routes.filter(r=>(!track||r.tracks.includes('*')||r.tracks.includes(track))&&(!market||r.markets.includes('*')||r.markets.includes(market))&&(!kind||r.kind===kind)&&(!agent||agent.routes.includes(r.id))&&matches(JSON.stringify([r,fields(r)])));
+ const byStage=(r,i)=>groups[i][1].includes(r.section);
+ el('stages').innerHTML=groups.map(([name],i)=>'<button data-stage="'+i+'" aria-pressed="'+(i===stage)+'"><small>0'+(i+1)+' &nbsp; / &nbsp; '+pool.filter(r=>byStage(r,i)).length+'</small>'+name+'</button>').join('');
+ el('tracks').innerHTML=['',...D.tracks].map(x=>'<button data-track="'+x+'" aria-pressed="'+(x===track)+'" class="'+(x===track?'active':'')+'">'+(x||'All tracks')+'</button>').join('')+'<button id="registry">Model defaults ↗</button>';
+ el('registry').onclick=()=>{const a=el('aux');a.hidden=!a.hidden;a.innerHTML='<div class="empty"><div class="row"><b>Registry profiles</b><button id="close">Close</button></div><p class="muted small">A registered target does not certify a current run. CBB and FCS have no separate profiles here.</p>'+Object.entries(D.profiles).map(([k,p])=>'<p><b>'+e(k)+'</b> &nbsp; <code>'+e(p.default_model_id||'No verified default')+'</code><br><small>'+e(p.selection_status)+'</small></p>').join('')+link('data/model_selection/defaults_v1.json')+'</div>'; el('close').onclick=()=>a.hidden=true};
+ shown=pool.filter(r=>stage<0||byStage(r,stage));
+ if(track)shown.sort((a,b)=>Number(a.tracks.includes('*'))-Number(b.tracks.includes('*')));
+ if(agent)shown.sort((a,b)=>agent.routes.indexOf(a.id)-agent.routes.indexOf(b.id));
+ if(!shown.some(r=>r.id===chosen))chosen=shown[0]?.id;
+ el('count').textContent=shown.length+' routes · '+(track||'all tracks')+(stage<0?'':' / '+groups[stage][0]);
+ el('list').innerHTML=shown.map(r=>'<button data-open="'+r.id+'" class="item '+(r.id===chosen?'picked':'')+'"><small>'+e(r.section)+' &nbsp; / &nbsp; '+e(r.id)+'</small>'+e(r.title)+'</button>').join('')||'<div class="empty">No matching route. Try fewer filters.</div>';
+ const r=shown.find(x=>x.id===chosen);
+ if(!r){el('detail').innerHTML='<h2>No source route found</h2><p>Reset filters or search the full repository with <code>python3 scripts/feature_map.py --inventory</code>.</p>'+reviewHTML(tokens().length?D.reviews.filter(x=>matches(x.scope+' '+x.title+' #'+x.number)):[]);return}
+ const related=D.routes.filter(x=>r.related.includes(x.id)||x.related.includes(r.id));
+ const group=fields(r), query='python3 scripts/feature_map.py --id '+r.id+' --json';
+ const head='<div class="row"><span class="tag">'+e(r.id.toUpperCase())+' &nbsp; / &nbsp; '+e(r.kind)+'</span><span class="badge">'+e(r.tracks[0]==='*'?'Shared':r.tracks.join(' · '))+'</span></div><h2>'+e(r.title)+'</h2><div class="muted small">'+e(r.markets[0]==='*'?'Cross-market guidance':r.markets.join(' · '))+' &nbsp; / &nbsp; '+e(r.section)+'</div>';
+ const flow='<div class="flow"><div><b>Input evidence</b>'+e(r.inputs)+'</div><div><b>Expected output</b>'+e(r.outputs)+'</div></div><div class="notice"><b>Check before proceeding</b>'+e(r.guard)+'</div>';
+ const links=(title,paths)=>paths.length?'<h3>'+title+'</h3>'+paths.map(link).join(''):'';
+ const feature=group.length?'<h3>Declared fields</h3>'+group.map(g=>'<details '+(tokens().length&&matches(JSON.stringify(g))?'open':'')+'><summary>'+e(g.label)+' <small> · '+g.names.length+' '+e(g.role)+'</small></summary>'+link(g.source)+'<div class="fields">'+g.names.map(x=>'<code class="field '+(tokens().length&&matches(x)?'match':'')+'">'+e(x)+'</code>').join('')+'</div></details>').join(''):'';
+ const cmd='<h3>Agent lookup</h3><div class="query"><code id="cmd">'+e(query)+'</code><button id="copy">Copy</button></div>';
+ const supporting=r.supporting?.length?'<details><summary>Supporting and historical files · '+r.supporting.length+'</summary><p class="muted small">Check version and scope before use. These are not recommended entry points.</p>'+r.supporting.map(link).join('')+'</details>':'';
+ const hops='<h3>Follow a related route</h3><div class="links">'+related.map(x=>'<button class="chip" data-jump="'+x.id+'">'+e(x.id)+' ↗</button>').join('')+'</div>';
+ el('detail').innerHTML=head+flow+feature+links('Start here',r.sources)+supporting+cmd+links('Related tests',r.tests)+links('Hosted workflows',r.workflows)+hops+reviewHTML(D.reviews.filter(x=>x.related.includes(r.id)))+'<a class="back" href="#directory">Back to routes ↑</a>';
+ el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(query);el('copy').textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(el('cmd'));getSelection().removeAllRanges();getSelection().addRange(range);el('copy').textContent='Selected'}};
+}
+function clearAll(){for(const id of ['q','market','kind','agent'])el(id).value='';stage=-1;track='';chosen='daily';el('aux').hidden=true}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;const x=b.dataset;
+ if(x.stage!==undefined){stage=stage===+x.stage?-1:+x.stage;chosen=''}
+ else if(x.track!==undefined){track=x.track;chosen=''}
+ else if(x.open){chosen=x.open}
+ else if(x.jump){clearAll();chosen=x.jump}
+ else if(b.id==='reset')clearAll();else return;
+ const pos=el('list').scrollTop;render();el('list').scrollTop=x.open?pos:0;
+ if(x.jump)el('list').querySelector('.picked')?.scrollIntoView({block:'nearest'});
+ if(x.jump||x.open)el('detail').scrollIntoView({block:'start'});
+});
+for(const key of ['q','market','kind','agent'])el(key).addEventListener('input',()=>{chosen='';render();el('list').scrollTop=0});
+render();</script></body></html>

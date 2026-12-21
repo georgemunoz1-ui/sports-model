@@ -2,7 +2,7 @@
 
 The numerical seats supply forecasts before human review. The existing review seats can challenge evidence quality and explain disagreements. Their votes cannot change a probability, settle a contract or promote an arm. All comparisons are research only. Retain RED/HOLD, NO_PICK, ACTION_OFF, zero units, no market overlay and no automatic promotion.
 
-Read [the first protocol](protocol.md) and [the separate extension](extension.md). Every Pacific slate keeps its first successful eligible freeze. Use distinct cohort and procedure IDs. The two versions on December 21 overlap and must never be pooled. The [run index](pilot.json) records the independent artifact digests and freeze hashes. The [first board](primary.csv) shows every scheduled contract, including missing probabilities. Read binary percentages as home ML, home ATS or over conditional on a decisive result. A three-way row shows home, away and draw. The exact precision, push mass, source clocks and both quoted prices are in the hosted freeze.
+Read [the first protocol](protocol.md) and [the separate extension](extension.md). Every Pacific slate keeps its first successful eligible freeze. Use distinct cohort and procedure IDs. The two versions on December 21 overlap and must never be pooled. The [run index](pilot.json) records the independent artifact digests and freeze hashes. The [first board](primary.csv) and [separate prior-season board](extended.csv) each show every scheduled contract, including missing probabilities. Read binary percentages as home ML, home ATS or over conditional on a decisive result. A three-way row shows home, away and draw. The exact precision, push mass, source clocks and both quoted prices are in the hosted freeze.
 
 ## Execution
 

@@ -65,6 +65,13 @@ def fetch(pin,root,day):
     return digest
 
 
+def assess(pin,day,out,finals):
+    with TemporaryDirectory() as tmp:
+        root=Path(tmp)
+        digest=fetch(pin,root,day)
+        run(root,digest,out,capture=finals)
+
+
 def rollover(today,out):
     require(now().astimezone(live.PT).date().isoformat()==today,'current Pacific date required')
     day=(date.fromisoformat(today)-timedelta(days=1)).isoformat()
@@ -74,10 +81,11 @@ def rollover(today,out):
     if pin is None:
         print(day,'NO_PRIOR_FREEZE')
         return
-    with TemporaryDirectory() as tmp:
-        root=Path(tmp)
-        digest=fetch(pin,root,day)
-        run(root,digest,out/'graded',capture=True)
+    assess(pin,day,out/'graded',True)
+    if day=='2026-12-21':
+        for cohort,receipt in read(PINS).items():
+            if cohort in ('college_supplement','separate_prior'):
+                assess(receipt,day,out/cohort,True)
 
 
 if __name__=='__main__':

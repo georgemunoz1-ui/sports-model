@@ -85,7 +85,9 @@ def final(row, event, src):
     status = event['status']['type']
     if not status.get('completed') or status['state']!='post':
         return None
-    allowed = {'STATUS_FINAL','STATUS_FULL_TIME'} if row['league']=='MLS' else {'STATUS_FINAL'}
+    allowed = {'STATUS_FINAL','STATUS_FULL_TIME'} if row['league']=='MLS' else {'STATUS_FINAL','STATUS_FINAL_OT'}
+    if row['league']=='NHL':
+        allowed.add('STATUS_FINAL_SO')
     if status['name'] not in allowed:
         return None
     c = event['competitions'][0]
@@ -188,7 +190,7 @@ def report(f, results):
             if v:
                 for lg in ('ALL',r['league']):
                     groups[lg,market].append((v,y))
-    return dict(cohort=f['schema'],day=f['day'],run=f['run'],coverage=f['summary'],ledger=ledger,clv=None,
+    return dict(cohort=f['schema'],prior_sample=f.get('prior_sample'),revision=f.get('revision'),day=f['day'],run=f['run'],coverage=f['summary'],ledger=ledger,clv=None,
                 cells={lg+'/'+m:describe(g) for (lg,m),g in groups.items()},**POLICY)
 
 

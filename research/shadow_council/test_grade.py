@@ -98,28 +98,28 @@ class Evaluation(unittest.TestCase):
 
     def test_schedule_merge_and_independent_failures(self):
         from unittest.mock import patch
-        from .independent import inputs
+        from . import independent
         from .models import challengers
         sample=('1','2',100,98,False,'2026-10-01T20:00Z')
-        with patch('research.shadow_council.independent.collect',return_value=({'99':sample},{})), \
-             patch('research.shadow_council.independent.previous',return_value=({},{})):
-            inputs(Path('.'),'FBS',[dict(hid='1',aid='2')],{'99':sample},set(),dict(season=2026),set())
+        with patch.object(independent,'collect',return_value=({'99':sample},{})), \
+             patch.object(independent,'previous',return_value=({},{})):
+            independent.inputs(Path('.'),'FBS',[dict(hid='1',aid='2')],{'99':sample},set(),dict(season=2026),set())
         rows={str(i):('1' if i<12 else '2',str(i+3),20,14,False,'2026-11-01T00:00Z') for i in range(24)}
         notes=[]
         self.assertEqual(list(challengers(rows,'1','2',False,'FBS',notes)),[FORM])
         self.assertIn('insufficient analogs',notes[0])
 
     def test_archive_priority(self):
-        from .rollover import primary
+        from . import rollover
         import json
         from unittest.mock import patch
         a=dict(id=1,created_at='2026-12-22T12:00Z',name='council-shadow-2026-12-22-11-1',digest='hash',
                workflow_run=dict(id=11,head_branch='main',repository_id=1,head_repository_id=1,head_sha='abcdef'))
         newer=dict(a,id=2,created_at='2026-12-22T15:00Z')
         pr=dict(a,id=3,created_at='2026-12-22T09:00Z',workflow_run=dict(a['workflow_run'],head_branch='test'))
-        with patch('research.shadow_council.rollover.api',return_value=json.dumps(dict(artifacts=[pr,newer,a]))):
-            self.assertEqual(primary('2026-12-22')['artifact'],1)
-            self.assertIsNone(primary('2026-12-20'))
+        with patch.object(rollover,'api',return_value=json.dumps(dict(artifacts=[pr,newer,a]))):
+            self.assertEqual(rollover.primary('2026-12-22')['artifact'],1)
+            self.assertIsNone(rollover.primary('2026-12-20'))
 
     def test_retained_winner_and_rejected_orientation(self):
         from .native import retained, bind

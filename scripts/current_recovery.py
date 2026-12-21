@@ -86,4 +86,6 @@ def current_jobs():
                                     default_eligible=False,prospective_paper_armed=False)
     row["remaining_components"] = parent["components"][5:]
     registry[nfl.JOB] = row
+    from scripts import rj005_archive
+    registry[rj005_archive.JOB]["historical_readback"] = rj005_archive.verify(ROOT)
     return registry

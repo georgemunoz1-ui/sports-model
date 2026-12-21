@@ -42,6 +42,7 @@ def report(receipt, transcript, *, run_id, attempt, sha):
                 overdue=overdue, recovery_integrity_errors=status["integrity_problems"],
                 overdue_transcript_matches=observed==expected, review_due_within_48h=reviews,
                 research_exception_transcript_rejection=rejection,
+                wnba=jobs["RJ-005-WNBA-FEATURE-PIPELINE"]["historical_readback"],
                 nfl=jobs[rj006_recovery.JOB]["verified_recovery"],
                 nfl_remaining=jobs[rj006_recovery.JOB]["remaining_components"],
                 registration_authority=False, release_clearance=False, action_authority=False, official_units=0)

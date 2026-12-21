@@ -1,0 +1,39 @@
+name: NFL recovery paper validation
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/rj006-paper.yml'
+      - 'scripts/rj00*.py'
+      - 'tests/test_rj006_paper.py'
+      - 'docs/releases/2026-12-20-rj006-recovery/**'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Daily Card Generation']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-nfl-context.txt pytest==8.4.2 pyyaml==6.0.2
+      - run: python -m pytest -q tests/test_p0p1_recovery_archive.py tests/test_rj006_paper.py tests/test_rj006_recovery.py tests/test_recovery_intake.py tests/test_nfl_shadow_registry.py
+      - run: python -m scripts.rj006_capture paper-input
+      - run: python -m scripts.rj006_paper --current paper-input --output paper-output/receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nfl-paper-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            paper-input/
+            paper-output/
+          if-no-files-found: error
+          retention-days: 90

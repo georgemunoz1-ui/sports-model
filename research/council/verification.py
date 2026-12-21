@@ -259,7 +259,13 @@ def valid_metric(field, value):
             and (field != "total" or value >= 0))
 
 
-def build_arm(binding, fixture, consume, at, defaults, issues):
+def build_arm(binding, fixture, consume, at, defaults, issues, revision):
+    check(type(binding) is dict, "invalid workflow binding")
+    binding = binding.copy()
+    trace = None
+    if "trace" in binding:
+        check("trace_sha256" in binding, "missing trace digest")
+        trace = consume(binding.pop("trace"), binding.pop("trace_sha256"))
     schema(binding, "model forecast proof draws draws_sha256", "workflow binding")
     src = parse(consume(binding["forecast"], binding["proof"]))
     schema(src, "fixture model scope products issued cutoff market_input action_authority "
@@ -315,6 +321,12 @@ def build_arm(binding, fixture, consume, at, defaults, issues):
         check(valid_metric(field, value), "missing or invalid " + field)
         arm[field] = value
     arm["analytical_fields"] = sorted(analytic)
+    if trace is not None:
+        if __package__:
+            from .feature_evidence import verify_trace
+        else:
+            from feature_evidence import verify_trace
+        arm.update(trace_sha256=SHA(trace), consumption=verify_trace(trace, fixture, arm, revision))
     return arm
 
 
@@ -373,7 +385,7 @@ def rebuild(evidence, pin):
         schema(entry, "group issues arms", "event receipt")
         check(text(entry["group"]) and type(entry["issues"]) is list and all(map(text, entry["issues"]))
               and type(entry["arms"]) is list and (entry["arms"] or entry["issues"]), "missing arms or hold")
-        arms = [build_arm(b, fixture, consume, at, defaults, entry["issues"]) for b in entry["arms"]]
+        arms = [build_arm(b, fixture, consume, at, defaults, entry["issues"], revision) for b in entry["arms"]]
         check(len({a["name"] for a in arms}) == len(arms), "duplicate model")
         events.append(dict(fixture, issues=entry["issues"], arms=arms))
         groups[entry["group"]].append(eid)

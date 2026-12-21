@@ -88,17 +88,19 @@ def winner_name_mismatch(rows, evidence_dir="data/mlb/evidence"):
     records without a `winner` field are reported as UNCHECKABLE rather than silently passing.
     """
     ev = {}
+    mism, checked = [], 0
     for p in glob.glob(os.path.join(evidence_dir, "**", "*.json"), recursive=True):
         try:
-            d = json.load(open(p))
-        except Exception:
+            with open(p) as fh:
+                d = json.load(fh)
+        except Exception as exc:
+            mism.append(f"CORRUPT_EVIDENCE {p}: {type(exc).__name__}: {exc}")
             continue
         for g in (d.get("games") or []):
             if not isinstance(g, dict):
                 continue
             if g.get("away") and g.get("home") and g.get("winner"):
                 ev[(d.get("date") or "", g["away"], g["home"])] = (g["winner"], p)
-    mism, checked = [], 0
     for r in _finals(rows):
         k = (r["date"], r["away"], r["home"])
         if k not in ev:
@@ -269,6 +271,13 @@ def selftest():
             fails.append(f"winner-only row handling wrong: expected only KC@LAD missing, got {miss}")
         if _finals(wrows):
             fails.append("winner-only row leaked into _finals() — echo/label logic must not see it")
+    # CORRUPT EVIDENCE: malformed JSON must fail closed rather than silently skipping
+    with tempfile.TemporaryDirectory() as td:
+        with open(os.path.join(td, "bad.json"), "w") as f:
+            f.write("{not valid json")
+        bad_mism, _ = winner_name_mismatch([], evidence_dir=td)
+        if not any("CORRUPT_EVIDENCE" in m for m in bad_mism):
+            fails.append("corrupt evidence JSON was silently skipped instead of failing closed")
     fails += _selftest_pendings()
     if fails:
         print("result_content_checks selftest: FAIL")

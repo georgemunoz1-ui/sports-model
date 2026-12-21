@@ -85,5 +85,9 @@ def current_jobs():
                                     source_replay_sha256=hashlib.sha256(replay).hexdigest(),
                                     default_eligible=False,prospective_paper_armed=False)
     row["remaining_components"] = parent["components"][5:]
+    from scripts import rj006_acceptance
+    row["verified_recovery"]["paper_validation"] = rj006_acceptance.verify(ROOT)
     registry[nfl.JOB] = row
+    from scripts import rj005_archive
+    registry[rj005_archive.JOB]["historical_readback"] = rj005_archive.verify(ROOT)
     return registry

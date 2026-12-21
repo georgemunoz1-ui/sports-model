@@ -10,9 +10,11 @@ import unittest
 import numpy as np
 if __package__:
     from . import council as c
+    from .test_feature_evidence import MODEL, example_trace
     from .verification import PT, NATIVE, NBA_REFERENCE, registry, DEFAULTS_SHA
 else:
     import council as c
+    from test_feature_evidence import MODEL, example_trace
     from verification import PT, NATIVE, NBA_REFERENCE, registry, DEFAULTS_SHA
 
 
@@ -95,6 +97,8 @@ class Fixture(unittest.TestCase):
                            products=list(products), issued=issued.isoformat(), cutoff=issued.isoformat(),
                            market_input=False, action_authority=False, stream=stream,
                            analytical={"ph": 0.6} if analytical is None else analytical)
+        (self.src/"source.trace").unlink(missing_ok=True)
+        self.with_trace = self.name == MODEL
         self.binding = dict(model=self.name, forecast="source.json", draws=path, draws_sha256=digest)
         self.entry = dict(group="group", issues=list(issues), arms=[self.binding])
         bind_scores(self.src, self.record, self.binding, self.entry["issues"])
@@ -104,10 +108,16 @@ class Fixture(unittest.TestCase):
                          issue="synthetic")
         self.refresh()
 
+    def add_trace(self, binding, event_id, path):
+        doc = example_trace(event_id, binding["proof"], self.record["cutoff"], self.record["products"])
+        binding.update(trace=path, trace_sha256=write(self.src/path, doc))
+
     def repin(self):
         self.workflow["schedule_sha256"] = c.SHA((self.src/"schedule.json").read_bytes())
         self.workflow["defaults_sha256"] = DEFAULTS_SHA
         self.binding["proof"] = write(self.src/"source.json", self.record)
+        if self.with_trace:
+            self.add_trace(self.binding, self.id, "source.trace")
         write(self.src/"workflow.json", self.workflow)
         self.pin = seal(self.src)
 
@@ -120,9 +130,15 @@ class Fixture(unittest.TestCase):
         self.findings = {r: self.audit(r, "finding", self.review) for r in c.ROLES}
 
     def audit(self, role, phase, review, arms=None):
-        return dict(review, role=role, round=phase, checks={
-            e["event_id"]: dict(status="REVIEWED", note=f"Synthetic {role} check")
-            for e in (arms or self.arms)["events"]})
+        checks = {}
+        for event in (arms or self.arms)["events"]:
+            item = dict(status="REVIEWED", note=f"Synthetic {role} check")
+            if role in c.FEATURE_ROLES:
+                item["citations"] = c.eligible_citations(event)
+                if not item["citations"]:
+                    item["status"] = "HOLD"
+            checks[event["event_id"]] = item
+        return dict(review, role=role, round=phase, checks=checks)
 
     def stage(self):
         write(self.d/"arms.json", self.arms)
@@ -333,7 +349,10 @@ class Admission(Fixture):
         self.build("NFL","nfl:winner",["winner_non_tie"], draws=np.array([1,0,1,1],dtype="u1"))
         self.assertEqual(self.row["arms"][0]["empirical"], {"n":4,"home_n":3,"ph":.75})
         self.prepare()
-        self.assertEqual(self.run_case()["rows"][0]["value"], .60)
+        self.assertEqual(self.row["arms"][0]["ph"], .60)
+        decision = self.run_case()["rows"][0]
+        self.assertIsNone(decision["value"])
+        self.assertIn("FEATURE_EVIDENCE_HOLD", decision["reasons"])
 
     def test_recomputed_scores(self):
         self.build(products=c.SCOPE["WNBA"], analytical={},
@@ -443,7 +462,13 @@ class Admission(Fixture):
             brief = json.loads(cli("--brief", role))
             self.assertIn(role + " | ", brief["assignment"])
             self.assertEqual(brief["review"]["role"], role)
-            self.assertEqual(brief["review"]["checks"], {self.id: {"note": "", "status": None}})
+            blank = {"note": "", "status": None}
+            if role in c.FEATURE_ROLES:
+                blank["citations"] = []
+                self.assertEqual(brief["eligible_citations"][self.id], c.eligible_citations(self.row))
+            else:
+                self.assertNotIn("eligible_citations", brief)
+            self.assertEqual(brief["review"]["checks"], {self.id: blank})
             self.assertIsNone(brief["review"]["disposition"])
         self.assertFalse(any((self.d/"ballots").iterdir()))
         self.assertEqual(json.loads(cli("--verify")), c.review_receipt(self.arms))
@@ -516,11 +541,12 @@ class Admission(Fixture):
                 if league == "MLS":
                     forecast["analytical"] = {"p_home_draw_away":[.35,.30,.35]}
                 path = league+".json"
-                binding = dict(self.binding, model=model, forecast=path)
+                binding = dict(model=model, forecast=path, draws=None, draws_sha256=None)
                 bind_scores(self.src, forecast, binding, flow["issues"])
                 binding["proof"] = write(self.src/path, forecast)
                 flow["arms"].append(binding)
         (self.src/"source.json").unlink()
+        (self.src/"source.trace").unlink()
         self.workflow.update(events=flows,schedule_sha256=write(self.src/"schedule.json",schedule))
         write(self.src/"workflow.json",self.workflow)
         self.pin = seal(self.src)
@@ -544,7 +570,9 @@ class Admission(Fixture):
         result = self.run_case()
         self.assertEqual(result["events"],9)
         held = {v["case"] for v in result["rows"] if v["value"] is None}
-        self.assertEqual(held,{"NBA","NHL","FCS","MLS"})
+        # No arm in this legacy packet supplies a consumption receipt.
+        self.assertEqual(held, set(c.SCOPE))
+        self.assertTrue(all("EVENT_REVIEW_HOLD" in r["reasons"] for r in result["rows"]))
 
     def test_cli_corruptions(self):
         self.stage()
@@ -624,6 +652,7 @@ class SourceContracts(Fixture):
         write(self.src/"schedule.json", [other, self.fixture])
         source = dict(self.record, fixture=other, analytical={"ph":.35})
         second = dict(self.binding, forecast="other.json", proof=write(self.src/"other.json", source))
+        self.add_trace(second, "WNBA:2", "other.trace")
         self.workflow["events"]["WNBA:2"] = dict(self.entry, arms=[second])
         self.refresh()
         keys = list(c.parse((self.src/"workflow.json").read_bytes())["events"])
@@ -687,7 +716,10 @@ class SourceContracts(Fixture):
         self.build("CBB", None, c.SCOPE["CBB"], model=NATIVE, scope="MENS_D1_VERIFIED")
         self.prepare()
         result = self.run_case()
-        self.assertEqual([r["value"] for r in result["rows"]], [.6, .4, 6.])
+        arm = self.row["arms"][0]
+        self.assertEqual([arm[k] for k in ("ph", "margin", "total")], [.6, .4, 6.])
+        self.assertTrue(all(r["value"] is None and "FEATURE_EVIDENCE_HOLD" in r["reasons"]
+                            for r in result["rows"]))
         self.assertTrue(all(result[k] == v for k,v in c.RED.items()))
         self.assertFalse(result["registered"])
 
@@ -810,6 +842,68 @@ class NbaSupport(Fixture):
 
 
 class CouncilV2(Fixture):
+    def test_both_seats_require_citations_before_freeze(self):
+        for role in c.FEATURE_ROLES:
+            item = self.findings[role]["checks"][self.id]
+            original = item["citations"]
+            for bad in ([], [dict(original[0], name="net_rtg_edge")], [dict(original[0], product="total")],
+                        [dict(original[0], trace_sha256="0"*64)], original * 2):
+                with self.subTest(role=role, bad=bad):
+                    item["citations"] = bad
+                    self.rejected("citation")
+            item["citations"] = original
+
+    def test_both_ballots_reject_declared_only_citations(self):
+        self.prepare()
+        for role in c.FEATURE_ROLES:
+            review = self.audit(role, "ballot", self.review)
+            review["checks"][self.id]["citations"][0]["name"] = "net_rtg_edge"
+            self.vote(role, review=review)
+            with self.assertRaisesRegex(ValueError, "unverified feature"):
+                self.run_case()
+            self.vote(role)
+
+    def test_missing_trace_cannot_be_supplied_by_packet(self):
+        self.with_trace = False
+        self.binding.pop("trace")
+        self.binding.pop("trace_sha256")
+        (self.src/"source.trace").unlink()
+        self.refresh()
+        self.row["arms"][0]["consumption"] = [dict(status="VERIFIED", name="efg_edge")]
+        self.rejected("packet differs")
+        self.refresh()
+        self.prepare()
+        result = self.run_case()["rows"][0]
+        self.assertIsNone(result["primary"])
+        self.assertIn("FEATURE_EVIDENCE_HOLD", result["reasons"])
+        self.assertEqual(set(result["local_holds"]), set(c.FEATURE_ROLES))
+
+    def test_partial_citations_are_product_local_in_both_rounds(self):
+        self.build(products=c.SCOPE["WNBA"], analytical={"ph":.5,"margin":3.,"total":9.},
+                   draws=np.array([[10,3],[2,3]]*5000,dtype="i2"))
+        item = self.findings["control"]["checks"][self.id]
+        item["citations"] = [k for k in item["citations"] if k["product"] != "total"]
+        self.prepare()
+        review = self.audit("governance", "ballot", self.review)
+        item = review["checks"][self.id]
+        item["citations"] = [k for k in item["citations"] if k["product"] != "margin"]
+        self.vote("governance", review=review)
+        result = self.run_case()
+        self.assertEqual(result["supported"], {"winner": 1})
+        self.assertEqual([r["reasons"] for r in result["rows"]],
+                         [[], ["FEATURE_EVIDENCE_HOLD"], ["FEATURE_EVIDENCE_HOLD"]])
+
+    def test_changed_external_trace_after_freeze(self):
+        self.prepare()
+        (self.src/"source.trace").write_bytes(b"{}")
+        with self.assertRaisesRegex(ValueError, "changed evidence"):
+            self.run_case()
+
+    def test_trace_cannot_disguise_copied_peer_reasoning(self):
+        other = self.findings["personnel"]
+        self.findings["control"]["checks"][self.id]["note"] = other["checks"][self.id]["note"]
+        self.rejected("copied")
+
     def test_no_role_swap(self):
         self.findings["control"] = self.findings["challenger"]
         self.rejected("role")
@@ -846,6 +940,7 @@ class CouncilV2(Fixture):
         binding = entry["arms"][0]
         binding["forecast"] = "second.json"
         binding["proof"] = write(self.src/"second.json", dict(self.record, fixture=other))
+        self.add_trace(binding, "WNBA:2", "second.trace")
         binding["draws"] = "second.npy"
         (self.src/"second.npy").write_bytes((self.src/"draws.npy").read_bytes())
         self.workflow["events"]["WNBA:2"] = entry

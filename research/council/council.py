@@ -13,6 +13,7 @@ else:
                               review_receipt, review_valid, schema, text)
 
 ROLES = ("control", "challenger", "personnel", "football", "uncertainty", "governance")
+FEATURE_ROLES = ("control", "governance")
 INSTRUCTIONS = Path(__file__).with_name("instructions.txt").read_bytes()
 FILES = ("arms.json", "findings.json", "cases.json", "instructions.txt")
 RED = dict(release="RED_HOLD", qualification="NO_PICK", action="ACTION_OFF",
@@ -30,6 +31,14 @@ def check_instructions(raw):
     check(INSTRUCTIONS.strip() and raw == INSTRUCTIONS, "council v2 instructions required")
 
 
+def eligible_citations(event):
+    """Only call on events matched byte-for-byte to the independent rebuild."""
+    return [dict(model=arm["name"], trace_sha256=arm["trace_sha256"], product=row["product"],
+                 group=row["group"], name=row["name"])
+            for arm in event["arms"] if arm["role"] == "control"
+            for row in arm.get("consumption", []) if row["status"] == "VERIFIED"]
+
+
 def brief(folder, role, evidence, pin):
     """Generate a blank first-round worksheet without opening peer submissions."""
     check_instructions(read_packet_file(folder, "instructions.txt"))
@@ -39,7 +48,12 @@ def brief(folder, role, evidence, pin):
     matches = [s for s in sections if s.startswith(role + " | ")]
     check(len(matches) == 1, "missing or ambiguous role assignment")
     checks = {e["event_id"]: dict(status=None, note="") for e in arms["events"]}
-    return dict(protocol="council.v2", instructions_sha256=SHA(INSTRUCTIONS),
+    extra = {}
+    if role in FEATURE_ROLES:
+        extra["eligible_citations"] = {e["event_id"]: eligible_citations(e) for e in arms["events"]}
+        for item in checks.values():
+            item["citations"] = []
+    return dict(protocol="council.v2", instructions_sha256=SHA(INSTRUCTIONS), **extra,
                 assignment=matches[0], review=dict(role=role, round="finding", checks=checks,
                 finding="", challenge="", limitations="", disposition=None, **receipt))
 
@@ -85,8 +99,15 @@ def validate_review(review, role, phase, events, receipt):
     check(review.get("round") == phase, "incorrect review round")
     checks = review.get("checks")
     check(type(checks) is dict and checks.keys() == events.keys(), "incomplete event checks")
-    for item in checks.values():
-        schema(item, "status note", "event check")
+    for eid, item in checks.items():
+        schema(item, "status note citations" if role in FEATURE_ROLES else "status note", "event check")
+        if role in FEATURE_ROLES:
+            allowed = {canonical(c) for c in eligible_citations(events[eid])}
+            cited = item["citations"]
+            check(type(cited) is list and (cited or item["status"] == "HOLD"),
+                  "verified feature citation or HOLD required " + eid)
+            unique = {canonical(c) for c in cited}
+            check(len(unique) == len(cited) and unique <= allowed, "unverified feature citation " + eid)
         check(item["status"] in ("REVIEWED", "HOLD") and text(item["note"]), "invalid event check")
     review_valid({k: v for k, v in review.items() if k not in ("role", "round", "checks")}, receipt)
 
@@ -95,7 +116,9 @@ def reject_copies(reviews):
     # The receipt and assigned role cannot establish independent review.
     seen = {}
     for review in reviews:
-        content = canonical({k: review[k] for k in ("finding", "challenge", "limitations", "checks")})
+        # Structured evidence must not disguise a verbatim peer review.
+        notes = {eid: item["note"] for eid, item in review["checks"].items()}
+        content = canonical([review[k] for k in ("finding", "challenge", "limitations")] + [notes])
         owner = seen.setdefault(content, review["role"])
         check(owner == review["role"], "copied review across roles")
 
@@ -214,6 +237,12 @@ def assess(folder, evidence, expected, pin):
                 reasons.append("DISSENT")
             elif choice == "HOLD":
                 reasons.append("PANEL_HOLD")
+            # One supported product cannot clear a different head or a different arm.
+            if choice != "HOLD" and len(set(votes.values())) == 1 and any(
+                    not any(c["model"] == choice and c["product"] == product
+                            for c in review["checks"][eid]["citations"])
+                    for role in FEATURE_ROLES for review in (findings[role], ballots[role]["review"])):
+                reasons.append("FEATURE_EVIDENCE_HOLD")
             value = None if reasons else models[choice][FIELDS[product]]
             rows.append(dict(event=eid, away=e["away"], home=e["home"], start=e["start_utc"],
                              product=product, case=key, primary=None if reasons else choice,

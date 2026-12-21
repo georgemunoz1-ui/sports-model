@@ -10,6 +10,7 @@ Eight-sport forecasting, simulation and evidence research: **NFL, CFB, men's CBB
 
 | View | Purpose |
 |---|---|
+| [Agent feature map](docs/feature-map/README.md) | Find a field, model, workflow, verification test or evidence handoff by sport and product. |
 | [V3 unified architecture](docs/research/V3_UNIFIED_ARCHITECTURE_20261211.md) | Corrected forecasting, simulation, AI acquisition and calibration design; P0–P3 gates |
 | [V3 experiment and test matrix](docs/research/V3_EXECUTION_PLAN_20261211.json) | Machine-readable, proposed E01–E14, V3-T01–20, dependencies and artifacts; not runtime configuration |
 | [December 10 structural audit](docs/research/DEC10_STRUCTURAL_FORECAST_AUDIT_20261211.md) | Frozen diagnostic population, arithmetic corrections, six structural findings and limitations |

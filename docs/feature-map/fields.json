@@ -1,0 +1,856 @@
+[
+  {
+    "routes": [
+      "nfl-base",
+      "nfl-qb",
+      "nfl-context"
+    ],
+    "label": "NFL team, weather and venue",
+    "source": "models/nfl/contextual/base_features.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "epa_matchup_edge",
+      "success_matchup_edge",
+      "explosive_matchup_edge",
+      "protection_matchup_edge",
+      "neutral_pass_rate_diff",
+      "pace_seconds_sum",
+      "point_differential_diff",
+      "rest_days_diff",
+      "neutral_site",
+      "roof_indoor",
+      "temperature_f",
+      "wind_mph",
+      "state_experience_min_log",
+      "state_experience_diff_log",
+      "rest_missing",
+      "location_missing",
+      "roof_missing",
+      "weather_missing"
+    ]
+  },
+  {
+    "routes": [
+      "nfl-qb",
+      "nfl-context"
+    ],
+    "label": "Quarterback",
+    "source": "models/nfl/contextual/features.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "qb_quality_diff",
+      "qb_quality_sum",
+      "qb_experience_diff",
+      "qb_change_diff",
+      "qb_unknown_count"
+    ]
+  },
+  {
+    "routes": [
+      "nfl-context"
+    ],
+    "label": "Travel and body clock",
+    "source": "models/nfl/contextual/features.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "away_travel_1000km",
+      "away_east_hours",
+      "away_west_hours",
+      "away_early_body_clock",
+      "travel_unknown"
+    ]
+  },
+  {
+    "routes": [
+      "nfl-live"
+    ],
+    "label": "Live football state",
+    "source": "models/nfl/modes/core.py",
+    "role": "live",
+    "tracks": [],
+    "names": [
+      "home_score",
+      "away_score",
+      "margin",
+      "seconds_remaining",
+      "quarter_seconds_remaining",
+      "quarter",
+      "possession_home",
+      "yardline_100",
+      "down",
+      "yards_to_go",
+      "home_timeouts",
+      "away_timeouts",
+      "pregame_logit",
+      "margin_time_scaled",
+      "possession_field_position"
+    ]
+  },
+  {
+    "routes": [
+      "cfb-eff"
+    ],
+    "label": "College efficiency control",
+    "source": "models/experiments/cfb_efficiency.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "elo_diff_with_home_advantage",
+      "home_ewma_points_for",
+      "home_ewma_points_against",
+      "away_ewma_points_for",
+      "away_ewma_points_against",
+      "home_ewma_margin",
+      "away_ewma_margin",
+      "rest_days_diff",
+      "neutral_site",
+      "conference_game"
+    ]
+  },
+  {
+    "routes": [
+      "nba",
+      "nhl",
+      "mls",
+      "physical-rest"
+    ],
+    "label": "Score history and rest",
+    "source": "models/current/baseline.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "home_for",
+      "home_against",
+      "away_for",
+      "away_against",
+      "home_rest",
+      "away_rest",
+      "home_cold",
+      "away_cold",
+      "neutral"
+    ]
+  },
+  {
+    "routes": [
+      "availability"
+    ],
+    "label": "Availability fit",
+    "source": "models/current/availability.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "native_home_margin",
+      "home_out",
+      "away_out",
+      "home_uncertain",
+      "away_uncertain"
+    ]
+  },
+  {
+    "routes": [
+      "wnba"
+    ],
+    "label": "WNBA regular season",
+    "source": "harness/wnba_model_v1.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "net_rtg_edge",
+      "efg_edge",
+      "tov_edge",
+      "orb_edge",
+      "ftr_edge",
+      "rest_edge",
+      "b2b_edge"
+    ]
+  },
+  {
+    "routes": [
+      "nba-eff"
+    ],
+    "label": "NBA personnel",
+    "source": "models/experiments/nba_efficiency.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "home_personnel_impact_per100",
+      "away_personnel_impact_per100"
+    ]
+  },
+  {
+    "routes": [
+      "nba-eff"
+    ],
+    "label": "NBA possession pace",
+    "source": "models/experiments/nba_efficiency.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "home_possessions",
+      "away_possessions",
+      "home_rest",
+      "away_rest",
+      "neutral"
+    ]
+  },
+  {
+    "routes": [
+      "nba-eff"
+    ],
+    "label": "NBA matchup efficiency",
+    "source": "models/experiments/nba_efficiency.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "own_efficiency",
+      "opponent_def_efficiency",
+      "own_efg",
+      "opponent_def_efg",
+      "own_tov",
+      "opponent_def_tov",
+      "own_orb",
+      "opponent_def_orb",
+      "own_ftr",
+      "opponent_def_ftr",
+      "own_rest",
+      "opponent_rest",
+      "home_court"
+    ]
+  },
+  {
+    "routes": [
+      "nba-eff"
+    ],
+    "label": "NBA simulation snapshot",
+    "source": "models/nba/efficiency_monte_carlo_shadow_v1_1.py",
+    "role": "input",
+    "tracks": [],
+    "names": [
+      "event_id",
+      "home_team",
+      "away_team",
+      "home_adj_ortg",
+      "home_adj_drtg",
+      "away_adj_ortg",
+      "away_adj_drtg",
+      "home_pace",
+      "away_pace",
+      "home_availability_epm_per100",
+      "away_availability_epm_per100"
+    ]
+  },
+  {
+    "routes": [
+      "nba-eff"
+    ],
+    "label": "NBA simulation parameters",
+    "source": "models/nba/efficiency_monte_carlo_shadow_v1_1.py",
+    "role": "parameter",
+    "tracks": [],
+    "names": [
+      "league_ortg",
+      "home_court_points_per100",
+      "pace_sd",
+      "shared_eff_sd",
+      "team_eff_sd",
+      "margin_logistic_scale"
+    ]
+  },
+  {
+    "routes": [
+      "nfl-context"
+    ],
+    "label": "Position availability and missingness",
+    "source": "models/nfl/contextual/features.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "QB_out_diff",
+      "QB_out_sum",
+      "QB_questionable_diff",
+      "QB_questionable_sum",
+      "QB_doubtful_diff",
+      "QB_doubtful_sum",
+      "QB_dnp_diff",
+      "QB_dnp_sum",
+      "QB_out_snap_diff",
+      "QB_out_snap_sum",
+      "RB_out_diff",
+      "RB_out_sum",
+      "RB_questionable_diff",
+      "RB_questionable_sum",
+      "RB_doubtful_diff",
+      "RB_doubtful_sum",
+      "RB_dnp_diff",
+      "RB_dnp_sum",
+      "RB_out_snap_diff",
+      "RB_out_snap_sum",
+      "WRTE_out_diff",
+      "WRTE_out_sum",
+      "WRTE_questionable_diff",
+      "WRTE_questionable_sum",
+      "WRTE_doubtful_diff",
+      "WRTE_doubtful_sum",
+      "WRTE_dnp_diff",
+      "WRTE_dnp_sum",
+      "WRTE_out_snap_diff",
+      "WRTE_out_snap_sum",
+      "OL_out_diff",
+      "OL_out_sum",
+      "OL_questionable_diff",
+      "OL_questionable_sum",
+      "OL_doubtful_diff",
+      "OL_doubtful_sum",
+      "OL_dnp_diff",
+      "OL_dnp_sum",
+      "OL_out_snap_diff",
+      "OL_out_snap_sum",
+      "DL_out_diff",
+      "DL_out_sum",
+      "DL_questionable_diff",
+      "DL_questionable_sum",
+      "DL_doubtful_diff",
+      "DL_doubtful_sum",
+      "DL_dnp_diff",
+      "DL_dnp_sum",
+      "DL_out_snap_diff",
+      "DL_out_snap_sum",
+      "LB_out_diff",
+      "LB_out_sum",
+      "LB_questionable_diff",
+      "LB_questionable_sum",
+      "LB_doubtful_diff",
+      "LB_doubtful_sum",
+      "LB_dnp_diff",
+      "LB_dnp_sum",
+      "LB_out_snap_diff",
+      "LB_out_snap_sum",
+      "DB_out_diff",
+      "DB_out_sum",
+      "DB_questionable_diff",
+      "DB_questionable_sum",
+      "DB_doubtful_diff",
+      "DB_doubtful_sum",
+      "DB_dnp_diff",
+      "DB_dnp_sum",
+      "DB_out_snap_diff",
+      "DB_out_snap_sum",
+      "report_missing_count",
+      "out_role_unknown_count"
+    ]
+  },
+  {
+    "routes": [
+      "cfb-eff"
+    ],
+    "label": "Pass and rush efficiency",
+    "source": "models/experiments/cfb_efficiency.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "home_pass_epa",
+      "home_rush_epa",
+      "home_pass_epa_success",
+      "home_rush_epa_success",
+      "away_pass_epa",
+      "away_rush_epa",
+      "away_pass_epa_success",
+      "away_rush_epa_success"
+    ]
+  },
+  {
+    "routes": [
+      "cfb-eff"
+    ],
+    "label": "College personnel",
+    "source": "models/experiments/cfb_efficiency.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "home_qb_availability",
+      "home_offense_returning_snap_share",
+      "home_defense_returning_snap_share",
+      "away_qb_availability",
+      "away_offense_returning_snap_share",
+      "away_defense_returning_snap_share"
+    ]
+  },
+  {
+    "routes": [
+      "nba-eff"
+    ],
+    "label": "Team rates and sample sizes",
+    "source": "models/experiments/nba_efficiency.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "home_possessions",
+      "home_off_efficiency",
+      "home_def_efficiency",
+      "home_off_efg",
+      "home_def_efg",
+      "home_off_tov",
+      "home_def_tov",
+      "home_off_orb",
+      "home_def_orb",
+      "home_off_ftr",
+      "home_def_ftr",
+      "away_possessions",
+      "away_off_efficiency",
+      "away_def_efficiency",
+      "away_off_efg",
+      "away_def_efg",
+      "away_off_tov",
+      "away_def_tov",
+      "away_off_orb",
+      "away_def_orb",
+      "away_off_ftr",
+      "away_def_ftr",
+      "home_rest",
+      "away_rest",
+      "home_games",
+      "away_games",
+      "neutral"
+    ]
+  },
+  {
+    "routes": [
+      "cfb"
+    ],
+    "label": "Selected FBS vector",
+    "source": "models/current/cfb.py",
+    "role": "predictor",
+    "tracks": [],
+    "names": [
+      "elo_diff_with_home_advantage",
+      "home_ewma_points_for",
+      "home_ewma_points_against",
+      "away_ewma_points_for",
+      "away_ewma_points_against",
+      "home_ewma_margin",
+      "away_ewma_margin",
+      "rest_days_diff",
+      "neutral_site",
+      "conference_game"
+    ]
+  },
+  {
+    "routes": [
+      "cbb-pace"
+    ],
+    "label": "College basketball pace and strength",
+    "source": "pipelines/cards/cbb_pace_scoring.py",
+    "role": "input",
+    "tracks": [],
+    "names": [
+      "away_defense",
+      "away_offense",
+      "division_average",
+      "home_defense",
+      "home_offense",
+      "projected_possessions"
+    ]
+  },
+  {
+    "routes": [
+      "live-basketball"
+    ],
+    "label": "Basketball game state",
+    "source": "pipelines/cards/live_forecast.py",
+    "role": "live",
+    "tracks": [],
+    "names": [
+      "away_rotation_state",
+      "away_score",
+      "away_team_fouls",
+      "home_rotation_state",
+      "home_score",
+      "home_team_fouls",
+      "period",
+      "possession",
+      "seconds_left_in_period"
+    ]
+  },
+  {
+    "routes": [
+      "mlb"
+    ],
+    "label": "V13 run inputs and lineage",
+    "source": "models/current/mlb.py",
+    "role": "input",
+    "tracks": [],
+    "names": [
+      "sp_away",
+      "sp_home",
+      "away_form",
+      "home_form",
+      "park_factor",
+      "event_id",
+      "package_sha256",
+      "cutoff",
+      "model_id",
+      "n"
+    ]
+  },
+  {
+    "routes": [
+      "mlb"
+    ],
+    "label": "Starting pitcher state",
+    "source": "harness/run_v13_historical.py",
+    "role": "input",
+    "tracks": [],
+    "names": [
+      "sp_a.bb",
+      "sp_a.era",
+      "sp_a.gs",
+      "sp_a.k",
+      "sp_h.bb",
+      "sp_h.era",
+      "sp_h.gs",
+      "sp_h.k"
+    ]
+  },
+  {
+    "routes": [
+      "mlb"
+    ],
+    "label": "Run environment",
+    "source": "harness/run_v13_historical.py",
+    "role": "input",
+    "tracks": [],
+    "names": [
+      "rf_a",
+      "ra_a",
+      "rf_h",
+      "ra_h",
+      "pf"
+    ]
+  },
+  {
+    "routes": [
+      "wnba-pace"
+    ],
+    "label": "WNBA required snapshot",
+    "source": "models/wnba/efficiency_monte_carlo_v1_1.py",
+    "role": "input",
+    "tracks": [],
+    "names": [
+      "event_id",
+      "home_team",
+      "away_team",
+      "home_ortg",
+      "home_drtg",
+      "away_ortg",
+      "away_drtg",
+      "home_pace",
+      "away_pace"
+    ]
+  },
+  {
+    "routes": [
+      "wnba-pace"
+    ],
+    "label": "WNBA optional scenarios",
+    "source": "models/wnba/efficiency_monte_carlo_v1_1.py",
+    "role": "scenario",
+    "tracks": [],
+    "names": [
+      "home_availability_per100",
+      "away_availability_per100"
+    ]
+  },
+  {
+    "routes": [
+      "news"
+    ],
+    "label": "Sports events",
+    "source": "research/news_information/taxonomies/sports_event_taxonomy.v1.json",
+    "role": "fact",
+    "tracks": [
+      "NFL",
+      "FBS",
+      "FCS",
+      "NBA",
+      "WNBA",
+      "MLB",
+      "NHL",
+      "MLS"
+    ],
+    "names": [
+      "PLAYER_OUT",
+      "PLAYER_ACTIVE",
+      "PLAYER_LIMITED",
+      "PLAYER_DOUBTFUL",
+      "PLAYER_QUESTIONABLE",
+      "PLAYER_PROBABLE",
+      "PLAYER_REST",
+      "LINEUP_CONFIRMED",
+      "LINEUP_PROJECTED",
+      "ROSTER_TRANSACTION",
+      "ROSTER_CALLUP",
+      "ROSTER_OPTION",
+      "TRAVEL_DISRUPTION",
+      "WEATHER_DELAY_RISK",
+      "WEATHER_CHANGE",
+      "SUSPENSION"
+    ]
+  },
+  {
+    "routes": [
+      "news"
+    ],
+    "label": "Football events",
+    "source": "research/news_information/taxonomies/football_event_taxonomy.v1.json",
+    "role": "fact",
+    "tracks": [
+      "NFL",
+      "FBS",
+      "FCS"
+    ],
+    "names": [
+      "QB_STATUS",
+      "QB_OUT",
+      "QB_LIMITED",
+      "PRACTICE_PARTICIPATION",
+      "INACTIVE_CONFIRMED",
+      "DEPTH_CHART_CHANGE",
+      "NEUTRAL_SITE_STATUS",
+      "OL_INJURY_CLUSTER",
+      "SECONDARY_INJURY_CLUSTER",
+      "SNAP_LIMIT"
+    ]
+  },
+  {
+    "routes": [
+      "news"
+    ],
+    "label": "Football information state",
+    "source": "research/news_information/league_transforms.py",
+    "role": "observation",
+    "tracks": [
+      "NFL",
+      "FBS",
+      "FCS"
+    ],
+    "names": [
+      "quarterback.qb_statuses",
+      "quarterback.out_count",
+      "quarterback.limited_count",
+      "practice",
+      "availability.inactive_count",
+      "availability.ol_injury_cluster_count",
+      "availability.secondary_injury_cluster_count",
+      "availability.snap_limit_values",
+      "availability.suspension_count",
+      "venue.neutral_site_statuses"
+    ]
+  },
+  {
+    "routes": [
+      "news"
+    ],
+    "label": "Basketball events",
+    "source": "research/news_information/taxonomies/basketball_event_taxonomy.v1.json",
+    "role": "fact",
+    "tracks": [
+      "NBA",
+      "WNBA"
+    ],
+    "names": [
+      "INJURY_DESIGNATION",
+      "STARTER_CONFIRMED",
+      "MINUTES_RESTRICTION",
+      "REST_STATUS",
+      "BACK_TO_BACK_LOAD",
+      "LATE_SCRATCH"
+    ]
+  },
+  {
+    "routes": [
+      "news"
+    ],
+    "label": "Basketball information state",
+    "source": "research/news_information/league_transforms.py",
+    "role": "observation",
+    "tracks": [
+      "NBA",
+      "WNBA"
+    ],
+    "names": [
+      "availability",
+      "injury_designations",
+      "lineup.starter_confirmed_count",
+      "lineup.late_scratch_count",
+      "minutes.restriction_values",
+      "load.rest_statuses",
+      "load.back_to_back_count",
+      "load.travel_disruption_count"
+    ]
+  },
+  {
+    "routes": [
+      "news"
+    ],
+    "label": "Hockey events",
+    "source": "research/news_information/taxonomies/hockey_event_taxonomy.v1.json",
+    "role": "fact",
+    "tracks": [
+      "NHL"
+    ],
+    "names": [
+      "GOALIE_CONFIRMED",
+      "GOALIE_LIMITED",
+      "GOALIE_REST",
+      "SKATER_SCRATCHED",
+      "LINE_COMBINATION_CHANGE",
+      "CALLUP",
+      "DEMOTION"
+    ]
+  },
+  {
+    "routes": [
+      "news"
+    ],
+    "label": "Hockey information state",
+    "source": "research/news_information/league_transforms.py",
+    "role": "observation",
+    "tracks": [
+      "NHL"
+    ],
+    "names": [
+      "goaltender.confirmed_statuses",
+      "goaltender.limited_statuses",
+      "goaltender.rest_count",
+      "skaters.scratched_count",
+      "skaters.line_combination_change_count",
+      "roster.callup_count",
+      "roster.demotion_count"
+    ]
+  },
+  {
+    "routes": [
+      "news"
+    ],
+    "label": "Soccer events",
+    "source": "research/news_information/taxonomies/soccer_event_taxonomy.v1.json",
+    "role": "fact",
+    "tracks": [
+      "MLS"
+    ],
+    "names": [
+      "STARTING_XI_CONFIRMED",
+      "INTERNATIONAL_DUTY",
+      "GOALKEEPER_CONFIRMED",
+      "FIXTURE_CONGESTION"
+    ]
+  },
+  {
+    "routes": [
+      "news"
+    ],
+    "label": "Soccer information state",
+    "source": "research/news_information/league_transforms.py",
+    "role": "observation",
+    "tracks": [
+      "MLS"
+    ],
+    "names": [
+      "lineup.starting_xi_confirmed_count",
+      "lineup.goalkeeper_confirmed_count",
+      "availability.suspension_count",
+      "availability.international_duty_count",
+      "load.fixture_congestion_count",
+      "load.travel_disruption_count"
+    ]
+  },
+  {
+    "routes": [
+      "news"
+    ],
+    "label": "Mlb events",
+    "source": "research/news_information/taxonomies/mlb_event_taxonomy.v1.json",
+    "role": "fact",
+    "tracks": [
+      "MLB"
+    ],
+    "names": [
+      "STARTER_CONFIRMED",
+      "STARTER_SCRATCHED",
+      "STARTER_PITCH_LIMIT",
+      "BULLPEN_AVAILABLE",
+      "BULLPEN_LIMITED",
+      "BULLPEN_UNAVAILABLE",
+      "ROOF_STATUS"
+    ]
+  },
+  {
+    "routes": [
+      "news"
+    ],
+    "label": "Mlb information state",
+    "source": "research/news_information/league_transforms.py",
+    "role": "observation",
+    "tracks": [
+      "MLB"
+    ],
+    "names": [
+      "starter.confirmed_count",
+      "starter.scratched_count",
+      "starter.pitch_limit_values",
+      "lineup.confirmed_count",
+      "lineup.projected_count",
+      "lineup.player_out_count",
+      "lineup.player_rest_count",
+      "bullpen.available_count",
+      "bullpen.limited_count",
+      "bullpen.unavailable_count",
+      "environment.roof_statuses",
+      "environment.weather_change_count",
+      "environment.weather_delay_risk_count"
+    ]
+  },
+  {
+    "routes": [
+      "quotes",
+      "contracts"
+    ],
+    "label": "Observed offer",
+    "source": "scripts/slate_sources.py",
+    "role": "benchmark",
+    "tracks": [],
+    "names": [
+      "book",
+      "captured",
+      "home_ml",
+      "away_ml",
+      "home_line",
+      "home_ats",
+      "away_ats",
+      "total",
+      "over",
+      "under"
+    ]
+  },
+  {
+    "routes": [
+      "card",
+      "admission"
+    ],
+    "label": "Shared card identity",
+    "source": "scripts/generate_card_force.py",
+    "role": "evidence",
+    "tracks": [],
+    "names": [
+      "event_id",
+      "start_time_utc",
+      "model_id",
+      "input_snapshot_hash",
+      "model_state_config_hash",
+      "forecast_status"
+    ]
+  }
+]

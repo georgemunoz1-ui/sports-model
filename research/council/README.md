@@ -23,6 +23,14 @@ python3 -B council.py "$RUN_DIR" --evidence "$SOURCE_DIR" --authority-sha256 "$P
 
 Preparation writes arms.json once. Verification prints a reproducible receipt and makes no writes. This verifies the evidence mapping. Case and reviewer checks run during freeze and finalization. Keep pilot and every prior packet intact. Old packets remain historical evidence. A new run requires the new format and an external pin.
 
+### Evidence for seats 1 and 6
+
+Control and governance must each cite a verified consumption record in both rounds. Run the brief separately for each seat. For every supported model and product copy at least one matching object from that event’s `eligible_citations` into its blank `citations` list. Recheck the verified brief before the ballot. Each object identifies the field group, name, product, model and original trace digest. Cite only fields you independently checked. Explain the test in the note. The machine validates structured citations. Reviewers remain responsible for the accuracy of prose.
+
+An event with no verified feature requires HOLD and an empty list. Missing, duplicate or foreign citations on a REVIEWED check fail verification. A product lacking matching citations across both seats and rounds receives FEATURE_EVIDENCE_HOLD even under unanimity. A local HOLD still blocks every product for that event. Historical packets without traces cannot authorize new selections. The original numerical arms remain intact.
+
+Use the [optional consumption binding](SOURCE_FORMAT.md) to supply original traces. Unsupported contracts stay held. In particular, the CBB pace fields cannot support an opponent-adjusted CBB forecast. Only the pinned export and trusted checkout enter verification. Never use the audit backlog or an earlier slate as evidence.
+
 ### Collect independent submissions
 
 Each reviewer runs the following command with their own role. It rechecks the pinned evidence and prints the assigned method and a blank worksheet. It reads no peer submissions. Complete the nested review object and return only that object to the coordinator. Blank checks and null dispositions cannot pass. For the second round use `ballot` in the round field and reassess the frozen evidence.
@@ -102,4 +110,4 @@ Only after the owner's qualification prerequisites pass, prospectively compare f
 
 From the repository root, run `python3 -B -m unittest -v research.council.test_council`. Existing research CI discovers the same suite with `python3 -m unittest discover -s research -p 'test_*.py' -v`. The tests use temporary synthetic files and require no private inputs or workflow credentials.
 
-For a standalone copy place the exact pinned `data/model_selection/defaults_v1.json` beside the verifier. Run `python3 -B -m unittest -v test_council` there. Keep all historical packets and original captures separate and read-only. The verifier has no grading, registration, scheduling, market or model execution path. A passing synthetic suite establishes software behavior only.
+For feature verification keep the trusted repository layout including the map, NFL reporter and pinned defaults. Run from the repository root or its research/council directory. Keep all historical packets and original captures separate and read-only. The verifier has no grading, registration, scheduling, market or model execution path. A passing synthetic suite establishes software behavior only.

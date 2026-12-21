@@ -3,7 +3,10 @@ import copy
 import unittest
 from collections import Counter
 
-from . import feature_evidence as f
+if __package__:
+    from . import feature_evidence as f
+else:
+    import feature_evidence as f
 
 ASOF = "2026-01-01T15:00:00Z"
 LATE = "2026-01-01T15:00:01Z"

@@ -81,6 +81,92 @@ class Candidates(unittest.TestCase):
         self.assertEqual(stats[0]["unavailable_dates"],[])
         self.assertEqual(f._matrix(eligible,prospective=True)[1],28)
 
+    def test_candidate_quarantine_floors(self):
+        """One earlier resolved training game, then 200 distinct test games."""
+        from collections import Counter
+        from unittest.mock import patch
+        folder = self.root / "market_products"
+        grades = []
+        for i, p in enumerate([.59] + [.61999]*40 + [.62, .38]*80):
+            day = "2026-12-21" if i == 0 else "2026-12-22"
+            body = json.loads(json.dumps(self.body).replace("2026-12-21", day))
+            uid, event = f"{i:064x}", f"CBB:{i}"
+            contract = body["contract"]
+            contract.update(event_id=event, probabilities=dict(win=p, loss=1-p, push=0))
+            frozen = c.freeze(contract, body["registered_at_utc"], "v1")
+            self.assertEqual("research_selection" in frozen, i <= 40)
+            body["contract"] = frozen
+            data = c.encode(body)
+            (folder / "receipts" / (uid+".json")).write_bytes(data)
+            digest = sha256(data).hexdigest()
+            if "research_selection" in frozen:
+                c.persist(self.root, frozen, digest)
+            grade = json.loads(json.dumps(self.grade).replace("2026-12-21", day))
+            grade.update(event_id=event, grade_id=uid, receipt_sha256=digest, quote=contract["quote"])
+            grade["result_source"]["event_id"] = event
+            grades.append(grade)
+        (folder / "grades.jsonl").write_bytes(b"".join(c.encode(g)+b"\n" for g in grades))
+        diagnostics = []
+        with patch.object(f, "datetime") as clock:
+            clock.now.return_value = f.instant("2026-12-24T04:00Z")
+            report = f.report(self.root, diagnostics)
+        self.assertEqual(report["errors"], [])
+        test = [r for r in diagnostics if r["date"] == "2026-12-22"]
+        self.assertEqual((len(test), len({r["event_id"] for r in test})), (200, 200))
+        self.assertEqual(Counter(r["disposition"] for r in test),
+                         {"QUAL_CANDIDATE": 40, "QUARANTINE_12PP": 160})
+        self.assertEqual(report["eligible_including_training"], 41)
+        bucket, = report["tracks"]["CBB"]["ML"]["buckets"]
+        self.assertEqual(bucket["training_only_dates"], ["2026-12-21"])
+        self.assertEqual((bucket["n_picks"], bucket["n_games"]), (40, 40))
+        self.assertFalse(bucket["gates"]["n_picks"])
+        self.assertFalse(bucket["gates"]["n_games"])
+        self.assertFalse(bucket["passes_oos"])
+        self.assertEqual((report["selection"], report["official_units"], report["action_authority"],
+                          report["market_overlay"]), ("NO_PICK", 0, False, False))
+
+    def test_candidate_mature_bucket_positive(self):
+        """Positive control: 240 SELECT test games clear both floors upward."""
+        from collections import Counter
+        from unittest.mock import patch
+        folder = self.root / "market_products"
+        grades = []
+        for i, p in enumerate([.59] + [.61999]*240):
+            day = "2026-12-21" if i == 0 else "2026-12-22"
+            body = json.loads(json.dumps(self.body).replace("2026-12-21", day))
+            uid, event = f"{i:064x}", f"CBB:{i}"
+            contract = body["contract"]
+            contract.update(event_id=event, probabilities=dict(win=p, loss=1-p, push=0))
+            frozen = c.freeze(contract, body["registered_at_utc"], "v1")
+            self.assertTrue("research_selection" in frozen)
+            body["contract"] = frozen
+            data = c.encode(body)
+            (folder / "receipts" / (uid+".json")).write_bytes(data)
+            digest = sha256(data).hexdigest()
+            c.persist(self.root, frozen, digest)
+            grade = json.loads(json.dumps(self.grade).replace("2026-12-21", day))
+            grade.update(event_id=event, grade_id=uid, receipt_sha256=digest, quote=contract["quote"])
+            grade["result_source"]["event_id"] = event
+            grades.append(grade)
+        (folder / "grades.jsonl").write_bytes(b"".join(c.encode(g)+b"\n" for g in grades))
+        diagnostics = []
+        with patch.object(f, "datetime") as clock:
+            clock.now.return_value = f.instant("2026-12-24T04:00Z")
+            report = f.report(self.root, diagnostics)
+        self.assertEqual(report["errors"], [])
+        test = [r for r in diagnostics if r["date"] == "2026-12-22"]
+        self.assertEqual((len(test), len({r["event_id"] for r in test})), (240, 240))
+        self.assertEqual(Counter(r["disposition"] for r in test),
+                         {"QUAL_CANDIDATE": 240})
+        self.assertEqual(report["eligible_including_training"], 241)
+        bucket, = report["tracks"]["CBB"]["ML"]["buckets"]
+        self.assertEqual(bucket["training_only_dates"], ["2026-12-21"])
+        self.assertEqual((bucket["n_picks"], bucket["n_games"]), (240, 240))
+        self.assertTrue(bucket["gates"]["n_picks"])
+        self.assertTrue(bucket["gates"]["n_games"])
+        # Upward FLOOR path is the control here; passes_oos is deliberately
+        # unasserted - full OOS approval needs outcome-controlled grades.
+
     def test_end_to_end_bootstrap_and_negative_control(self):
         # Same decisions in both synthetic worlds. Only final outcomes change.
         import copy

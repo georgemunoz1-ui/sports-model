@@ -1058,3 +1058,34 @@ jobs:
           path: research_coverage/
           retention-days: 30
           if-no-files-found: error
+
+  nfl_total_shadow:
+    needs: [native_admission, nfl_card]
+    if: ${{ !cancelled() && needs.nfl_card.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    env:
+      DATE: ${{ needs.native_admission.outputs.date }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: evidence-nfl-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: nfl-stage
+      - name: Replay NFL totals without report missingness contributions
+        run: python -m research.accuracy_v2.nfl_report_guard > nfl-total-shadow.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-nfl-total-shadow-${{ github.run_id }}-${{ github.run_attempt }}
+          path: nfl-total-shadow.json
+          if-no-files-found: error
+          retention-days: 7

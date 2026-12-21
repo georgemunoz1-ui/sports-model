@@ -22,15 +22,20 @@ runs:
       continue-on-error: true
       shell: bash
       run: python scripts/register_daily_card.py --date "$DATE" --inputs registration-inputs --report registration/writer --root registry/data/grading/canonical --source-sha "$GITHUB_SHA" --group "$REGISTRATION_GROUP"
+    - name: Verify forward qualification controls
+      id: qualification_gate
+      if: ${{ steps.registration.outcome == 'success' }}
+      shell: bash
+      run: python -m research.accuracy_v2.qualification_gate
     - name: Collect only preauthorized executable pairs after native registration
       id: paired
-      if: ${{ steps.registration.outcome == 'success' }}
+      if: ${{ steps.registration.outcome == 'success' && steps.qualification_gate.outcome == 'success' }}
       continue-on-error: true
       shell: bash
       run: python -m research.accuracy_v2.paired_daily
     - name: Persist canonical receipts and verify remote bytes
       id: persistence
-      if: ${{ always() && steps.registration.outcome != 'skipped' }}
+      if: ${{ always() && !cancelled() && (steps.registration.outcome == 'failure' || (steps.registration.outcome == 'success' && steps.qualification_gate.outcome == 'success')) }}
       shell: bash
       run: |
         python - <<'PY'

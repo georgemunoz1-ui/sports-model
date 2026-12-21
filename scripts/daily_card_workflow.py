@@ -1449,6 +1449,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     subs = p.add_subparsers(dest="command", required=True)
     subs.add_parser("validate")
+    refresh = subs.add_parser("audit-refresh")
+    refresh.add_argument("aggregate", type=Path, nargs="+")
     transport = subs.add_parser("verify-nhl-transport")
     transport.add_argument("--output", type=Path, required=True)
     transport.add_argument("--receipt", type=Path)
@@ -1469,6 +1471,10 @@ def main():
         if command in {"cbb", "nfl-recovery"}:
             s.add_argument("--checkout", type=Path, required=True)
     a = p.parse_args()
+    if a.command == "audit-refresh":
+        from research.accuracy_v2.refresh_guard import aggregate_audit
+        print(json.dumps(aggregate_audit(a.aggregate), sort_keys=True, allow_nan=False))
+        return 0
     if a.command == "verify-nhl-transport":
         receipt = {"schema": "sports.nhl_transport_gate.v1",
                    "date": os.getenv("DATE"), "run_id": os.getenv("GITHUB_RUN_ID"),

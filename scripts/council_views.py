@@ -173,6 +173,14 @@ def render(folder, audit=None):
     markets = read('markets.csv',True)
     nfl, totals, q = map(read,['nfl.csv','totals.csv','forward-qualification.json'])
     holds = [read(k+'.json') for k in ('nba','nhl')]
+    if __package__:
+        from . import slate_market_audit as extra
+    else:
+        import slate_market_audit as extra
+    hashes['audit_renderer'] = sha(Path(extra.__file__).read_bytes())
+    reference = Path(__file__).resolve().parents[1]/'research'/'council_baseline'/'market-audit.json'
+    evidence = reference.read_bytes()
+    hashes['market-audit.json'] = sha(evidence)
     identity = sha(json.dumps(hashes,sort_keys=True).encode())
     panels = []
     def panel(title, content, tag='file-v1'):
@@ -296,9 +304,11 @@ svg{font:13px system-ui;fill:#15344a}.scroll{overflow:auto}.rail{min-width:120px
 i{position:absolute;top:0;bottom:0} a{color:#135da1}</style>'''
     page += f'<h1>Council dashboard　{esc(card["day"])}</h1><p>{len(games)} fixtures · built {esc(card["built"])} · RED/HOLD · NO_PICK · ACTION_OFF · 0 units · overlay off</p>'
     page += '<p><a href="card.html">Game card</a> · <a href="markets.csv">Market rows</a> · <a href="dashboard-manifest.json">Input hashes</a></p>'
-    page += '<main>'+''.join(panels)+'</main></html>'
+    supplementary = extra.panels(json.loads(evidence),games,markets,q,identity,table,spark)
+    page += '<h2>Market diagnostics</h2><p>Historical panels are dated. Card tables include research and archival rows across all available tracks. Empty tables mean no comparable records.</p>'
+    page += '<main>'+supplementary+'</main><h2>Operational controls</h2><main>'+''.join(panels)+'</main></html>'
     raw = page.encode()
-    manifest = dict(epoch='file-v1',render_id=identity,inputs=hashes,panels=len(panels),games=len(games),
+    manifest = dict(epoch='file-v1',render_id=identity,inputs=hashes,panels=len(panels),market_panels=8,games=len(games),
                     coverage=coverage,missing_sides=expected-counts,market_rows=counts,priced=total[0],dashboard_sha256=sha(raw))
     meta = json.dumps(manifest,indent=2).encode()
     for directory in (root/'epochs'/identity,root):

@@ -146,6 +146,7 @@ def build(day, root, games, fallback, verified, prior=None):
                 if key in extra:
                     meta.update(extra[key])
                 p = calc['markets']['OU'][0]['conditional']
+                g['one_score_probability'] = float(np.mean(np.abs(h.astype(float)-a)==1))
                 g.update(calc,kind=label,meta=meta,flags=flags(g,meta,None if p is None else max(p,1-p)))
                 break
             except Exception as e:

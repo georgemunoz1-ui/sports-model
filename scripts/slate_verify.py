@@ -51,6 +51,8 @@ def verify(root, prior=None):
         assert np.all(h!=a) or g['league'] in ('NFL','MLS')
         assert h.mean()==g['home_mean'] and a.mean()==g['away_mean']
         margin,total=h-a,h+a
+        if "one_score_probability" in g:
+            assert g["one_score_probability"] == float(np.mean(np.abs(margin)==1))
         if 'ml_draws' in m:
             b=root/m['ml_draws']
             assert sha(b.read_bytes())==m['ml_sha256'] and np.load(b,allow_pickle=False).mean()==m['ml_home']

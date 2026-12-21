@@ -1,0 +1,893 @@
+{
+  "cbb": [
+    {
+      "arm": "market",
+      "brier": "0.25161347669137435",
+      "brier_vs_additive": "0.017952606900135053",
+      "brier_vs_additive_hi": "0.05139816893980012",
+      "brier_vs_additive_lo": "-0.019685765919477047",
+      "brier_vs_incumbent": "-0.03185618305264315",
+      "brier_vs_incumbent_hi": "-0.0038690337881049025",
+      "brier_vs_incumbent_lo": "-0.06176716780970675",
+      "brier_vs_market": "0.0",
+      "brier_vs_market_hi": "0.0",
+      "brier_vs_market_lo": "0.0",
+      "ll": "0.6963745071238192",
+      "ll_vs_additive": "0.03446538683919872",
+      "ll_vs_additive_hi": "0.10461814434162944",
+      "ll_vs_additive_lo": "-0.04556906447662177",
+      "ll_vs_incumbent": "-0.06674986263640834",
+      "ll_vs_incumbent_hi": "-0.008776453707729955",
+      "ll_vs_incumbent_lo": "-0.128926135882477",
+      "ll_vs_market": "0.0",
+      "ll_vs_market_hi": "0.0",
+      "ll_vs_market_lo": "0.0",
+      "mae": "14.333333333333334",
+      "mean_actual_minus_forecast": "0.7272727272727273",
+      "n": "33",
+      "observed_over": "0.5757575757575758",
+      "p_over_mean": "0.502493553695957",
+      "scope": "all"
+    },
+    {
+      "arm": "incumbent",
+      "brier": "0.28346965974401755",
+      "brier_vs_additive": "0.04980878995277821",
+      "brier_vs_additive_hi": "0.0848091009467378",
+      "brier_vs_additive_lo": "0.015889026168140738",
+      "brier_vs_incumbent": "0.0",
+      "brier_vs_incumbent_hi": "0.0",
+      "brier_vs_incumbent_lo": "0.0",
+      "brier_vs_market": "0.03185618305264315",
+      "brier_vs_market_hi": "0.06176716780970672",
+      "brier_vs_market_lo": "0.003869033788104893",
+      "ll": "0.7631243697602277",
+      "ll_vs_additive": "0.10121524947560703",
+      "ll_vs_additive_hi": "0.17380794815928605",
+      "ll_vs_additive_lo": "0.02997206971734262",
+      "ll_vs_incumbent": "0.0",
+      "ll_vs_incumbent_hi": "0.0",
+      "ll_vs_incumbent_lo": "0.0",
+      "ll_vs_market": "0.06674986263640834",
+      "ll_vs_market_hi": "0.1289261358824769",
+      "ll_vs_market_lo": "0.008776453707729908",
+      "mae": "15.52780424242424",
+      "mean_actual_minus_forecast": "0.8801478787878764",
+      "n": "33",
+      "observed_over": "0.5757575757575758",
+      "p_over_mean": "0.4853094257269607",
+      "scope": "all"
+    },
+    {
+      "arm": "pace_eff",
+      "brier": "0.23383603026972455",
+      "brier_vs_additive": "0.000175160478485182",
+      "brier_vs_additive_hi": "0.006015217683758831",
+      "brier_vs_additive_lo": "-0.005713050393986218",
+      "brier_vs_incumbent": "-0.04963362947429302",
+      "brier_vs_incumbent_hi": "-0.01506157588405352",
+      "brier_vs_incumbent_lo": "-0.08505932541450634",
+      "brier_vs_market": "-0.017777446421649867",
+      "brier_vs_market_hi": "0.018570328346887245",
+      "brier_vs_market_lo": "-0.050008443985545735",
+      "ll": "0.6619793730098177",
+      "ll_vs_additive": "7.025272519722679e-05",
+      "ll_vs_additive_hi": "0.012376389649366805",
+      "ll_vs_additive_lo": "-0.01244773422532643",
+      "ll_vs_incumbent": "-0.10114499675040983",
+      "ll_vs_incumbent_hi": "-0.028366112903277802",
+      "ll_vs_incumbent_lo": "-0.17485183604959018",
+      "ll_vs_market": "-0.034395134114001504",
+      "ll_vs_market_hi": "0.042921024075918836",
+      "ll_vs_market_lo": "-0.10189005621570203",
+      "mae": "14.445797058792685",
+      "mean_actual_minus_forecast": "1.3412386965918266",
+      "n": "33",
+      "observed_over": "0.5757575757575758",
+      "p_over_mean": "0.4867832837355901",
+      "scope": "all"
+    },
+    {
+      "arm": "additive",
+      "brier": "0.23366086979123935",
+      "brier_vs_additive": "0.0",
+      "brier_vs_additive_hi": "0.0",
+      "brier_vs_additive_lo": "0.0",
+      "brier_vs_incumbent": "-0.04980878995277821",
+      "brier_vs_incumbent_hi": "-0.015889026168140752",
+      "brier_vs_incumbent_lo": "-0.08480910094673783",
+      "brier_vs_market": "-0.017952606900135053",
+      "brier_vs_market_hi": "0.019685765919477034",
+      "brier_vs_market_lo": "-0.05139816893980012",
+      "ll": "0.6619091202846205",
+      "ll_vs_additive": "0.0",
+      "ll_vs_additive_hi": "0.0",
+      "ll_vs_additive_lo": "0.0",
+      "ll_vs_incumbent": "-0.10121524947560703",
+      "ll_vs_incumbent_hi": "-0.029972069717342627",
+      "ll_vs_incumbent_lo": "-0.17380794815928607",
+      "ll_vs_market": "-0.03446538683919872",
+      "ll_vs_market_hi": "0.045569064476621686",
+      "ll_vs_market_lo": "-0.10461814434162953",
+      "mae": "14.496620103675282",
+      "mean_actual_minus_forecast": "1.6554207582841987",
+      "n": "33",
+      "observed_over": "0.5757575757575758",
+      "p_over_mean": "0.4799470868362314",
+      "scope": "all"
+    }
+  ],
+  "draws": [
+    {
+      "actual_margin": "36",
+      "game": "New Haven Chargers @ Boston College Eagles",
+      "league": "CBB",
+      "margin": "20.24307",
+      "one_goal": "0",
+      "one_goal_p": "0.01423"
+    },
+    {
+      "actual_margin": "31",
+      "game": "Army Black Knights @ Rutgers Scarlet Knights",
+      "league": "CBB",
+      "margin": "19.09466",
+      "one_goal": "0",
+      "one_goal_p": "0.01547"
+    },
+    {
+      "actual_margin": "20",
+      "game": "Siena Saints @ Colgate Raiders",
+      "league": "CBB",
+      "margin": "-1.20772",
+      "one_goal": "0",
+      "one_goal_p": "0.06723"
+    },
+    {
+      "actual_margin": "-11",
+      "game": "Houston Cougars @ Florida State Seminoles",
+      "league": "CBB",
+      "margin": "-8.00389",
+      "one_goal": "0",
+      "one_goal_p": "0.04986"
+    },
+    {
+      "actual_margin": "25",
+      "game": "Northwestern Wildcats @ Oklahoma State Cowboys",
+      "league": "CBB",
+      "margin": "12.46499",
+      "one_goal": "0",
+      "one_goal_p": "0.03902"
+    },
+    {
+      "actual_margin": "5",
+      "game": "Delaware Blue Hens @ Bryant Bulldogs",
+      "league": "CBB",
+      "margin": "-2.27924",
+      "one_goal": "0",
+      "one_goal_p": "0.07176"
+    },
+    {
+      "actual_margin": "-9",
+      "game": "Manhattan Jaspers @ New Hampshire Wildcats",
+      "league": "CBB",
+      "margin": "3.35499",
+      "one_goal": "0",
+      "one_goal_p": "0.07201"
+    },
+    {
+      "actual_margin": "-23",
+      "game": "Boston University Terriers @ UMass Lowell River Hawks",
+      "league": "CBB",
+      "margin": "1.5934",
+      "one_goal": "0",
+      "one_goal_p": "0.07814"
+    },
+    {
+      "actual_margin": "21",
+      "game": "Gardner-Webb Runnin' Bulldogs @ Georgia Bulldogs",
+      "league": "CBB",
+      "margin": "25.16615",
+      "one_goal": "0",
+      "one_goal_p": "0.00694"
+    },
+    {
+      "actual_margin": "18",
+      "game": "Central Connecticut Blue Devils @ Fordham Rams",
+      "league": "CBB",
+      "margin": "13.93468",
+      "one_goal": "0",
+      "one_goal_p": "0.0322"
+    },
+    {
+      "actual_margin": "54",
+      "game": "Alcorn State Braves @ Minnesota Golden Gophers",
+      "league": "CBB",
+      "margin": "32.42208",
+      "one_goal": "0",
+      "one_goal_p": "0.00195"
+    },
+    {
+      "actual_margin": "26",
+      "game": "Sacred Heart Pioneers @ Dartmouth Big Green",
+      "league": "CBB",
+      "margin": "8.91955",
+      "one_goal": "0",
+      "one_goal_p": "0.05487"
+    },
+    {
+      "actual_margin": "-31",
+      "game": "Vermont Catamounts @ Robert Morris Colonials",
+      "league": "CBB",
+      "margin": "3.9345",
+      "one_goal": "0",
+      "one_goal_p": "0.07282"
+    },
+    {
+      "actual_margin": "21",
+      "game": "Idaho State Bengals @ North Dakota State Bison",
+      "league": "CBB",
+      "margin": "8.33187",
+      "one_goal": "0",
+      "one_goal_p": "0.05624"
+    },
+    {
+      "actual_margin": "-3",
+      "game": "Niagara Purple Eagles @ Duquesne Dukes",
+      "league": "CBB",
+      "margin": "15.12705",
+      "one_goal": "0",
+      "one_goal_p": "0.03063"
+    },
+    {
+      "actual_margin": "22",
+      "game": "Lehigh Mountain Hawks @ Florida International Panthers",
+      "league": "CBB",
+      "margin": "9.93274",
+      "one_goal": "0",
+      "one_goal_p": "0.04981"
+    },
+    {
+      "actual_margin": "16",
+      "game": "Jackson State Tigers @ Saint Louis Billikens",
+      "league": "CBB",
+      "margin": "28.26703",
+      "one_goal": "0",
+      "one_goal_p": "0.004"
+    },
+    {
+      "actual_margin": "44",
+      "game": "Southern Jaguars @ California Golden Bears",
+      "league": "CBB",
+      "margin": "19.94271",
+      "one_goal": "0",
+      "one_goal_p": "0.0149"
+    },
+    {
+      "actual_margin": "11",
+      "game": "UConn Huskies @ Virginia Cavaliers",
+      "league": "CBB",
+      "margin": "-0.76369",
+      "one_goal": "0",
+      "one_goal_p": "0.06935"
+    },
+    {
+      "actual_margin": "29",
+      "game": "Marist Red Foxes @ Tennessee Volunteers",
+      "league": "CBB",
+      "margin": "19.77428",
+      "one_goal": "0",
+      "one_goal_p": "0.01374"
+    },
+    {
+      "actual_margin": "42",
+      "game": "Fairleigh Dickinson Knights @ Nebraska Cornhuskers",
+      "league": "CBB",
+      "margin": "26.30452",
+      "one_goal": "0",
+      "one_goal_p": "0.0054"
+    },
+    {
+      "actual_margin": "-8",
+      "game": "Northern Kentucky Norse @ Harvard Crimson",
+      "league": "CBB",
+      "margin": "9.29247",
+      "one_goal": "0",
+      "one_goal_p": "0.05509"
+    },
+    {
+      "actual_margin": "-4",
+      "game": "Bethune-Cookman Wildcats @ North Texas Mean Green",
+      "league": "CBB",
+      "margin": "9.20004",
+      "one_goal": "0",
+      "one_goal_p": "0.05528"
+    },
+    {
+      "actual_margin": "10",
+      "game": "Portland State Vikings @ Oregon Ducks",
+      "league": "CBB",
+      "margin": "9.20992",
+      "one_goal": "0",
+      "one_goal_p": "0.05828"
+    },
+    {
+      "actual_margin": "22",
+      "game": "Utah Tech Trailblazers @ Cal State Fullerton Titans",
+      "league": "CBB",
+      "margin": "9.38902",
+      "one_goal": "0",
+      "one_goal_p": "0.05654"
+    },
+    {
+      "actual_margin": "3",
+      "game": "Tampa Bay Lightning @ Detroit Red Wings",
+      "league": "NHL",
+      "margin": "0.17693333333333333",
+      "one_goal": "0",
+      "one_goal_p": "0.30096"
+    },
+    {
+      "actual_margin": "-2",
+      "game": "Dallas Stars @ Winnipeg Jets",
+      "league": "NHL",
+      "margin": "0.22172",
+      "one_goal": "0",
+      "one_goal_p": "0.29940666666666665"
+    },
+    {
+      "actual_margin": "-22",
+      "game": "Colorado State Rams @ Florida Atlantic Owls",
+      "league": "CBB",
+      "margin": "-2.07002",
+      "one_goal": "0",
+      "one_goal_p": "0.0647"
+    },
+    {
+      "actual_margin": "27",
+      "game": "North Dakota Fighting Hawks @ Montana State Bobcats",
+      "league": "CBB",
+      "margin": "8.69802",
+      "one_goal": "0",
+      "one_goal_p": "0.05818"
+    },
+    {
+      "actual_margin": "3",
+      "game": "Los Angeles Kings @ Buffalo Sabres",
+      "league": "NHL",
+      "margin": "0.48152666666666666",
+      "one_goal": "0",
+      "one_goal_p": "0.2935333333333333"
+    },
+    {
+      "actual_margin": "19",
+      "game": "San Diego Toreros @ Arizona State Sun Devils",
+      "league": "CBB",
+      "margin": "10.19606",
+      "one_goal": "0",
+      "one_goal_p": "0.04714"
+    },
+    {
+      "actual_margin": "7",
+      "game": "Omaha Mavericks @ Kent State Golden Flashes",
+      "league": "CBB",
+      "margin": "9.19087",
+      "one_goal": "0",
+      "one_goal_p": "0.05245"
+    },
+    {
+      "actual_margin": "-1",
+      "game": "Nashville Predators @ New Jersey Devils",
+      "league": "NHL",
+      "margin": "1.5895866666666667",
+      "one_goal": "1",
+      "one_goal_p": "0.24184"
+    },
+    {
+      "actual_margin": "1",
+      "game": "New York Rangers @ New York Islanders",
+      "league": "NHL",
+      "margin": "0.47562",
+      "one_goal": "1",
+      "one_goal_p": "0.2948133333333333"
+    },
+    {
+      "actual_margin": "1",
+      "game": "Anaheim Ducks @ Edmonton Oilers",
+      "league": "NHL",
+      "margin": "1.01232",
+      "one_goal": "1",
+      "one_goal_p": "0.2598666666666667"
+    },
+    {
+      "actual_margin": "-12",
+      "game": "Illinois Fighting Illini @ Missouri Tigers",
+      "league": "CBB",
+      "margin": "-21.56786",
+      "one_goal": "0",
+      "one_goal_p": "0.01232"
+    },
+    {
+      "actual_margin": "1",
+      "game": "Seattle Kraken @ Colorado Avalanche",
+      "league": "NHL",
+      "margin": "1.0355333333333334",
+      "one_goal": "1",
+      "one_goal_p": "0.2569133333333333"
+    },
+    {
+      "actual_margin": "-3",
+      "game": "Nevada Wolf Pack @ Loyola Chicago Ramblers",
+      "league": "CBB",
+      "margin": "-5.43889",
+      "one_goal": "0",
+      "one_goal_p": "0.06206"
+    },
+    {
+      "actual_margin": "13",
+      "game": "Howard Bison @ UTEP Miners",
+      "league": "CBB",
+      "margin": "6.26287",
+      "one_goal": "0",
+      "one_goal_p": "0.06742"
+    },
+    {
+      "actual_margin": "-2",
+      "game": "UC Irvine Anteaters @ Hawai'i Rainbow Warriors",
+      "league": "CBB",
+      "margin": "2.18839",
+      "one_goal": "0",
+      "one_goal_p": "0.07403"
+    }
+  ],
+  "epoch": "2026-12-21.v2",
+  "flips": [
+    {
+      "actual": "214.0",
+      "first_line": "223.5",
+      "fixed_over": "0.49472",
+      "flip": "True",
+      "game": "Houston Rockets @ Toronto Raptors",
+      "last_line": "222.5",
+      "latest_over": "0.5199266666666666",
+      "league": "NBA",
+      "line_delta": "0.025575860311111198",
+      "near_flip": "True",
+      "old_over": "0.4966333333333333",
+      "step": "line"
+    },
+    {
+      "actual": "49.0",
+      "first_line": "42.5",
+      "fixed_over": "0.41946",
+      "flip": "True",
+      "game": "NYJ @ ARI",
+      "last_line": "43.5",
+      "latest_over": "0.39293",
+      "league": "NFL",
+      "line_delta": "0.03150729330000002",
+      "near_flip": "False",
+      "old_over": "0.77684",
+      "step": "forecast"
+    },
+    {
+      "actual": "53.0",
+      "first_line": "51.5",
+      "fixed_over": "0.39769",
+      "flip": "True",
+      "game": "DAL @ LA",
+      "last_line": "51.5",
+      "latest_over": "0.39769",
+      "league": "NFL",
+      "line_delta": "0.0",
+      "near_flip": "False",
+      "old_over": "0.74943",
+      "step": "forecast"
+    },
+    {
+      "actual": "205.0",
+      "first_line": "225.5",
+      "fixed_over": "0.4894866666666667",
+      "flip": "True",
+      "game": "San Antonio Spurs @ New Orleans Pelicans",
+      "last_line": "224.5",
+      "latest_over": "0.5124133333333334",
+      "league": "NBA",
+      "line_delta": "0.0229702273333334",
+      "near_flip": "True",
+      "old_over": "0.4869133333333333",
+      "step": "line"
+    }
+  ],
+  "nfl": {
+    "brier_archived": "0.2189937811243656",
+    "brier_challenger": "0.21952081109977326",
+    "brier_market": "0.20581912375094724",
+    "brier_minus_archived": "0.0005270299754076158",
+    "brier_minus_archived_hi": "0.002050684030496024",
+    "brier_minus_archived_lo": "-0.0011238668209623496",
+    "brier_minus_market": "0.013701687348826009",
+    "brier_minus_market_hi": "0.02173529538772436",
+    "brier_minus_market_lo": "0.005498492811157336",
+    "logloss_archived": "0.627346801135788",
+    "logloss_challenger": "0.6286714318774557",
+    "logloss_market": "0.5971403482546592",
+    "logloss_minus_archived": "0.0013246307416677216",
+    "logloss_minus_archived_hi": "0.00517347267569919",
+    "logloss_minus_archived_lo": "-0.002876458564050515",
+    "logloss_minus_market": "0.03153108362279652",
+    "logloss_minus_market_hi": "0.04980621026297049",
+    "logloss_minus_market_lo": "0.012810469071342794",
+    "n": "543",
+    "sample": "all",
+    "slope": "per-season",
+    "weeks": "36"
+  },
+  "pace": [
+    {
+      "efficiency_bin": "Low",
+      "mean_error": "5.127715999999998",
+      "n": "5",
+      "pace_bin": "Low"
+    },
+    {
+      "efficiency_bin": "Mid",
+      "mean_error": "-10.08152800000001",
+      "n": "5",
+      "pace_bin": "Low"
+    },
+    {
+      "efficiency_bin": "High",
+      "mean_error": "-21.6472",
+      "n": "1",
+      "pace_bin": "Low"
+    },
+    {
+      "efficiency_bin": "Low",
+      "mean_error": "2.1570466666666728",
+      "n": "3",
+      "pace_bin": "Mid"
+    },
+    {
+      "efficiency_bin": "Mid",
+      "mean_error": "-2.1884400000000035",
+      "n": "5",
+      "pace_bin": "Mid"
+    },
+    {
+      "efficiency_bin": "High",
+      "mean_error": "-9.40109666666667",
+      "n": "3",
+      "pace_bin": "Mid"
+    },
+    {
+      "efficiency_bin": "Low",
+      "mean_error": "7.2736899999999975",
+      "n": "3",
+      "pace_bin": "High"
+    },
+    {
+      "efficiency_bin": "Mid",
+      "mean_error": "27.28870000000001",
+      "n": "1",
+      "pace_bin": "High"
+    },
+    {
+      "efficiency_bin": "High",
+      "mean_error": "8.432245714285711",
+      "n": "7",
+      "pace_bin": "High"
+    }
+  ],
+  "rest": [
+    {
+      "band": "9-<12",
+      "division": "AFC East",
+      "division_side": "away",
+      "level": "<7",
+      "n": "0",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC East",
+      "division_side": "away",
+      "level": "7",
+      "n": "3",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC East",
+      "division_side": "away",
+      "level": ">7",
+      "n": "5",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC East",
+      "division_side": "away",
+      "level": "opener",
+      "n": "0",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC North",
+      "division_side": "away",
+      "level": "<7",
+      "n": "1",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC North",
+      "division_side": "away",
+      "level": "7",
+      "n": "7",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC North",
+      "division_side": "away",
+      "level": ">7",
+      "n": "5",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC North",
+      "division_side": "away",
+      "level": "opener",
+      "n": "0",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC South",
+      "division_side": "away",
+      "level": "<7",
+      "n": "2",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC South",
+      "division_side": "away",
+      "level": "7",
+      "n": "6",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC South",
+      "division_side": "away",
+      "level": ">7",
+      "n": "3",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC South",
+      "division_side": "away",
+      "level": "opener",
+      "n": "1",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC West",
+      "division_side": "away",
+      "level": "<7",
+      "n": "3",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC West",
+      "division_side": "away",
+      "level": "7",
+      "n": "9",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC West",
+      "division_side": "away",
+      "level": ">7",
+      "n": "2",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "AFC West",
+      "division_side": "away",
+      "level": "opener",
+      "n": "1",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC East",
+      "division_side": "away",
+      "level": "<7",
+      "n": "1",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC East",
+      "division_side": "away",
+      "level": "7",
+      "n": "9",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC East",
+      "division_side": "away",
+      "level": ">7",
+      "n": "5",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC East",
+      "division_side": "away",
+      "level": "opener",
+      "n": "1",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC North",
+      "division_side": "away",
+      "level": "<7",
+      "n": "3",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC North",
+      "division_side": "away",
+      "level": "7",
+      "n": "7",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC North",
+      "division_side": "away",
+      "level": ">7",
+      "n": "5",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC North",
+      "division_side": "away",
+      "level": "opener",
+      "n": "1",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC South",
+      "division_side": "away",
+      "level": "<7",
+      "n": "1",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC South",
+      "division_side": "away",
+      "level": "7",
+      "n": "8",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC South",
+      "division_side": "away",
+      "level": ">7",
+      "n": "3",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC South",
+      "division_side": "away",
+      "level": "opener",
+      "n": "0",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC West",
+      "division_side": "away",
+      "level": "<7",
+      "n": "2",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC West",
+      "division_side": "away",
+      "level": "7",
+      "n": "10",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC West",
+      "division_side": "away",
+      "level": ">7",
+      "n": "0",
+      "slice": "away_rest"
+    },
+    {
+      "band": "9-<12",
+      "division": "NFC West",
+      "division_side": "away",
+      "level": "opener",
+      "n": "0",
+      "slice": "away_rest"
+    }
+  ],
+  "roles": [
+    {
+      "delta_brier": "0.008999990681940172",
+      "mean_gap_pp": "3.4836302906785956",
+      "n": "483",
+      "road_role": "underdog"
+    },
+    {
+      "delta_brier": "0.015175714301017742",
+      "mean_gap_pp": "-4.86534908469797",
+      "n": "328",
+      "road_role": "favorite"
+    },
+    {
+      "delta_brier": "0.048270752449708326",
+      "mean_gap_pp": "-6.481167785602568",
+      "n": "4",
+      "road_role": "even"
+    },
+    {
+      "delta_brier": "0.011678175214613198",
+      "mean_gap_pp": "0.07464326315879463",
+      "n": "815",
+      "road_role": "all"
+    }
+  ],
+  "score": {
+    "away_win_rate": "0.4592391304347826",
+    "delta_brier": "0.009537069266126274",
+    "delta_res": "-0.007666318175188553",
+    "market_reliability": "0.003543394074760277",
+    "market_resolution_penalized": "0.03812778191160272",
+    "market_resolution_raw": "0.04176299701339187",
+    "market_singletons": "0",
+    "mean_abs_gap_pp": "7.553016670622914",
+    "mean_gap_pp": "0.019523643205934534",
+    "mean_market": "0.44244525990815786",
+    "mean_model": "0.4426404963402172",
+    "native_reliability": "0.007042209609799299",
+    "native_resolution_penalized": "0.03046146373641417",
+    "native_resolution_raw": "0.034650931308084346",
+    "native_singletons": "0",
+    "sd_delta_brier": "0.07274457408383492"
+  },
+  "sources": {
+    "CBB-Cells": "253fbec823551ec6712960995f24f2ada2b0b8a44c6b16934122030b768a39f6",
+    "Draw-Checks": "67674848ef11768ee86732ed9df5a6bc983e989acab5f0e0cf031aedc2a5706e",
+    "NFL-368-Corrected": "209ac3f1fa2f5ea52a3d351f0804560bb05567880f8b3bdbff97118cee29115b",
+    "NFL-Rest-Division-Verified": "07cc9d8cfa5bd4690a47a3fc8a68704314ad6f172d59c1534f838214aec74e94",
+    "NFL-Role-Summary": "944c203fb644aa8c33a6983b1da320b547e214fe742eace855bd7d70546c28ff",
+    "cbbtest/metrics": "1c7851bbd16406a429a26f7a2ee5624d842be38d532b126ff7638e0578f58424",
+    "nfltest/summary": "0a6c8ee86789c5d8446077417ec469ab94a7b63a925594a31117d26b4d055eab",
+    "out/Refresh-34": "eaa7549394eca6127555df3e729459b555adac6817201333d089064fb3bb9cac"
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "action_authority": false,
+  "cutoff_utc": "2026-12-21T17:54:22.893728+00:00",
+  "disposition": "RED/HOLD",
+  "events": [
+    {
+      "away": "NE",
+      "contribution_trace": {
+        "home_margin": {
+          "features": {
+            "epa_matchup_edge": -0.5326332855529888,
+            "explosive_matchup_edge": -0.08261652918153846,
+            "location_missing": 0.0,
+            "neutral_pass_rate_diff": 0.43153130753965496,
+            "neutral_site": 0.014748960166157636,
+            "pace_seconds_sum": 0.09151812587439957,
+            "point_differential_diff": 2.0825893926517423,
+            "protection_matchup_edge": 0.36528284290373536,
+            "rest_days_diff": -0.4568063828511976,
+            "rest_missing": 0.0,
+            "roof_indoor": 0.08462840827111051,
+            "roof_missing": 0.0,
+            "state_experience_diff_log": -0.056648493520190864,
+            "state_experience_min_log": 0.031989445435239135,
+            "success_matchup_edge": 1.1319509278972073,
+            "temperature_f": -0.005341734976935612,
+            "weather_missing": -0.11708301858317188,
+            "wind_mph": 0.037555440717147795
+          },
+          "imputed": [
+            "temperature_f",
+            "wind_mph"
+          ],
+          "intercept": 1.7462738301559793,
+          "linear_value": 4.76693923694635,
+          "units": "POINTS"
+        },
+        "home_win": {
+          "features": {
+            "epa_matchup_edge": -0.15001044434217783,
+            "explosive_matchup_edge": -0.016122905579849803,
+            "location_missing": 0.0,
+            "neutral_pass_rate_diff": 0.05904763092618825,
+            "neutral_site": 0.0007170204281729474,
+            "pace_seconds_sum": 0.007081567827832347,
+            "point_differential_diff": 0.2659739465646908,
+            "protection_matchup_edge": 0.05941002343915102,
+            "rest_days_diff": -0.06748916865233515,
+            "rest_missing": 0.0,
+            "roof_indoor": 0.00012071848691879222,
+            "roof_missing": 0.0,
+            "state_experience_diff_log": 0.010894043188401712,
+            "state_experience_min_log": -0.007033890457681437,
+            "success_matchup_edge": 0.24389035825039732,
+            "temperature_f": -0.0006996143015093544,
+            "weather_missing": -0.069070377560001,
+            "wind_mph": 0.00266423697526342
+          },
+          "imputed": [
+            "temperature_f",
+            "wind_mph"
+          ],
+          "intercept": 0.20376996614689516,
+          "linear_value": 0.5431431113403572,
+          "units": "LOG_ODDS"
+        },
+        "total_points": {
+          "features": {
+            "epa_matchup_edge": -0.1594974639843289,
+            "explosive_matchup_edge": -0.15572095024090077,
+            "location_missing": 0.0,
+            "neutral_pass_rate_diff": -0.2897954481560321,
+            "neutral_site": 0.03823655863322923,
+            "pace_seconds_sum": 0.07396188113252924,
+            "point_differential_diff": 0.39565316159083974,
+            "protection_matchup_edge": -0.0034802058982170386,
+            "rest_days_diff": -0.3015004388901481,
+            "rest_missing": 0.0,
+            "roof_indoor": -0.9679801615181561,
+            "roof_missing": 0.0,
+            "state_experience_diff_log": 0.3046085992566002,
+            "state_experience_min_log": -0.016359171570508056,
+            "success_matchup_edge": -0.5757095706916602,
+            "temperature_f": 0.01027412538790687,
+            "weather_missing": -0.5600676680091671,
+            "wind_mph": 0.21883619837448828
+          },
+          "imputed": [
+            "temperature_f",
+            "wind_mph"
+          ],
+          "intercept": 45.58544194107452,
+          "linear_value": 43.596901386491,
+          "units": "POINTS"
+        }
+      },
+      "features": {
+        "epa_matchup_edge": 0.2502475070330943,
+        "explosive_matchup_edge": -0.031555601159208566,
+        "location_missing": 0.0,
+        "neutral_pass_rate_diff": 0.06480186164863377,
+        "neutral_site": 0.0,
+        "pace_seconds_sum": -1.5011589902465787,
+        "point_differential_diff": 3.8264509447524,
+        "protection_matchup_edge": 0.031048860621753133,
+        "rest_days_diff": -3.0,
+        "rest_missing": 0.0,
+        "roof_indoor": 0.0,
+        "roof_missing": 0.0,
+        "state_experience_diff_log": 0.12452700648975856,
+        "state_experience_min_log": 6.977278969874302,
+        "success_matchup_edge": 0.11982176972763461,
+        "temperature_f": null,
+        "weather_missing": 1.0,
+        "wind_mph": null
+      },
+      "game_id": "2026_15_NE_KC",
+      "home": "KC",
+      "prediction": {
+        "home_margin": 4.76693923694635,
+        "home_win": 0.6325432821412482,
+        "total_points": 43.596901386491
+      },
+      "start_utc": "2026-12-22T01:15:00+00:00",
+      "week": 15
+    }
+  ],
+  "forecast_registration": false,
+  "generated_utc": "2026-12-21T17:54:24.389925+00:00",
+  "history_audit": {
+    "completed_games_with_pbp": 208,
+    "completed_games_without_pbp": 0,
+    "games_loaded": 208,
+    "games_seasons": [
+      2026
+    ],
+    "pbp_rows_considered": 36228,
+    "pbp_rows_loaded": 36228,
+    "pbp_seasons": [
+      2026
+    ],
+    "qualifying_plays": 13802,
+    "qualifying_rows_excluded_for_null_metric": 0,
+    "source_schema_adapters": [
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 3910,
+        "filename": "play_by_play_2026.csv.gz"
+      }
+    ],
+    "team_alias_replacements": {}
+  },
+  "market_overlay": false,
+  "model_id": "nfl.rs.epa_logit_ridge.v0_2.shadow",
+  "official_units": 0,
+  "parent_registry_sha256": "2efa3b4ee8e998c4e13323f89c3c01bf0e15de1c2bb870cb72483bd2ae5b50e7",
+  "personnel_adjustment": false,
+  "policy_id": "nfl.rj006.paper.weekly.2026.v1",
+  "policy_sha256": "162dd0249f9bdd03d6465a3217558a2329c2a89705cc04b2b2c49aa4af9743f0",
+  "qualified_evidence": false,
+  "scope": "first upcoming REG week, home win conditional on non-tie",
+  "score_simulation": false,
+  "seed_sha256": "630d57006d749b40a0b99283ac1e1ee26872ffde8533744955d59552f5b151d1",
+  "selection": "NO_PICK",
+  "source": {
+    "files": [
+      {
+        "evidence": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
+        "filename": "nfl_games.csv",
+        "retrieved_utc": "2026-12-21T17:54:22.269654Z",
+        "role": "games",
+        "sha256": "fe1e36363059e99c4bbf50e06db9a965158be8944e700f4ee2d92e44b86c2793",
+        "source_method": "WebFetch"
+      },
+      {
+        "evidence": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
+        "filename": "play_by_play_2026.csv.gz",
+        "retrieved_utc": "2026-12-21T17:54:22.572963Z",
+        "role": "pbp",
+        "sha256": "16e2ae93331976641a831f7f2dbac6a338c6cde1c0b1d34b98333c3336602129",
+        "source_method": "WebFetch"
+      }
+    ]
+  },
+  "status": "PAPER_ONLY"
+}

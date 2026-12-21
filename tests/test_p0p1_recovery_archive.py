@@ -25,3 +25,14 @@ def test_corrupt_pdf_stops_readback(tmp_path):
         with pytest.raises(ValueError, match="REPORT_DIGEST"):
             a.verify(tmp_path)
         pdf.write_bytes(original)
+
+
+def test_paper_accepted_distinct_from_scheduled_activation(tmp_path):
+    from scripts import rj006_acceptance as proof
+    status = proof.verify(c.ROOT)
+    assert status["trigger"] == "pull_request"
+    assert status["scheduled_activation_proven"] is False
+    path = tmp_path / "other.zip"
+    path.write_bytes(b"wrong run")
+    with pytest.raises(ValueError, match="PAPER_ZIP"):
+        proof.verify(c.ROOT, path)

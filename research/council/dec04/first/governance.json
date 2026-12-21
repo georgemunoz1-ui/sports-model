@@ -1,0 +1,184 @@
+{
+  "v1": {
+    "finding": "17 of 21 fixtures have an archived cutoff before forecast creation and a forecast before scheduled tip. The positive home margin, margin law and total law are each interpretable for descriptive scoring on those 17.",
+    "challenge": "These times document the sequence claimed by the archive. A common batch timestamp does not independently establish when individual inputs were observed or when the forecast became immutable.",
+    "limitations": "Four schedule rows have no forecasts. Retain them in coverage reporting. The source archive and verifier receipt are unavailable. Production remains held.",
+    "checks": {
+      "CBB:401909569": {
+        "status": "REVIEWED",
+        "note": "Duke Blue Devils, 2026-12-05T00:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 3:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401909801": {
+        "status": "REVIEWED",
+        "note": "Seton Hall Pirates, 2026-12-05T00:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 3:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401911314": {
+        "status": "REVIEWED",
+        "note": "Bryant Bulldogs, 2026-12-04T23:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 2:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401911708": {
+        "status": "HOLD",
+        "note": "Tennessee State Tigers, 2026-12-04T23:00Z. Schedule only. No cutoff, forecast time, margin or total to score."
+      },
+      "CBB:401913532": {
+        "status": "REVIEWED",
+        "note": "Illinois Fighting Illini, 2026-12-05T00:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 3:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401917557": {
+        "status": "REVIEWED",
+        "note": "Loyola Marymount Lions, 2026-12-05T03:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 6:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401919763": {
+        "status": "REVIEWED",
+        "note": "Fairleigh Dickinson Knights, 2026-12-05T00:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 3:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401920281": {
+        "status": "REVIEWED",
+        "note": "Canisius Golden Griffins, 2026-12-05T00:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 3:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401920416": {
+        "status": "REVIEWED",
+        "note": "High Point Panthers, 2026-12-05T00:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 3:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401920925": {
+        "status": "REVIEWED",
+        "note": "Niagara Purple Eagles, 2026-12-04T23:30Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 2:35:14 plus fractional second. Both laws present."
+      },
+      "CBB:401921099": {
+        "status": "REVIEWED",
+        "note": "Rice Owls, 2026-12-05T01:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 4:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401921193": {
+        "status": "REVIEWED",
+        "note": "Iona Gaels, 2026-12-05T00:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 3:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401924706": {
+        "status": "REVIEWED",
+        "note": "New Haven Chargers, 2026-12-04T23:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 2:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401924765": {
+        "status": "REVIEWED",
+        "note": "Fairfield Stags, 2026-12-05T00:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 3:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401924797": {
+        "status": "REVIEWED",
+        "note": "Marist Red Foxes, 2026-12-05T00:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 3:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401924812": {
+        "status": "REVIEWED",
+        "note": "Siena Saints, 2026-12-05T00:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 3:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401925832": {
+        "status": "REVIEWED",
+        "note": "North Texas Mean Green, 2026-12-05T01:00Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 4:05:14 plus fractional second. Both laws present."
+      },
+      "CBB:401925899": {
+        "status": "REVIEWED",
+        "note": "Norfolk State Spartans, 2026-12-05T01:30Z. Cutoff preceded forecast by 3.724119 seconds. Forecast led scheduled tip by 4:35:14 plus fractional second. Both laws present."
+      },
+      "CBB:401926079": {
+        "status": "HOLD",
+        "note": "Prairie View A&M Panthers, 2026-12-04T21:00Z. Schedule only. No cutoff, forecast time, margin or total to score."
+      },
+      "CBB:401927390": {
+        "status": "HOLD",
+        "note": "Northern Iowa Panthers, 2026-12-05T01:00Z. Schedule only. No cutoff, forecast time, margin or total to score."
+      },
+      "CBB:401927393": {
+        "status": "HOLD",
+        "note": "Loyola Chicago Ramblers, 2026-12-05T01:00Z. Schedule only. No cutoff, forecast time, margin or total to score."
+      }
+    }
+  },
+  "v2": {
+    "finding": "The supplied packet matches SHA-256 0ad94f1138cc08ef48999bb626498c4ca726f7b7e8aa04453479b633c0f15aab. I found no reversed clocks, duplicate event keys, repeated forecast digest labels or market flags set to true among the 17 retained forecasts. Each has two normalized laws and no margin tie. These checks support diagnostic scoring only.",
+    "challenge": "A postgame reconstruction could retain pregame timestamps and false market flags. The packet lacks independent evidence of input availability or pre-tip commitment. Three missing rows share scheduled tips with retained games, so a single time threshold cannot explain coverage.",
+    "limitations": "The coordinator digest pins this extract only. The independent source pin and native verification receipt cannot be established from it. No original verification, production clearance, leakage certification or operator settlement claim. Keep all four omissions visible and limit score summaries to the retained cohort.",
+    "checks": {
+      "CBB:401909569": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401909569. Cutoff < forecast < start by 3:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning 83f4a845/45545990. No independent timestamp receipt."
+      },
+      "CBB:401909801": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401909801. Cutoff < forecast < start by 3:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning 1d179e97/46c38e32. No independent timestamp receipt."
+      },
+      "CBB:401911314": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401911314. Cutoff < forecast < start by 2:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning 7a6bba88/26af072c. No independent timestamp receipt."
+      },
+      "CBB:401911708": {
+        "status": "HOLD",
+        "note": "packet.json CBB:401911708 start 2026-12-04T23:00Z. Other fixtures at this tip have laws. Exclusion cause unknown. No forecast record for any product."
+      },
+      "CBB:401913532": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401913532. Cutoff < forecast < start by 3:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning 8b196590/8454ac4a. No independent timestamp receipt."
+      },
+      "CBB:401917557": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401917557. Cutoff < forecast < start by 6:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning 80afcd3e/40d92997. No independent timestamp receipt."
+      },
+      "CBB:401919763": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401919763. Cutoff < forecast < start by 3:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning e3d0f35f/aa1661d3. No independent timestamp receipt."
+      },
+      "CBB:401920281": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401920281. Cutoff < forecast < start by 3:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning 303235b4/a6181e96. No independent timestamp receipt."
+      },
+      "CBB:401920416": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401920416. Cutoff < forecast < start by 3:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning 92b937fe/80607196. No independent timestamp receipt."
+      },
+      "CBB:401920925": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401920925. Cutoff < forecast < start by 2:35:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning b9b892ea/ff986cda. No independent timestamp receipt."
+      },
+      "CBB:401921099": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401921099. Cutoff < forecast < start by 4:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning d2e93099/9b095ac7. No independent timestamp receipt."
+      },
+      "CBB:401921193": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401921193. Cutoff < forecast < start by 3:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning 7fccebf7/1e0be8a8. No independent timestamp receipt."
+      },
+      "CBB:401924706": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401924706. Cutoff < forecast < start by 2:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning 520c6311/822507c1. No independent timestamp receipt."
+      },
+      "CBB:401924765": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401924765. Cutoff < forecast < start by 3:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning 4afb2284/24624804. No independent timestamp receipt."
+      },
+      "CBB:401924797": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401924797. Cutoff < forecast < start by 3:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning a73548b0/40f29848. No independent timestamp receipt."
+      },
+      "CBB:401924812": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401924812. Cutoff < forecast < start by 3:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning fa503ee2/e2896751. No independent timestamp receipt."
+      },
+      "CBB:401925832": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401925832. Cutoff < forecast < start by 4:05:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning ec59963c/07c2beb2. No independent timestamp receipt."
+      },
+      "CBB:401925899": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401925899. Cutoff < forecast < start by 4:35:14 (lead truncated to seconds). market_input=false. Unique margin/total digest labels beginning 300f1877/d25f4c9f. No independent timestamp receipt."
+      },
+      "CBB:401926079": {
+        "status": "HOLD",
+        "note": "packet.json CBB:401926079 start 2026-12-04T21:00Z. Earliest scheduled tip, no basis to borrow the batch timestamp. No forecast record for any product."
+      },
+      "CBB:401927390": {
+        "status": "HOLD",
+        "note": "packet.json CBB:401927390 start 2026-12-05T01:00Z. Other fixtures at this tip have laws. Exclusion cause unknown. No forecast record for any product."
+      },
+      "CBB:401927393": {
+        "status": "HOLD",
+        "note": "packet.json CBB:401927393 start 2026-12-05T01:00Z. Other fixtures at this tip have laws. Exclusion cause unknown. No forecast record for any product."
+      }
+    }
+  }
+}

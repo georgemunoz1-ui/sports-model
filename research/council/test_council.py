@@ -879,3 +879,26 @@ class CouncilV2(Fixture):
         self.vote("control", review=dict(self.findings["challenger"], role="control", round="ballot"))
         self.vote("challenger", review=dict(self.findings["control"], role="challenger", round="ballot"))
         self.blocked()
+
+
+class Disagreement(Fixture):
+    def test_veto_logged_without_mutating_votes(self):
+        self.findings["governance"]["checks"][self.id]["status"] = "HOLD"
+        self.prepare()
+        result = self.run_case()
+        self.assertFalse(result["auto_promotion"])
+        self.assertEqual(set(result["rows"][0]["votes"].values()), {self.name})
+        self.assertEqual(result["agreement"]["raw"]["pairwise_agreement"],1)
+        report = result["agreement"]["discretionary"]
+        self.assertAlmostEqual(report["pairwise_agreement"],2/3)
+        self.assertEqual(report["seat_disagreement"]["governance"],1)
+        self.assertEqual(report["seat_disagreement"]["control"],.2)
+
+    def test_boundary_and_no_options(self):
+        yes = dict.fromkeys(c.ROLES,"CONTROL")
+        mixed = dict(yes,personnel="HOLD")
+        self.assertFalse(c.disagreement([yes]*7+[mixed]*3)["redundancy_flag"])
+        self.assertTrue(c.disagreement([yes]*8+[mixed]*2)["redundancy_flag"])
+        self.case["options"] = []
+        self.prepare()
+        self.assertIsNone(self.run_case()["agreement"]["discretionary"]["pairwise_agreement"])

@@ -1,0 +1,184 @@
+{
+  "v1": {
+    "finding": "All 17 retained pairs have aligned, strictly increasing integer supports and positive finite masses summing to one within 1e-12. Each overtime-inclusive margin spans both signs and excludes ties, so winner, margin and total are separately scoreable. Four schedule entries have no forecasts.",
+    "challenge": "The same margin controls the winner. Separate product scores do not provide independent evidence of skill. Finite supports with gaps can produce infinite exact-score log loss. Preserve the archive without smoothing.",
+    "limitations": "Descriptive scoring only. The expired native archive prevents original verification. No raw draws, integrated personnel proof, independent challenger or operator terms. Calibration and tail coverage remain unknown.",
+    "checks": {
+      "CBB:401909569": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 91 values from -27 to 80, normalized total has 119 from 78 to 226."
+      },
+      "CBB:401909801": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 91 values from -35 to 73, normalized total has 121 from 85 to 234."
+      },
+      "CBB:401911314": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 91 values from -46 to 62, normalized total has 120 from 78 to 227."
+      },
+      "CBB:401911708": {
+        "status": "HOLD",
+        "note": "Grambling Tigers vs Tennessee State Tigers has no archived margin for winner or margin scoring and no total law."
+      },
+      "CBB:401913532": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 92 values from -41 to 67, normalized total has 119 from 96 to 244."
+      },
+      "CBB:401917557": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 91 values from -43 to 64, normalized total has 117 from 86 to 234."
+      },
+      "CBB:401919763": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 90 values from -47 to 60, normalized total has 118 from 80 to 229."
+      },
+      "CBB:401920281": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 92 values from -42 to 66, normalized total has 118 from 77 to 227."
+      },
+      "CBB:401920416": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 89 values from -30 to 78, normalized total has 119 from 80 to 229."
+      },
+      "CBB:401920925": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 88 values from -45 to 62, normalized total has 116 from 81 to 225."
+      },
+      "CBB:401921099": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 90 values from -47 to 60, normalized total has 117 from 98 to 246."
+      },
+      "CBB:401921193": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 90 values from -47 to 61, normalized total has 119 from 79 to 228."
+      },
+      "CBB:401924706": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 91 values from -52 to 55, normalized total has 119 from 74 to 223."
+      },
+      "CBB:401924765": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 90 values from -40 to 67, normalized total has 117 from 83 to 231."
+      },
+      "CBB:401924797": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 89 values from -42 to 65, normalized total has 119 from 85 to 235."
+      },
+      "CBB:401924812": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 90 values from -44 to 63, normalized total has 118 from 83 to 233."
+      },
+      "CBB:401925832": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 90 values from -41 to 66, normalized total has 120 from 75 to 224."
+      },
+      "CBB:401925899": {
+        "status": "REVIEWED",
+        "note": "Both winner signs present with no tie. Normalized margin has 92 values from -49 to 59, normalized total has 121 from 83 to 232."
+      },
+      "CBB:401926079": {
+        "status": "HOLD",
+        "note": "Jarvis Christian Bulldogs vs Prairie View A&M Panthers has no archived margin for winner or margin scoring and no total law."
+      },
+      "CBB:401927390": {
+        "status": "HOLD",
+        "note": "Wartburg Knights vs Northern Iowa Panthers has no archived margin for winner or margin scoring and no total law."
+      },
+      "CBB:401927393": {
+        "status": "HOLD",
+        "note": "Augustana (IL) Vikings vs Loyola Chicago Ramblers has no archived margin for winner or margin scoring and no total law."
+      }
+    }
+  },
+  "v2": {
+    "finding": "The denominator is 21 scheduled games. Seventeen provide 17 winner, 17 margin and 17 total diagnostics across the same 17 games. Four lack both laws. The retained finite masses are normalized, the two winner signs exhaust the margin, and same-parity total tails cover the absolute margin tails at each threshold.",
+    "challenge": "Each winner uses the same game margin. Paired products share an outcome, and all games use one model. The common integer scale within each pair describes mass spacing only. Neither those units nor the 51 product observations count as independent games. Absent forecasts could make the retained cohort selective.",
+    "limitations": "Only the packet digest was verified. The forecast hashes are identifiers without native receipts. No raw draws, draw counts, seeds or intervals can be reconciled to the source. Consistent marginal laws do not identify their joint distribution. No verified personnel integration, challenger, operator terms or production clearance.",
+    "checks": {
+      "CBB:401909569": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401909569 margin 83f4a845a6 and total 45545990c0 normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5729 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401909801": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401909801 margin 1d179e9750 and total 46c38e32fb normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5680 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401911314": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401911314 margin 7a6bba8806 and total 26af072c16 normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5527 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401911708": {
+        "status": "HOLD",
+        "note": "packet.json CBB:401911708 lists Grambling Tigers vs Tennessee State Tigers only as a fixture. No margin, winner basis or total, so exclude this game from all three score denominators."
+      },
+      "CBB:401913532": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401913532 margin 8b19659020 and total 8454ac4a1a normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5612 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401917557": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401917557 margin 80afcd3e69 and total 40d929971f normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5566 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401919763": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401919763 margin e3d0f35f22 and total aa1661d3d8 normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5547 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401920281": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401920281 margin 303235b4e6 and total a6181e968c normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5589 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401920416": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401920416 margin 92b937fea5 and total 806071969e normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5710 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401920925": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401920925 margin b9b892eac5 and total ff986cda5e normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5555 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401921099": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401921099 margin d2e93099c7 and total 9b095ac73a normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5538 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401921193": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401921193 margin 7fccebf74a and total 1e0be8a8c6 normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5540 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401924706": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401924706 margin 520c6311bc and total 822507c1c7 normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5576 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401924765": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401924765 margin 4afb228494 and total 2462480434 normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5625 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401924797": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401924797 margin a73548b05f and total 40f29848fd normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5578 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401924812": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401924812 margin fa503ee25e and total e28967519a normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5560 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401925832": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401925832 margin ec59963ce7 and total 07c2beb2b5 normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5607 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401925899": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401925899 margin 300f187799 and total d25f4c9f2b normalize, have matching parity mass and pass the absolute-margin tail test. Both signs, no tie. Multiplying each mass by 5560 gives integers within 1e-10. Draw count unknown."
+      },
+      "CBB:401926079": {
+        "status": "HOLD",
+        "note": "packet.json CBB:401926079 lists Jarvis Christian Bulldogs vs Prairie View A&M Panthers only as a fixture. No margin, winner basis or total, so exclude this game from all three score denominators."
+      },
+      "CBB:401927390": {
+        "status": "HOLD",
+        "note": "packet.json CBB:401927390 lists Wartburg Knights vs Northern Iowa Panthers only as a fixture. No margin, winner basis or total, so exclude this game from all three score denominators."
+      },
+      "CBB:401927393": {
+        "status": "HOLD",
+        "note": "packet.json CBB:401927393 lists Augustana (IL) Vikings vs Loyola Chicago Ramblers only as a fixture. No margin, winner basis or total, so exclude this game from all three score denominators."
+      }
+    }
+  }
+}

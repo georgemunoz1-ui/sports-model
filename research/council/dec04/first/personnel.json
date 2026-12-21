@@ -1,0 +1,184 @@
+{
+  "v1": {
+    "finding": "All 21 fixtures have distinct away and home IDs. Seventeen retain pregame team forecasts suitable for descriptive scoring of winner, margin and total. Four supply fixtures alone.",
+    "challenge": "The market_input flag cannot establish who was available. No player information in the packet substantiates any injury or starting lineup adjustment.",
+    "limitations": "This checks the supplied forecasts as recorded. It does not verify historical training inputs, original receipts, production readiness or personnel accuracy.",
+    "checks": {
+      "CBB:401909569": {
+        "status": "REVIEWED",
+        "note": "Harvard Crimson vs Duke Blue Devils. Winner follows home ID 150 on positive margins. Margin and total have 91 and 119 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401909801": {
+        "status": "REVIEWED",
+        "note": "Kansas State Wildcats vs Seton Hall Pirates. Winner follows home ID 2550 on positive margins. Margin and total have 91 and 121 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401911314": {
+        "status": "REVIEWED",
+        "note": "Brown Bears vs Bryant Bulldogs. Winner follows home ID 2803 on positive margins. Margin and total have 91 and 120 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401911708": {
+        "status": "HOLD",
+        "note": "Grambling Tigers vs Tennessee State Tigers (neutral) at 2026-12-04T23:00Z. Only schedule fields. No margin to derive winner or score directly, and no total."
+      },
+      "CBB:401913532": {
+        "status": "REVIEWED",
+        "note": "UConn Huskies vs Illinois Fighting Illini (neutral). Winner follows home ID 356 on positive margins. Margin and total have 92 and 119 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401917557": {
+        "status": "REVIEWED",
+        "note": "Hawai'i Rainbow Warriors vs Loyola Marymount Lions. Winner follows home ID 2351 on positive margins. Margin and total have 91 and 117 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401919763": {
+        "status": "REVIEWED",
+        "note": "Lafayette Leopards vs Fairleigh Dickinson Knights. Winner follows home ID 161 on positive margins. Margin and total have 90 and 118 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401920281": {
+        "status": "REVIEWED",
+        "note": "Rider Broncs vs Canisius Golden Griffins. Winner follows home ID 2099 on positive margins. Margin and total have 92 and 118 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401920416": {
+        "status": "REVIEWED",
+        "note": "Wagner Seahawks vs High Point Panthers. Winner follows home ID 2272 on positive margins. Margin and total have 89 and 119 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401920925": {
+        "status": "REVIEWED",
+        "note": "Mount St. Mary's Mountaineers vs Niagara Purple Eagles. Winner follows home ID 315 on positive margins. Margin and total have 88 and 116 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401921099": {
+        "status": "REVIEWED",
+        "note": "Sam Houston Bearkats vs Rice Owls. Winner follows home ID 242 on positive margins. Margin and total have 90 and 117 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401921193": {
+        "status": "REVIEWED",
+        "note": "Quinnipiac Bobcats vs Iona Gaels. Winner follows home ID 314 on positive margins. Margin and total have 90 and 119 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401924706": {
+        "status": "REVIEWED",
+        "note": "Columbia Lions vs New Haven Chargers. Winner follows home ID 2441 on positive margins. Margin and total have 91 and 119 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401924765": {
+        "status": "REVIEWED",
+        "note": "Manhattan Jaspers vs Fairfield Stags. Winner follows home ID 2217 on positive margins. Margin and total have 90 and 117 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401924797": {
+        "status": "REVIEWED",
+        "note": "Sacred Heart Pioneers vs Marist Red Foxes. Winner follows home ID 2368 on positive margins. Margin and total have 89 and 119 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401924812": {
+        "status": "REVIEWED",
+        "note": "Merrimack Warriors vs Siena Saints. Winner follows home ID 2561 on positive margins. Margin and total have 90 and 118 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401925832": {
+        "status": "REVIEWED",
+        "note": "Bradley Braves vs North Texas Mean Green. Winner follows home ID 249 on positive margins. Margin and total have 90 and 120 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401925899": {
+        "status": "REVIEWED",
+        "note": "Florida A&M Rattlers vs Norfolk State Spartans (neutral). Winner follows home ID 2450 on positive margins. Margin and total have 92 and 121 support values with normalized masses. No lineup evidence."
+      },
+      "CBB:401926079": {
+        "status": "HOLD",
+        "note": "Jarvis Christian Bulldogs vs Prairie View A&M Panthers at 2026-12-04T21:00Z. Only schedule fields. No margin to derive winner or score directly, and no total."
+      },
+      "CBB:401927390": {
+        "status": "HOLD",
+        "note": "Wartburg Knights vs Northern Iowa Panthers at 2026-12-05T01:00Z. Only schedule fields. No margin to derive winner or score directly, and no total."
+      },
+      "CBB:401927393": {
+        "status": "HOLD",
+        "note": "Augustana (IL) Vikings vs Loyola Chicago Ramblers at 2026-12-05T01:00Z. Only schedule fields. No margin to derive winner or score directly, and no total."
+      }
+    }
+  },
+  "v2": {
+    "finding": "The team IDs and forecast clocks support descriptive scoring for 17 events. No event provides a dated roster or starter observation linked to a model input. Personnel availability and use remain unknown in all 21.",
+    "challenge": "A pregame forecast timestamp dates the output only. A starter observation could be stale, arrive after cutoff or never reach the model. The packet cannot distinguish these cases. Do not attribute performance to personnel adjustments.",
+    "limitations": "No player source timestamps, feature records or consumption receipts. Missing observations establish neither confirmed absences nor full availability. Review covers the archived outputs alone. Original verification and production remain held.",
+    "checks": {
+      "CBB:401909569": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401909569 teams (away 108, home 150). Cutoff precedes forecast_at_utc, issued 185 full minutes before 2026-12-05T00:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401909801": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401909801 teams (away 2306, home 2550). Cutoff precedes forecast_at_utc, issued 185 full minutes before 2026-12-05T00:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401911314": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401911314 teams (away 225, home 2803). Cutoff precedes forecast_at_utc, issued 125 full minutes before 2026-12-04T23:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401911708": {
+        "status": "HOLD",
+        "note": "packet.json CBB:401911708 teams (away 2755, home 2634), start 2026-12-04T23:00Z. No observation, cutoff, model input record or retained law. All three products unsupported."
+      },
+      "CBB:401913532": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401913532 teams (away 41, home 356). Cutoff precedes forecast_at_utc, issued 185 full minutes before 2026-12-05T00:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401917557": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401917557 teams (away 62, home 2351). Cutoff precedes forecast_at_utc, issued 365 full minutes before 2026-12-05T03:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401919763": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401919763 teams (away 322, home 161). Cutoff precedes forecast_at_utc, issued 185 full minutes before 2026-12-05T00:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401920281": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401920281 teams (away 2520, home 2099). Cutoff precedes forecast_at_utc, issued 185 full minutes before 2026-12-05T00:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401920416": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401920416 teams (away 2681, home 2272). Cutoff precedes forecast_at_utc, issued 185 full minutes before 2026-12-05T00:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401920925": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401920925 teams (away 116, home 315). Cutoff precedes forecast_at_utc, issued 155 full minutes before 2026-12-04T23:30Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401921099": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401921099 teams (away 2534, home 242). Cutoff precedes forecast_at_utc, issued 245 full minutes before 2026-12-05T01:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401921193": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401921193 teams (away 2514, home 314). Cutoff precedes forecast_at_utc, issued 185 full minutes before 2026-12-05T00:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401924706": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401924706 teams (away 171, home 2441). Cutoff precedes forecast_at_utc, issued 125 full minutes before 2026-12-04T23:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401924765": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401924765 teams (away 2363, home 2217). Cutoff precedes forecast_at_utc, issued 185 full minutes before 2026-12-05T00:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401924797": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401924797 teams (away 2529, home 2368). Cutoff precedes forecast_at_utc, issued 185 full minutes before 2026-12-05T00:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401924812": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401924812 teams (away 2771, home 2561). Cutoff precedes forecast_at_utc, issued 185 full minutes before 2026-12-05T00:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401925832": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401925832 teams (away 71, home 249). Cutoff precedes forecast_at_utc, issued 245 full minutes before 2026-12-05T01:00Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401925899": {
+        "status": "REVIEWED",
+        "note": "packet.json CBB:401925899 teams (away 50, home 2450). Cutoff precedes forecast_at_utc, issued 275 full minutes before 2026-12-05T01:30Z. No timestamped starter evidence or trace of use for either team. Winner, margin and total can be evaluated only as stored team forecasts."
+      },
+      "CBB:401926079": {
+        "status": "HOLD",
+        "note": "packet.json CBB:401926079 teams (away 2299, home 2504), start 2026-12-04T21:00Z. No observation, cutoff, model input record or retained law. All three products unsupported."
+      },
+      "CBB:401927390": {
+        "status": "HOLD",
+        "note": "packet.json CBB:401927390 teams (away 2685, home 2460), start 2026-12-05T01:00Z. No observation, cutoff, model input record or retained law. All three products unsupported."
+      },
+      "CBB:401927393": {
+        "status": "HOLD",
+        "note": "packet.json CBB:401927393 teams (away 2042, home 2350), start 2026-12-05T01:00Z. No observation, cutoff, model input record or retained law. All three products unsupported."
+      }
+    }
+  }
+}

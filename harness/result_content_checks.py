@@ -89,18 +89,40 @@ def winner_name_mismatch(rows, evidence_dir="data/mlb/evidence"):
     """
     ev = {}
     mism, checked = [], 0
-    for p in glob.glob(os.path.join(evidence_dir, "**", "*.json"), recursive=True):
-        try:
-            with open(p) as fh:
-                d = json.load(fh)
-        except Exception as exc:
-            mism.append(f"CORRUPT_EVIDENCE {p}: {type(exc).__name__}: {exc}")
-            continue
-        for g in (d.get("games") or []):
-            if not isinstance(g, dict):
+    def read_error(exc):
+        mism.append(f"CORRUPT_EVIDENCE {exc.filename or evidence_dir}: {type(exc).__name__}: {exc}")
+
+    for root, dirs, files in os.walk(evidence_dir, onerror=read_error):
+        dirs.sort()
+        for name in sorted(files):
+            if not name.endswith(".json"):
                 continue
-            if g.get("away") and g.get("home") and g.get("winner"):
-                ev[(d.get("date") or "", g["away"], g["home"])] = (g["winner"], p)
+            p = os.path.join(root, name)
+            try:
+                with open(p, encoding="utf-8") as fh:
+                    d = json.load(fh)
+                if not isinstance(d, dict):
+                    raise ValueError("expected an evidence object")
+                games = d.get("games", [])
+                # The box-dump index holds counts by date, not game records.
+                if (os.path.relpath(p, evidence_dir) == os.path.join("box_dumps", "MANIFEST.json")
+                        and isinstance(games, dict) and games
+                        and all(type(n) is int and n >= 0 for n in games.values())):
+                    continue
+                if not isinstance(games, list):
+                    raise ValueError("expected a games list")
+                for index, g in enumerate(games):
+                    if not isinstance(g, dict) or any(
+                        g.get(key) is not None and not isinstance(g[key], str)
+                        for key in ("away", "home", "winner")
+                    ):
+                        raise ValueError(f"invalid game at index {index}")
+                    if g.get("away") and g.get("home") and g.get("winner"):
+                        if d.get("date") is not None and not isinstance(d["date"], str):
+                            raise ValueError("invalid date field")
+                        ev[(d.get("date") or "", g["away"], g["home"])] = (g["winner"], p)
+            except (OSError, ValueError, RecursionError) as exc:
+                mism.append(f"CORRUPT_EVIDENCE {p}: {type(exc).__name__}: {exc}")
     for r in _finals(rows):
         k = (r["date"], r["away"], r["home"])
         if k not in ev:

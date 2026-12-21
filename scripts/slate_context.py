@@ -41,6 +41,8 @@ def reasons(stages,day):
 def context(g, holds):
     if g.get('kind')=='Native pairs':
         return 'Native pair verification passed'
+    if g.get('meta',{}).get('native_total_hold'):
+        return 'QB winner only · '+g['meta']['native_total_hold']
     league=g['league']
     primary='CFB' if league in ('FBS','FCS') else league
     return holds.get(league+':'+g['id']) or holds.get(primary) or 'No verified native pair file for this event'

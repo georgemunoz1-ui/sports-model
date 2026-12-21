@@ -158,6 +158,20 @@ def native(games, root: Path, stages: Path):
                     row.update(winners[key])
                 except Exception as exc:
                     record['winner_error'] = str(exc)
+                if key in winners:
+                    diag = f.get('diagnostics', {})
+                    if diag.get('event', {}).get('event_id') == f['event_id']:
+                        winners[key]['report_missing_count'] = diag.get('features', {}).get('report_missing_count')
+                        part = diag.get('arms', {}).get('combined', {}).get('contribution_trace', {}).get('total_points', {})
+                        winners[key]['report_contribution'] = part.get('features', {}).get('report_missing_count')
+                    try:
+                        control = json.loads(read('designation-research/inputs.json'))
+                    except (OSError, KeyError, ValueError):
+                        control = {}
+                    hold = control.get('holds', {}).get(f['event_id'])
+                    if hold:
+                        winners[key]['native_total_hold'] = str(hold)
+                        raise ValueError(str(hold))
                 h, a, s, d = combined(g, f, read, r, created)
                 trace = d['trace']
                 row.update(model=trace['model_id'], created=d['computed'],

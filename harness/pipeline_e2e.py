@@ -23,6 +23,8 @@ MODULE_ID = "pipeline_e2e"
 
 import json
 import sys
+from types import ModuleType
+from unittest.mock import patch
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 
@@ -187,27 +189,24 @@ def selftest():
             f.append(f"stage {stage} produced no output")
 
     # THE POINT: bypassing any one registered gate must be DETECTED, not merely discouraged
+    real_board = run_board
     for stage, modname, attr in REQUIRED_GATES:
         mod = MODULES.get(modname) or sys.modules[__name__]
-        orig = getattr(mod, attr)
-        try:
-            # a stub that answers everything plausibly. Return shapes differ across gates, so the
-            # probe tolerates a raise: what is being asserted is whether the TRACE saw the call,
-            # not whether the stubbed pipeline still runs to completion.
-            setattr(mod, attr, lambda *a, **kw: {"status": "OK", "problems": [], "n_problems": 0,
-                                                 "may_publish_decision_board": False,
-                                                 "anchored": True})
-            traced = tuple(g for g in REQUIRED_GATES if g != (stage, modname, attr))
-            with _Trace(traced) as tr2:
-                try:
-                    run_board(**DEFAULT_RUN)
-                except Exception:
-                    pass
-            missing = [g for g in REQUIRED_GATES if g not in set(tr2.called)]
-            if (stage, modname, attr) not in missing:
-                f.append(f"bypassing {stage} must be detectable")
-        finally:
-            setattr(mod, attr, orig)
+
+        def bypass(**kw):
+            # Replace the traced gate only during the board call. Replacement
+            # returns a pair, while the other gates return mappings.
+            stub = (None, "probe") if stage == "REPLACEMENT" else {
+                "status": "OK", "problems": [], "n_problems": 0,
+                "may_publish_decision_board": False, "anchored": True}
+            with patch.object(mod, attr, return_value=stub):
+                return real_board(**kw)
+
+        with patch.object(sys.modules[__name__], "run_board", bypass):
+            probe = run_instrumented(**DEFAULT_RUN)
+        expected = [{"code": BYPASSED, "stage": stage, "module": modname, "gate": attr}]
+        if probe["status"] != REFUSED or probe["bypassed"] != expected:
+            f.append(f"bypassing {stage} must identify exactly that gate")
 
     # this system's ACTUAL state must come out SYSTEM_NOT_DECISION_READY, and every row must still
     # be a legal final decision — never a work-queue condition
@@ -276,7 +275,8 @@ MUTANTS = [
 
 
 def mutation_suite():
-    src = open(__file__).read()
+    with open(__file__, encoding="utf-8") as stream:
+        src = stream.read()
     import io as _io, contextlib as _cl
     _b = _io.StringIO()
     with _cl.redirect_stdout(_b):
@@ -294,12 +294,13 @@ def mutation_suite():
         if old not in body:
             print("  SELF_TARGETED ", name + ": pattern occurs only inside the MUTANTS list")
             continue
-        ns = {"__file__": __file__, "__name__": "mutant"}
-        try:
-            exec(compile(src.replace(old, new, 1), "<mutant>", "exec"), ns)
-            ok = ns["selftest"]()
-        except Exception:
-            ok = False
+        # The anchor resolves through sys.modules. A broken import or
+        # runtime error must fail the suite, never count toward kills.
+        mutant = ModuleType("_pipeline_e2e_mutant")
+        mutant.__file__ = __file__
+        with patch.dict(sys.modules, {mutant.__name__: mutant}):
+            exec(compile(src.replace(old, new, 1), "<mutant>", "exec"), vars(mutant))
+            ok = mutant.selftest()
         print(("  KILLED    " if not ok else "  SURVIVED  ") + name)
         killed += not ok
     print(f"mutation suite: {killed}/{len(MUTANTS)} killed"

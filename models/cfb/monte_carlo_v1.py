@@ -8,6 +8,8 @@ from __future__ import annotations
 import argparse, csv, hashlib, json, math, subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+import os
+import re
 import numpy as np
 
 ENGINE_ID = "cfb.monte_carlo_margin.v1"
@@ -20,9 +22,30 @@ def canonical(obj):
 
 def sha_obj(obj): return "sha256:" + hashlib.sha256(canonical(obj)).hexdigest()
 def sha_file(path): return "sha256:" + hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def _commit_id(value):
+    value = value.strip()
+    return value if re.fullmatch(r"[0-9a-fA-F]{40}", value) and int(value, 16) else None
+
+
+def runtime_revision():
+    try:
+        head = _commit_id(subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parent,
+            text=True, stderr=subprocess.PIPE, timeout=5))
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        head = None
+    if head:
+        return head, None
+    ci = _commit_id(os.environ.get("GITHUB_SHA", ""))
+    if ci:
+        return ci, "GITHUB_SHA_UNVERIFIED"
+    return "UNKNOWN", "COMMIT_UNVERIFIED"
+
+
 def git_commit():
-    try: return subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip()
-    except Exception: return "UNKNOWN"
+    return runtime_revision()[0]
+
+
 def seed_for(event_id, input_hash, state_hash):
     msg=f"{event_id}|{input_hash}|{state_hash}|{ENGINE_VERSION}".encode()
     return int.from_bytes(hashlib.sha256(msg).digest()[:4], "big", signed=False)
@@ -77,11 +100,12 @@ def run(snapshot, state, n_sims, home_spread=None):
     input_hash=sha_obj(snapshot); state_hash=sha_obj(state); seed=seed_for(snapshot["event_id"],input_hash,state_hash)
     rng=np.random.default_rng(seed); margins=rng.normal(mu,sigma,int(n_sims))
     q=np.quantile(margins,[.10,.25,.50,.75,.90])
+    commit, provenance_issue = runtime_revision()
     out={
       "artifact_type":"cfb_monte_carlo_forecast_bundle_v1", "event_id":snapshot["event_id"],
       "forecast_mode":"DIAGNOSTIC_SHADOW", "forecast_tier":tier, "forecast_quality":quality,
       "game_start_utc":snapshot["game_start_utc"], "generated_at_utc":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
-      "model":{"model_id":state["model_id"],"model_version":state["version"],"model_fit_commit":state["code_commit"],"runtime_commit":git_commit()},
+      "model":{"model_id":state["model_id"],"model_version":state["version"],"model_fit_commit":state["code_commit"],"runtime_commit":commit},
       "input_snapshot":snapshot, "input_snapshot_hash":input_hash, "model_state_config_hash":state_hash,
       "distribution_specification":{"family":"Normal","variable":"home_final_margin","mu":mu,"sigma":sigma},
       "simulation":{"simulation_engine":ENGINE_ID,"simulation_engine_version":ENGINE_VERSION,"rng":"numpy.PCG64","simulation_count":int(n_sims),"random_seed":seed},
@@ -89,6 +113,9 @@ def run(snapshot, state, n_sims, home_spread=None):
       "quality_adjustments":adjustments,"market_features_used":False,
       "governance":{"action_authority":False,"action_status":"SHADOW_ONLY"}
     }
+    if provenance_issue:
+        out["model"]["runtime_commit_verified"] = False
+        out["model"]["runtime_commit_issue"] = provenance_issue
     if home_spread is not None:
         threshold=-float(home_spread)
         out["market_evaluation"]={"home_spread":float(home_spread),"home_cover_p_sim":float(np.mean(margins>threshold)),"away_cover_p_sim":float(np.mean(margins<threshold)),"push_p_sim":0.0,"note":"market line evaluated after forecast draws; not a model input"}

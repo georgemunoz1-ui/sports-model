@@ -11,12 +11,31 @@ MLB park factors are DATA-DERIVED from the 2026 backfill (confound-controlled ho
 shrink) — loaded from park_factors.json when present, else the pre-backfill hand estimates.
 """
 import os, json as _json
+import math
+import warnings
+
+def _unique_parks(pairs):
+    factors = dict(pairs)
+    if len(factors) != len(pairs):
+        raise ValueError("Duplicate MLB park factor")
+    return factors
+
+
 def _load_pf(default):
     p = os.path.join(os.path.dirname(__file__), "..", "data/backfill/mlb/2026/park_factors.json")
     try:
-        return _json.load(open(p))          # authoritative: derived from 1,475 games
-    except Exception:
+        with open(p, encoding="utf-8") as stream:
+            factors = _json.load(stream, object_pairs_hook=_unique_parks)
+    except FileNotFoundError:
+        warnings.warn(f"MLB park factors missing at {p}. Using pre-backfill estimates.",
+                      RuntimeWarning, stacklevel=2)
         return default
+    if not isinstance(factors, dict) or not factors or any(
+        not name.strip() or type(value) not in (int, float)
+        or not math.isfinite(value) or value <= 0 for name, value in factors.items()
+    ):
+        raise ValueError(f"Invalid MLB park factors in {p}")
+    return factors
 
 # ---- ESPN site API is uniform across sports: swap the {league} path segment ----
 ESPN_SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={yyyymmdd}&limit=100"

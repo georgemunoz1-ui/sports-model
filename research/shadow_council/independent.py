@@ -1,0 +1,83 @@
+"""Disjoint prior-season challenger and extra within-track college football schedules."""
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import numpy as np
+from scripts import slate_draws as source
+from .models import distribution, require
+
+PRIOR = 'previous_season.robust_pairs.v1'
+
+
+def collect(folder, league, season, teams, excluded):
+    """Never fetch odds, standings, current outcomes or forecasts as features."""
+    with ThreadPoolExecutor(6) as pool:
+        data = list(pool.map(lambda t:source.fetch(folder,league,t,season), sorted(teams)))
+    cutoff = datetime.now(timezone.utc)
+    scores, receipts = {}, {}
+    for team,(obj,receipt) in zip(sorted(teams),data,strict=True):
+        receipts[team] = receipt
+        if obj is None:
+            continue
+        for k,row in source.clean(obj,receipt,season,excluded,cutoff).items():
+            require(scores.setdefault(k,row)==row, 'conflicting history')
+    meta = dict(season=season,cutoff=cutoff.isoformat(),sources=receipts,
+                sha256=source.sha(source.packed(scores)),finals=len(scores))
+    source.record(folder/'records'/f'{league}.json',dict(**meta,scores=scores))
+    return scores,meta
+
+
+def inputs(out, lg, group, h, members, provenance, excluded):
+    season = provenance['season']
+    teams = {t for g in group for t in (g['hid'],g['aid'])}
+    if lg=='CBB':
+        teams &= members
+    if lg in ('FBS','FCS'):
+        # Sparse bowl and playoff slates often contain few returning opponents.
+        others = sorted({t for row in h.values() for t in row[:2]}-teams)[:40]
+        extra,provenance['opponents'] = collect(out/'additional',lg,season,others,excluded)
+        for k,row in extra.items():
+            require(h.setdefault(k,list(row))==list(row), 'conflicting team schedule')
+    prior,provenance['prior'] = collect(out/'prior',lg,season-1,teams,excluded)
+    require(not prior.keys() & h.keys(), 'seasons overlap')
+    return prior
+
+
+def prior_model(history,home,away,neutral,league):
+    """Estimate robust team margins and tempo from previous regular season only."""
+    pairs, by_team, venues = [],{home:[],away:[]},[]
+    for h,a,x,y,n,_ in history.values():
+        if x==y and league not in ('NFL','MLS'):
+            continue
+        pairs.append((x,y))
+        if not n:
+            venues.append(x-y)
+        if h in by_team:
+            by_team[h].append((x-y,x+y,0 if n else 1))
+        if a in by_team:
+            by_team[a].append((y-x,x+y,0 if n else -1))
+    require(len(pairs)>=24 and all(len(v)>=6 for v in by_team.values()),'short prior season')
+    advantage = np.median(venues) if venues else 0.
+    pool = np.asarray(pairs)
+    center = np.median(pool.sum(axis=1))
+
+    def strength(t):
+        margin,total,site = np.asarray(by_team[t]).T
+        shrink = len(total)/(len(total)+8)
+        return shrink*np.median(margin-advantage*site),shrink*(np.median(total)-center)
+
+    hm,ht = strength(home)
+    am,at = strength(away)
+    margin = hm-am+(0 if neutral else advantage)
+    total = center+(ht+at)/2
+    target = np.array([(total+margin)/2,(total-margin)/2])
+    shift = target-pool.mean(axis=0)
+    # Fractional shifts use a mixture of adjacent translations on the integer grid.
+    base = np.floor(shift)
+    ph,pa = shift-base
+    scores, weights = [],[]
+    for i,u in enumerate((1-ph,ph)):
+        for j,v in enumerate((1-pa,pa)):
+            if u*v>0:
+                scores.extend(np.maximum(0,pool+base+[i,j]))
+                weights.extend([u*v]*len(pool))
+    return distribution(*np.asarray(scores).T,weights,league)

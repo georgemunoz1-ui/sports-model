@@ -1118,14 +1118,24 @@ jobs:
         if: ${{ !cancelled() && hashFiles('refresh/card.json') != '' }}
         run: python scripts/council_views.py refresh research/council_baseline
       - name: Independently recompute settlement and sweep cells
+        id: verified_refresh
         if: ${{ !cancelled() && hashFiles('refresh/card.json') != '' }}
         run: |
           python scripts/slate_verify.py refresh initial > refresh/readback.json
           mv refresh-audit.csv refresh/event-audit.csv
           cat refresh/readback.json
       - name: Freeze market-blind numerical challengers and compare a new pregame snapshot
-        if: ${{ !cancelled() && hashFiles('refresh/readback.json') != '' }}
-        run: python -m research.shadow_council.freeze refresh refresh/council-shadow
+        if: ${{ !cancelled() && steps.verified_refresh.outcome == 'success' }}
+        run: |
+          python -m research.shadow_council.freeze refresh shadow
+          python -m research.shadow_council.grade shadow "$(sha256sum shadow/freeze.json | cut -d' ' -f1)" shadow/pregame
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('shadow/freeze.json') != ''
+        with:
+          name: council-shadow-${{ env.DATE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: shadow/
+          if-no-files-found: error
+          retention-days: 90
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:

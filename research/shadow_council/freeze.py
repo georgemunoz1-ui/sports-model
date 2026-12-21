@@ -1,5 +1,4 @@
 """Hosted card -> independent score laws -> new quote snapshot -> immutable research cells."""
-from collections import Counter
 from datetime import datetime, timezone
 import gzip
 import json
@@ -9,6 +8,7 @@ import sys
 
 import numpy as np
 from scripts import slate_draws as source, slate_sources as live
+from .independent import PRIOR, inputs, prior_model
 from .models import challengers, distribution, settle, require, TRACKS, FORM, ANALOG
 
 POLICY = dict(automatic_promotion=False, market_overlay=False, action_authority=False,
@@ -67,7 +67,7 @@ def identity(g):
     return {k:g[k] for k in ('id','league','home','away','hid','aid','neutral','start')}
 
 
-def prepare(root,card):
+def prepare(root,card,out):
     built = CLOCK(card['built'])
     require(card['authority'] is False and built<=now(), 'invalid card')
     slate = read(root/'slate.json')
@@ -80,7 +80,16 @@ def prepare(root,card):
         require(league in TRACKS,'unknown league')
         try:
             h, members, provenance[league] = history(root,league,excluded,built)
-            histories[league] = h,members
+            group = [g for g in slate if g['league']==league and CLOCK(g['start'])>now()]
+            prior = {}
+            if group:
+                try:
+                    expanded = h.copy()
+                    prior = inputs(out,league,group,expanded,members,provenance[league],excluded)
+                    h = expanded
+                except (OSError,KeyError,TypeError,ValueError) as exc:
+                    provenance[league]['extension_failure']=str(exc)
+            histories[league] = h,members,prior
         except (OSError,KeyError,TypeError,ValueError) as e:
             errors[league]=str(e)
     for g in card['games']:
@@ -93,7 +102,14 @@ def prepare(root,card):
         if lg in errors:
             row['issues'].append('HISTORY: '+errors[lg])
         else:
-            h,members = histories[lg]
+            h,members,prior = histories[lg]
+            try:
+                require(lg!='CBB' or {g['hid'],g['aid']}<=members,'outside verified D1 team list')
+                receipts=provenance[lg]['prior']['sources']
+                require(all('sha256' in receipts[t] for t in (g['hid'],g['aid'])), 'missing prior schedule')
+                row['laws'][PRIOR]=prior_model(prior,g['hid'],g['aid'],g['neutral'],lg)
+            except (KeyError,ValueError,ArithmeticError) as e:
+                row['issues'].append('PRIOR: '+str(e))
             try:
                 require(lg!='CBB' or {g['hid'],g['aid']}<=members,'outside verified D1 team list')
                 require(not {g['hid'],g['aid']}.intersection(provenance[lg]['failed_teams']), 'missing team history')
@@ -159,9 +175,10 @@ def freeze(root,out):
     out.mkdir(parents=True)
     card = read(root/'card.json')
     require(card['day']==now().astimezone(live.PT).date().isoformat(), 'no backdated forecasts')
-    rows,provenance,errors = prepare(root,card)
+    rows,provenance,errors = prepare(root,card,out)
     code = {p.name:source.sha(p.read_bytes()) for p in
-            [Path(__file__),Path(__file__).with_name('models.py'),Path(live.__file__),Path(source.__file__)]}
+            [Path(__file__),Path(__file__).with_name('models.py'),Path(live.__file__),Path(source.__file__),
+             Path(__file__).with_name('independent.py')]}
     source.record(out/'laws.json',dict(code=code,history=provenance,rows=rows,**POLICY))
     law_sha = source.sha((out/'laws.json').read_bytes())
     frozen = now()
@@ -195,11 +212,14 @@ def freeze(root,out):
         summary[league]=dict(scheduled=len(group),eligible=sum('cells' in r for r in group))
         for key in MARKETS:
             cells = [r['cells'][key] for r in group if 'cells' in r]
-            summary[league][key]=dict(challengers=sum({FORM,ANALOG}<=c['arms'].keys() for c in cells),
+            summary[league][key]=dict(prior=sum(PRIOR in c['arms'] for c in cells),
+                five=sum(bool(c.get('matched') and PRIOR in c['arms']) for c in cells),
+                challengers=sum({FORM,ANALOG}<=c['arms'].keys() for c in cells),
                 incumbent=sum('incumbent' in c['arms'] for c in cells),
                 priced=sum(bool(c.get('market')) for c in cells),
                 matched=sum(bool(c.get('matched')) for c in cells))
-    result=dict(schema='council.shadow.v1',day=card['day'],run=os.getenv('GITHUB_RUN_ID'),
+    result=dict(schema='council.shadow.v2',extension=source.sha(Path(__file__).with_name('extension.md').read_bytes()),
+        day=card['day'],run=os.getenv('GITHUB_RUN_ID'),
         attempt=os.getenv('GITHUB_RUN_ATTEMPT'),revision=os.getenv('GITHUB_SHA'),
         parent_run=card['run'],parent_revision=card['revision'],parent_sha256=source.sha((root/'card.json').read_bytes()),
         protocol=source.sha(Path(__file__).with_name('protocol.md').read_bytes()),

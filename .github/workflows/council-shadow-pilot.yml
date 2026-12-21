@@ -30,10 +30,21 @@ jobs:
           echo "dcbf2815b8326667b7f633d4bc85fa8b0f8e2cfb744af1ec6395a28680b297a7  source.zip" | sha256sum -c -
           unzip -q source.zip -d parent
           python scripts/slate_verify.py parent
-      - name: Issue pregame shadow comparisons only
+      - name: Verify and log the first prospective cohort without replacing it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17458540946/zip" > first.zip
+          echo "21f31b48624b75dc534ef0261cc179ce7e7a1801503d8c91220e45cc73fa18d5  first.zip" | sha256sum -c -
+          unzip -q first.zip -d first
+          python -m research.shadow_council.grade first e3831a0d4719ccd844728844219dcb9da859bcbd9b763dfff8eee3600c90bb7a first-audit
+      - name: Issue separate extended cohort once
+        if: github.event.before == 'b8b7c62ac8c39983ea6b9805f1e8de38e962d088' && github.run_attempt == 1
         run: |
           if [[ "$(TZ=America/Los_Angeles date +%F)" == 2026-12-21 ]]; then
             python -m research.shadow_council.freeze parent shadow
+            python -m research.shadow_council.grade shadow "$(sha256sum shadow/freeze.json | cut -d' ' -f1)" shadow/pregame
+            cp first-audit/report.json shadow/primary-report.json
           else
             echo "Historical issuance prohibited. Tests only."
           fi

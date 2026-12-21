@@ -206,6 +206,8 @@ def run(root,digest,out,capture=False):
     result = report(f,scores)
     result.update(freeze_sha256=digest,results_sha256=receipts,created=now().isoformat())
     source.record(out/'report.json',result)
+    from scripts.slate_market_audit import market_readback
+    source.record(out/'market-readback.json',market_readback(result))
     export(f,out/'comparison.csv')
     for k,v in sorted(result['cells'].items()):
         print(k, v['agreement'][FORM+' vs '+ANALOG], v['comparisons']['+'.join(SEATS)])

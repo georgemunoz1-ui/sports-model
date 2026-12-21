@@ -16,6 +16,12 @@ on:
       - '.github/workflows/daily-card.yml'
       - 'scripts/daily_card_workflow.py'
       - 'scripts/daily_research_eligibility.py'
+      - 'scripts/rj006_recovery.py'
+      - 'scripts/current_recovery.py'
+      - 'scripts/daily_health_readback.py'
+      - 'tests/test_rj006_recovery.py'
+      - 'docs/releases/2026-12-20-rj006-recovery/**'
+      - 'data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v*/**'
       - 'tests/test_daily_research_eligibility.py'
       - 'scripts/research_coverage_readback.py'
       - 'scripts/forecast_control_audit.py'
@@ -230,6 +236,18 @@ jobs:
           path: health-evidence
           if-no-files-found: error
           retention-days: 7
+      - name: Read back overdue jobs, restored files and review clocks
+        run: |
+          python -m scripts.daily_health_readback
+          python -m unittest discover -s tests -p test_rj006_recovery.py -v
+      - name: Retain separate recovery diagnostic without admission authority
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-health-readback-${{ github.run_id }}-${{ github.run_attempt }}
+          path: daily-health-readback.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Offline contracts and native CLI smoke tests
         run: |
           python -m py_compile scripts/daily_card_workflow.py
@@ -1040,3 +1058,34 @@ jobs:
           path: research_coverage/
           retention-days: 30
           if-no-files-found: error
+
+  nfl_total_shadow:
+    needs: [native_admission, nfl_card]
+    if: ${{ !cancelled() && needs.nfl_card.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    env:
+      DATE: ${{ needs.native_admission.outputs.date }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-consolidated.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: evidence-nfl-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: nfl-stage
+      - name: Replay NFL totals without report missingness contributions
+        run: python -m research.accuracy_v2.nfl_report_guard > nfl-total-shadow.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-nfl-total-shadow-${{ github.run_id }}-${{ github.run_attempt }}
+          path: nfl-total-shadow.json
+          if-no-files-found: error
+          retention-days: 7

@@ -20,6 +20,11 @@ def stage_diagnostics(day, inputs, stage, path):
     if not card.get("forecasts") or not card.get("as_of_utc"):
         return dict(nfl_joint_error="NO_FORECAST_ROWS_OR_CUTOFF", nfl_joint_count=None)
     result = build_personnel(day, inputs, stage, card)
+    from .personnel_stage import run_stage
+    try:
+        result.update(run_stage(day, inputs, stage, path, card))
+    except ERRORS as exc:
+        result.update(nfl_starter_error=f"{type(exc).__name__}: {exc}", nfl_starter_count=None)
     try:
         result.update(build_joint_stage(day, inputs, stage, card))
     except ERRORS as exc:
@@ -122,8 +127,42 @@ def nfl_readback(inputs, coverage):
     require(len(available)==receipt["nfl_joint_count"] and weekly==receipt["nfl_weekly_verified"]
             and len(joint["events"])-len(available)==receipt["nfl_joint_hold_count"]
             and receipt["nfl_personnel_holds"]==len(rows), "COUNT_DISAGREEMENT")
-    return dict(joint_rows=len(available), weekly_verified=weekly, personnel_holds=len(rows),
+    starters = None
+    if "nfl_starter_path" in receipt:
+        from .personnel_stage import verify
+        starters = bound("nfl_starter")
+        verify(starters, card, receipt)
+    from .live_personnel_readback import verify_next
+    live = verify_next(inputs, root, coverage, card, receipt, starters, games)
+    return dict(starter_readback=live, starter_shadow=starters, joint_rows=len(available), weekly_verified=weekly, personnel_holds=len(rows),
                 qb_conflicts=conflicts, personnel=personnel, joint=joint)
+
+
+def retain_forward(root, output):
+    """Bind forward counts to a persisted, reread diagnostic population."""
+    from . import forward_qualification, event_ledger
+    rows = []
+    report = forward_qualification.report(root, diagnostic_rows=rows)
+    if report["errors"]:
+        return report, dict(status="INVALID_LEDGER", rows=None)
+    if not rows:
+        return report, dict(status="NO_VERIFIED_FORWARD_DECISIONS", rows=0)
+    path = output/"forward-decisions.jsonl"
+    try:
+        require(len(rows) == report["diagnostic_n_picks"], "FORWARD_CENSUS")
+        records = [event_ledger.make_record(row, row.get("quarantine_gap")) for row in rows]
+        require(all((record["disposition"]=="QUARANTINE_12PP") ==
+                    (row["disposition"]=="QUARANTINE_12PP")
+                    for row,record in zip(rows,records,strict=True)), "GAP_BAND_CONFLICT")
+        receipt = event_ledger.write_ledger(path, records)
+        missing = sum(r["scale_status"]=="MISSING_NATIVE_BRIDGE" for r in records)
+        return report, dict(receipt, path=path.name, status="PAIRED_READBACK",
+                            missing_native_bridge=missing, qualification_authority=False)
+    except ERRORS as exc:
+        failure = dict(status="INVALID_EVENT_READBACK", errors=[str(exc)], **{
+            k:report[k] for k in ("action_authority","publication_eligible","market_overlay",
+                                 "official_units","selection")})
+        return failure, dict(status="INVALID_EVENT_READBACK", rows=None)
 
 
 def retain_diagnostics(inputs, output, coverage):
@@ -134,11 +173,28 @@ def retain_diagnostics(inputs, output, coverage):
         report["nfl"] = nfl_readback(inputs, coverage)
     except ERRORS as exc:
         report["nfl"] = dict(status="HOLD",reason=f"{type(exc).__name__}: {exc}")
+    from .live_personnel_readback import TARGETS
+    report["dec20_personnel_ledger"] = TARGETS
+    live = report["nfl"].get("starter_readback", dict(status="HOLD", verified=None,
+        reason=report["nfl"].get("reason", "NO_NFL_EVIDENCE")))
+    report["starter_consumption"] = live
     report["empirical"] = empirical.report()
     report["selection"] = ledger_screen(ROOT/"data/grading/canonical")
+    report["forward_qualification"], report["forward_events"] = retain_forward(
+        ROOT/"data/grading/canonical", output)
+    # Archive has a separate namespace and is never input to the forward reader.
+    import os
+    if os.getenv("GITHUB_ACTIONS") == "true" and "stages" in coverage:
+        from .event_ledger import export_history
+        archive = output/"nfl-ml-discovery.jsonl"
+        try:
+            report["historical_events"] = dict(export_history(archive), path=archive.name,
+                                               status="ARCHIVE_READBACK")
+        except (*ERRORS, RuntimeError, ImportError) as exc:
+            report["historical_events"] = dict(status="HOLD", reason=str(exc), rows=None)
     path = output/"accuracy-v2.json"
     with path.open("x") as f:
         json.dump(report,f,sort_keys=True,allow_nan=False,indent=2)
-    return dict(RESEARCH, path=path.name, sha256=digest(path),
+    return dict(RESEARCH, path=path.name, sha256=digest(path), starter_consumption=live,
                 calibration=report["empirical"]["status"], selection=report["selection"]["reason"],
                 **{k:report["nfl"].get(k) for k in ("joint_rows","weekly_verified","personnel_holds","qb_conflicts")})

@@ -73,10 +73,19 @@ def collect(day, inputs, output):
     if result.get("scheduled_fixtures") and all("away_team" in g for g in result["scheduled_fixtures"]):
         from scripts.nfl_personnel_evidence import capture_inactives
         result["inactive_source"] = capture_inactives(day, result["season"], result["week"], output)
+        if result["inactive_source"].get("status") == "CAPTURED_SOURCE_ONLY":
+            from scripts.nfl_starter_capture import capture_starter_sources
+            try:
+                result["starter_sources"] = capture_starter_sources(result, output)
+            except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
+                result["starter_sources"] = dict(status="HOLD", reason=str(exc))
     descriptor_path = output / "weekly/manifest.json"
     if descriptor_path.is_file():
         result.update(descriptor="weekly/manifest.json", descriptor_sha256=daily.digest(descriptor_path))
     result["finished_at_utc"] = daily.now().isoformat()
+    if result.get("scheduled_fixtures"):
+        from scripts.nfl_personnel_evidence import capture_coverage
+        result["personnel_coverage"] = capture_coverage(day, inputs / day, output, result)
     daily.write(output / "capture_result.json", result)
     daily.write(output / "stage_manifest.json", daily.manifest(output, "stage_manifest.json"))
     return result

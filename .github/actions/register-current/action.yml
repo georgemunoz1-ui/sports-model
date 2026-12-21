@@ -22,9 +22,20 @@ runs:
       continue-on-error: true
       shell: bash
       run: python scripts/register_daily_card.py --date "$DATE" --inputs registration-inputs --report registration/writer --root registry/data/grading/canonical --source-sha "$GITHUB_SHA" --group "$REGISTRATION_GROUP"
+    - name: Verify forward qualification controls
+      id: qualification_gate
+      if: ${{ steps.registration.outcome == 'success' }}
+      shell: bash
+      run: python -m research.accuracy_v2.qualification_gate
+    - name: Collect only preauthorized executable pairs after native registration
+      id: paired
+      if: ${{ steps.registration.outcome == 'success' && steps.qualification_gate.outcome == 'success' }}
+      continue-on-error: true
+      shell: bash
+      run: python -m research.accuracy_v2.paired_daily
     - name: Persist canonical receipts and verify remote bytes
       id: persistence
-      if: ${{ always() && steps.registration.outcome != 'skipped' }}
+      if: ${{ always() && !cancelled() && (steps.registration.outcome == 'failure' || (steps.registration.outcome == 'success' && steps.qualification_gate.outcome == 'success')) }}
       shell: bash
       run: |
         python - <<'PY'
@@ -88,6 +99,29 @@ runs:
             receipt["remote_readback_at_utc"] = observed.isoformat()
             receipt["priced_contract_readback_before_start"] = {
                 key: observed < datetime.datetime.fromisoformat(deadline) for key, deadline in deadlines.items()}
+            paired = reports / "paired.json"
+            if paired.is_file():
+                proof = {}
+                for row in json.loads(paired.read_bytes())["rows"]:
+                    if row["status"] != "LOCAL_RECEIPT":
+                        continue
+                    folder = "data/grading/canonical/paired_products/" + row["key"]
+                    required = {folder+"/receipt.json":row["receipt_sha256"]}
+                    if row["candidate"]:
+                        required[folder+"/qualification_ledger.jsonl"] = None
+                    for name, pin in required.items():
+                        digest = hashlib.sha256((ledger/name).read_bytes()).hexdigest()
+                        if pin is not None and digest != pin:
+                            raise ValueError("PAIRED_WRITER_RECEIPT_CHANGED")
+                        if hashlib.sha256(git("show",remote+":"+name)).hexdigest()!=digest:
+                            raise ValueError("PAIRED_REMOTE_MISMATCH")
+                        expected[name] = digest
+                    checked = datetime.datetime.now(datetime.timezone.utc)
+                    if checked >= datetime.datetime.fromisoformat(row["deadline"]):
+                        raise ValueError("PAIRED_REMOTE_READBACK_LATE")
+                    proof[row["key"]] = dict(checked=checked.isoformat(),candidate=row["candidate"],
+                                              receipt_sha256=row["receipt_sha256"])
+                receipt["paired_remote_readback"] = proof
             count = sum(len(row.get("added", [])) + len(row.get("existing", []))
                         for row in writer.get("leagues", {}).values()
                         if row.get("status") in {"REGISTERED", "ALREADY_REGISTERED", "PARTIAL_REGISTRATION"})
@@ -113,6 +147,6 @@ runs:
         retention-days: 7
         if-no-files-found: error
     - name: Keep refused registration visible
-      if: ${{ steps.registration.outcome == 'failure' || steps.persistence.outcome == 'failure' }}
+      if: ${{ steps.registration.outcome == 'failure' || steps.paired.outcome == 'failure' || steps.persistence.outcome == 'failure' }}
       shell: bash
       run: exit 1

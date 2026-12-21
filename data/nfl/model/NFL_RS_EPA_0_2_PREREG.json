@@ -1,0 +1,121 @@
+{
+  "record_id": "NFL-RS-EPA-0.2-PREREG-2026-08-10",
+  "model_id": "nfl.rs.epa_logit_ridge.v0_2.shadow",
+  "preregistered_utc": "2026-08-10T22:35:50Z",
+  "parent_commit": "fc42fb7c5e57c60b2be8ba2a1d518b4ee917539d",
+  "status": "FROZEN_SPEC_BEFORE_DATA_FIT",
+  "supersedes": "nfl.rs.epa_logit_ridge.v0_1.shadow",
+  "supersession_reason": "The first v0.1 source-bound run revealed that the available immutable PBP begins in 2015 while the v0.1 schedule filter admitted completed 2011-2014 games. Those rows had score updates but no PBP state and are rejected as incomplete.",
+  "outcome_independence": "No feature, coefficient penalty, endpoint, gate, or threshold was selected from the rejected v0.1 metrics. V0.2 changes only the minimum source season, adds a completed-game PBP completeness gate, and documents the current nflverse no_play schema.",
+  "scope": {
+    "competition": "NFL regular season only",
+    "targets": [
+      "home_win",
+      "home_margin",
+      "total_points"
+    ],
+    "preseason": "EXCLUDED: planned QB/starter snap share and substitution intent are binding pregame variables that cannot be recovered leakage-safely from postgame boxes",
+    "postseason": "EXCLUDED from v0.2",
+    "ties": "excluded from the binary-aligned validation set; no home-win label is invented for a push",
+    "wagering": "$0 / SHADOW; this specification does not authorize a pick or stake"
+  },
+  "data_boundary": {
+    "minimum_season": 2015,
+    "earliest_evaluation_season": 2019,
+    "latest_permitted_completed_season_at_preregistration": 2025,
+    "source_policy": "local immutable bytes with a verified source manifest; allowed acquisition methods are WebFetch or USER_ATTACHMENT",
+    "source_schema": "Current nflverse play_type=no_play is deterministically mapped to the legacy logical no_play indicator and audited per file.",
+    "completed_game_pbp_coverage": "HARD FAIL if any completed retained schedule game lacks matching PBP",
+    "market_data": "evaluation-only and stored separately; never accepted by the feature builder",
+    "pregame_only": true,
+    "week_batching": "every game in NFL week W is featurized from state through W-1; all W updates occur together after every W feature row is frozen"
+  },
+  "play_filter": {
+    "downs": [1, 2],
+    "play_types": ["run", "pass"],
+    "win_probability_inclusive": [0.15, 0.85],
+    "exclude_qb_kneel": true,
+    "exclude_qb_spike": true,
+    "exclude_no_play": true
+  },
+  "state_update": {
+    "weekly_ewma_alpha": 0.25,
+    "offseason_retention": 0.55,
+    "opponent_adjustment": "a weekly observation is centered on that week's league mean, then adjusted with the opponent state that existed before the week",
+    "state_metrics": [
+      "off_epa",
+      "def_epa_prevented",
+      "off_success",
+      "def_success_prevented",
+      "off_explosive",
+      "def_explosive_prevented",
+      "off_protection",
+      "def_havoc",
+      "neutral_pass_rate",
+      "pace_seconds",
+      "point_differential"
+    ]
+  },
+  "frozen_features": [
+    "epa_matchup_edge",
+    "success_matchup_edge",
+    "explosive_matchup_edge",
+    "protection_matchup_edge",
+    "neutral_pass_rate_diff",
+    "pace_seconds_sum",
+    "point_differential_diff",
+    "rest_days_diff",
+    "neutral_site",
+    "roof_indoor",
+    "temperature_f",
+    "wind_mph",
+    "state_experience_min_log",
+    "state_experience_diff_log",
+    "rest_missing",
+    "location_missing",
+    "roof_missing",
+    "weather_missing"
+  ],
+  "estimators": {
+    "shared_preprocessing": "fold-local median imputer, then fold-local StandardScaler",
+    "home_win": "sklearn LogisticRegression, L2, C=1.0, lbfgs, max_iter=2000",
+    "home_margin": "sklearn Ridge, alpha=10.0",
+    "total_points": "sklearn Ridge, alpha=10.0",
+    "hyperparameter_search": "NONE"
+  },
+  "validation": {
+    "split": "expanding season walk-forward; train seasons strictly less than evaluation season; never random",
+    "minimum_training_games": 500,
+    "primary_endpoint": "paired per-game Brier loss difference versus the expanding training-set home-win base rate",
+    "secondary_endpoints": [
+      "log loss",
+      "ROC AUC",
+      "calibration intercept and slope",
+      "10-bin equal-count ECE",
+      "margin MAE versus expanding training mean",
+      "total MAE versus expanding training mean"
+    ],
+    "market_benchmark": "reported only when a coherent, timestamped, two-sided evaluation board is supplied; otherwise NOT_AVAILABLE",
+    "inference": "season-week block bootstrap, 20000 resamples, seed 20260810; Holm adjustment across any declared secondary superiority tests",
+    "primary_success_rule": "upper endpoint of the 95% block-bootstrap CI for model Brier minus base-rate Brier is below zero"
+  },
+  "promotion_gate": {
+    "minimum_walk_forward_games": 500,
+    "minimum_prospective_paper_selections_under_one_frozen_policy": 100,
+    "requires_primary_success_rule": true,
+    "requires_forward_calibration_review": true,
+    "requires_complete_asof_qb_ol_injury_capture": true,
+    "requires_coherent_closing_line_process": true,
+    "requires_positive_lower_95pct_roi_ci": true,
+    "requires_explicit_owner_authorization": true,
+    "default": "NO_PROMOTE / $0"
+  },
+  "live_hard_gates": [
+    "verified starting-QB status and planned availability as of forecast time",
+    "offensive-line availability snapshot as of forecast time",
+    "material injury/inactive snapshot as of forecast time",
+    "official kickoff identity and time",
+    "no market quote in any predictive feature"
+  ],
+  "change_control": "Any feature, filter, state update, estimator, split, endpoint, or gate change requires a new model_id and a new preregistration before evaluation."
+}

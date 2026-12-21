@@ -5129,3 +5129,41 @@ endpoints unavailable. Original GitHub artifacts 10525312986 and 10536523716
 were recovered from retained copies and verified against the unchanged
 September ZIP digests and all 61 manifest entries. The source replay remains
 retrospective only. RED/HOLD, NO_PICK, ACTION_OFF, official units 0.
+
+## 2026-12-20 — PR #207 recovery and independent qualification
+
+Scheduled December 20 run 50655967652 failed the recovery and standing
+checks. Acquisition succeeded. Native admission failed and registration did
+not run. Following the December 20 standing review, the checks at c1a7101
+(run 50696150485, diagnostic artifact 17394329193) showed one remaining
+failure class, two overdue jobs and seven advisories. Neither job was closed.
+
+Recovered NFL EPA v0.2 at original commit f3cf5b1d53b4f54bb76c813055c3d79e49c1e9c0
+from the owner backup at a411de6dc86666e4103b7037ee9dd8f5601eec53. The local
+source replay matched 12 raw source files and regenerated the same 3,167
+feature rows from 508,914 plays, byte for byte. All 54 coefficients matched
+the retained parameter table. No fitted object was loaded. Hosted readback
+checks the retained inputs and metadata. The 12 raw source files remain in
+the backup. At ea3c30d the isolated offline identity lookup brings RJ-006
+to 5/6 when verified. The prospective paper workflow remains unarmed.
+RJ-005 stays at 11/17 with six official availability slots unresolved.
+Keep all original deadlines and quarantines.
+
+Research run 50693642340 passed 352 + 21 + 6 tests. Its 815 archived NFL
+moneylines are retrospective only, with 813 market scale proxies. Synthetic
+registration proves software behavior only. The 4–<12 percentage point
+raw gap rule starts on December 21 Pacific and requires a certified
+receipt. No production deployment, predictive validation, release or
+wagering authority follows. RED/HOLD, NO_PICK, ACTION_OFF, zero official
+units and market overlay off.
+
+At ea3c30d, hosted run 50696380864 passed 375 research tests, 21 evidence
+contracts, six canonical writer tests and seven offline recovery tests.
+The 27-cell transport test uses simulated operator responses and native
+probabilities. The protected daily writer has no authorized provider scopes.
+Public Kalshi run 50696376937 observed two-sided depth in seven first-page
+samples across 24 series. No individual price carried an operator expiry.
+The 368-game archived disagreement cohort yielded eight-bin penalized
+resolution of 0.030461 native and 0.038269 market. An adjustment estimated
+on earlier weeks did not demonstrate an out-of-sample Brier improvement.
+No change to selected models or registration eligibility.

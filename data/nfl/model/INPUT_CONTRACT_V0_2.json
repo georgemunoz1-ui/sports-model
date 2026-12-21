@@ -1,0 +1,90 @@
+{
+  "record_id": "NFL-RS-EPA-0.2-INPUT-CONTRACT",
+  "model_id": "nfl.rs.epa_logit_ridge.v0_2.shadow",
+  "source_manifest": {
+    "required": true,
+    "allowed_source_methods": ["WebFetch", "USER_ATTACHMENT"],
+    "required_per_file_fields": [
+      "role",
+      "filename",
+      "sha256",
+      "source_method",
+      "retrieved_utc",
+      "evidence"
+    ],
+    "roles": {
+      "games": "exactly one schedule/results CSV or CSV.GZ",
+      "pbp": "one or more play-by-play CSV or CSV.GZ files"
+    }
+  },
+  "games_required_columns": [
+    "game_id",
+    "season",
+    "week",
+    "game_type",
+    "gameday",
+    "home_team",
+    "away_team",
+    "home_score",
+    "away_score",
+    "location",
+    "roof",
+    "temp",
+    "wind",
+    "home_rest",
+    "away_rest"
+  ],
+  "pbp_source_required_columns": [
+    "game_id",
+    "play_id",
+    "season",
+    "week",
+    "season_type",
+    "posteam",
+    "defteam",
+    "down",
+    "play_type",
+    "epa",
+    "success",
+    "yards_gained",
+    "pass_attempt",
+    "rush_attempt",
+    "qb_kneel",
+    "qb_spike",
+    "wp",
+    "game_seconds_remaining",
+    "sack",
+    "interception",
+    "fumble_lost"
+  ],
+  "source_schema_adapters": {
+    "no_play": {
+      "policy": "Accept the legacy explicit no_play column. If it is absent, derive the logical field deterministically as 1[lower(play_type) == 'no_play'] and record the per-file derivation/count in the load audit.",
+      "reason": "Current nflverse CSV assets encode nullified plays in play_type and do not emit the legacy no_play indicator.",
+      "model_effect": "NONE: v0.2 accepts only play_type run/pass as qualifying plays, so play_type=no_play rows are excluded exactly as specified."
+    }
+  },
+  "coverage_policy": {
+    "minimum_season": 2015,
+    "completed_game_rule": "Every completed regular-season game retained from the schedule must have at least one matching PBP row; otherwise abort before feature construction.",
+    "future_game_rule": "Future schedule rows with null final scores may be retained for causal feature construction; they are never fitted or evaluated.",
+    "reason": "This prevents completed schedule rows from silently updating only score state while all PBP-derived state is absent."
+  },
+  "null_policy": {
+    "targets": "rows with missing final score are retained as future feature rows but excluded from fitting and evaluation",
+    "weather_and_context": "preserve nulls and emit explicit missing flags; fold-local imputation occurs inside each training split",
+    "play_metrics": "a qualifying play with null EPA, success, yards, or win probability (nflverse wp) is excluded and counted in the audit; no value is invented",
+    "ties": "home_win is null for a tied final; aligned v0.2 model validation excludes that row rather than labeling a push as a loss"
+  },
+  "forbidden_predictive_columns": [
+    "spread_line",
+    "total_line",
+    "moneyline",
+    "odds",
+    "price",
+    "implied_probability",
+    "closing_line",
+    "open_line"
+  ],
+  "output_identity": "Every feature row retains game_id, season, week, gameday, away_team, and home_team; every run records hashes of all source bytes, the preregistration, and this contract."
+}

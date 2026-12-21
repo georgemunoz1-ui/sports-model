@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Frozen estimators for nfl.rs.epa_logit_ridge.v0_2.shadow."""
+
+from __future__ import annotations
+
+import json
+import platform
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Mapping
+
+import joblib
+import numpy as np
+import pandas as pd
+import sklearn
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+from nfl_regular_data import MODEL_FEATURES, MODEL_ID, TARGET_COLUMNS, assert_feature_firewall
+
+
+LOGISTIC_C = 1.0
+RIDGE_ALPHA = 10.0
+
+
+@dataclass
+class FittedModels:
+    model_id: str
+    feature_names: list[str]
+    home_win: Pipeline
+    home_margin: Pipeline
+    total_points: Pipeline
+    training_rows: int
+    training_seasons: list[int]
+
+
+def _preprocessor_and(estimator) -> Pipeline:
+    return Pipeline(
+        steps=[
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler()),
+            ("estimator", estimator),
+        ]
+    )
+
+
+def new_estimators() -> dict[str, Pipeline]:
+    """Return unfitted estimators with no data-dependent choices."""
+    return {
+        "home_win": _preprocessor_and(
+            LogisticRegression(
+                C=LOGISTIC_C,
+                solver="lbfgs",
+                max_iter=2000,
+            )
+        ),
+        "home_margin": _preprocessor_and(Ridge(alpha=RIDGE_ALPHA)),
+        "total_points": _preprocessor_and(Ridge(alpha=RIDGE_ALPHA)),
+    }
+
+
+def _complete_training_rows(frame: pd.DataFrame) -> pd.DataFrame:
+    assert_feature_firewall(frame)
+    complete = frame.dropna(subset=TARGET_COLUMNS).copy()
+    if complete.empty:
+        raise ValueError("no rows have all three final targets")
+    if not complete["home_win"].isin([0.0, 1.0]).all():
+        raise ValueError("home_win target must be binary")
+    if complete["home_win"].nunique() != 2:
+        raise ValueError("home_win training target contains only one class")
+    all_missing = [feature for feature in MODEL_FEATURES if complete[feature].isna().all()]
+    if all_missing:
+        raise ValueError(f"training fold has no observed value for frozen features: {all_missing}")
+    return complete
+
+
+def fit_frozen_models(frame: pd.DataFrame) -> FittedModels:
+    complete = _complete_training_rows(frame)
+    x = complete[MODEL_FEATURES]
+    estimators = new_estimators()
+    for target, estimator in estimators.items():
+        estimator.fit(x, complete[target].astype(float))
+    return FittedModels(
+        model_id=MODEL_ID,
+        feature_names=list(MODEL_FEATURES),
+        home_win=estimators["home_win"],
+        home_margin=estimators["home_margin"],
+        total_points=estimators["total_points"],
+        training_rows=int(len(complete)),
+        training_seasons=[int(x) for x in sorted(complete["season"].unique())],
+    )
+
+
+def predict_frozen(models: FittedModels, frame: pd.DataFrame) -> pd.DataFrame:
+    assert_feature_firewall(frame)
+    if models.model_id != MODEL_ID or models.feature_names != MODEL_FEATURES:
+        raise ValueError("fitted artifact identity/features do not match frozen v0.1")
+    x = frame[MODEL_FEATURES]
+    out = frame[["game_id", "season", "week", "gameday", "away_team", "home_team"]].copy()
+    out["model_id"] = MODEL_ID
+    out["home_win_prob"] = models.home_win.predict_proba(x)[:, 1]
+    out["home_margin_pred"] = models.home_margin.predict(x)
+    out["total_points_pred"] = models.total_points.predict(x)
+    if not out["home_win_prob"].between(0.0, 1.0).all():
+        raise RuntimeError("logistic output escaped [0,1]")
+    return out
+
+
+def artifact_metadata(models: FittedModels, source_hashes: list[dict]) -> dict:
+    return {
+        "model_id": models.model_id,
+        "role": "OFFLINE_SHADOW_ARTIFACT; NO WAGER AUTHORITY",
+        "feature_names": models.feature_names,
+        "training_rows": models.training_rows,
+        "training_seasons": models.training_seasons,
+        "estimators": {
+            "home_win": {"type": "LogisticRegression", "penalty": "l2", "C": LOGISTIC_C},
+            "home_margin": {"type": "Ridge", "alpha": RIDGE_ALPHA},
+            "total_points": {"type": "Ridge", "alpha": RIDGE_ALPHA},
+        },
+        "runtime": {
+            "python": platform.python_version(),
+            "numpy": np.__version__,
+            "pandas": pd.__version__,
+            "scikit_learn": sklearn.__version__,
+            "joblib": joblib.__version__,
+        },
+        "source_hashes": source_hashes,
+    }
+
+
+def save_shadow_artifact(
+    models: FittedModels,
+    output_path: str | Path,
+    metadata_path: str | Path,
+    source_hashes: list[dict],
+) -> None:
+    """Persist an offline fit; this function cannot emit a card or staking decision."""
+    output_path = Path(output_path)
+    metadata_path = Path(metadata_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    metadata_path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(models, output_path)
+    with open(metadata_path, "w", encoding="utf-8") as fh:
+        json.dump(artifact_metadata(models, source_hashes), fh, indent=2, sort_keys=True)
+        fh.write("\n")
+
+
+def coefficient_table(models: FittedModels) -> pd.DataFrame:
+    """Return standardized-fold coefficients for diagnostics, never causal claims."""
+    records = []
+    for target in TARGET_COLUMNS:
+        pipeline = getattr(models, target)
+        estimator = pipeline.named_steps["estimator"]
+        values = estimator.coef_[0] if target == "home_win" else estimator.coef_
+        for feature, coefficient in zip(MODEL_FEATURES, values):
+            records.append(
+                {"target": target, "feature": feature, "standardized_coefficient": float(coefficient)}
+            )
+    return pd.DataFrame(records)

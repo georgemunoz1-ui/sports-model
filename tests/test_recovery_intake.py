@@ -69,3 +69,16 @@ class TestRecoveryIntake(unittest.TestCase):
         self.c.write_text('{}')
         with self.assertRaisesRegex(ValueError,'DIGEST_MISMATCH'):
             ri.inspect_nfl(self.c)
+
+    def test_same_section_cannot_bind_different_teams(self):
+        slot = ri.SLOTS[1]
+        self.rows[slot] = dict(self.rows[self.slot], team_id='other')
+        (self.root/(slot+'.report')).write_bytes((self.root/(self.slot+'.report')).read_bytes())
+        result = self.run_case()
+        self.assertTrue(all(result[s].startswith("BLOCKED") for s in (slot,self.slot)))
+
+    def test_contradictory_tip_times(self):
+        self.rows[self.slot]['start_utc']='2026-08-25T23:15:00Z'
+        result = self.run_case()
+        for slot in ri.SLOTS[:2]:
+            self.assertEqual(result[slot], 'BLOCKED CONFLICTING_TIP')

@@ -48,4 +48,42 @@ def current_jobs():
         if "quarantine" in change:
             row["quarantine"] = change["quarantine"]
         registry[key] = row
+    # Append a verified successor. Neither legacy registry nor December 5 disposition changes.
+    from scripts import rj006_recovery as nfl
+    parent = registry[nfl.JOB]
+    if digest(parent) != "d308c62ed4d8887e3b1bcb00e3c5f985ee98a836116b3b7072d2a2bb7e879ae0":
+        raise ValueError("Reconcile changed RJ-006 parent")
+    proof = nfl.verify(ROOT)
+    row, error = recovery.advance(
+        parent, now_utc="2026-12-20T23:40:12Z", status=recovery.BLOCKED_EXTERNAL,
+        units_done=4, note="Restored immutable v2, v1 invalidation and original source pins. "
+        "Raw schedule and PBP verified in owner backup. No activation or workflow arming.")
+    if error:
+        raise ValueError(error)
+    # Active lookup restores only the historical offline research identity.
+    # No model deserialization, prediction, forecast registration or policy change.
+    from scripts import nfl_shadow_registry, replay_nfl_source
+    entry = nfl_shadow_registry.lookup(ROOT)
+    nfl.require(entry["model_id"] == "nfl.rs.epa_logit_ridge.v0_2.shadow"
+                and entry["role"] == "REGULAR_SEASON_OFFLINE_SHADOW"
+                and entry["forecast_authority"] == "NONE" and entry["official_units"] == 0
+                and entry["registry_sha256"] == "2efa3b4ee8e998c4e13323f89c3c01bf0e15de1c2bb870cb72483bd2ae5b50e7"
+                and all(entry[k] is False for k in ("action_authority","default_eligible",
+                    "forecast_registration","live_authority","market_overlay","prospective_paper_armed",
+                    "publication_eligible")), "OFFLINE_SCOPE")
+    replay = (ROOT/replay_nfl_source.REPLAY).read_bytes()
+    nfl.require(json.loads(replay) == replay_nfl_source.checked_metadata(ROOT), "FEATURE_METADATA")
+    row, error = recovery.advance(
+        row, now_utc="2026-12-20T23:43:29Z", status=recovery.BLOCKED_EXTERNAL,
+        units_done=5, note="Resolved original NFL role through active isolated offline registry. "
+        "Source replay was local. Current hosted readback checks metadata only. Prospective workflow unarmed.")
+    if error:
+        raise ValueError(error)
+    row["verified_recovery"] = dict(proof, offline_lookup=True, registry_activated=True,
+                                    model_id=entry["model_id"], role=entry["role"],
+                                    registry_sha256=entry["registry_sha256"],
+                                    source_replay_sha256=hashlib.sha256(replay).hexdigest(),
+                                    default_eligible=False,prospective_paper_armed=False)
+    row["remaining_components"] = parent["components"][5:]
+    registry[nfl.JOB] = row
     return registry

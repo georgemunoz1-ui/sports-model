@@ -15,7 +15,7 @@ code{overflow-wrap:anywhere} @media(max-width:850px){.pair{grid-template-columns
 </style>
 <main><header id="head"></header>
 <nav><select id="league" aria-label="League"></select><input id="search" placeholder="Find team or game"><select id="mode" aria-label="Coverage"><option>All games</option><option>Quoted lines</option><option>Scenario lines</option><option>Native pairs</option><option>History simulation</option></select><button id="prev">← Previous</button><button id="next">Next →</button></nav>
-<div id="counter"></div><div class=scroll id=list></div><div id=detail></div></main>
+<div id="counter"></div><div class=scroll id=list></div><div id=detail></div><!--AUDIT--></main>
 <script>
 const D=/*CARD*/, G=D.games, $=id=>document.getElementById(id)
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -26,6 +26,7 @@ const count=f=>ok.filter(f).length
 $('head').innerHTML='<small>RESEARCH ONLY　 /　 '+esc(D.day)+'　 /　 RUN '+esc(D.run)+'</small><h1>'+ok.length+' of '+G.length+' games simulated</h1>'+
 ok.reduce((s,g)=>s+g.n,0).toLocaleString()+' score pairs　 ·　 '+count(g=>g.kind==="Native pairs")+' native distributions　 ·　 '+count(priced)+' with spread and total lines　 ·　 '+count(g=>g.meta.pooled)+' pooled　 ·　 '+G.filter(g=>g.archive).length+' past start*<p>RED / HOLD　 ·　 NO_PICK　 ·　 ACTION_OFF　 ·　 0 units　 ·　 Overlay off</p><small>'+esc(D.built)+' · '+(D.feeds?'All schedule requests returned':'Schedule capture incomplete')+' · Unregistered. S marks an unquoted scenario. * Start passed at build. No live repricing.</small>'
 $('league').innerHTML=['All leagues',...new Set(G.map(g=>g.league))].map(l=>'<option>'+esc(l)+'</option>').join('')
+if(D.prior_only?.length)$('head').innerHTML+='<div class=warn>Missing on refresh. See the initial archive for '+D.prior_only.map(g=>esc(g.away+' at '+g.home)).join(', ')+'</div>'
 let ids=[],cur=0
 function names(g,k){
  if(k=='ML')return [g.habbr,g.aabbr,'Draw']
@@ -47,7 +48,7 @@ function redraw(reset){
  const g=G[i];return '<tr data-i="'+i+'" class="'+(i===cur?'chosen':'')+'"><td><button>'+esc(g.league+'　'+g.aabbr+' @ '+g.habbr)+(g.archive?' *':'')+'</button></td><td>'+esc(g.pt)+'</td>'+(g.markets?'<td>'+fix(g.away_mean)+' – '+fix(g.home_mean)+'</td><td>'+['ML','ATS','OU'].map(k=>lean(g,k)).join('</td><td>')+'</td><td>'+(g.meta.pooled?'Pooled':esc(g.kind))+'</td>':'<td colspan=5>Unavailable</td>')+'</tr>'}).join('')+'</tbody></table>'
  document.querySelectorAll('tr[data-i]').forEach(el=>el.onclick=()=>{cur=+el.dataset.i;redraw(false)})
  $('detail').innerHTML=cur==null?'':render(G[cur])
- document.querySelectorAll('.cell').forEach(el=>el.onclick=()=>{$('settle').textContent=el.title})
+ document.querySelectorAll('.cell').forEach(el=>{el.onclick=()=>{$('settle').textContent=el.title};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}})
 }
 function heat(g){
  let [xl,xh]=g.x,[yl,yh]=g.y,X=x=>55+420*(x-xl)/(xh-xl),Y=y=>270-245*(y-yl)/(yh-yl),peak=Math.max(...g.grid.flat())
@@ -58,6 +59,16 @@ function heat(g){
 }
 function sweep(g,k){
  return '<h3>'+(k=='OU'?'Over':'Home cover')+'</h3><div class=scroll><div class=grid>'+g.sweep[k].map(([v,w,p,l],i)=>'<div role="button" tabindex="0" class="cell '+(i==8?'ref':'')+'" style="background:'+(w>=.5?'rgba(38,174,157,':'rgba(235,137,86,')+(.08+Math.abs(w-.5)*1.42)+')" title="'+k+' '+v+' • Win '+pct(w)+' • Push '+pct(p)+' • Loss '+pct(l)+'"><b>'+v+'</b><br>'+pct(w)+'<br>'+pct(p)+'</div>').join('')+'</div></div>'
+}
+function gapChart(g){
+ const rows=[]
+ for(const [k,sides] of Object.entries(g.markets)){
+   const r=sides[0]
+   if(r.conditional==null||r.fair==null)continue
+   let a=100*r.conditional,b=100*r.fair
+   rows.push('<div style="display:grid;grid-template-columns:105px 1fr 85px;align-items:center;gap:8px;margin:8px 0;font-size:13px"><b>'+esc(names(g,k)[0])+'</b><div style="position:relative;background:#e3ebef;height:5px;border-radius:6px"><i style="position:absolute;left:'+Math.min(a,b)+'%;width:'+Math.abs(a-b)+'%;background:#7294a9;height:5px"></i>'+[[b,"#39455b"],[a,"#008779"]].map(([x,c],i)=>'<span style="position:absolute;left:'+x+'%;top:'+(i?-1:-6)+'px;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:'+c+';border:1px solid white"></span>').join('')+'</div><span style="text-align:right">'+sg(+(a-b).toFixed(2))+' pp</span></div>')
+ }
+ return rows.length?'<p class=muted>0 to 100% · <strong>● Model</strong>　● No-vig market　 ·　 Gap versus fair value</p>'+rows.join(''):'<p class=muted>Model probabilities only. No paired prices for a market comparison.</p>'
 }
 function matrix(g){
  return '<div class=scroll><table><tr><th>Side</th><th>Win</th><th>Push</th><th>Lose</th><th>Model*</th><th>Fair*</th><th>Odds</th><th>Break-even</th><th>Edge pp</th><th>EV</th><th>SD (u)</th></tr>'+
@@ -72,11 +83,11 @@ function render(g){
  let title='<h2>'+esc(g.away+' @ '+g.home)+'</h2>'+esc(g.league+' · '+g.pt+' PT · '+g.id)+(g.neutral?' · Neutral site':'')
  if(!g.markets)return title+' '+esc(g.issues.join(' '))
  let m=g.meta
- return '<section>'+title+'<p>'+esc(g.kind)+' · '+g.n.toLocaleString()+' draws · '+esc(m.notes)+'</p><div class=warn>'+esc([g.quote.home_line==null?'ATS scenario':'',g.quote.total==null?'Total scenario':'',...g.flags,...g.issues].filter(Boolean).join(' · ')||'Research only. Availability unverified.')+'</div></section>'+
+ return '<section>'+title+'<p>'+esc(g.kind)+' · '+g.n.toLocaleString()+' draws · '+esc(m.notes)+'<br><small>'+esc(g.context||'')+'</small>'+'</p><div class=warn>'+esc([g.quote.home_line==null?'ATS scenario':'',g.quote.total==null?'Total scenario':'',...g.flags,...g.issues].filter(Boolean).join(' · ')||'Research only. Availability unverified.')+'</div></section>'+
  '<div class=pair><article><h3>01　Joint score distribution</h3>'+heat(g)+'<small>Dark cells carry more draws. Orange marks total '+g.total+' and purple marks home margin '+(-g.line)+'. Central 80% ranges are '+g.total_zone[0]+' to '+g.total_zone[2]+' total and '+g.margin_zone[0]+' to '+g.margin_zone[2]+' margin.'+(g.league=='NHL'?' One-goal games '+pct(g.one_goal)+'.':'')+'</small></article><article><h3>04　Refresh attribution · P(over)</h3>'+refresh(g)+'<details><summary>Draw provenance</summary><code>'+esc(m.model+' · '+m.created+' · SHA256 '+m.sha256)+'</code></details></article></div>'+
  '<section><h3>02　Line sensitivity</h3><p class=muted>Line, win %, push %. Teal indicates at least 50% wins. The outline marks the quoted line or median-based scenario. Alternate lines are hypothetical.</p>'+sweep(g,'ATS')+sweep(g,'OU')+'<div id=settle>Choose a cell for full settlement.</div></section>'+
- '<section><h3>03　Model and market</h3>'+esc((g.quote.book||'No quoted prices')+' '+(g.quote.captured||''))+(g.quote_source?' via BetSharp':' via ESPN')+matrix(g)+
- '<p class=muted>* Model and proportional no-vig fair values condition on no push. Edge uses offered implied probability. EV and SD include refunds. NFL ties push. MLS includes draw. Missing prices have no return estimate. Prices are archived observations.</p>'+(m.ml_home!=null?'Separate QB winner for home, conditional on no tie '+pct(m.ml_home)+' · '+m.ml_count+' trials. Excluded from joint-score settlement.':'')+'</section><section><h3>05　Confidence and reliability</h3>'+reliability(g,D.calibration)+'</section>'
+ '<section><h3>03　Model and market</h3>'+esc((g.quote.book||'No quoted prices')+' '+(g.quote.captured||''))+(g.quote_source?' via BetSharp':' via ESPN')+gapChart(g)+matrix(g)+
+ '<p class=muted>* Model and proportional no-vig fair values condition on no push. Edge uses offered implied probability. EV and SD include refunds. NFL ties push. MLS includes draw. Missing prices have no return estimate. Prices are archived observations.</p>'+(m.ml_home!=null?'Separate QB winner for home, conditional on no tie '+pct(m.ml_home)+' · '+m.ml_count+' trials. Excluded from joint-score settlement.':'')+'</section><section><h3>05　Confidence and reliability</h3>'+reliability(g,D.calibration)+(D.calibration[g.league]?'':'<details open><summary>All-league context only</summary>'+reliability({league:'All'},D.calibration)+'</details>')+'</section>'
 }
 for(let id of ['league','search','mode'])$(id).oninput=()=>redraw(true)
 for(let [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{if(ids.length){cur=ids[(ids.indexOf(cur)+d+ids.length)%ids.length];redraw(false)}}

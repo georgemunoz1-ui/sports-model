@@ -1061,6 +1061,11 @@ jobs:
       - run: python -m pip install numpy==2.2.6
       - name: Retain independent paired forecasts and five views
         run: python -m scripts.slate_dashboard --day "$DATE" --output initial
+      - name: Independently recompute settlement and sweep cells
+        run: |
+          python scripts/slate_verify.py initial > initial/readback.json
+          mv initial-audit.csv initial/event-audit.csv
+          cat initial/readback.json
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
@@ -1101,6 +1106,11 @@ jobs:
           merge-multiple: false
       - name: Retain independent paired forecasts and five views
         run: python -m scripts.slate_dashboard --day "$DATE" --output refresh --stages research_inputs --prior initial
+      - name: Independently recompute settlement and sweep cells
+        run: |
+          python scripts/slate_verify.py refresh initial > refresh/readback.json
+          mv refresh-audit.csv refresh/event-audit.csv
+          cat refresh/readback.json
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:

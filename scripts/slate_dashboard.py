@@ -14,6 +14,7 @@ from .slate_sources import capture
 from .slate_draws import generate
 from .slate_native import native
 from .slate_safety import flags
+from .slate_context import reasons, context
 
 HERE = Path(__file__).parent
 
@@ -102,8 +103,12 @@ def analytics(home, away, q, weights=None, soccer=False):
 
 def build(day, root, games, fallback, verified, prior=None):
     previous = read(prior/'card.json',{}) if prior else {}
+    if previous and (previous.get('day')!=day or previous.get('run')!=os.getenv('GITHUB_RUN_ID','local')
+                     or previous.get('revision')!=os.getenv('GITHUB_SHA','local')):
+        previous = {}
     old = {g['id']:g for g in previous.get('games',[]) if 'markets' in g}
     extra = read(root/'native-ml.json',{})
+    holds = read(root/'hold-reasons.json',{})
     rows = []
     for game in games:
         g = game.copy()
@@ -145,6 +150,9 @@ def build(day, root, games, fallback, verified, prior=None):
                 break
             except Exception as e:
                 g['issues'].append(label+' '+str(e))
+        g['context'] = context(g,holds)
+        if g['league']=='CBB' and 'REVERSED_NEUTRAL' in g['context']:
+            g['issues'].append('Neutral orientation requires verification')
         if 'markets' not in g:
             g['issues'].append('No usable pair file. See paired/errors.json and native-log.json.')
     built = utc()
@@ -153,6 +161,9 @@ def build(day, root, games, fallback, verified, prior=None):
     card = dict(day=day,built=built,games=rows,run=os.getenv('GITHUB_RUN_ID','local'),
                 revision=os.getenv('GITHUB_SHA','local'),feeds=read(root/'sources.json',{}).get('complete_sources',False),
                 calibration=read(HERE.parent/'reliability.json',{}),authority=False)
+    removed = sorted(set(old) - {g['id'] for g in rows})
+    card['prior_only'] = [dict(id=k,home=old[k]['home'],away=old[k]['away'],start=old[k]['start'])
+                          for k in removed]
     payload = encode(card)
     (root/'card.json').write_text(payload)
     template = (HERE/'slate_view.html').read_text().replace('/*RELIABILITY*/',(HERE/'reliability.js').read_text())
@@ -169,13 +180,13 @@ def build(day, root, games, fallback, verified, prior=None):
                           draws=g['n'],away_mean=g['away_mean'],home_mean=g['home_mean'],market=market,
                           side=name,line=line,quoted=quoted,book=g['quote'].get('book') if quoted else '',
                           capture=g['quote'].get('captured') if quoted else '',**side,
-                          flags=' | '.join(g['flags']),decision='NO_PICK'))
+                          native_status=g['context'],flags=' | '.join(g['flags']),decision='NO_PICK'))
     with (root/'markets.csv').open('w',newline='') as f:
         if records:
             w = csv.DictWriter(f,fieldnames=records[0])
             w.writeheader()
             w.writerows(records)
-    summary = dict(games=len(rows),paired=sum('markets' in g for g in rows),native=len(verified),
+    summary = dict(prior_only=len(removed),games=len(rows),paired=sum('markets' in g for g in rows),native=sum(g.get('kind')=='Native pairs' for g in rows),
                    sides=len(records),priced=sum(r['odds'] is not None for r in records),
                    sources=card['feeds'],archive=sum(g['archive'] for g in rows))
     print(summary)
@@ -208,8 +219,10 @@ def main():
             verified = native(games,root,args.stages)
         except Exception as e:
             (root/'import-failure.txt').write_text(str(e))
+    if args.stages:
+        (root/'hold-reasons.json').write_text(encode(reasons(args.stages,args.day)))
     summary = build(args.day,root,games,fallback,verified,args.prior)
-    if not summary['sources'] or summary['games'] != summary['paired'] or summary['archive']:
+    if summary['prior_only'] or not summary['sources'] or summary['games'] != summary['paired'] or summary['archive']:
         raise SystemExit('Partial coverage, retaining evidence')
 
 

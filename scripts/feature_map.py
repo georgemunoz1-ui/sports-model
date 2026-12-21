@@ -172,7 +172,7 @@ def validate(routes, fields, reviews, tracked):
         for key, allowed in [('tracks',TRACKS),('markets',MARKETS)]:
             require(r[key]==['*'] or (r[key] and set(r[key])<=set(allowed)),r['id']+' '+key)
         require(set(r['related'])<=ids and r['id'] not in r['related'],'unknown or self reference '+r['id'])
-        for path in r['sources']+r['tests']+r['workflows']:
+        for path in files_for(r):
             require(path in tracked and (ROOT/path).is_file(),'missing '+path)
         covered.update(r['workflows'])
     workflows={p for p in tracked if re.fullmatch(r'\.github/workflows/[^/]+\.ya?ml',p)}
@@ -189,7 +189,16 @@ def validate(routes, fields, reviews, tracked):
 
 
 def files_for(r):
-    return r['sources']+r['tests']+r['workflows']
+    return r['sources']+r['tests']+r['workflows']+r.get('supporting',[])
+
+
+def coverage(routes,paths):
+    roots={'models','pipelines','scripts','research','sports','sportsim','harness','engine'}
+    modules={p for p in paths if p.endswith('.py') and p.split('/')[0] in roots
+             and '/tests/' not in p and not Path(p).name.startswith(('test_', '__init__.'))}
+    linked={p for r in routes for p in r['sources']+r.get('supporting',[])}
+    return dict(source_modules=len(modules), linked_modules=len(modules&linked),
+                unassigned=sorted(modules-linked))
 
 
 def inventory(paths,query):
@@ -259,7 +268,7 @@ def main():
     require(fields==read(snapshot),'field drift, review and run --refresh')
     if o.check or o.refresh:
         print(json.dumps(dict(routes=len(routes),field_groups=len(fields),field_entries=sum(len(f['names']) for f in fields),
-                              workflows=count,review_snapshots=len(reviews),paths=len(paths))))
+                              workflows=count,review_snapshots=len(reviews),paths=len(paths),**coverage(routes,paths))))
         return 0
     if o.html:
         payload=dict(revision=git('rev-parse','HEAD').strip(),routes=routes,groups=fields,
@@ -297,6 +306,8 @@ def main():
             print('  ',r['inputs'],'→',r['outputs'])
             print('  ',r['guard'])
             print('   Inspect',*r['sources'])
+            if r.get('supporting'):
+                print('   Related files including historical code',*r['supporting'])
             print('   Tests',*r['tests'])
             if r['workflows']: print('   Workflows',*r['workflows'])
             if r['related']: print('   Related',*r['related'])

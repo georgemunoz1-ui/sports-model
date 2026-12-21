@@ -59,8 +59,9 @@ function render(){
  const links=(title,paths)=>paths.length?'<h3>'+title+'</h3>'+paths.map(link).join(''):'';
  const feature=group.length?'<h3>Declared fields</h3>'+group.map(g=>'<details '+(tokens().length&&matches(JSON.stringify(g))?'open':'')+'><summary>'+e(g.label)+' <small> · '+g.names.length+' '+e(g.role)+'</small></summary>'+link(g.source)+'<div class="fields">'+g.names.map(x=>'<code class="field '+(tokens().length&&matches(x)?'match':'')+'">'+e(x)+'</code>').join('')+'</div></details>').join(''):'';
  const cmd='<h3>Agent lookup</h3><div class="query"><code id="cmd">'+e(query)+'</code><button id="copy">Copy</button></div>';
+ const supporting=r.supporting?.length?'<details><summary>Supporting and historical files · '+r.supporting.length+'</summary><p class="muted small">Check version and scope before use. These are not recommended entry points.</p>'+r.supporting.map(link).join('')+'</details>':'';
  const hops='<h3>Follow a related route</h3><div class="links">'+related.map(x=>'<button class="chip" data-jump="'+x.id+'">'+e(x.id)+' ↗</button>').join('')+'</div>';
- el('detail').innerHTML=head+flow+feature+links('Start here',r.sources)+cmd+links('Related tests',r.tests)+links('Hosted workflows',r.workflows)+hops+reviewHTML(D.reviews.filter(x=>x.related.includes(r.id)))+'<a class="back" href="#directory">Back to routes ↑</a>';
+ el('detail').innerHTML=head+flow+feature+links('Start here',r.sources)+supporting+cmd+links('Related tests',r.tests)+links('Hosted workflows',r.workflows)+hops+reviewHTML(D.reviews.filter(x=>x.related.includes(r.id)))+'<a class="back" href="#directory">Back to routes ↑</a>';
  el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(query);el('copy').textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(el('cmd'));getSelection().removeAllRanges();getSelection().addRange(range);el('copy').textContent='Selected'}};
 }
 function clearAll(){for(const id of ['q','market','kind','agent'])el(id).value='';stage=-1;track='';chosen='daily';el('aux').hidden=true}

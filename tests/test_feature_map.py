@@ -60,6 +60,13 @@ class TestMap(unittest.TestCase):
         self.assertTrue(all('shadow_council/' not in p for r in self.routes for p in r['sources']))
         self.assertIn(214,{entry['number'] for entry in self.reviews})
 
+    def test_supplementary_source_coverage(self):
+        self.assertIn('nfl-state',self.select(file='models/nfl/contextual/operating.py'))
+        self.assertIn('margins',self.select(file='pipelines/margins/nhl.py'))
+        synthetic={'models/example.py','tests/test_example.py','research/tests/helpers.py'}
+        self.assertEqual(fm.coverage(self.routes,synthetic)['unassigned'],['models/example.py'])
+        self.assertEqual(fm.coverage(self.routes,{'models/nfl/contextual/operating.py'})['unassigned'],[])
+
     def test_offline_html(self):
         with tempfile.TemporaryDirectory() as tmp:
             dest=Path(tmp)/'map.html'

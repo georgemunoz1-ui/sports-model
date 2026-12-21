@@ -20,6 +20,12 @@ python3 scripts/feature_map.py --inventory verify_stage_reviews
 
 For a full machine-readable export, use `python3 scripts/feature_map.py --json`. For all tracked files and top-level Python definitions, use `--inventory --json`. A curated lookup returns 1 when it finds nothing. A review-only match has an empty routes list. The inventory is a fallback for uncurated and historical files. A filename or symbol match does not establish a runtime dependency.
 
+## Coverage
+
+The initial index connects all 616 non-test Python modules in `models`, `pipelines`, `scripts`, `research`, `sports`, `sportsim`, `harness` and `engine` to at least one route. Package initializers, test directories and test modules are excluded from this count. The separate inventory includes those files, examples, historical data, documents and workflows. Read the `sources` list first. The `supporting` list includes older experiments, archived scripts and related code that may never run during a daily card. It is a search index, not an execution order.
+
+The 393 field entries include 360 distinct names. The count covers declared families, observations, parameters, benchmarks and evidence IDs. Fields that repeat across models or input contracts count once in each group. The field map does not claim exhaustive coverage of every transient variable.
+
 ## Trace a forecast
 
 ```mermaid

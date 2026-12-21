@@ -66,3 +66,32 @@ class Evaluation(unittest.TestCase):
             (path/'freeze.json').write_bytes(b'{}')
             with self.assertRaisesRegex(ValueError,'untrusted freeze'):
                 verify(path,'0'*64)
+
+    def test_prior_year_at_event_level(self):
+        from .independent import previous_score
+        event=dict(id='8',season=dict(year=2025,type=2),date='2025-10-01T00:00Z',
+            status=dict(type=dict(name='STATUS_FINAL',completed=True)),
+            competitions=[dict(neutralSite=False,competitors=[
+                dict(homeAway='home',team=dict(id='1'),score='20'),
+                dict(homeAway='away',team=dict(id='2'),score='16')])])
+        src=dict(league='NFL',captured='2026-12-21T16:00Z')
+        self.assertEqual(previous_score(event,src,2025,{'1'},set())[:4],('1','2',20,16))
+        self.assertIsNone(previous_score(event,src,2026,{'1'},set()))
+        self.assertIsNone(previous_score(event,src,2025,{'1'},{'8'}))
+
+    def test_three_way_and_stage_markets(self):
+        from .freeze import soccer_quote, compare
+        from models.common.discrete_research import make_distribution
+        g=dict(quote={},captured='2026-12-21T16:00Z')
+        prices={s:dict(close=dict(odds='+200')) for s in ('home','away','draw')}
+        e=dict(competitions=[dict(odds=[dict(provider=dict(name='Test'),moneyline=prices)])])
+        self.assertEqual(soccer_quote(g,e)['draw_ml'],200)
+        del prices['draw']
+        self.assertFalse(soccer_quote(g,e))
+        law=make_distribution([-4,2,5],[.3,.1,.6],league='nba',product='margin',
+                              settlement='FULL_GAME_OT',model_id='native',provenance={})
+        r=dict(league='NBA',laws={},stage_control=dict(ML=[.6,.4],ATS=law))
+        cells=compare(r,dict(home_line=-2,total=220))
+        self.assertAlmostEqual(cells['ATS']['arms']['incumbent']['p'][0],2/3)
+        self.assertFalse(cells['OU']['arms'])
+        self.assertEqual(cells['ML']['arms']['incumbent']['p'],[.6,.4])

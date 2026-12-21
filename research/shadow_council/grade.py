@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 
 from .independent import PRIOR
-from .freeze import (FORM, ANALOG, POLICY, MARKETS, CLOCK, compare, identity, live,
+from .freeze import (FORM, ANALOG, POLICY, MARKETS, CLOCK, compare, identity, live, soccer_quote,
                      now, read, require, source)
 
 SEATS = (FORM, ANALOG, 'incumbent', 'market')
@@ -65,6 +65,8 @@ def verify(root, digest):
         if str(event['id']) in rows:
             g = live.extract(event,src,day)
             if g and 'excluded' not in g:
+                if g['league']=='MLS' and 'native.py' in laws['code']:
+                    g['quote']=soccer_quote(g,event)
                 quotes[(src['file'],g['id'])]=g
     for r in f['rows']:
         if 'cells' not in r:

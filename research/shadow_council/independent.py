@@ -1,8 +1,8 @@
 """Disjoint prior-season challenger and extra within-track college football schedules."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date, timedelta
 import numpy as np
-from scripts import slate_draws as source
+from scripts import slate_draws as source, slate_sources as live
 from .models import distribution, require
 
 PRIOR = 'previous_season.robust_pairs.v1'
@@ -36,8 +36,8 @@ def inputs(out, lg, group, h, members, provenance, excluded):
         others = sorted({t for row in h.values() for t in row[:2]}-teams)[:40]
         extra,provenance['opponents'] = collect(out/'additional',lg,season,others,excluded)
         for k,row in extra.items():
-            require(h.setdefault(k,list(row))==list(row), 'conflicting team schedule')
-    prior,provenance['prior'] = collect(out/'prior',lg,season-1,teams,excluded)
+            require(tuple(h.setdefault(k,row))==tuple(row), 'conflicting team schedule')
+    prior,provenance['prior'] = previous(out/'prior',lg,season-1,teams,excluded)
     require(not prior.keys() & h.keys(), 'seasons overlap')
     return prior
 
@@ -81,3 +81,56 @@ def prior_model(history,home,away,neutral,league):
                 scores.extend(np.maximum(0,pool+base+[i,j]))
                 weights.extend([u*v]*len(pool))
     return distribution(*np.asarray(scores).T,weights,league)
+
+
+def windows(lg,season):
+    if lg in ('CBB','NHL','NBA'):
+        start,end=date(season-1,9,1),date(season,6,30)
+    elif lg in ('FBS','FCS','NFL'):
+        start,end=date(season,8,1),date(season+1,2,28)
+    else:
+        start,end=date(season,1,1),date(season,12,31)
+    span=4 if lg=='CBB' else 14
+    while start<=end:
+        stop=min(start+timedelta(days=span-1),end)
+        yield start.strftime('%Y%m%d')+'-'+stop.strftime('%Y%m%d')
+        start=stop+timedelta(days=1)
+
+
+def previous_score(e,src,season,teams,excluded):
+    if (str(e['id']) in excluded or e['season']['year']!=season or e['season']['type']!=2
+            or e['status']['type']['completed'] is not True or
+            e['status']['type']['name'] not in ('STATUS_FINAL','STATUS_FULL_TIME')
+            or live.instant(e['date'])>=live.instant(src['captured'])):
+        return None
+    if src['league']=='MLS' and e['status'].get('period')!=2:
+        return None
+    c=e['competitions'][0]
+    sides={side['homeAway']:side for side in c['competitors']}
+    h,a=[str(sides[t]['team']['id']) for t in ('home','away')]
+    if not teams.intersection((h,a)):
+        return None
+    require(h!=a and h.isdecimal() and a.isdecimal() and type(c['neutralSite']) is bool,'prior identities')
+    scores=[str(sides[t]['score']) for t in ('home','away')]
+    require(all(v.isdecimal() and int(v)<1000 for v in scores),'prior scores')
+    return (h,a,*map(int,scores),c['neutralSite'],e['date'])
+
+
+def previous(folder,lg,season,teams,excluded):
+    (folder/'raw').mkdir(parents=True,exist_ok=True)
+    scores, receipts = {},[]
+    with ThreadPoolExecutor(5) as pool:
+        jobs=[(lg,period,folder) for period in windows(lg,season)]
+        for src,events in pool.map(live.pull,jobs):
+            receipts.append(src)
+            if src['status']!='ok':
+                continue
+            for event in events:
+                row=previous_score(event,src,season,teams,excluded)
+                if row is not None:
+                    require(scores.setdefault(str(event['id']),row)==row,'prior results conflict')
+    meta=dict(season=season,cutoff=datetime.now(timezone.utc).isoformat(),sources=receipts,
+              sha256=source.sha(source.packed(scores)),finals=len(scores),
+              missing_windows=[r['date'] for r in receipts if r['status']!='ok'])
+    source.record(folder/'records'/f'{lg}.json',dict(**meta,scores=scores))
+    return scores,meta

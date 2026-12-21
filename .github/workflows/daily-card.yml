@@ -1127,7 +1127,7 @@ jobs:
       - name: Freeze market-blind numerical challengers and compare a new pregame snapshot
         if: ${{ !cancelled() && steps.verified_refresh.outcome == 'success' }}
         run: |
-          python -m research.shadow_council.freeze refresh shadow
+          python -m research.shadow_council.freeze refresh shadow research_inputs
           python -m research.shadow_council.grade shadow "$(sha256sum shadow/freeze.json | cut -d' ' -f1)" shadow/pregame
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('shadow/freeze.json') != ''

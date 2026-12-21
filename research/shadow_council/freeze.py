@@ -8,6 +8,7 @@ import sys
 
 import numpy as np
 from scripts import slate_draws as source, slate_sources as live
+from . import native
 from .independent import PRIOR, inputs, prior_model
 from .models import challengers, distribution, settle, require, TRACKS, FORM, ANALOG
 
@@ -67,7 +68,8 @@ def identity(g):
     return {k:g[k] for k in ('id','league','home','away','hid','aid','neutral','start')}
 
 
-def prepare(root,card,out):
+def prepare(root,card,out,stages):
+    cache = {}
     built = CLOCK(card['built'])
     require(card['authority'] is False and built<=now(), 'invalid card')
     slate = read(root/'slate.json')
@@ -105,8 +107,8 @@ def prepare(root,card,out):
             h,members,prior = histories[lg]
             try:
                 require(lg!='CBB' or {g['hid'],g['aid']}<=members,'outside verified D1 team list')
-                receipts=provenance[lg]['prior']['sources']
-                require(all('sha256' in receipts[t] for t in (g['hid'],g['aid'])), 'missing prior schedule')
+                require('prior' in provenance[lg], 'unverified prior season')
+                require(not provenance[lg]['prior']['missing_windows'],'missing prior windows')
                 row['laws'][PRIOR]=prior_model(prior,g['hid'],g['aid'],g['neutral'],lg)
             except (KeyError,ValueError,ArithmeticError) as e:
                 row['issues'].append('PRIOR: '+str(e))
@@ -121,6 +123,8 @@ def prepare(root,card,out):
             require((g['meta']['model']==source.VERSION)==(label=='reference'), 'reference mislabeled')
             row['laws'][label] = archived(root,g,built)
             row[label] = {k:g['meta'].get(k) for k in ('model','created','sha256','seed','pooled')}
+        if stages and lg not in ('CBB','NFL') and 'incumbent' not in row['laws']:
+            native.attach(stages,card['day'],g,row,cache)
         if lg=='NFL' and key in qb:
             m = qb[key]
             path = root/m['ml_draws']
@@ -132,6 +136,22 @@ def prepare(root,card,out):
                     and float(arr.mean())==m['ml_home'], 'QB distribution')
             row['qb'] = {k:m[k] for k in ('ml_model','ml_created','ml_sha256','ml_home')}
     return rows,provenance,errors
+
+
+def soccer_quote(game,event):
+    q=game['quote']
+    for offer in event['competitions'][0].get('odds') or []:
+        book=(offer.get('provider') or {}).get('name')
+        if not book or (q and q['book']!=book):
+            continue
+        try:
+            prices={side+'_ml':int(str(offer['moneyline'][side]['close']['odds']).replace('−','-'))
+                    for side in ('home','away','draw')}
+            if all(abs(v)>=100 for v in prices.values()):
+                return {**q,'book':book,'captured':game['captured'],**prices}
+        except (TypeError,KeyError,ValueError):
+            continue
+    return q
 
 
 def contract(league,key,q):
@@ -164,21 +184,26 @@ def compare(row, quote):
         if key=='ML' and 'qb' in row:
             p=row['qb']['ml_home']
             arms['incumbent']=dict(p=[p,1-p],push=None)
+        if key in row.get('stage_control',{}):
+            require('incumbent' not in arms, 'duplicate control')
+            staged=native.arm(row['stage_control'],key,item['line'])
+            if staged:
+                arms['incumbent']=staged
         item.update(arms=arms, matched=bool(item['market'] and
                     {'incumbent',FORM,ANALOG}<=arms.keys()))
         cells[key]=item
     return cells
 
 
-def freeze(root,out):
+def freeze(root,out,stages=None):
     require(not out.exists(), 'use a fresh directory')
     out.mkdir(parents=True)
     card = read(root/'card.json')
     require(card['day']==now().astimezone(live.PT).date().isoformat(), 'no backdated forecasts')
-    rows,provenance,errors = prepare(root,card,out)
+    rows,provenance,errors = prepare(root,card,out,stages)
     code = {p.name:source.sha(p.read_bytes()) for p in
             [Path(__file__),Path(__file__).with_name('models.py'),Path(live.__file__),Path(source.__file__),
-             Path(__file__).with_name('independent.py')]}
+             Path(__file__).with_name('independent.py'),Path(native.__file__)]}
     source.record(out/'laws.json',dict(code=code,history=provenance,rows=rows,**POLICY))
     law_sha = source.sha((out/'laws.json').read_bytes())
     frozen = now()
@@ -188,14 +213,20 @@ def freeze(root,out):
     results=[]
     for r in rows:
         g=index.pop(r['id'],None)
-        item={k:v for k,v in r.items() if k!='laws'}
+        item={k:v for k,v in r.items() if k not in ('laws','stage_control')}
         item['models']=list(r['laws'])
+        if ('stage_control' in r or 'qb' in r) and 'incumbent' not in item['models']:
+            item['models'].append('incumbent')
         if frozen>=CLOCK(r['start']):
             item['hold']='POST_START'
         elif not g or identity(g)!=identity(r):
             item['hold']='SCHEDULE_NOT_RECONFIRMED'
         else:
             q=g['quote']
+            if r['league']=='MLS':
+                raw=gzip.decompress((out/'snapshot'/g['source']).read_bytes())
+                event,=[e for e in json.loads(raw)['events'] if str(e['id'])==r['id']]
+                q=soccer_quote(g,event)
             require(frozen<=CLOCK(g['captured'])<CLOCK(g['start']), 'quote clock')
             item.update(quote=q,source=g['source'],cells=compare(r,q))
         results.append(item)

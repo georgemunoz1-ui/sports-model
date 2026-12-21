@@ -1118,11 +1118,24 @@ jobs:
         if: ${{ !cancelled() && hashFiles('refresh/card.json') != '' }}
         run: python scripts/council_views.py refresh research/council_baseline
       - name: Independently recompute settlement and sweep cells
+        id: verified_refresh
         if: ${{ !cancelled() && hashFiles('refresh/card.json') != '' }}
         run: |
           python scripts/slate_verify.py refresh initial > refresh/readback.json
           mv refresh-audit.csv refresh/event-audit.csv
           cat refresh/readback.json
+      - name: Freeze market-blind numerical challengers and compare a new pregame snapshot
+        if: ${{ !cancelled() && steps.verified_refresh.outcome == 'success' }}
+        run: |
+          python -m research.shadow_council.freeze refresh shadow research_inputs
+          python -m research.shadow_council.grade shadow "$(sha256sum shadow/freeze.json | cut -d' ' -f1)" shadow/pregame
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('shadow/freeze.json') != ''
+        with:
+          name: council-shadow-${{ env.DATE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: shadow/
+          if-no-files-found: error
+          retention-days: 90
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
@@ -1131,6 +1144,35 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - run: python -m unittest discover -s tests -p 'test_slate_*.py'
+
+  council_shadow_readback:
+    permissions:
+      contents: read
+      actions: read
+    needs: [source_date]
+    if: ${{ !cancelled() && needs.source_date.result == 'success' && needs.source_date.outputs.attempt == format('{0}', github.run_attempt) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      DATE: ${{ needs.source_date.outputs.date }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6
+      - name: Match previous Pacific slate to observed finals
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m research.shadow_council.rollover "$DATE" prior-shadow
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('prior-shadow/origin.json') != ''
+        with:
+          name: council-results-${{ env.DATE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: prior-shadow/
+          retention-days: 90
 
   council_render_tests:
     permissions:

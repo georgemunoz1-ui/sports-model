@@ -1,0 +1,50 @@
+name: Council numerical shadow pilot
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths:
+      - '.github/workflows/council-shadow-pilot.yml'
+      - 'research/shadow_council/**'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readback:
+    if: github.head_ref == 'research/council-numerical-shadow' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6
+      - run: python -m unittest discover -s research/shadow_council -t .
+      - name: Replay the retained cohorts without reissuing forecasts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from research.shadow_council.rollover import assess, PINS, read, now, live
+          if now().astimezone(live.PT).date().isoformat() >= '2027-01-20':
+              print('Pilot artifact retention elapsed. No fresh issuance.')
+          else:
+              for name,pin in read(PINS).items():
+                  if name == 'prior_unavailable':
+                      continue
+                  dest=Path('audit')/name
+                  assess(pin,'2026-12-21',dest,False)
+                  check={'primary':'primary.csv','separate_prior':'extended.csv'}.get(name)
+                  if check and (dest/'comparison.csv').read_bytes()!=PINS.with_name(check).read_bytes():
+                      raise ValueError('board differs from the pinned pregame freeze')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success() && hashFiles('audit/primary/report.json') != ''
+        with:
+          name: shadow-readback-${{ github.run_id }}-${{ github.run_attempt }}
+          path: audit/
+          if-no-files-found: error
+          retention-days: 90

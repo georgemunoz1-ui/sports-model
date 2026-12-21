@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 
 from .independent import PRIOR
+from .board import export
 from .freeze import (FORM, ANALOG, POLICY, MARKETS, CLOCK, compare, identity, live, soccer_quote,
                      now, read, require, source)
 
@@ -203,6 +204,7 @@ def run(root,digest,out,capture=False):
     result = report(f,scores)
     result.update(freeze_sha256=digest,results_sha256=receipts,created=now().isoformat())
     source.record(out/'report.json',result)
+    export(f,out/'comparison.csv')
     for k,v in sorted(result['cells'].items()):
         print(k, v['agreement'][FORM+' vs '+ANALOG], v['comparisons']['+'.join(SEATS)])
     print('REPORT_SHA256',source.sha((out/'report.json').read_bytes()))

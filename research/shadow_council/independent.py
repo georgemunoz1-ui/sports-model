@@ -84,17 +84,19 @@ def prior_model(history,home,away,neutral,league):
 
 
 def windows(lg,season):
-    if lg in ('CBB','NHL','NBA'):
-        start,end=date(season-1,9,1),date(season,6,30)
-    elif lg in ('FBS','FCS','NFL'):
-        start,end=date(season,8,1),date(season+1,2,28)
+    """Fixed prior-season calendar sample. Scoreboard accepts one day per request."""
+    if lg=='NFL':
+        start,end,days=date(season,9,1),date(season+1,1,10),{3,6,0}
+    elif lg in ('FBS','FCS'):
+        start,end,days=date(season,8,15),date(season,12,7),{4,5}
+    elif lg in ('MLB','WNBA','MLS'):
+        start,end,days=date(season,6,1),date(season,7,31),set(range(7))
     else:
-        start,end=date(season,1,1),date(season,12,31)
-    span=4 if lg=='CBB' else 14
+        start,end,days=date(season,1,1),date(season,2,28),set(range(7))
     while start<=end:
-        stop=min(start+timedelta(days=span-1),end)
-        yield start.strftime('%Y%m%d')+'-'+stop.strftime('%Y%m%d')
-        start=stop+timedelta(days=1)
+        if start.weekday() in days:
+            yield start.strftime('%Y%m%d')
+        start+=timedelta(days=1)
 
 
 def previous_score(e,src,season,teams,excluded):
@@ -126,6 +128,8 @@ def previous(folder,lg,season,teams,excluded):
             if src['status']!='ok':
                 continue
             for event in events:
+                require(abs((live.instant(event['date']).date()-
+                        datetime.strptime(src['date'],'%Y%m%d').date()).days)<=1, 'wrong scoreboard date')
                 row=previous_score(event,src,season,teams,excluded)
                 if row is not None:
                     require(scores.setdefault(str(event['id']),row)==row,'prior results conflict')

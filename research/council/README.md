@@ -111,3 +111,7 @@ Each decision retains raw second-round choices and logs pairwise agreement for a
 See [the historical exercise](dec04/REPLAY.md). The diagnostic script has no promotion path. Prospective evidence must start after a protocol freeze. Record both review versions before tip, the full eligible schedule, veto reasons, a timestamped no-vig price baseline, paired closing prices at exactly matching contracts and a separately sealed final source. Preserve identical market-free controls. Compare paired differences by league and product with Pacific-slate clustered uncertainty and explicitly report changes in coverage. Evaluate selective abstention against the full cohort and a matched-coverage control. On common rows, a council selecting the same single incumbent cannot improve the incumbent's probability scores. Separately authorized new alternatives would require a new protocol and untouched evaluation window.
 
 Keep automatic promotion disabled. A review of out-of-sample improvement over the incumbent and market, including Brier, log loss, CLV, abstention costs and independent checks, is a prerequisite for any manual release decision. An absent or inconclusive comparison remains held. Neither elapsed time nor software checks grant authority.
+
+## Numerical challengers
+
+The [prospective comparison](../shadow_council/README.md) runs independently of reviewer ballots. Inspect each forecast and hold by event and exact market before reviewing model differences. No reviewer vote changes the frozen numbers or authorizes promotion.

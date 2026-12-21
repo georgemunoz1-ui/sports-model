@@ -115,7 +115,7 @@ def prepare(root,card,out,stages):
             try:
                 require(lg!='CBB' or {g['hid'],g['aid']}<=members,'outside verified D1 team list')
                 require(not {g['hid'],g['aid']}.intersection(provenance[lg]['failed_teams']), 'missing team history')
-                row['laws'].update(challengers(h,g['hid'],g['aid'],g['neutral'],lg))
+                row['laws'].update(challengers(h,g['hid'],g['aid'],g['neutral'],lg,row['issues']))
             except (ValueError,ArithmeticError) as e:
                 row['issues'].append('CHALLENGERS: '+str(e))
         if g.get('kind') in ('Native pairs','History simulation'):
@@ -180,7 +180,12 @@ def compare(row, quote):
         for name,law in row['laws'].items():
             if row['league']=='NFL' and name=='incumbent' and key=='ML':
                 continue
-            arms[name]=settle(law,key,item['line'],row['league'])
+            try:
+                arms[name]=settle(law,key,item['line'],row['league'])
+            except ValueError as exc:
+                if str(exc)!='no decisive mass':
+                    raise
+                item.setdefault('arm_holds',{})[name]='ALL_PUSH'
         if key=='ML' and 'qb' in row:
             p=row['qb']['ml_home']
             arms['incumbent']=dict(p=[p,1-p],push=None)
@@ -249,7 +254,7 @@ def freeze(root,out,stages=None):
                 incumbent=sum('incumbent' in c['arms'] for c in cells),
                 priced=sum(bool(c.get('market')) for c in cells),
                 matched=sum(bool(c.get('matched')) for c in cells))
-    result=dict(schema='council.shadow.v2',extension=source.sha(Path(__file__).with_name('extension.md').read_bytes()),
+    result=dict(schema='council.shadow.v2',prior_sample='fixed_calendar.v1',extension=source.sha(Path(__file__).with_name('extension.md').read_bytes()),
         day=card['day'],run=os.getenv('GITHUB_RUN_ID'),
         attempt=os.getenv('GITHUB_RUN_ATTEMPT'),revision=os.getenv('GITHUB_SHA'),
         parent_run=card['run'],parent_revision=card['revision'],parent_sha256=source.sha((root/'card.json').read_bytes()),
@@ -260,7 +265,8 @@ def freeze(root,out,stages=None):
     source.record(out/'freeze.json',result)
     print(json.dumps(summary,sort_keys=True))
     print('FREEZE_SHA256',source.sha((out/'freeze.json').read_bytes()),'ISSUED',issued.isoformat(),errors)
-    require(any(v['eligible'] for v in summary.values()),'no eligible games')
+    require(any(v['ML']['challengers'] or v['ML']['prior'] for v in summary.values()),
+            'no eligible challenger forecasts')
 
 
 if __name__=='__main__':

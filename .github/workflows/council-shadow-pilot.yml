@@ -39,7 +39,7 @@ jobs:
           unzip -q first.zip -d first
           python -m research.shadow_council.grade first e3831a0d4719ccd844728844219dcb9da859bcbd9b763dfff8eee3600c90bb7a first-audit
       - name: Issue separate extended cohort once
-        if: github.event.before == 'c638bdad2457d79cbe582f09c436cca8a7a96838' && github.run_attempt == 1
+        if: github.event.before == '4f8d0c6efd9c0c6a765899fc33542bda35b7e5f5' && github.run_attempt == 1
         run: |
           if [[ "$(TZ=America/Los_Angeles date +%F)" == 2026-12-21 ]]; then
             python -m research.shadow_council.freeze parent shadow

@@ -88,15 +88,22 @@ def analog(rows, home, away, neutral, league):
     return distribution(x,y,weights,league)
 
 
-def challengers(history, home, away, neutral, league):
+def challengers(history, home, away, neutral, league, issues=None):
     require(league in TRACKS and home!=away and type(neutral) is bool, 'identity')
     rows = [row for _,row in sorted(history.items(),key=lambda kv:(kv[1][5],kv[0]))
             if row[2]!=row[3] or league in ('NFL','MLS')]
     require(len(rows)>=24, 'short season history')
     for team in (home,away):
         require(sum(team in r[:2] for r in rows)>=3, 'insufficient team history')
-    return {name:method(rows,home,away,neutral,league)
-            for name,method in ((FORM,form),(ANALOG,analog))}
+    results={}
+    for name,method in ((FORM,form),(ANALOG,analog)):
+        try:
+            results[name]=method(rows,home,away,neutral,league)
+        except (ValueError,ArithmeticError) as exc:
+            if issues is None:
+                raise
+            issues.append(name+' held: '+str(exc))
+    return results
 
 
 def settle(law, market, line, league):

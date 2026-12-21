@@ -15,7 +15,8 @@ from . import candidate, forward_qualification
 from .empirical import ROOT, TRACKS
 from .emos import gaussian_crps
 from .oos_audit import _groups
-from .select_pick import logit
+from .select_pick import logit, instant
+from .scoring import distribution_scores
 
 MIN_GAMES = 100  # experiment warmup only, never a qualification threshold
 LOCK = dict(status="RESEARCH_ONLY", selection="NO_PICK", action_authority=False,
@@ -160,6 +161,73 @@ def archive(rows):
     return by_year
 
 
+def _total_diagnostic(home, away, actual):
+    """Paired original draws. Preserve repeated scores, including overtime."""
+    if (home.ndim != 1 or home.shape != away.shape or not home.size
+            or any(x.dtype.kind not in "iu" or np.any(x < 0) for x in (home, away))
+            or type(actual) is not int or actual < 0):
+        raise ValueError("INVALID_TOTAL_SAMPLE")
+    totals = home.astype(np.int64) + away.astype(np.int64)
+    values, counts = np.unique(totals, return_counts=True)
+    sd = float(totals.std())
+    if not sd:
+        raise ValueError("DEGENERATE_TOTAL")
+    error = actual - float(totals.mean())
+    return dict(actual=actual, error=error, sd=sd, z=error/sd,
+                **distribution_scores(values, actual, counts))
+
+
+def cbb_dispersion(root):
+    """Historical replay only. Winner registration does not certify totals."""
+    report = dict(**LOCK, basis="CBB_WINNER_PAIRED_DRAWS_FULL_OT",
+                  certified_calibration_eligible=False, promotion=False,
+                  rows=[], holds=[], groups=[])
+    path = root / "ledger.jsonl"
+    if not path.is_file() or not (root/"registry.json").is_file():
+        return dict(report, audit="HOLD", reason="MISSING_LEDGER_OR_REGISTRY")
+    from scripts import canonical_cbb, canonical_results
+    registry = json.loads((root/"registry.json").read_bytes())["forecasts"]
+    seen = set()
+    groups = {}
+    for raw in path.read_bytes().splitlines():
+        g = json.loads(raw)
+        if g["league"] != "CBB":
+            continue
+        event = g["event_id"]
+        try:
+            r = registry[g["receipt_id"]]
+            final = g["result_source"]
+            if (event in seen or g["grade_id"] != g["receipt_id"]
+                    or any(r[k] != g[k] for k in ("receipt_id", "league", "event_id",
+                        "card_sha256", "model_id", "model_state_config_hash", "output_hash"))
+                    or any(r[k] != final[k] for k in ("event_id", "league", "home_team", "away_team"))
+                    or instant(final["start_time_utc"]) != instant(r["start_time_utc"])
+                    or final["status"] != "FINAL" or final["score_period"] != "FULL_GAME"
+                    or final["settlement"] != "FULL_GAME_INCLUDING_OVERTIME"
+                    or any(final[k] != g[k] for k in ("home_score","away_score"))):
+                raise ValueError("UNBOUND_TOTAL_FINAL")
+            canonical_cbb.verify_receipt(root, r)
+            canonical_results.verify_result_source(final)
+            with np.load(root/"draws"/(r["draw_file_sha256"]+".npz"), allow_pickle=False) as draws:
+                row = _total_diagnostic(draws["home"], draws["away"], g["home_score"]+g["away_score"])
+            row.update(event=event, receipt=g["receipt_id"], draw_sha256=r["draw_file_sha256"],
+                       model=r["model_id"], version=r["model_state_config_hash"], day=r["card_date"])
+            groups.setdefault((row["model"], row["version"]), []).append(row)
+            seen.add(event)
+            report["rows"].append(row)
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            report["holds"].append(dict(event=event, reason=str(exc)))
+    for (model, version), rows in sorted(groups.items()):
+        means = {k:fmean(x[k] for x in rows) for k in ("sd","error","crps","mis80","coverage80")}
+        # Center residuals to separate bias from spread. No new fit or scale change.
+        z_sd = float(np.std([x["z"] for x in rows], ddof=1)) if len(rows)>1 else None
+        report["groups"].append(dict(model=model, version=version, n=len(rows),
+            dates=len({x["day"] for x in rows}), means=means, standardized_error_sd=z_sd))
+    if report["holds"] or not seen:
+        return dict(report, audit="HOLD", reason="UNBOUND_ROWS" if report["holds"] else "NO_CBB_GRADES")
+    return dict(report, audit="DESCRIPTIVE_ONLY")
+
+
 def hosted():
     if os.getenv("GITHUB_ACTIONS") != "true":
         raise RuntimeError("Hosted research only")
@@ -169,6 +237,7 @@ def hosted():
     if ledger["errors"]:
         raise ValueError("INVALID_LEDGER")
     report = conditional(rows)
+    report["CBB_TOTAL_DISPERSION"] = cbb_dispersion(ROOT/"data/grading/canonical")
     report["NFL_QB_OOF_SEASON_PROXY"] = archive([
         dict(event=r["game_id"], sport="NFL", version="qb_fit02", settlement="FULL_OT",
              fold=r["season"], total_mean=r["pred_total"], actual_total=r["total_points"],

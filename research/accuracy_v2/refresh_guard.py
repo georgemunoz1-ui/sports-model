@@ -8,6 +8,8 @@ and always retains the baseline on unexplained changes.
 import argparse
 from datetime import datetime
 import hashlib
+import io
+from fractions import Fraction
 import json
 import math
 import re
@@ -30,6 +32,47 @@ def _digest(row):
                                      separators=(",", ":")).encode()).hexdigest()
 
 
+def _number(value):
+    return type(value) in (float, int) and math.isfinite(value)
+
+
+def _over(row, line, archive):
+    """Conditional on a decision. Never compare probabilities at different lines."""
+    if not _number(line):
+        return None
+    if _number(row.get("total_line")) and row["total_line"] == line:
+        masses = [row.get("OU_" + k) for k in ("win", "loss", "push")]
+        if (row.get("OU_side") in ("Over", "Under")
+                and all(_number(p) and 0 <= p <= 1 for p in masses)
+                and abs(sum(masses) - 1) < 1e-9):
+            win, loss, _ = map(lambda p: Fraction(str(p)), masses)
+            if win + loss:
+                return (win if row["OU_side"] == "Over" else loss) / (win + loss)
+    if archive is None:
+        return None
+    # Only these archived draws are available in the Dec 20 bundle.
+    path = "refresh/late/evidence/draws/" + row["id"].replace(":", "-") + ".npz"
+    if archive.namelist().count(path) != 1:
+        return None
+    raw = archive.read(path)
+    if hashlib.sha256(raw).hexdigest() != row.get("sha256"):
+        return None
+    import numpy as np
+    with np.load(io.BytesIO(raw), allow_pickle=False) as draws:
+        if "total" in draws:
+            total = draws["total"]
+        else:
+            home, away = draws["home"], draws["away"]
+            if home.shape != away.shape:
+                raise ValueError("unaligned score draws")
+            total = home.astype(float) + away.astype(float)
+        if (total.shape != (row["total_draws"],) or not np.isfinite(total).all()
+                or any(k in draws for k in ("count", "counts", "multiplicity"))):
+            raise ValueError("expected expanded total draws")
+        decisions = int((total != line).sum())
+        return Fraction(int((total > line).sum()), decisions) if decisions else None
+
+
 def _valid_change(old, new, resolver):
     # Resolver is an independently trusted lookup, indexed by exact row hashes.
     # Never consume provenance claims embedded by the forecast producer.
@@ -46,12 +89,16 @@ def _valid_change(old, new, resolver):
                 and all(re.fullmatch("[a-f0-9]{64}", state[k])
                         for k in ("old_state", "new_state", "receipt_sha256"))
                 and state["old_state"] != state["new_state"]
+                and (old["league"].upper() != "NFL" or (
+                    state["kind"] == "personnel"
+                    and old.get("nfl_personnel_sha256") == state["old_state"]
+                    and new.get("nfl_personnel_sha256") == state["new_state"]))
                 and _freeze(old) < _time(state["available_at"]) <= _freeze(new))
     except (KeyError, ValueError, TypeError, AttributeError):
         return False
 
 
-def compare(prior, refresh, resolver=None):
+def compare(prior, refresh, resolver=None, *, archive=None):
     """Return an audit record with a pointer to the retained projection only.
 
     A runner must keep the referenced forecast separately and reprice its draws
@@ -69,6 +116,14 @@ def compare(prior, refresh, resolver=None):
     if start != _time(refresh["start_PT"]) or not _time(prior["as_of"]) < _time(refresh["as_of"]):
         raise ValueError("incompatible clocks")
     changed = any(prior.get(k) != refresh.get(k) for k in ("total", "total10", "total90"))
+    nfl = prior["league"].upper() == "NFL"
+    delta = None
+    if nfl:
+        line = prior.get("total_line")
+        before, after = (_over(r, line, archive) for r in (prior, refresh))
+        if before is not None and after is not None:
+            delta = (after - before) * 100
+            changed = changed or delta != 0
     if any(not (_freeze(r) <= _time(r["as_of"]) < start) or r.get("started") is not False
            for r in (prior, refresh)):
         status = "OUTSIDE_PREGAME"
@@ -76,12 +131,17 @@ def compare(prior, refresh, resolver=None):
         status = "STALE_REFRESH"
     elif not changed:
         status = "UNCHANGED_SUMMARY"
+    elif nfl and delta is None:
+        status = "MISSING_FIXED_LINE_EVIDENCE"
     elif _valid_change(prior, refresh, resolver):
         status = "VERIFIED_STATE_CHANGE"
     else:
         status = "UNEXPLAINED_CHANGE"
     keep = refresh if status == "VERIFIED_STATE_CHANGE" else prior
     return dict(id=prior["id"], league=prior["league"], status=status,
+                fixed_over_delta_pp=None if delta is None else float(delta),
+                leverage_flag=None if delta is None else abs(delta) > 15,
+                personnel_reconciled=(status == "VERIFIED_STATE_CHANGE") if nfl else None,
                 prior_as_of=prior["as_of"], refresh_as_of=refresh["as_of"],
                 prior_total=prior["total"], refresh_total=refresh["total"],
                 delta=refresh["total"] - prior["total"],
@@ -100,7 +160,7 @@ def _index(board):
     return rows
 
 
-def audit(boards, resolver=None):
+def audit(boards, resolver=None, *, archive=None):
     """Every new snapshot is checked against the last retained baseline."""
     if len(boards) < 2:
         raise ValueError("need two snapshots")
@@ -114,7 +174,7 @@ def audit(boards, resolver=None):
             raise ValueError("slate mismatch or non-increasing snapshot")
         previous_time = now
         for key, row in current.items():
-            record = compare(retained[key], row, resolver)
+            record = compare(retained[key], row, resolver, archive=archive)
             report.append(record)
             if record["status"] == "VERIFIED_STATE_CHANGE":
                 retained[key] = row
@@ -151,6 +211,8 @@ def aggregate_audit(paths):
                 continue
             board[event] = dict(id=event, league=r["league"], away=r["away"], home=r["home"],
                                 model=r["model_id"], start_PT=r["start_utc"], started=False,
+                                **{k: r[k] for k in ("OU_side", "OU_win", "OU_loss", "OU_push",
+                                                     "total_line", "nfl_personnel_sha256") if k in r},
                                 total=r["projected_total"], as_of=at, distribution_clock=at)
         boards.append(board)
     if len(boards)<2 or any(_time(a["at"]) >= _time(b["at"]) for a,b in zip(sources,sources[1:])):
@@ -178,9 +240,11 @@ if __name__ == "__main__":
             if any(archive.namelist().count(name) != 1 for name in names):
                 parser.error("missing or duplicate snapshot")
             boards = [json.loads(archive.read(name)) for name in names]
+            report = audit(boards, archive=archive)
     else:
         boards = []
         for path in paths:
             with open(path, encoding="utf-8") as src:
                 boards.append(json.load(src))
-    print(json.dumps(audit(boards), indent=2, allow_nan=False))
+        report = audit(boards)
+    print(json.dumps(report, indent=2, allow_nan=False))

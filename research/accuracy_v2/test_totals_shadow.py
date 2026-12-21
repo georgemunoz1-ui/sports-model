@@ -88,3 +88,23 @@ class ShadowTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 s.hosted()
         self.assertEqual(set(s.conditional([])["no_candidates"]),set(s.TRACKS))
+
+    def test_total_dispersion_uses_all_pairs_and_ignores_margin(self):
+        x = s.np.array
+        a = s._total_diagnostic(x([81,81,81,100]), x([59,59,59,60]), 150)
+        b = s._total_diagnostic(x([90,100,110,120]), x([50,40,30,40]), 150)
+        self.assertEqual(a,b)
+        self.assertEqual(a["error"],5.)
+        self.assertAlmostEqual(a["sd"]**2,75.)
+        self.assertAlmostEqual(a["crps"],6.25)
+        with self.assertRaises(ValueError):
+            s._total_diagnostic(x([60]), x([61]), 130)
+
+    def test_missing_cbb_inputs_held(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as d:
+            report = s.cbb_dispersion(Path(d))
+        self.assertEqual(report["audit"],"HOLD")
+        self.assertFalse(report["promotion"])
+        self.assertFalse(report["action_authority"])

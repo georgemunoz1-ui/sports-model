@@ -1,0 +1,184 @@
+{
+  "v1": {
+    "finding": "A single research model supplies both full-game laws on 17 of 21 events. Its home-margin sign defines the winner. All three products can be scored separately for those fixtures as a descriptive diagnostic.",
+    "challenge": "Neither the schedule nor the other product is an alternative forecast of the same target. Without a second forecast there is no observed head-to-head evidence for choosing a better model.",
+    "limitations": "Four scheduled games have no scoreable forecast. Missing comparators leave superiority unresolved. The packet digest matched, but the original source and verifier, player inputs, raw paths and operator rules remain unverified. Production remains held.",
+    "checks": {
+      "CBB:401909569": {
+        "status": "REVIEWED",
+        "note": "Harvard Crimson vs Duke Blue Devils. Positive margin means Duke Blue Devils wins. The incumbent has normalized non-tie margin (91 support points) and total (119 points) laws. No separate challenger for any product."
+      },
+      "CBB:401909801": {
+        "status": "REVIEWED",
+        "note": "Kansas State Wildcats vs Seton Hall Pirates. Positive margin means Seton Hall Pirates wins. The incumbent has normalized non-tie margin (91 support points) and total (121 points) laws. No separate challenger for any product."
+      },
+      "CBB:401911314": {
+        "status": "REVIEWED",
+        "note": "Brown Bears vs Bryant Bulldogs. Positive margin means Bryant Bulldogs wins. The incumbent has normalized non-tie margin (91 support points) and total (120 points) laws. No separate challenger for any product."
+      },
+      "CBB:401911708": {
+        "status": "HOLD",
+        "note": "Grambling Tigers vs Tennessee State Tigers at 2026-12-04T23:00Z has schedule data only. No margin for winner or margin scoring and no total. No alternative evidence."
+      },
+      "CBB:401913532": {
+        "status": "REVIEWED",
+        "note": "UConn Huskies vs Illinois Fighting Illini. Positive margin means Illinois Fighting Illini wins. The incumbent has normalized non-tie margin (92 support points) and total (119 points) laws. No separate challenger for any product."
+      },
+      "CBB:401917557": {
+        "status": "REVIEWED",
+        "note": "Hawai'i Rainbow Warriors vs Loyola Marymount Lions. Positive margin means Loyola Marymount Lions wins. The incumbent has normalized non-tie margin (91 support points) and total (117 points) laws. No separate challenger for any product."
+      },
+      "CBB:401919763": {
+        "status": "REVIEWED",
+        "note": "Lafayette Leopards vs Fairleigh Dickinson Knights. Positive margin means Fairleigh Dickinson Knights wins. The incumbent has normalized non-tie margin (90 support points) and total (118 points) laws. No separate challenger for any product."
+      },
+      "CBB:401920281": {
+        "status": "REVIEWED",
+        "note": "Rider Broncs vs Canisius Golden Griffins. Positive margin means Canisius Golden Griffins wins. The incumbent has normalized non-tie margin (92 support points) and total (118 points) laws. No separate challenger for any product."
+      },
+      "CBB:401920416": {
+        "status": "REVIEWED",
+        "note": "Wagner Seahawks vs High Point Panthers. Positive margin means High Point Panthers wins. The incumbent has normalized non-tie margin (89 support points) and total (119 points) laws. No separate challenger for any product."
+      },
+      "CBB:401920925": {
+        "status": "REVIEWED",
+        "note": "Mount St. Mary's Mountaineers vs Niagara Purple Eagles. Positive margin means Niagara Purple Eagles wins. The incumbent has normalized non-tie margin (88 support points) and total (116 points) laws. No separate challenger for any product."
+      },
+      "CBB:401921099": {
+        "status": "REVIEWED",
+        "note": "Sam Houston Bearkats vs Rice Owls. Positive margin means Rice Owls wins. The incumbent has normalized non-tie margin (90 support points) and total (117 points) laws. No separate challenger for any product."
+      },
+      "CBB:401921193": {
+        "status": "REVIEWED",
+        "note": "Quinnipiac Bobcats vs Iona Gaels. Positive margin means Iona Gaels wins. The incumbent has normalized non-tie margin (90 support points) and total (119 points) laws. No separate challenger for any product."
+      },
+      "CBB:401924706": {
+        "status": "REVIEWED",
+        "note": "Columbia Lions vs New Haven Chargers. Positive margin means New Haven Chargers wins. The incumbent has normalized non-tie margin (91 support points) and total (119 points) laws. No separate challenger for any product."
+      },
+      "CBB:401924765": {
+        "status": "REVIEWED",
+        "note": "Manhattan Jaspers vs Fairfield Stags. Positive margin means Fairfield Stags wins. The incumbent has normalized non-tie margin (90 support points) and total (117 points) laws. No separate challenger for any product."
+      },
+      "CBB:401924797": {
+        "status": "REVIEWED",
+        "note": "Sacred Heart Pioneers vs Marist Red Foxes. Positive margin means Marist Red Foxes wins. The incumbent has normalized non-tie margin (89 support points) and total (119 points) laws. No separate challenger for any product."
+      },
+      "CBB:401924812": {
+        "status": "REVIEWED",
+        "note": "Merrimack Warriors vs Siena Saints. Positive margin means Siena Saints wins. The incumbent has normalized non-tie margin (90 support points) and total (118 points) laws. No separate challenger for any product."
+      },
+      "CBB:401925832": {
+        "status": "REVIEWED",
+        "note": "Bradley Braves vs North Texas Mean Green. Positive margin means North Texas Mean Green wins. The incumbent has normalized non-tie margin (90 support points) and total (120 points) laws. No separate challenger for any product."
+      },
+      "CBB:401925899": {
+        "status": "REVIEWED",
+        "note": "Florida A&M Rattlers vs Norfolk State Spartans. Positive margin means Norfolk State Spartans wins. The incumbent has normalized non-tie margin (92 support points) and total (121 points) laws. No separate challenger for any product."
+      },
+      "CBB:401926079": {
+        "status": "HOLD",
+        "note": "Jarvis Christian Bulldogs vs Prairie View A&M Panthers at 2026-12-04T21:00Z has schedule data only. No margin for winner or margin scoring and no total. No alternative evidence."
+      },
+      "CBB:401927390": {
+        "status": "HOLD",
+        "note": "Wartburg Knights vs Northern Iowa Panthers at 2026-12-05T01:00Z has schedule data only. No margin for winner or margin scoring and no total. No alternative evidence."
+      },
+      "CBB:401927393": {
+        "status": "HOLD",
+        "note": "Augustana (IL) Vikings vs Loyola Chicago Ramblers at 2026-12-05T01:00Z has schedule data only. No margin for winner or margin scoring and no total. No alternative evidence."
+      }
+    }
+  },
+  "v2": {
+    "finding": "All 17 retained events pass the necessary parity check for integer scores. Both laws share an event, model, cutoff and overtime scope. Winner uses the same margin law. Zero matched challenger pairs are available for any of the three products. Disagreement is unmeasurable.",
+    "challenge": "For any integer final scores, total minus margin equals twice the away score. Different even-mass sums would refute a common scoring basis. A team swap would instead preserve parity and total while reversing the winner and margin sign. For example a +1 Illinois margin on CBB:401913532 must count for Illinois even on a neutral court.",
+    "limitations": "Parity alone cannot confirm orientation, recover paired scores or establish independent agreement. The four missing events are excluded from scoring. No comparator input lineage, original verifier receipt, raw draws, verified personnel consumption or operator settlement evidence. Diagnostic only. Production remains held.",
+    "checks": {
+      "CBB:401909569": {
+        "status": "REVIEWED",
+        "note": "packet.json margin 83f4a845a6 and total 45545990c0 match on even mass within 1e-12. Both signs present. +1 maps to home ID 150, -1 to away ID 108. No comparable challenger on any target."
+      },
+      "CBB:401909801": {
+        "status": "REVIEWED",
+        "note": "packet.json margin 1d179e9750 and total 46c38e32fb match on even mass within 1e-12. Both signs present. +1 maps to home ID 2550, -1 to away ID 2306. No comparable challenger on any target."
+      },
+      "CBB:401911314": {
+        "status": "REVIEWED",
+        "note": "packet.json margin 7a6bba8806 and total 26af072c16 match on even mass within 1e-12. Both signs present. +1 maps to home ID 2803, -1 to away ID 225. No comparable challenger on any target."
+      },
+      "CBB:401911708": {
+        "status": "HOLD",
+        "note": "packet.json teams 2755 away, 2634 home. Missing model_id, margin and total. Neither incumbent nor challenger covers winner, margin or total."
+      },
+      "CBB:401913532": {
+        "status": "REVIEWED",
+        "note": "packet.json margin 8b19659020 and total 8454ac4a1a match on even mass within 1e-12. Both signs present. +1 maps to home ID 356, -1 to away ID 41. No comparable challenger on any target."
+      },
+      "CBB:401917557": {
+        "status": "REVIEWED",
+        "note": "packet.json margin 80afcd3e69 and total 40d929971f match on even mass within 1e-12. Both signs present. +1 maps to home ID 2351, -1 to away ID 62. No comparable challenger on any target."
+      },
+      "CBB:401919763": {
+        "status": "REVIEWED",
+        "note": "packet.json margin e3d0f35f22 and total aa1661d3d8 match on even mass within 1e-12. Both signs present. +1 maps to home ID 161, -1 to away ID 322. No comparable challenger on any target."
+      },
+      "CBB:401920281": {
+        "status": "REVIEWED",
+        "note": "packet.json margin 303235b4e6 and total a6181e968c match on even mass within 1e-12. Both signs present. +1 maps to home ID 2099, -1 to away ID 2520. No comparable challenger on any target."
+      },
+      "CBB:401920416": {
+        "status": "REVIEWED",
+        "note": "packet.json margin 92b937fea5 and total 806071969e match on even mass within 1e-12. Both signs present. +1 maps to home ID 2272, -1 to away ID 2681. No comparable challenger on any target."
+      },
+      "CBB:401920925": {
+        "status": "REVIEWED",
+        "note": "packet.json margin b9b892eac5 and total ff986cda5e match on even mass within 1e-12. Both signs present. +1 maps to home ID 315, -1 to away ID 116. No comparable challenger on any target."
+      },
+      "CBB:401921099": {
+        "status": "REVIEWED",
+        "note": "packet.json margin d2e93099c7 and total 9b095ac73a match on even mass within 1e-12. Both signs present. +1 maps to home ID 242, -1 to away ID 2534. No comparable challenger on any target."
+      },
+      "CBB:401921193": {
+        "status": "REVIEWED",
+        "note": "packet.json margin 7fccebf74a and total 1e0be8a8c6 match on even mass within 1e-12. Both signs present. +1 maps to home ID 314, -1 to away ID 2514. No comparable challenger on any target."
+      },
+      "CBB:401924706": {
+        "status": "REVIEWED",
+        "note": "packet.json margin 520c6311bc and total 822507c1c7 match on even mass within 1e-12. Both signs present. +1 maps to home ID 2441, -1 to away ID 171. No comparable challenger on any target."
+      },
+      "CBB:401924765": {
+        "status": "REVIEWED",
+        "note": "packet.json margin 4afb228494 and total 2462480434 match on even mass within 1e-12. Both signs present. +1 maps to home ID 2217, -1 to away ID 2363. No comparable challenger on any target."
+      },
+      "CBB:401924797": {
+        "status": "REVIEWED",
+        "note": "packet.json margin a73548b05f and total 40f29848fd match on even mass within 1e-12. Both signs present. +1 maps to home ID 2368, -1 to away ID 2529. No comparable challenger on any target."
+      },
+      "CBB:401924812": {
+        "status": "REVIEWED",
+        "note": "packet.json margin fa503ee25e and total e28967519a match on even mass within 1e-12. Both signs present. +1 maps to home ID 2561, -1 to away ID 2771. No comparable challenger on any target."
+      },
+      "CBB:401925832": {
+        "status": "REVIEWED",
+        "note": "packet.json margin ec59963ce7 and total 07c2beb2b5 match on even mass within 1e-12. Both signs present. +1 maps to home ID 249, -1 to away ID 71. No comparable challenger on any target."
+      },
+      "CBB:401925899": {
+        "status": "REVIEWED",
+        "note": "packet.json margin 300f187799 and total d25f4c9f2b match on even mass within 1e-12. Both signs present. +1 maps to home ID 2450, -1 to away ID 50. No comparable challenger on any target."
+      },
+      "CBB:401926079": {
+        "status": "HOLD",
+        "note": "packet.json teams 2299 away, 2504 home. Missing model_id, margin and total. Neither incumbent nor challenger covers winner, margin or total."
+      },
+      "CBB:401927390": {
+        "status": "HOLD",
+        "note": "packet.json teams 2685 away, 2460 home. Missing model_id, margin and total. Neither incumbent nor challenger covers winner, margin or total."
+      },
+      "CBB:401927393": {
+        "status": "HOLD",
+        "note": "packet.json teams 2042 away, 2350 home. Missing model_id, margin and total. Neither incumbent nor challenger covers winner, margin or total."
+      }
+    }
+  }
+}

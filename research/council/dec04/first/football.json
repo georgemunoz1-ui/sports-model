@@ -1,0 +1,184 @@
+{
+  "v1": {
+    "finding": "Seventeen CBB games specify full game including overtime, with no zero margin. Each supports diagnostic scoring of the designated home winner, signed margin and total. Four schedule entries lack all three products.",
+    "challenge": "Reversing the designated teams would reverse the winner and margin sign, including at the two retained neutral sites. A regulation score alone cannot settle an overtime game.",
+    "limitations": "The packet digest matches. Original verification and operator rules are unavailable. Production remains held. The archive cannot establish that overtime was implemented as labeled.",
+    "checks": {
+      "CBB:401909569": {
+        "status": "REVIEWED",
+        "note": "Duke Blue Devils (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 78 to 226 points."
+      },
+      "CBB:401909801": {
+        "status": "REVIEWED",
+        "note": "Seton Hall Pirates (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 85 to 234 points."
+      },
+      "CBB:401911314": {
+        "status": "REVIEWED",
+        "note": "Bryant Bulldogs (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 78 to 227 points."
+      },
+      "CBB:401911708": {
+        "status": "HOLD",
+        "note": "Grambling Tigers vs Tennessee State Tigers has only schedule data. No home winner, signed margin or total law to score."
+      },
+      "CBB:401913532": {
+        "status": "REVIEWED",
+        "note": "Illinois Fighting Illini (neutral, designated home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 96 to 244 points."
+      },
+      "CBB:401917557": {
+        "status": "REVIEWED",
+        "note": "Loyola Marymount Lions (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 86 to 234 points."
+      },
+      "CBB:401919763": {
+        "status": "REVIEWED",
+        "note": "Fairleigh Dickinson Knights (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 80 to 229 points."
+      },
+      "CBB:401920281": {
+        "status": "REVIEWED",
+        "note": "Canisius Golden Griffins (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 77 to 227 points."
+      },
+      "CBB:401920416": {
+        "status": "REVIEWED",
+        "note": "High Point Panthers (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 80 to 229 points."
+      },
+      "CBB:401920925": {
+        "status": "REVIEWED",
+        "note": "Niagara Purple Eagles (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 81 to 225 points."
+      },
+      "CBB:401921099": {
+        "status": "REVIEWED",
+        "note": "Rice Owls (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 98 to 246 points."
+      },
+      "CBB:401921193": {
+        "status": "REVIEWED",
+        "note": "Iona Gaels (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 79 to 228 points."
+      },
+      "CBB:401924706": {
+        "status": "REVIEWED",
+        "note": "New Haven Chargers (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 74 to 223 points."
+      },
+      "CBB:401924765": {
+        "status": "REVIEWED",
+        "note": "Fairfield Stags (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 83 to 231 points."
+      },
+      "CBB:401924797": {
+        "status": "REVIEWED",
+        "note": "Marist Red Foxes (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 85 to 235 points."
+      },
+      "CBB:401924812": {
+        "status": "REVIEWED",
+        "note": "Siena Saints (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 83 to 233 points."
+      },
+      "CBB:401925832": {
+        "status": "REVIEWED",
+        "note": "North Texas Mean Green (home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 75 to 224 points."
+      },
+      "CBB:401925899": {
+        "status": "REVIEWED",
+        "note": "Norfolk State Spartans (neutral, designated home) wins on positive margin. Full game including overtime, no tie in margin support. Total spans 83 to 232 points."
+      },
+      "CBB:401926079": {
+        "status": "HOLD",
+        "note": "Jarvis Christian Bulldogs vs Prairie View A&M Panthers has only schedule data. No home winner, signed margin or total law to score."
+      },
+      "CBB:401927390": {
+        "status": "HOLD",
+        "note": "Wartburg Knights vs Northern Iowa Panthers has only schedule data. No home winner, signed margin or total law to score."
+      },
+      "CBB:401927393": {
+        "status": "HOLD",
+        "note": "Augustana (IL) Vikings vs Loyola Chicago Ramblers has only schedule data. No home winner, signed margin or total law to score."
+      }
+    }
+  },
+  "v2": {
+    "finding": "Scope covers the full CBB game including overtime. On 17 retained fixtures both discrete laws are normalized with positive finite masses and integer support. The margin has both signs without zero. These support three separate diagnostic scores. Hold the four missing fixtures.",
+    "challenge": "A positive mass for a tie would defeat the binary winner rule. Inconsistent parity or too little total mass to accommodate large absolute margins would contradict integer team scores. The retained laws pass these tests. The two neutral games still use the listed home team as the positive side.",
+    "limitations": "Only marginal distributions are available. The consistency tests do not recover a joint law or prove the overtime code ran. No operator terms, original verifier receipt or independent challenger. No production or market settlement clearance.",
+    "checks": {
+      "CBB:401909569": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401909569 settlement includes overtime. Duke Blue Devils (home) is the positive side. Margin extrema -27, +80 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401909801": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401909801 settlement includes overtime. Seton Hall Pirates (home) is the positive side. Margin extrema -35, +73 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401911314": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401911314 settlement includes overtime. Bryant Bulldogs (home) is the positive side. Margin extrema -46, +62 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401911708": {
+        "status": "HOLD",
+        "note": "packet.json/CBB:401911708 lists Tennessee State Tigers as neutral, designated home but lacks settlement, margin and total. Cannot test overtime, exclude ties or derive a winner."
+      },
+      "CBB:401913532": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401913532 settlement includes overtime. Illinois Fighting Illini (neutral, designated home) is the positive side. Margin extrema -41, +67 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401917557": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401917557 settlement includes overtime. Loyola Marymount Lions (home) is the positive side. Margin extrema -43, +64 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401919763": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401919763 settlement includes overtime. Fairleigh Dickinson Knights (home) is the positive side. Margin extrema -47, +60 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401920281": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401920281 settlement includes overtime. Canisius Golden Griffins (home) is the positive side. Margin extrema -42, +66 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401920416": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401920416 settlement includes overtime. High Point Panthers (home) is the positive side. Margin extrema -30, +78 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401920925": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401920925 settlement includes overtime. Niagara Purple Eagles (home) is the positive side. Margin extrema -45, +62 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401921099": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401921099 settlement includes overtime. Rice Owls (home) is the positive side. Margin extrema -47, +60 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401921193": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401921193 settlement includes overtime. Iona Gaels (home) is the positive side. Margin extrema -47, +61 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401924706": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401924706 settlement includes overtime. New Haven Chargers (home) is the positive side. Margin extrema -52, +55 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401924765": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401924765 settlement includes overtime. Fairfield Stags (home) is the positive side. Margin extrema -40, +67 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401924797": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401924797 settlement includes overtime. Marist Red Foxes (home) is the positive side. Margin extrema -42, +65 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401924812": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401924812 settlement includes overtime. Siena Saints (home) is the positive side. Margin extrema -44, +63 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401925832": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401925832 settlement includes overtime. North Texas Mean Green (home) is the positive side. Margin extrema -41, +66 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401925899": {
+        "status": "REVIEWED",
+        "note": "packet.json/CBB:401925899 settlement includes overtime. Norfolk State Spartans (neutral, designated home) is the positive side. Margin extrema -49, +59 exclude a draw by direct zero check. Margin and total match on parity mass and pass the total ≥ absolute margin tail test within each parity (1e-12 tolerance)."
+      },
+      "CBB:401926079": {
+        "status": "HOLD",
+        "note": "packet.json/CBB:401926079 lists Prairie View A&M Panthers as home but lacks settlement, margin and total. Cannot test overtime, exclude ties or derive a winner."
+      },
+      "CBB:401927390": {
+        "status": "HOLD",
+        "note": "packet.json/CBB:401927390 lists Northern Iowa Panthers as home but lacks settlement, margin and total. Cannot test overtime, exclude ties or derive a winner."
+      },
+      "CBB:401927393": {
+        "status": "HOLD",
+        "note": "packet.json/CBB:401927393 lists Loyola Chicago Ramblers as home but lacks settlement, margin and total. Cannot test overtime, exclude ties or derive a winner."
+      }
+    }
+  }
+}

@@ -4,6 +4,8 @@ import datetime as dt
 import json
 from collections import Counter
 from pathlib import Path
+from itertools import combinations
+from statistics import mean
 
 if __package__:
     from .verification import (FIELDS, SCOPE, SHA, canonical, check, clock, parse, rebuild,
@@ -157,6 +159,30 @@ def freeze(folder, evidence, pin):
     return SHA(manifest)
 
 
+def disagreement(rows):
+    """Equal weight per event-product and unordered seat pair. No independence assumption."""
+    if not rows:
+        return dict(products=0, unanimous=0, pairwise_agreement=None,
+                    seat_disagreement=dict.fromkeys(ROLES), redundancy_flag=None)
+    check(all(set(r)==set(ROLES) for r in rows), "incomplete panel")
+    rates = {a:mean(r[a]!=r[b] for r in rows for b in ROLES if b!=a) for a in ROLES}
+    agreed = mean(r[a]==r[b] for r in rows for a,b in combinations(ROLES,2))
+    return dict(products=len(rows), unanimous=sum(len(set(r.values()))==1 for r in rows),
+                pairwise_agreement=agreed, seat_disagreement=rates, redundancy_flag=agreed>.90)
+
+
+def agreement_report(rows):
+    discretionary = [row for row in rows if not
+                     {"NO_ADMISSIBLE_ARM","POST_START","SCHEDULE_HOLD"}.intersection(row["reasons"])]
+    def effective(row):
+        return {k: "HOLD" if k in row["local_holds"] else v for k,v in row["votes"].items()}
+    return dict(raw=disagreement([r["votes"] for r in rows]),
+                all=disagreement([effective(r) for r in rows]),
+                discretionary=disagreement([effective(r) for r in discretionary]),
+                by_product={p: disagreement([effective(r) for r in discretionary if r["product"]==p])
+                            for p in sorted({r["product"] for r in rows})})
+
+
 def assess(folder, evidence, expected, pin):
     separate(folder, evidence)
     manifest, inputs = packet(folder)
@@ -219,6 +245,7 @@ def assess(folder, evidence, expected, pin):
                              product=product, case=key, primary=None if reasons else choice,
                              value=value, votes=votes, local_holds=local_holds, reasons=reasons, context=case["issue"], issues=e["issues"]))
     return dict(protocol="council.v2", instructions_sha256=SHA(INSTRUCTIONS), findings=findings,
+                agreement=agreement_report(rows), auto_promotion=False,
                 scope="Existing research descriptions only", **RED, slate=arms["slate"],
                 revision=arms["revision"], packet=expected, reviewed=now.isoformat(),
                 receipt=receipt, objections=objections, ballot_hashes=hashes,

@@ -1,0 +1,84 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Pregame lab • research card</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#132e42;font:15px/1.48 system-ui;font-variant-numeric:tabular-nums}
+main{max-width:1260px;margin:auto;padding:16px}header{padding:24px;background:#102f44;color:white;border-radius:16px}
+h1,h2,h3,p{margin:5px 0 10px}h1{letter-spacing:-1px}small,.muted{color:#556979;font-size:13px}
+header small{color:#a5eae2}strong{color:#006960}section,article{background:white;border:1px solid #dae3e7;border-radius:14px;padding:17px;margin:12px 0;min-width:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}input,select,button{font:inherit;padding:7px;border:1px solid #bacad2;background:white;border-radius:7px;color:inherit;max-width:100%}
+button,summary,tr[data-i]{cursor:pointer}button:hover,tr[data-i]:hover,.chosen{background:#d5f5ee}
+.scroll{overflow:auto}#list{max-height:355px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}td,th{padding:8px;text-align:right;border-bottom:1px solid #e6ecee}td:first-child,th:first-child{text-align:left}th{position:sticky;top:0;background:#edf3f6;z-index:1}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.warn{color:#943e19;background:#fff1e5;padding:8px;border-radius:8px;font-size:13px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(17,minmax(36px,1fr));gap:2px;min-width:690px;margin:6px 2px 10px}.cell{text-align:center;font-size:12px;cursor:pointer;padding:6px 0;border-radius:3px}.ref{outline:2px solid #c64a22}
+svg{width:100%;max-height:355px}.bar{height:9px;background:#deebed;margin-bottom:8px}.bar i{display:block;background:#147f80;height:100%}
+code{overflow-wrap:anywhere} @media(max-width:850px){.pair{grid-template-columns:1fr;gap:0}main{padding:7px}section,article,header{padding:12px}h2{font-size:20px}}
+</style>
+<main><header id="head"></header>
+<nav><select id="league" aria-label="League"></select><input id="search" placeholder="Find team or game"><select id="mode" aria-label="Coverage"><option>All games</option><option>Quoted lines</option><option>Scenario lines</option><option>Native pairs</option><option>History simulation</option></select><button id="prev">← Previous</button><button id="next">Next →</button></nav>
+<div id="counter"></div><div class=scroll id=list></div><div id=detail></div></main>
+<script>
+const D=/*CARD*/, G=D.games, $=id=>document.getElementById(id)
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const pct=x=>x==null?'—':(100*x).toFixed(1)+'%', sg=x=>x==null?'—':(x>0?'+':'')+x, fix=x=>x.toFixed(1)
+const ok=G.filter(g=>g.markets), priced=g=>g.quote.total!=null&&g.quote.home_line!=null
+const count=f=>ok.filter(f).length
+/*RELIABILITY*/
+$('head').innerHTML='<small>RESEARCH ONLY　 /　 '+esc(D.day)+'　 /　 RUN '+esc(D.run)+'</small><h1>'+ok.length+' of '+G.length+' games simulated</h1>'+
+ok.reduce((s,g)=>s+g.n,0).toLocaleString()+' score pairs　 ·　 '+count(g=>g.kind==="Native pairs")+' native distributions　 ·　 '+count(priced)+' with spread and total lines　 ·　 '+count(g=>g.meta.pooled)+' pooled　 ·　 '+G.filter(g=>g.archive).length+' past start*<p>RED / HOLD　 ·　 NO_PICK　 ·　 ACTION_OFF　 ·　 0 units　 ·　 Overlay off</p><small>'+esc(D.built)+' · '+(D.feeds?'All schedule requests returned':'Schedule capture incomplete')+' · Unregistered. S marks an unquoted scenario. * Start passed at build. No live repricing.</small>'
+$('league').innerHTML=['All leagues',...new Set(G.map(g=>g.league))].map(l=>'<option>'+esc(l)+'</option>').join('')
+let ids=[],cur=0
+function names(g,k){
+ if(k=='ML')return [g.habbr,g.aabbr,'Draw']
+ if(k=='ATS')return [g.habbr+' '+sg(g.line),g.aabbr+' '+sg(-g.line)]
+ return ['O '+g.total,'U '+g.total]
+}
+function lean(g,k){
+ let r=g.markets[k],i=r.map(x=>x.win).indexOf(Math.max(...r.map(x=>x.win)))
+ let sc=k=='ATS'?g.quote.home_line==null:k=='OU'&&g.quote.total==null
+ return (sc?'S · ':'')+esc(names(g,k)[i])+' <b>'+pct(r[i].win)+'</b>'
+}
+function redraw(reset){
+ const mode=$('mode').selectedIndex,league=$('league').value,s=$('search').value.toLowerCase()
+ ids=G.map((g,i)=>i).filter(i=>{let g=G[i];return (league=='All leagues'||g.league==league)&&
+ [true,priced(g),!priced(g),g.kind=='Native pairs',g.kind=='History simulation'][mode]&&[g.home,g.away,g.habbr,g.aabbr,g.id].join(' ').toLowerCase().includes(s)})
+ if(reset)cur=ids[0]
+ $('counter').innerHTML='<small>'+ids.length+' games · Select any row to inspect all five views. Means and moneylines use paired scores. Times Pacific.</small>'
+ $('list').innerHTML='<table><thead><tr><th>Matchup</th><th>PT</th><th>Mean A–H</th><th>ML</th><th>ATS</th><th>Total</th><th>Source</th></tr></thead><tbody>'+ids.map(i=>{
+ const g=G[i];return '<tr data-i="'+i+'" class="'+(i===cur?'chosen':'')+'"><td><button>'+esc(g.league+'　'+g.aabbr+' @ '+g.habbr)+(g.archive?' *':'')+'</button></td><td>'+esc(g.pt)+'</td>'+(g.markets?'<td>'+fix(g.away_mean)+' – '+fix(g.home_mean)+'</td><td>'+['ML','ATS','OU'].map(k=>lean(g,k)).join('</td><td>')+'</td><td>'+(g.meta.pooled?'Pooled':esc(g.kind))+'</td>':'<td colspan=5>Unavailable</td>')+'</tr>'}).join('')+'</tbody></table>'
+ document.querySelectorAll('tr[data-i]').forEach(el=>el.onclick=()=>{cur=+el.dataset.i;redraw(false)})
+ $('detail').innerHTML=cur==null?'':render(G[cur])
+ document.querySelectorAll('.cell').forEach(el=>el.onclick=()=>{$('settle').textContent=el.title})
+}
+function heat(g){
+ let [xl,xh]=g.x,[yl,yh]=g.y,X=x=>55+420*(x-xl)/(xh-xl),Y=y=>270-245*(y-yl)/(yh-yl),peak=Math.max(...g.grid.flat())
+ let a='<svg viewBox="0 0 520 320" role="img" aria-label="Total by home margin. Darker cells mean more outcomes.">'
+ g.grid.forEach((r,i)=>r.forEach((v,j)=>{if(v)a+='<rect x="'+(55+j*420/r.length)+'" y="'+(270-(i+1)*245/g.grid.length)+'" width="'+420/r.length+'" height="'+245/g.grid.length+'" fill="#006c77" opacity="'+Math.sqrt(v/peak)+'"><title>'+v+' pairs · '+pct(v/g.n)+'</title></rect>'}))
+ for(let i=0;i<=4;i++)a+='<text x="'+(55+i*105)+'" y="289" text-anchor="middle">'+fix(xl+(xh-xl)*i/4)+'</text><text x="50" y="'+(275-i*61.25)+'" text-anchor="end">'+fix(yl+(yh-yl)*i/4)+'</text>'
+ return a+'<path stroke="#c84219" stroke-width="2.4" stroke-dasharray="6 4" d="M '+X(g.total)+' 25 v245"/><path stroke="#4331a4" stroke-width="2" stroke-dasharray="3 3" d="M55 '+Y(-g.line)+' h420"/><text x="55" y="16">Home margin ↑</text><text x="215" y="314">Total points →</text></svg>'
+}
+function sweep(g,k){
+ return '<h3>'+(k=='OU'?'Over':'Home cover')+'</h3><div class=scroll><div class=grid>'+g.sweep[k].map(([v,w,p,l],i)=>'<div role="button" tabindex="0" class="cell '+(i==8?'ref':'')+'" style="background:'+(w>=.5?'rgba(38,174,157,':'rgba(235,137,86,')+(.08+Math.abs(w-.5)*1.42)+')" title="'+k+' '+v+' • Win '+pct(w)+' • Push '+pct(p)+' • Loss '+pct(l)+'"><b>'+v+'</b><br>'+pct(w)+'<br>'+pct(p)+'</div>').join('')+'</div></div>'
+}
+function matrix(g){
+ return '<div class=scroll><table><tr><th>Side</th><th>Win</th><th>Push</th><th>Lose</th><th>Model*</th><th>Fair*</th><th>Odds</th><th>Break-even</th><th>Edge pp</th><th>EV</th><th>SD (u)</th></tr>'+
+ Object.entries(g.markets).map(([k,s])=>s.map((r,i)=>'<tr><td>'+k+' '+esc(names(g,k)[i])+'</td>'+[pct(r.win),pct(r.push),pct(r.loss),pct(r.conditional),pct(r.fair),sg(r.odds),pct(r.offered),r.edge_pp==null?'—':sg(+r.edge_pp.toFixed(2)),pct(r.roi),r.sd==null?'—':r.sd.toFixed(2)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')).join('')+'</table></div>'
+}
+function refresh(g){
+ let r=g.refresh
+ if(!r)return '<p>First snapshot. A second same-game capture is needed for attribution.</p>'
+ return '<p class=muted>'+esc(r[5])+' → '+esc(g.kind)+' · '+(r[4]&&g.quote.total!=null?'Quoted lines':'Includes scenarios')+'</p>'+['First draw set at '+r[0],'New draw set at '+r[0],'New draw set at '+g.total].map((s,i)=>s+'　<b>'+pct(r[i+1])+'</b><div class=bar><i style="width:'+100*r[i+1]+'%"></i></div>').join('')+'Forecast step '+sg(+((r[2]-r[1])*100).toFixed(2))+' pp　 ·　 Line step '+sg(+((r[3]-r[2])*100).toFixed(2))+' pp<p class=muted>Changes in over probability. Results are required to measure accuracy.</p>'
+}
+function render(g){
+ let title='<h2>'+esc(g.away+' @ '+g.home)+'</h2>'+esc(g.league+' · '+g.pt+' PT · '+g.id)+(g.neutral?' · Neutral site':'')
+ if(!g.markets)return title+' '+esc(g.issues.join(' '))
+ let m=g.meta
+ return '<section>'+title+'<p>'+esc(g.kind)+' · '+g.n.toLocaleString()+' draws · '+esc(m.notes)+'</p><div class=warn>'+esc([g.quote.home_line==null?'ATS scenario':'',g.quote.total==null?'Total scenario':'',...g.flags,...g.issues].filter(Boolean).join(' · ')||'Research only. Availability unverified.')+'</div></section>'+
+ '<div class=pair><article><h3>01　Joint score distribution</h3>'+heat(g)+'<small>Dark cells carry more draws. Orange marks total '+g.total+' and purple marks home margin '+(-g.line)+'. Central 80% ranges are '+g.total_zone[0]+' to '+g.total_zone[2]+' total and '+g.margin_zone[0]+' to '+g.margin_zone[2]+' margin.'+(g.league=='NHL'?' One-goal games '+pct(g.one_goal)+'.':'')+'</small></article><article><h3>04　Refresh attribution · P(over)</h3>'+refresh(g)+'<details><summary>Draw provenance</summary><code>'+esc(m.model+' · '+m.created+' · SHA256 '+m.sha256)+'</code></details></article></div>'+
+ '<section><h3>02　Line sensitivity</h3><p class=muted>Line, win %, push %. Teal indicates at least 50% wins. The outline marks the quoted line or median-based scenario. Alternate lines are hypothetical.</p>'+sweep(g,'ATS')+sweep(g,'OU')+'<div id=settle>Choose a cell for full settlement.</div></section>'+
+ '<section><h3>03　Model and market</h3>'+esc((g.quote.book||'No quoted prices')+' '+(g.quote.captured||''))+(g.quote_source?' via BetSharp':' via ESPN')+matrix(g)+
+ '<p class=muted>* Model and proportional no-vig fair values condition on no push. Edge uses offered implied probability. EV and SD include refunds. NFL ties push. MLS includes draw. Missing prices have no return estimate. Prices are archived observations.</p>'+(m.ml_home!=null?'Separate QB winner for home, conditional on no tie '+pct(m.ml_home)+' · '+m.ml_count+' trials. Excluded from joint-score settlement.':'')+'</section><section><h3>05　Confidence and reliability</h3>'+reliability(g,D.calibration)+'</section>'
+}
+for(let id of ['league','search','mode'])$(id).oninput=()=>redraw(true)
+for(let [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{if(ids.length){cur=ids[(ids.indexOf(cur)+d+ids.length)%ids.length];redraw(false)}}
+redraw(true)
+</script></html>

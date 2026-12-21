@@ -1123,6 +1123,9 @@ jobs:
           python scripts/slate_verify.py refresh initial > refresh/readback.json
           mv refresh-audit.csv refresh/event-audit.csv
           cat refresh/readback.json
+      - name: Freeze market-blind numerical challengers and compare a new pregame snapshot
+        if: ${{ !cancelled() && hashFiles('refresh/readback.json') != '' }}
+        run: python -m research.shadow_council.freeze refresh refresh/council-shadow
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:

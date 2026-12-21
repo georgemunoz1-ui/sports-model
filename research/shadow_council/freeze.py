@@ -1,0 +1,216 @@
+"""Hosted card -> independent score laws -> new quote snapshot -> immutable research cells."""
+from collections import Counter
+from datetime import datetime, timezone
+import gzip
+import json
+import os
+from pathlib import Path
+import sys
+
+import numpy as np
+from scripts import slate_draws as source, slate_sources as live
+from .models import challengers, distribution, settle, require, TRACKS, FORM, ANALOG
+
+POLICY = dict(automatic_promotion=False, market_overlay=False, action_authority=False,
+              publication=False, qualification='NO_PICK', release='RED_HOLD', units=0)
+MARKETS = ('ML','ATS','OU')
+CLOCK = live.instant
+
+
+def now():
+    return datetime.now(timezone.utc)
+
+
+def read(p):
+    return json.loads(p.read_bytes())
+
+
+def history(root, league, excluded, built):
+    record = read(root/'paired'/f'{league}.json')
+    payload = record['accepted']
+    cutoff = CLOCK(record['cutoff'])
+    require(cutoff<=built and payload['league']==league and
+            source.sha(source.packed(payload))==record['sha256'], 'history binding')
+    actual = {}
+    failures = []
+    for team, receipt in record['sources'].items():
+        if 'failed' in receipt:
+            failures.append(team)
+            continue
+        require(team.isdecimal(), 'team ID')
+        raw = gzip.decompress((root/'history'/league/f'{team}.json.gz').read_bytes())
+        require(source.sha(raw)==receipt['sha256'], 'history hash')
+        obj = json.loads(raw)
+        require(str(obj['team']['id'])==team and int(obj['season']['year'])==payload['season'], 'team season')
+        for k,row in source.clean(obj,receipt,payload['season'],excluded,cutoff).items():
+            require(actual.setdefault(k,row)==row, 'conflicting finals')
+    require(source.packed(actual)==source.packed(payload['history']), 'history replay mismatch')
+    return actual, set(payload['teams']), dict(sha256=record['sha256'], cutoff=record['cutoff'],
+        failed_teams=failures, season=payload['season'], finals=len(actual))
+
+
+def archived(root,g,built):
+    meta = g['meta']
+    raw = root/meta['draws']
+    require(raw.resolve().is_relative_to(root.resolve()) and
+            source.sha(raw.read_bytes())==meta['sha256'] and CLOCK(meta['created'])<=built,
+            'archived pairs')
+    with np.load(raw,allow_pickle=False) as z:
+        pairs = np.stack([z['home'],z['away']],axis=1)
+    require(pairs.shape==(g['n'],2) and len(pairs)>0 and np.isfinite(pairs).all()
+            and (pairs>=0).all() and (pairs.astype(int)==pairs).all(),'score data')
+    unique, counts = np.unique(pairs,axis=0,return_counts=True)
+    return distribution(*unique.T,counts,g['league'])
+
+
+def identity(g):
+    return {k:g[k] for k in ('id','league','home','away','hid','aid','neutral','start')}
+
+
+def prepare(root,card):
+    built = CLOCK(card['built'])
+    require(card['authority'] is False and built<=now(), 'invalid card')
+    slate = read(root/'slate.json')
+    require([identity(g) for g in slate]==[identity(g) for g in card['games']], 'identity drift')
+    excluded = {g['id'] for g in slate}
+    require(len(excluded)==len(slate), 'duplicate fixture')
+    qb = read(root/'native-ml.json') if (root/'native-ml.json').exists() else {}
+    histories, errors, provenance, rows = {}, {}, {}, []
+    for league in sorted({g['league'] for g in slate}):
+        require(league in TRACKS,'unknown league')
+        try:
+            h, members, provenance[league] = history(root,league,excluded,built)
+            histories[league] = h,members
+        except (OSError,KeyError,TypeError,ValueError) as e:
+            errors[league]=str(e)
+    for g in card['games']:
+        key, lg = g['id'],g['league']
+        row = dict(**identity(g), context=g.get('context'), laws={}, issues=[])
+        rows.append(row)
+        if g.get('archive') or now()>=CLOCK(g['start']):
+            row['issues'].append('START_PASSED')
+            continue
+        if lg in errors:
+            row['issues'].append('HISTORY: '+errors[lg])
+        else:
+            h,members = histories[lg]
+            try:
+                require(lg!='CBB' or {g['hid'],g['aid']}<=members,'outside verified D1 team list')
+                require(not {g['hid'],g['aid']}.intersection(provenance[lg]['failed_teams']), 'missing team history')
+                row['laws'].update(challengers(h,g['hid'],g['aid'],g['neutral'],lg))
+            except (ValueError,ArithmeticError) as e:
+                row['issues'].append('CHALLENGERS: '+str(e))
+        if g.get('kind') in ('Native pairs','History simulation'):
+            label = 'incumbent' if g['kind']=='Native pairs' else 'reference'
+            require((g['meta']['model']==source.VERSION)==(label=='reference'), 'reference mislabeled')
+            row['laws'][label] = archived(root,g,built)
+            row[label] = {k:g['meta'].get(k) for k in ('model','created','sha256','seed','pooled')}
+        if lg=='NFL' and key in qb:
+            m = qb[key]
+            path = root/m['ml_draws']
+            require(path.resolve().is_relative_to(root.resolve()) and
+                    source.sha(path.read_bytes())==m['ml_sha256'] and CLOCK(m['ml_created'])<=built,
+                    'QB binding')
+            arr = np.load(path,allow_pickle=False)
+            require(arr.shape==(m['ml_count'],) and len(arr)>0 and np.isin(arr,[0,1]).all()
+                    and float(arr.mean())==m['ml_home'], 'QB distribution')
+            row['qb'] = {k:m[k] for k in ('ml_model','ml_created','ml_sha256','ml_home')}
+    return rows,provenance,errors
+
+
+def contract(league,key,q):
+    names = {'ML':['home_ml','away_ml'], 'ATS':['home_ats','away_ats'], 'OU':['over','under']}[key]
+    if league=='MLS' and key=='ML':
+        names.append('draw_ml')
+    line = None if key=='ML' else q.get('home_line' if key=='ATS' else 'total')
+    if key!='ML' and (line is None or line*2!=round(line*2)):
+        return None
+    odds = [q.get(k) for k in names]
+    p = None
+    if all(type(x)==int and abs(x)>=100 for x in odds):
+        raw = [100/(100+x) if x>0 else -x/(100-x) for x in odds]
+        p = [x/sum(raw) for x in raw]
+    return dict(line=line,odds=odds,market=p)
+
+
+def compare(row, quote):
+    cells={}
+    for key in MARKETS:
+        item = contract(row['league'],key,quote)
+        if item is None:
+            cells[key] = dict(hold='NO_EXACT_LINE',arms={})
+            continue
+        arms = {}
+        for name,law in row['laws'].items():
+            if row['league']=='NFL' and name=='incumbent' and key=='ML':
+                continue
+            arms[name]=settle(law,key,item['line'],row['league'])
+        if key=='ML' and 'qb' in row:
+            p=row['qb']['ml_home']
+            arms['incumbent']=dict(p=[p,1-p],push=None)
+        item.update(arms=arms, matched=bool(item['market'] and
+                    {'incumbent',FORM,ANALOG}<=arms.keys()))
+        cells[key]=item
+    return cells
+
+
+def freeze(root,out):
+    require(not out.exists(), 'use a fresh directory')
+    out.mkdir(parents=True)
+    card = read(root/'card.json')
+    require(card['day']==now().astimezone(live.PT).date().isoformat(), 'no backdated forecasts')
+    rows,provenance,errors = prepare(root,card)
+    code = {p.name:source.sha(p.read_bytes()) for p in
+            [Path(__file__),Path(__file__).with_name('models.py'),Path(live.__file__),Path(source.__file__)]}
+    source.record(out/'laws.json',dict(code=code,history=provenance,rows=rows,**POLICY))
+    law_sha = source.sha((out/'laws.json').read_bytes())
+    frozen = now()
+    fresh = live.capture(card['day'],out/'snapshot')
+    index={g['id']:g for g in fresh}
+    audit = read(out/'snapshot'/'sources.json')
+    results=[]
+    for r in rows:
+        g=index.pop(r['id'],None)
+        item={k:v for k,v in r.items() if k!='laws'}
+        item['models']=list(r['laws'])
+        if frozen>=CLOCK(r['start']):
+            item['hold']='POST_START'
+        elif not g or identity(g)!=identity(r):
+            item['hold']='SCHEDULE_NOT_RECONFIRMED'
+        else:
+            q=g['quote']
+            require(frozen<=CLOCK(g['captured'])<CLOCK(g['start']), 'quote clock')
+            item.update(quote=q,source=g['source'],cells=compare(r,q))
+        results.append(item)
+    for g in index.values():
+        results.append(dict(**identity(g),models=[],hold='NEW_FIXTURE_NO_FROZEN_HISTORY'))
+    issued = now()
+    for r in results:
+        if 'cells' in r and issued>=CLOCK(r['start']):
+            del r['cells']
+            r['hold']='POST_START'
+    summary = {}
+    for league in TRACKS:
+        group = [r for r in results if r['league']==league]
+        summary[league]=dict(scheduled=len(group),eligible=sum('cells' in r for r in group))
+        for key in MARKETS:
+            cells = [r['cells'][key] for r in group if 'cells' in r]
+            summary[league][key]=dict(challengers=sum({FORM,ANALOG}<=c['arms'].keys() for c in cells),
+                incumbent=sum('incumbent' in c['arms'] for c in cells),
+                priced=sum(bool(c.get('market')) for c in cells),
+                matched=sum(bool(c.get('matched')) for c in cells))
+    result=dict(schema='council.shadow.v1',day=card['day'],run=os.getenv('GITHUB_RUN_ID'),
+        attempt=os.getenv('GITHUB_RUN_ATTEMPT'),revision=os.getenv('GITHUB_SHA'),
+        parent_run=card['run'],parent_revision=card['revision'],parent_sha256=source.sha((root/'card.json').read_bytes()),
+        protocol=source.sha(Path(__file__).with_name('protocol.md').read_bytes()),
+        frozen=frozen.isoformat(),issued=issued.isoformat(),law_sha256=law_sha,
+        original_feeds=card['feeds'],fresh_feeds=audit['complete_sources'],excluded=audit['excluded'],
+        errors=errors,summary=summary,rows=results,**POLICY)
+    source.record(out/'freeze.json',result)
+    print(json.dumps(summary,sort_keys=True))
+    print('FREEZE_SHA256',source.sha((out/'freeze.json').read_bytes()),'ISSUED',issued.isoformat(),errors)
+    require(any(v['eligible'] for v in summary.values()),'no eligible games')
+
+
+if __name__=='__main__':
+    freeze(*map(Path,sys.argv[1:]))

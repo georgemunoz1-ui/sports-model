@@ -1,0 +1,192 @@
+{
+  "action_authority": false,
+  "diagnostic_n_games": 0,
+  "diagnostic_n_picks": 0,
+  "eligible_including_training": 0,
+  "errors": [],
+  "family_size": 27,
+  "first_test_date": "2026-12-21",
+  "input_contracts": 7,
+  "market_overlay": false,
+  "monitored_selects": 0,
+  "official_units": 0,
+  "publication_eligible": false,
+  "qualification_basis": "QUAL_CANDIDATE.PT20261221.raw_power.4_to_lt12.v1",
+  "schema": "sports.forward_qualification.v3",
+  "selection": "NO_PICK",
+  "status": "RESEARCH_ONLY",
+  "tracks": {
+    "CBB": {
+      "ATS": {
+        "buckets": [],
+        "contracts": 1,
+        "excluded": {
+          "UNCERTIFIED_RESEARCH_RECEIPT": 1
+        }
+      },
+      "ML": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "TOTAL": {
+        "buckets": [],
+        "contracts": 1,
+        "excluded": {
+          "UNCERTIFIED_RESEARCH_RECEIPT": 1
+        }
+      }
+    },
+    "CFB-FBS": {
+      "ATS": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "ML": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "TOTAL": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      }
+    },
+    "CFB-FCS": {
+      "ATS": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "ML": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "TOTAL": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      }
+    },
+    "MLB": {
+      "ATS": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "ML": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "TOTAL": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      }
+    },
+    "MLS": {
+      "ATS": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "ML": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "TOTAL": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      }
+    },
+    "NBA": {
+      "ATS": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "ML": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "TOTAL": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      }
+    },
+    "NFL": {
+      "ATS": {
+        "buckets": [],
+        "contracts": 3,
+        "excluded": {
+          "UNCERTIFIED_RESEARCH_RECEIPT": 3
+        }
+      },
+      "ML": {
+        "buckets": [],
+        "contracts": 2,
+        "excluded": {
+          "UNCERTIFIED_RESEARCH_RECEIPT": 2
+        }
+      },
+      "TOTAL": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      }
+    },
+    "NHL": {
+      "ATS": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "ML": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "TOTAL": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      }
+    },
+    "WNBA": {
+      "ATS": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "ML": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      },
+      "TOTAL": {
+        "buckets": [],
+        "contracts": 0,
+        "excluded": {}
+      }
+    }
+  },
+  "unpaired_inventory": {
+    "decision_classes": {
+      "BLOCKED": 60
+    },
+    "ledger": 79,
+    "paired_candidates_pending_certified_grade": 0,
+    "paired_receipts": 0,
+    "product_links": 0,
+    "registered_candidates": 0,
+    "selection_ledger": 60
+  }
+}

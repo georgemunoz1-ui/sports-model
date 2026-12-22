@@ -33,34 +33,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" > "$RUNNER_TEMP/storage-inventory.json"
-      - name: Verify inventory boundaries and count consistency
+      - name: Reconcile visible inventory and persist only complete configured measurements
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python - <<'PY'
-          import json, os, subprocess
-          from pathlib import Path
-          pages = json.loads((Path(os.environ['RUNNER_TEMP'])/'storage-inventory.json').read_bytes())
-          totals = sorted({page['total_count'] for page in pages})
-          sizes = [len(page['artifacts']) for page in pages]
-          print('Pages', len(pages), 'rows', sum(sizes), 'declared', totals, 'last page sizes', sizes[-10:])
-          if totals != [sum(sizes)]:
-              route = "repos/" + os.environ['GITHUB_REPOSITORY'] + "/actions/artifacts"
-              for i in sorted({1, len(pages)+1}):
-                  p = json.loads(subprocess.check_output(['gh','api',f'{route}?per_page=100&page={i}']))
-                  print('Page',i,'count',len(p['artifacts']),'declared',p['total_count'])
-              data = subprocess.check_output(['gh','api','--paginate','--slurp','-H','X-GitHub-Api-Version: 2026-03-10',route+'?per_page=89'])
-              repeat = json.loads(data)
-              def sizes_key(pp):
-                  return {(r['id'],r['size_in_bytes'],r['expired']) for page in pp for r in page['artifacts']}
-              print('Rescan',len(repeat), 'declared', sorted({page['total_count'] for page in repeat}), 'rows', len(sizes_key(repeat)), 'expired', sum(x[2] for x in sizes_key(repeat)), 'symmetric difference',len(sizes_key(repeat)^sizes_key(pages)))
-          PY
-      - name: Persist explicit threshold transition if configured
-        env:
+          GH_TOKEN: ${{ (github.event_name == 'pull_request' || (!vars.CI_STORAGE_CONFIG_JSON && !vars.CI_STORAGE_MONITOR_CONFIG_JSON)) && github.token || '' }}
           CI_STORAGE_CONFIG_JSON: ${{ github.event_name != 'pull_request' && vars.CI_STORAGE_CONFIG_JSON || '' }}
           CI_STORAGE_MONITOR_CONFIG_JSON: ${{ github.event_name != 'pull_request' && vars.CI_STORAGE_MONITOR_CONFIG_JSON || '' }}
         run: |
-          python scripts/ci_storage_monitor.py \
+          python scripts/ci_storage_monitor.py --verify-visible \
             --inventory "$RUNNER_TEMP/storage-inventory.json" \
             --repository "$GITHUB_REPOSITORY" \
             --output "$RUNNER_TEMP/storage-monitor-report.json"

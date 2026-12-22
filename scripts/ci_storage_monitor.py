@@ -32,7 +32,7 @@ def instant(value):
     return result
 
 
-def inventory(pages, repository):
+def _parse_pages(pages):
     if not isinstance(pages, list) or not pages:
         raise ArchiveError("PAGINATED_INVENTORY_REQUIRED")
     artifacts = {}
@@ -47,6 +47,11 @@ def inventory(pages, repository):
             if item["id"] in artifacts:
                 raise ArchiveError("DUPLICATE_ARTIFACT_ID")
             artifacts[item["id"]] = item
+    return artifacts, totals
+
+
+def inventory(pages, repository):
+    artifacts, totals = _parse_pages(pages)
     if len(totals) != 1 or totals != {len(artifacts)}:
         raise ArchiveError("INCOMPLETE_OR_CHANGING_INVENTORY")
     active = [item for item in artifacts.values() if not item["expired"]]
@@ -58,6 +63,46 @@ def inventory(pages, repository):
             "value_bytes": sum(item["size_in_bytes"] for item in active),
             "account_quota_status": "UNKNOWN_NOT_MEASURED",
             "inventory_sha256": content_id(pages)}
+
+
+def _read_api(repository, size, page=None):
+    route = f"repos/{repository}/actions/artifacts?per_page={size}"
+    args = (["--paginate", "--slurp", route] if page is None
+            else [f"{route}&page={page}"])
+    return decode(subprocess.check_output(["gh", "api", *args], timeout=90))
+
+
+def visible_diagnostic(pages, repository, fetch=_read_api):
+    """Check the observable rows only. This is never a threshold measurement."""
+    def check(scan, size):
+        items, totals = _parse_pages(scan)
+        if len(totals) != 1 or not items:
+            raise ArchiveError("UNSTABLE_OR_EMPTY_VISIBLE_SET")
+        declared, = totals
+        if declared <= len(items):
+            raise ArchiveError("DECLARED_COUNT_NOT_ABOVE_VISIBLE")
+        # Reject missing interior pages and a full trailing page without a boundary.
+        lengths = [len(p["artifacts"]) for p in scan]
+        if lengths[:-1] != [size] * (len(scan)-1) or lengths[-1] >= size:
+            raise ArchiveError("UNVERIFIED_PAGE_BOUNDARY")
+        tail = fetch(repository, size, len(scan)+1)
+        extra, last = _parse_pages([tail])
+        if extra or last != totals:
+            raise ArchiveError("NONEMPTY_OR_CHANGED_TAIL")
+        rows = sorted((k, a["size_in_bytes"], a["expired"]) for k, a in items.items())
+        return declared, rows
+
+    declared, rows = check(pages, 100)
+    # Distinct, coprime page widths move the interior boundaries.
+    repeat = fetch(repository, 89)
+    if check(repeat, 89) != (declared, rows):
+        raise ArchiveError("VISIBLE_INVENTORY_CHANGED")
+    return {"status": "DECLARED_COUNT_UNRESOLVED", "declared": declared,
+            "observed": len(rows), "unreconciled": declared - len(rows),
+            "observed_active_bytes": sum(n for _, n, expired in rows if not expired),
+            "rows_sha256": content_id(rows), "page_sizes": [100, 89],
+            "pages": [len(pages), len(repeat)], "empty_tail_checks": 2,
+            "account_quota_status": "UNKNOWN_NOT_MEASURED", "threshold_eligible": False}
 
 
 def monitor_policy(config):
@@ -148,20 +193,35 @@ def main(argv=None):
     parser.add_argument("--output", required=True, help="Fresh local report file.")
     parser.add_argument("--storage-config-env", default="CI_STORAGE_CONFIG_JSON")
     parser.add_argument("--monitor-config-env", default="CI_STORAGE_MONITOR_CONFIG_JSON")
+    parser.add_argument("--verify-visible", action="store_true",
+                        help="Cross-check visible rows only when neither monitor setting exists.")
     args = parser.parse_args(argv)
     report = {"schema": "ci-storage-monitor-report-v1", "created_at_utc": now(),
               "status": "FAILED", "notification_status": "DISABLED_UNCONFIGURED",
               "notification_sent": False, "artifacts_deleted": 0}
     exit_code = 0
     try:
-        report["measurement"] = inventory(decode(Path(args.inventory).read_bytes()), args.repository)
+        pages = decode(Path(args.inventory).read_bytes())
+        try:
+            report["measurement"] = inventory(pages, args.repository)
+        except ArchiveError as exc:
+            if (str(exc) != "INCOMPLETE_OR_CHANGING_INVENTORY" or not args.verify_visible
+                    or os.environ.get(args.storage_config_env, "").strip()
+                    or os.environ.get(args.monitor_config_env, "").strip()):
+                raise
+            report["diagnostic"] = visible_diagnostic(pages, args.repository)
+            d = report["diagnostic"]
+            print(f"::warning::Count unresolved. GitHub reports {d['declared']}, "
+                  f"two scans returned {d['observed']}. No threshold state written.")
         storage = config_from_environment(args.storage_config_env)
         policy = config_from_environment(args.monitor_config_env)
-        if storage is None or policy is None:
+        if "diagnostic" in report:
+            report.update(status="BLOCKED_UNCONFIGURED", reason="DECLARED_COUNT_UNRESOLVED")
+        elif storage is None or policy is None:
             report.update(status="BLOCKED_UNCONFIGURED", reason="THRESHOLD_AND_PERSISTENT_STORAGE_CONFIGURATION_REQUIRED")
         else:
             report.update(persist_transition(PinnedAdapter(storage), policy, report["measurement"], report["created_at_utc"]))
-    except (ArchiveError, OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
+    except (ArchiveError, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         report.update(status="FAILED", reason=str(exc))
         exit_code = 1
     write_new(args.output, report)
@@ -170,6 +230,11 @@ def main(argv=None):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
             summary.write(f"\nStorage monitor: **{report['status']}**. Account quota is UNKNOWN. "
                           "Notifications disabled; no artifacts deleted.\n")
+            if "diagnostic" in report:
+                d = report["diagnostic"]
+                summary.write(f"\n**Unreconciled count.** GitHub reports {d['declared']} artifacts. "
+                              f"Two scans found the same {d['observed']} visible records. "
+                              "No complete inventory, threshold update or notification.\n")
             measured = report.get("measurement")
             if measured:
                 summary.write(f"\nEnumerated {measured['pagination_page_count']} pages: "

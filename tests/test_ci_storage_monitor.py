@@ -138,3 +138,62 @@ def test_monitor_workflow_has_no_schedule_notification_or_deletion():
     assert "continue-on-error" not in text
     assert "DELETE" not in text
     assert "send-mail" not in text
+
+
+def test_visible_diagnostic_checks_repagination_and_both_tails():
+    from scripts.ci_storage_monitor import visible_diagnostic
+    rows = [dict(id=i, size_in_bytes=2, expired=i == 0) for i in range(103)]
+
+    def pages(size):
+        return [dict(total_count=104, artifacts=rows[i:i+size]) for i in range(0, len(rows), size)]
+
+    calls = []
+
+    def fetch(repo, size, page=None):
+        calls.append((size, page))
+        return pages(size) if page is None else dict(total_count=104, artifacts=[])
+
+    result = visible_diagnostic(pages(100), "a/b", fetch)
+    assert calls == [(100, 3), (89, None), (89, 3)]
+    assert result["observed_active_bytes"] == 204
+    assert result["unreconciled"] == 1 and result["threshold_eligible"] is False
+    assert "value_bytes" not in result
+    with pytest.raises(ArchiveError, match="INCOMPLETE"):
+        inventory(pages(100), "a/b")
+    with pytest.raises(ArchiveError, match="TAIL"):
+        visible_diagnostic(pages(100), "a/b", lambda *args: pages(100)[0])
+    with pytest.raises(ArchiveError, match="BOUNDARY"):
+        visible_diagnostic(pages(100)[:1], "a/b", fetch)
+    drift = pages(100)
+    drift[0]["artifacts"][0] = dict(rows[0], expired=False)
+    with pytest.raises(ArchiveError, match="CHANGED"):
+        visible_diagnostic(drift, "a/b", fetch)
+    with pytest.raises(ArchiveError, match="UNSTABLE"):
+        visible_diagnostic([pages(100)[0], dict(pages(100)[1], total_count=105)], "a/b", fetch)
+
+
+@pytest.mark.parametrize("setting", ["CI_STORAGE_CONFIG_JSON", "CI_STORAGE_MONITOR_CONFIG_JSON", None])
+def test_unreconciled_never_updates_threshold(tmp_path, monkeypatch, setting):
+    from scripts import ci_storage_monitor as monitor
+    source, report = tmp_path/"pages.json", tmp_path/"report.json"
+    source.write_text(json.dumps([dict(total_count=2, artifacts=[dict(id=1, size_in_bytes=1, expired=False)])]))
+    for key in ("CI_STORAGE_CONFIG_JSON", "CI_STORAGE_MONITOR_CONFIG_JSON", "GITHUB_STEP_SUMMARY"):
+        monkeypatch.delenv(key, raising=False)
+    if setting:
+        monkeypatch.setenv(setting, "{}")
+
+    def diagnostic(*args):
+        assert setting is None
+        return dict(observed=1, declared=2, threshold_eligible=False)
+
+    monkeypatch.setattr(monitor, "visible_diagnostic", diagnostic)
+    monkeypatch.setattr(monitor, "persist_transition", lambda *args: pytest.fail("Unexpected write"))
+    result = monitor.main(["--inventory", str(source), "--output", str(report),
+                           "--repository", "a/b", "--verify-visible"])
+    body = json.loads(report.read_text())
+    assert "measurement" not in body and body["artifacts_deleted"] == 0
+    if setting:
+        assert result == 1 and body["status"] == "FAILED"
+    else:
+        assert result == 0 and body["reason"] == "DECLARED_COUNT_UNRESOLVED"
+        assert body["status"] == "BLOCKED_UNCONFIGURED"

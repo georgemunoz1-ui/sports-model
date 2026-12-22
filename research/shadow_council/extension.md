@@ -1,0 +1,7 @@
+# Separate prospective cohort, version 2
+
+The first December 21 freeze remains the primary version 1 sample. Do not replace, pool or double-count any game. The second cohort starts on the first successful extended freeze. Keep the same protocol and controls. Report a five-arm intersection in addition to pairwise and original four-arm comparisons. Compare the third arm on this new snapshot only.
+
+The robust prior challenger consumes only the preceding regular season for the teams on each track. Use six team games and 24 pooled finals minimum. Estimate median site-adjusted margin and median pace with eight pseudo-games of shrinkage. Translate historical full-game pairs to the resulting team scoring means with adjacent integer mixtures. Rosters and team strength can change substantially between seasons. This is a persistence benchmark. Current-season challengers and the prior arm never share event IDs. All use ESPN and can share upstream biases.
+
+For sparse FBS and FCS calendars, add up to 40 regular-season opponent schedules, in sorted team ID order, within each track's schedule network. Opponents may play across subdivisions. Never combine their market cohorts. Retain each retrieval cutoff. Require all original minimums. A missing challenger does not erase a valid peer. The primary arm and the controls remain untouched. Hold MLS moneyline comparisons unless complete three-way prices from a single operator are verifiable.

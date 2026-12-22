@@ -1,0 +1,94 @@
+name: Council Lab
+on:
+  pull_request:
+    paths:
+      - 'research/council_lab/**'
+      - 'research/shadow_council/**'
+      - '.github/workflows/council-lab.yml'
+  workflow_run:
+    workflows: ["Daily Card Generation"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6
+      - run: |
+          python -m unittest discover -s research/council_lab -t . -v
+          python -m unittest discover -s research/shadow_council -t . -v
+          python -m research.council_lab.planner
+          python -m research.council_lab.replay --out replay
+          python -m research.council_lab.arena replay/results.json review
+          test "$(sha256sum replay/rows.json | cut -d' ' -f1)" = f54a407fc8381dd7fc306803d0213711b744b693555b2295f14cc6400d2018b4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: council-lab-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            replay/
+            review/review.json
+          retention-days: 14
+  shadow:
+    needs: validation
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')) ||
+      (github.event_name == 'pull_request' && github.event.action == 'opened' &&
+       github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/council-lab-20261222')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6 pyarrow==19.0.1
+      - name: Record Pacific date
+        run: echo "DAY=$(TZ=America/Los_Angeles date +%F)" >> "$GITHUB_ENV"
+      - name: Freeze and independently replay the current pregame slate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAILY_RUN: ${{ github.event.workflow_run.id }}
+        run: python -m research.shadow_council.hosted
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: council-shadow-${{ env.DAY }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: shadow/
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: council-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            bindings.json
+            fresh/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Read back the previous Pacific slate without issuing grades for missing outcomes
+        if: "!cancelled() && env.DAY != ''"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m research.shadow_council.rollover "$DAY" prior-shadow
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('prior-shadow/origin.json') != ''
+        with:
+          name: council-results-${{ env.DAY }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: prior-shadow/
+          retention-days: 90

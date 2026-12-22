@@ -117,7 +117,12 @@ class Evaluation(unittest.TestCase):
                workflow_run=dict(id=11,head_branch='main',repository_id=1,head_repository_id=1,head_sha='abcdef'))
         newer=dict(a,id=2,created_at='2026-12-22T15:00Z')
         pr=dict(a,id=3,created_at='2026-12-22T09:00Z',workflow_run=dict(a['workflow_run'],head_branch='test'))
-        with patch.object(rollover,'api',return_value=json.dumps(dict(artifacts=[pr,newer,a]))):
+        def answer(path):
+            if path.startswith('runs/'):
+                return json.dumps(dict(path='.github/workflows/council-lab.yml',event='workflow_run',
+                                       run_attempt=1,head_sha='abcdef'))
+            return json.dumps(dict(artifacts=[pr,newer,a]))
+        with patch.object(rollover,'api',side_effect=answer):
             self.assertEqual(rollover.primary('2026-12-22')['artifact'],1)
             self.assertIsNone(rollover.primary('2026-12-20'))
 

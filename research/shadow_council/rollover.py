@@ -33,6 +33,11 @@ def primary(day):
             wf=a['workflow_run']
             if (wf['head_branch']=='main' and wf['head_repository_id']==wf['repository_id']
                     and str(wf['id'])==match[1]):
+                run=json.loads(api('runs/'+match[1]+'/attempts/'+match[2]))
+                if (run['path']!='.github/workflows/council-lab.yml' or
+                        run['event'] not in ('workflow_run','workflow_dispatch') or
+                        run['head_sha']!=wf['head_sha'] or str(run['run_attempt'])!=match[2]):
+                    continue
                 choices.append(dict(artifact=a['id'],run=match[1],attempt=match[2],
                     digest=a['digest'],revision=wf['head_sha'],created=a['created_at']))
         if len(records)<100 or all(CLOCK(v['created_at']).astimezone(live.PT).date().isoformat()<day
@@ -78,6 +83,10 @@ def rollover(today,out):
     pin=primary(day)
     out.mkdir(parents=True,exist_ok=False)
     source.record(out/'origin.json',dict(day=day,artifact=pin,**POLICY))
+    launch=read(PINS.with_name('launch.json'))
+    if day==launch['day']:
+        # Keep the PR pilot outside the main sample even if both ran that day.
+        assess(launch,day,out/'launch_only',True)
     if pin is None:
         print(day,'NO_PRIOR_FREEZE')
         return

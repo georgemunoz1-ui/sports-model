@@ -100,6 +100,8 @@ def final(row, event, src):
     if len(c['competitors'])!=2 or c['neutralSite']!=row['neutral']:
         return None
     sides = {s['homeAway']:s for s in c['competitors']}
+    if set(sides) != {'home','away'}:
+        return None
     start = CLOCK(row['start'])
     if (str(event['id'])!=row['id'] or src['league']!=row['league'] or
             CLOCK(event['date'])!=start or CLOCK(src['captured'])<=start):
@@ -119,9 +121,14 @@ def outcomes(f, root):
     candidates = defaultdict(set)
     rows = {(r['league'],r['id']):r for r in f['rows'] if 'cells' in r}
     for src,event in events(root,f['day']):
+        if not isinstance(event,dict) or 'id' not in event:
+            continue
         key = (src['league'],str(event['id']))
         if key in rows:
-            result = final(rows[key],event,src)
+            try:
+                result = final(rows[key],event,src)
+            except (KeyError,TypeError,ValueError,IndexError):
+                result = None
             if result is not None:
                 candidates[key].add(result)
     return {k:next(iter(v)) for k,v in candidates.items() if len(v)==1}
@@ -167,7 +174,8 @@ def describe(group):
     pairs = list(combinations(seats,2))
     return dict(agreement={a+' vs '+b:direction(a,b,[v for v,_ in group]) for a,b in pairs},
         comparisons={'+'.join(names):paired(group,names) for names in
-                     [*pairs,SEATS,seats,(FORM,ANALOG,'market'),(LAB,'incumbent','market'),(POOL,'incumbent','market')]})
+                     [*pairs,SEATS,SEATS+(PRIOR,),SEATS+(PRIOR,LAB),
+                      (FORM,ANALOG,'market'),(LAB,'incumbent','market'),(POOL,'incumbent','market')]})
 
 
 def report(f, results):

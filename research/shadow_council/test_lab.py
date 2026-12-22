@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from unittest import TestCase
 from unittest.mock import patch
 from .lab_bridge import LAB, POOL, law, pool
-from .freeze import compare
+from .freeze import compare, bind_season
 from .grade import describe
 from .hosted import eligible
 from .models import TRACKS
@@ -44,3 +44,15 @@ class Lab(TestCase):
             for bad in [dict(head_branch='other'),dict(event='pull_request'),
                         dict(head_repository={'full_name':'x/y'}),dict(status='queued')]:
                 self.assertFalse(eligible(dict(w,**bad),'2026-12-22'))
+
+    def test_binding(self):
+        slate=[dict(league='NFL',start='2026-12-21T22:15:00Z',hid='1',aid='2')]
+        self.assertEqual(bind_season('NFL',slate,2026,{'1':{},'3':{}}),{'2'})
+        with self.assertRaises(ValueError):
+            bind_season('NFL',slate,2025,{'1':{},'2':{}})
+
+    def test_reference_is_not_a_required_incumbent(self):
+        from .freeze import FORM, ANALOG, PRIOR
+        from .grade import SEATS
+        rows=[({name:[.2,.8] for name in SEATS+(PRIOR,LAB)},1),({'reference':[.1,.9]},1)]
+        self.assertEqual(describe(rows)['comparisons']['+'.join(SEATS+(PRIOR,))]['graded'],1)

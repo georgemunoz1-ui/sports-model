@@ -98,7 +98,16 @@ def launch():
         if (folder/'card.json').exists():
             card=read(folder/'card.json')
             require(all(card[k]==parent[k] for k in ('run','revision','day')), 'parent drift')
-            root=folder
+            # Recompute the retained paired-score displays, identities and hashes.
+            # A missing control cannot turn a historical pair into an incumbent.
+            from scripts.slate_verify import verify
+            try:
+                verification,_=verify(folder)
+                source.record(Path('parent-readback.json'),verification)
+                root=folder
+            except (AssertionError, OSError, KeyError, TypeError, ValueError) as exc:
+                parent['errors'][folder.name]='Parent verification failed: '+type(exc).__name__
+                print(parent['errors'][folder.name])
     if root is None:
         # This independent history simulation has no incumbent authority.
         root=Path('fresh')

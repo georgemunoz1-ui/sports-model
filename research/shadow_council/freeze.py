@@ -27,14 +27,21 @@ def read(p):
     return json.loads(p.read_bytes())
 
 
-def history(root, league, excluded, built):
+def bind_season(league, slate, season, sources):
+    games=[g for g in slate if g['league']==league]
+    require(games and all(source.season_for(league,g['start'])==season for g in games),
+            'wrong history season')
+    return {str(g[key]) for g in games for key in ('hid','aid')} - set(sources)
+
+
+def history(root, league, excluded, built, slate):
     record = read(root/'paired'/f'{league}.json')
     payload = record['accepted']
     cutoff = CLOCK(record['cutoff'])
     require(cutoff<=built and payload['league']==league and
             source.sha(source.packed(payload))==record['sha256'], 'history binding')
     actual = {}
-    failures = []
+    failures = sorted(bind_season(league,slate,payload['season'],record['sources']))
     for team, receipt in record['sources'].items():
         if 'failed' in receipt:
             failures.append(team)
@@ -86,7 +93,7 @@ def prepare(root,card,out,stages,parent=None):
                 from .college import history as offline
                 h, members, provenance[league] = offline(stages,card,league,excluded,built,parent)
             else:
-                h, members, provenance[league] = history(root,league,excluded,built)
+                h, members, provenance[league] = history(root,league,excluded,built,slate)
             group = [g for g in slate if g['league']==league and CLOCK(g['start'])>now()]
             prior = {}
             if group and league not in ('FBS','FCS'):
@@ -279,14 +286,17 @@ def freeze(root,out,stages=None,parent=None):
         attempt=os.getenv('GITHUB_RUN_ATTEMPT'),revision=os.getenv('GITHUB_SHA'),
         source_artifacts=parent,parent_run=card['run'],parent_revision=card['revision'],parent_sha256=source.sha((root/'card.json').read_bytes()),
         protocol=source.sha(Path(__file__).with_name('protocol.md').read_bytes()),
+        hosted=source.sha(Path(__file__).with_name('hosted.py').read_bytes()),
         frozen=frozen.isoformat(),issued=issued.isoformat(),law_sha256=law_sha,
         original_feeds=card['feeds'],fresh_feeds=audit['complete_sources'],excluded=audit['excluded'],
         errors=errors,summary=summary,rows=results,**POLICY)
     source.record(out/'freeze.json',result)
     print(json.dumps(summary,sort_keys=True))
     print('FREEZE_SHA256',source.sha((out/'freeze.json').read_bytes()),'ISSUED',issued.isoformat(),errors)
-    require(not any(v['eligible'] for v in summary.values()) or any(v['ML']['challengers'] or v['ML']['prior'] or v['ML']['lab'] for v in summary.values()),
-            'no eligible challenger forecasts')
+    if any(v['ML']['challengers'] or v['ML']['prior'] or v['ML']['lab'] for v in summary.values()):
+        source.record(out/'nonempty.json',dict(count=sum(v['ML']['lab'] for v in summary.values())))
+    elif not audit['complete_sources'] or not card['feeds']:
+        raise ValueError('no eligible challengers and incomplete acquisition')
 
 
 if __name__=='__main__':

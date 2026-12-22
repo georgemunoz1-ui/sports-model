@@ -171,3 +171,18 @@ def test_changed_workflow_shell_blocks_parse(workflow):
             if "run" in step:
                 result = subprocess.run(["bash", "-n"], input=step["run"], text=True, capture_output=True)
                 assert result.returncode == 0, (step.get("name"), result.stderr)
+
+
+def test_mlb_health_uses_verified_published_archive():
+    document = yaml.safe_load((ROOT / ".github/workflows/mlb-current.yml").read_text())
+    steps = document["jobs"]["verify"]["steps"]
+    mount = next(s for s in steps if "restore_mlb_pitch_archive.sh" in s.get("run", ""))
+    health = next(s for s in steps if "harness/healthcheck.py" in s.get("run", ""))
+    assert steps.index(mount) < steps.index(health)
+    assert not mount.get("continue-on-error")
+    assert "verify_mlb_archive_window.py" in mount["run"]
+    assert '"$SPORTSMODEL_LANCEBROZ_ROOT"' in mount["run"]
+    assert mount["env"] == health["env"]
+    assert mount["env"]["SPORTSMODEL_LANCEBROZ_ROOT"].startswith("${{ runner.temp }}/")
+    pin = mount["env"]["SPORTSMODEL_LANCEBROZ_COMMIT"]
+    assert len(pin) == 40 and f"pin={pin}" in (ROOT / "scripts/restore_mlb_pitch_archive.sh").read_text()

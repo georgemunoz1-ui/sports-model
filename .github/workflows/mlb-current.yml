@@ -10,6 +10,9 @@ on:
       - 'scripts/generate_card_force.py'
       - 'tests/test_mlb_current_path.py'
       - 'data/mlb/current_v1/**'
+      - 'scripts/restore_mlb_pitch_archive.sh'
+      - 'scripts/verify_mlb_archive_window.py'
+      - 'docs/releases/2026-12-05-archive/mlb-schedule.json.gz'
       - 'scripts/ci_evidence_archive.py'
       - 'tests/test_ci_storage_archive.py'
       - '.github/workflows/mlb-current.yml'
@@ -25,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements-nfl-context.txt pytest==8.4.2 PyYAML==6.0.2
+      - run: pip install -r requirements-nfl-context.txt pytest==8.4.2 PyYAML==6.0.2 pyarrow==19.0.1
       - name: Verify clean checkout
         run: |
           git rev-parse HEAD
@@ -35,7 +38,18 @@ jobs:
         run: |
           set -o pipefail
           python -m pytest tests/test_mlb_current_path.py tests/test_release_health_repairs.py tests/test_current_sports_data.py -q 2>&1 | tee "$RUNNER_TEMP/mlb-tests.log"
+      - name: Restore and verify the published MLB game window
+        env:
+          SPORTSMODEL_LANCEBROZ_ROOT: ${{ runner.temp }}/verified-pitch-archive
+          SPORTSMODEL_LANCEBROZ_COMMIT: ca4a5216f58cd9c28eee478f2d85c3966c98a963
+        run: |
+          bash scripts/restore_mlb_pitch_archive.sh "$SPORTSMODEL_LANCEBROZ_ROOT"
+          python scripts/verify_mlb_archive_window.py --output "$RUNNER_TEMP/pinned-mlb-window-verification.json"
       - name: Full health evidence
+        if: always()
+        env:
+          SPORTSMODEL_LANCEBROZ_ROOT: ${{ runner.temp }}/verified-pitch-archive
+          SPORTSMODEL_LANCEBROZ_COMMIT: ca4a5216f58cd9c28eee478f2d85c3966c98a963
         run: |
           set +e
           python harness/healthcheck.py > "$RUNNER_TEMP/mlb-health.log" 2>&1
@@ -58,6 +72,7 @@ jobs:
           python scripts/ci_evidence_archive.py \
             --output-dir "$RUNNER_TEMP/mlb-archive" \
             --source "commit.txt=$RUNNER_TEMP/mlb-commit.txt" \
+            --optional-source "game-coverage.json=$RUNNER_TEMP/pinned-mlb-window-verification.json" \
             --optional-source "tests.log=$RUNNER_TEMP/mlb-tests.log" \
             --optional-source "health.log=$RUNNER_TEMP/mlb-health.log" \
             --optional-source "health-exit.txt=$RUNNER_TEMP/mlb-health-exit.txt"

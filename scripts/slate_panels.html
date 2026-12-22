@@ -1,0 +1,160 @@
+<div id="matchlab" aria-label="Eight matchup panels">
+<style>
+#matchlab{font:15px/1.48 system-ui;color:#132f47;background:#edf3f6;margin:14px auto;padding:12px;border-radius:15px;font-variant-numeric:tabular-nums}
+#matchlab *{box-sizing:border-box}#matchlab .mxnav{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 2px}
+#matchlab .mxnav select{max-width:100%;min-width:0}#matchlab button,#matchlab select{font:inherit;background:white;color:#144a61;border:1px solid #acc5d1;border-radius:7px;padding:6px;cursor:pointer}
+#matchlab .mxgrid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#matchlab .mxpanel{padding:16px;background:white;min-width:0;border:1px solid #dfe8ef;border-radius:13px;overflow-wrap:anywhere;break-inside:avoid}
+#matchlab h3{font-size:18px;margin:0 0 8px}#matchlab h2{margin:0 0 4px;font-size:22px}#matchlab .mxno{color:#007269;margin-right:10px}
+#matchlab .mxsmall{font-size:13px;color:#4b6576;margin:6px 0;overflow-wrap:anywhere}#matchlab .mxscroll{overflow:auto}
+#matchlab table{border-collapse:separate;width:100%;border-spacing:1px 3px;white-space:nowrap;font-size:13px;min-width:0}
+#matchlab th,#matchlab td{position:static;padding:5px 7px;text-align:right;background:#f2f6fa;border:0}
+#matchlab tr>*:first-child{text-align:left}#matchlab th{font-size:12px;background:white;color:#36566d}
+#matchlab .mxhero{background:#12324a;color:white;padding:15px;border-radius:11px;overflow-wrap:anywhere}
+#matchlab .mxstrong{font-weight:700;color:#00675f}#matchlab .mxhold{color:#96371f;background:#fff1e5;padding:6px;margin-top:6px;font-size:13px;border-radius:6px}
+#matchlab svg{width:100%;max-width:100%;max-height:360px}#matchlab .mxslider{display:flex;overflow:auto;gap:3px;padding-bottom:6px}
+#matchlab .mxslider button{min-width:64px;flex:1;font-size:12px;color:#13354a;padding:8px 3px}
+#matchlab [aria-pressed=true]{box-shadow:inset 0 0 0 2px #115868}
+#matchlab .mxbar{background:#e9eff5;height:7px;margin-top:3px;border-radius:3px;overflow:hidden}
+#matchlab .mxbar div{background:#00796c;height:100%}#matchlab .mxbig{font-size:21px;color:#00736d;font-weight:700}
+#matchlab .mxwide{grid-column:1/-1}#matchlab .mxpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:880px){#matchlab .mxgrid,#matchlab .mxpair{grid-template-columns:minmax(0,1fr)}#matchlab{padding:4px}#matchlab .mxpanel{padding:10px}}
+</style>
+<div id="mxchoose"></div><div id="mxdata"></div>
+<script type="application/json" id="mxpacket">/*VISUAL_DATA*/</script>
+<script>
+(()=>{
+'use strict'
+const root=document.getElementById('matchlab'), out=document.getElementById('mxdata')
+const {games,day,linked}=JSON.parse(document.getElementById('mxpacket').textContent)
+const esc=v=>String(v??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const pct=p=>Number.isFinite(p)?(p*100).toFixed(2)+'%':'—'
+const signed=n=>Number.isFinite(n)?(n>0?'+':'')+n:'—'
+const diff=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?signed(+((a-b)*100).toFixed(2)):'—'
+const num=n=>n.toLocaleString('en-US'), small=t=>'<div class="mxsmall">'+t+'</div>'
+const bar=p=>Number.isFinite(p)?'<div class="mxbar"><div style="width:'+(100*p)+'%"></div></div>':''
+const table=(heads,rows)=>'<div class="mxscroll"><table><thead><tr>'+heads.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const missing=small('No verified joint score draws. A winner probability cannot supply this distribution.')
+const names=['Monte Carlo heatmap','Spread × total outcomes','Spread sensitivity','Total sensitivity','Model comparison','ML, ATS and totals vs market','Refresh and line movement','Public positions']
+const panel=(i,body)=>'<div data-panel="'+i+'" class="mxpanel '+([5,6].includes(i)?'mxwide':'')+'"><h3><span class="mxno">0'+i+'</span>'+names[i-1]+'</h3>'+body+'</div>'
+const options=(xs,at)=>xs.map((x,i)=>'<option value="'+i+'" '+(at===i?'selected':'')+'>'+esc(x)+'</option>').join('')
+let selected=0,line,total,teams=false
+const grid=(pairs,line,total,teams)=>{
+ const bins=32,counts=Array.from({length:bins},()=>Array(bins).fill(0))
+ let lo=Infinity,hi=-Infinity,bottom=Infinity,top=-Infinity,n=0
+ const xy=(h,a)=>teams?[h,a]:[h+a,h-a]
+ for(const [h,a,k] of pairs){let [x,y]=xy(h,a);lo=Math.min(lo,x);hi=Math.max(hi,x);bottom=Math.min(bottom,y);top=Math.max(top,y);n+=k}
+ lo-=.5;bottom-=.5;hi+=.5;top+=.5
+ const nx=Math.min(bins,hi-lo),ny=Math.min(bins,top-bottom),dx=(hi-lo)/nx,dy=(top-bottom)/ny
+ let peak=0
+ for(const [h,a,k] of pairs){
+   const [x,y]=xy(h,a),i=Math.floor((x-lo)/dx),j=Math.floor((y-bottom)/dy)
+   peak=Math.max(peak,counts[i][j]+=k)
+ }
+ const X=x=>56+400*(x-lo)/(hi-lo),Y=y=>262-229*(y-bottom)/(top-bottom)
+ const label=(x,y,t,align='middle')=>'<text font-size="12" fill="#36536a" text-anchor="'+align+'" x="'+x+'" y="'+y+'">'+t+'</text>'
+ let svg='<svg viewBox="0 0 495 310" role="img" aria-label="Draw frequency by '+(teams?'team score':'total and home margin')+'"><defs><clipPath id="mxclip"><rect x="56" y="33" width="400" height="229"/></clipPath></defs><rect x="56" y="33" width="400" height="229" fill="#f2f6f9"/>'
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
+   const v=counts[i][j];if(!v)continue
+   let x=lo+i*dx,y=bottom+j*dy
+   svg+='<rect x="'+X(x)+'" y="'+Y(y+dy)+'" width="'+400/nx+'" height="'+229/ny+'" fill="#006e71" opacity="'+Math.sqrt(v/peak)+'"><title>'+num(v)+' draws · '+pct(v/n)+' · X ['+x.toFixed(2)+', '+(x+dx).toFixed(2)+') Y ['+y.toFixed(2)+', '+(y+dy).toFixed(2)+')</title></rect>'
+ }
+ const rule=(a,b,c,d,color)=>'<line clip-path="url(#mxclip)" pointer-events="none" stroke-width="2" stroke="'+color+'" stroke-dasharray="5 3" x1="'+X(a)+'" y1="'+Y(b)+'" x2="'+X(c)+'" y2="'+Y(d)+'"/>'
+ svg+=teams?rule(lo,lo+line,hi,hi+line,'#8533ae')+rule(lo,total-lo,hi,total-hi,'#cd551a'):rule(lo,-line,hi,-line,'#8533ae')+rule(total,bottom,total,top,'#cd551a')
+ for(let i=0;i<5;i++)svg+=label(56+i*100,279,(lo+i*(hi-lo)/4).toFixed(1))+label(51,266-i*229/4,(bottom+i*(top-bottom)/4).toFixed(1),'end')
+ return svg+label(56,19,teams?'Away score ↑':'Home margin ↑','start')+label(260,304,teams?'Home score →':'Total →')+'</svg>'+small('Purple marks the spread. Orange marks the total. Darkest bin '+pct(peak/n)+' of '+num(n)+' draws. Lines outside the score range are off plot.')
+}
+function draw(i,reset=true){
+ selected=i
+ const g=games[i]
+ if(!g){out.innerHTML=small('No matching fixtures.');return}
+ const v=g.visual,q=g.quote||{},m=g.meta||{},ref=g.references,mls=g.league==='MLS'
+ if(reset){line=v?.line??q.home_line;total=v?.total??q.total;teams=false}
+ const aMain=line!=null&&q.home_line===line,tMain=total!=null&&q.total===total
+ const results=Array.from({length:3},()=>[0,0,0]),ml=[0,0,0]
+ const n=v?.n||0,sw=[[],[]]
+ const rank=x=>x>0?0:x===0?1:2
+ let home=0,away=0
+ if(v){
+  for(const [h,a,k] of v.pairs){
+    ml[rank(h-a)]+=k;results[rank(h-a+line)][rank(h+a-total)]+=k
+    home+=k*h;away+=k*a
+  }
+  for(const j of [0,1])for(let offset=-8;offset<=8;offset++){
+    const x=(j?v.total:v.line)+offset/2
+    if(j&&x<0)continue
+    let r=[0,0,0]
+    for(const [h,a,k] of v.pairs)r[rank(j?h+a-x:h-a+x)]+=k
+    sw[j].push([x,...r])
+  }
+ }
+ const sum=xs=>xs.reduce((a,b)=>a+b,0),ats=results.map(sum),ou=results.map((_,j)=>sum(results.map(row=>row[j])))
+ const heading='<div class="mxhero"><h2>'+esc(g.away)+' at '+esc(g.home)+'</h2>'+esc([day,g.league,g.id,g.kind||'No pairs',g.archive?'Start passed at build':'Research only'].join('  ·  '))+'<br>RED/HOLD　·　NO_PICK　·　ACTION_OFF　·　0 units　·　Overlay off</div>'
+ const cautions=[...(g.issues||[]),...(g.flags||[]),...(m.pooled?['Pooled history']:[]),...(ref.issues||[])]
+ const controls=v?'<div class="mxnav"><button data-action="axes">'+(teams?'Margin and total':'Team scores')+'</button><button data-action="reset">Reset lines</button> Home '+signed(line)+(aMain?' · quoted':' · scenario')+'　/　Total '+total+(tMain?' · quoted':' · scenario')+'</div>':''
+ const joint=v?table(['Spread / total','Over','Push','Under','All'],results.map((r,j)=>[['Home','Push','Away'][j],...r.map(x=>'<span class="mxstrong">'+pct(x/n)+'</span>'+bar(x/n)+small(num(x))),pct(ats[j]/n)]).concat([['All',...ou.map(x=>pct(x/n)),'100%']]))+small('Win, push and loss use the same paired draws. Cells sum to 100% before rounding.') : missing
+ function ladder(j){
+  if(!v)return missing
+  const r=sw[j],chosen=j?total:line
+  return small((j?'Over / push':'Home cover / push')+' · Select a line to update both heatmaps. Alternate lines are scenarios.')+
+   '<div class="mxslider">'+r.map(([x,w,p,l])=>'<button data-ladder="'+j+'" data-line="'+x+'" aria-pressed="'+(chosen===x)+'" style="background:rgba(0,144,131,'+(.04+.38*w/n)+')" title="Other side '+pct(l/n)+'"><b>'+(j?x:signed(x))+'</b><br>'+pct(w/n)+'<br>'+pct(p/n)+'</button>').join('')+'</div>'+
+   table([j?'Total':'Home line',j?'Over':'Home','Push',j?'Under':'Away'],r.filter(([x])=>Math.abs(x-chosen)<=.5).map(([x,w,p,l])=>[x===chosen?'<b>'+x+'</b>':x,pct(w/n),pct(p/n),pct(l/n)]))
+ }
+ const rows=[],comparison=[],positions=[]
+ const offered=x=>Number.isFinite(x)&&Math.abs(x)>=100?(x<0?-x/(100-x):100/(100+x)):null
+ for(const [market,sides,counts,odds] of [
+  ['ML',mls?['home','away','draw']:['home','away'],ml,mls?[]:[q.home_ml,q.away_ml]],
+  ['ATS',['home','away'],ats,aMain?[q.home_ats,q.away_ats]:[]],
+  ['OU',['over','under'],ou,tMain?[q.over,q.under]:[]]]){
+  const implied=odds.map(offered),complete=implied.length===sides.length&&implied.every(Number.isFinite)
+  sides.forEach((s,index)=>{
+    const threshold=market==='ML'?null:market==='OU'?total:index?-line:line
+    const subject=market+' · '+s+(market==='ML'?'':' '+(Number.isFinite(threshold)?(market==='ATS'?signed(threshold):threshold):'—'))
+    const win=counts[[0,2,1][index]],push=market==='ML'&&mls?0:counts[1]
+    const decisive=n>push?win/(n-push):null
+    const fair=complete?implied[index]/sum(implied):null
+    const refs=ref.rows.filter(x=>x.market===market&&x.side===s&&x.line===threshold)
+    const cell=kind=>refs.filter(x=>x.kind===kind).map(x=>esc(x.source)+' '+pct(x.value)+small(esc(x.observed))).join('<br>')||'—'
+    const native=market==='ML'&&m.ml_home!=null&&!mls?(index?1-m.ml_home:m.ml_home):null
+    comparison.push([subject,pct(win/n),pct(push/n),pct((n-win-push)/n),pct(decisive),pct(native),cell('model'),signed(odds[index]),pct(implied[index]),pct(fair),cell('offer'),diff(decisive,implied[index])])
+    for(const x of refs){
+      if(x.kind==='model')rows.push([esc(x.source),subject,pct(x.value),diff(decisive,x.value),esc(x.observed)])
+      if(x.kind==='position')positions.push([subject,esc(x.source),x.value,esc(x.observed)])
+    }
+  })
+ }
+ const model=(v?'<div class="mxbig">Home '+(home/n).toFixed(2)+'　·　Away '+(away/n).toFixed(2)+'</div>'+small('Paired means · home margin '+signed(+((home-away)/n).toFixed(2))+' · total '+((home+away)/n).toFixed(2)):missing)+
+ small(esc(m.model))+(m.ml_home!=null?small('Separate home winner '+pct(m.ml_home)+' · '+esc(m.ml_model)+' · '+num(m.ml_count)+' non-tie trials. Excluded from joint settlements.'):'')+
+ (g.summary?table(['Native summary','Recorded value'],Object.entries(g.summary).map(([k,x])=>[esc(k),esc(x)])):'')+
+ (rows.length?table(['External model','Side','P','Pair Δ pp','Observed UTC'],rows):small('No matching external forecast.'))+
+ '<details><summary>Source hashes</summary>'+small(esc(JSON.stringify({model:m,external:ref.sha256})))+'</details>'
+ const compare=small('Home = '+esc(g.home)+' · Away = '+esc(g.away)+' · '+esc(q.book||'No market quote')+' '+esc(q.captured||''))+
+ table(['Contract','Win','Push','Loss','Pair*','Separate ML*','External*','US odds','Break-even','No-vig*','Other offers','Δ pp'],comparison)+
+ small('* Decisive outcomes only for refunded pushes. MLS winner includes draw. Δ compares the paired probability with the primary offered break-even. Missing prices stay blank. Research snapshots only.')
+ const qcols=q=>[signed(q.home_ml),signed(q.away_ml),signed(q.home_line),esc(q.total),esc(q.book),esc(q.captured)]
+ const bridge=g.refresh
+ const movement=table(['Snapshot','Home ML','Away ML','Home line','Total','Book','UTC'],[...(g.prior_quote?[['Prior',...qcols(g.prior_quote)]]:[]),['Current',...qcols(q)]])+
+ (bridge?table(['P(Over)','At prior line','At new line'],[['Prior draws',pct(bridge[1]),'—'],['New draws',pct(bridge[2]),pct(bridge[3])]])+small('Saved thresholds · '+(bridge[4]&&q.total!=null?'quoted':'includes scenario')+' · forecast step '+diff(bridge[2],bridge[1])+' pp · line step '+diff(bridge[3],bridge[2])+' pp.'):small('No matched refresh pair.'))
+ const pos=positions.length?table(['Full game','Source','USD','Observed UTC'],positions.map(([s,b,k,t])=>[s,b,'$'+num(k)+bar(k/Math.max(...positions.map(r=>r[2]))),t]))+small('Matching contracts only. Public positions cannot establish net flow.'):small('No matched full-game position snapshot. Missing exposure is unknown.')
+ out.innerHTML=heading+(cautions.length?'<div class="mxhold">'+esc(cautions.join(' · '))+'</div>':'')+controls+
+ '<div class="mxgrid">'+panel(1,v?grid(v.pairs,line,total,teams):missing)+panel(2,joint)+panel(3,ladder(0))+panel(4,ladder(1))+panel(5,model)+panel(6,compare)+panel(7,movement)+panel(8,pos)+'</div>'
+ out.querySelectorAll('.mxslider').forEach(r=>{const b=r.querySelector('[aria-pressed=true]');if(b)r.scrollLeft=b.offsetLeft-r.firstElementChild.offsetLeft-r.clientWidth/2+b.offsetWidth/2})
+}
+out.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(b.dataset.action==='reset')return draw(selected)
+ if(b.dataset.action==='axes')teams=!teams
+ if(b.dataset.ladder==='0')line=+b.dataset.line
+ if(b.dataset.ladder==='1')total=+b.dataset.line
+ draw(selected,false)
+})
+if(linked)root.addEventListener('fixture',e=>draw(e.detail))
+else if(games.length){
+ const el=document.getElementById('mxchoose')
+ el.innerHTML='<div class="mxnav"><label for="mxgame">Matchup</label><select id="mxgame">'+options(games.map(g=>g.league+' · '+g.away+' @ '+g.home+' · '+g.id),0)+'</select></div>'
+ document.getElementById('mxgame').onchange=e=>draw(+e.target.value)
+}
+draw(0)
+})()
+</script>
+</div>

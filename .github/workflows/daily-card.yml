@@ -15,6 +15,9 @@ on:
     paths:
       - '.github/workflows/daily-card.yml'
       - 'scripts/slate_*'
+      - 'scripts/card_simulation_view.py'
+      - 'tests/test_card_visual_native.py'
+      - 'data/visual_references/**'
       - 'scripts/council_views.py'
       - 'research/council_baseline/**'
       - 'tests/test_slate_*'
@@ -240,7 +243,7 @@ jobs:
           python -m pytest -q tests/test_daily_research_eligibility.py tests/test_forecast_control_audit.py tests/test_p0p1_*.py
           python -m unittest discover -s tests -p test_daily_nfl_status_capture.py -v
           python -m unittest discover -s tests -p test_daily_fixture_coverage.py -v
-          python -m pytest -q tests/test_card_favorites.py tests/test_card_market_directions.py tests/test_visible_card.py tests/test_aggregate_display.py tests/test_single_card_display.py
+          python -m pytest -q tests/test_card_favorites.py tests/test_card_market_directions.py tests/test_card_visual_native.py tests/test_card_simulation_view.py tests/test_visible_card.py tests/test_aggregate_display.py tests/test_single_card_display.py
           python -m pytest -q tests/test_forecast_provenance.py tests/test_forecast_provenance_adapters.py tests/test_weekly_nfl_readback.py tests/test_pro_availability.py tests/test_compare_native_fit_archives.py tests/test_daily_nfl_recovery.py::test_dec07_verifier_reads_retained_winner_without_pro_availability
           python -m unittest discover -s tests -p test_forecast_review.py -v
           python -m unittest discover -s tests -p 'test_daily_card_workflow.py' -v
@@ -1063,7 +1066,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install numpy==2.2.6
-      - name: Retain independent paired forecasts and five views
+      - name: Retain paired forecasts, eight matchup panels and reliability
         run: python -m scripts.slate_dashboard --day "$DATE" --output initial
       - name: Build versioned council panels independently of selection
         if: ${{ !cancelled() && hashFiles('initial/card.json') != '' }}
@@ -1112,7 +1115,7 @@ jobs:
           pattern: evidence-*-${{ needs.source_date.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: research_inputs
           merge-multiple: false
-      - name: Retain independent paired forecasts and five views
+      - name: Retain paired forecasts, eight matchup panels and reliability
         run: python -m scripts.slate_dashboard --day "$DATE" --output refresh --stages research_inputs --prior initial
       - name: Build versioned council panels independently of selection
         if: ${{ !cancelled() && hashFiles('refresh/card.json') != '' }}
@@ -1146,4 +1149,6 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install numpy==2.2.6
       - run: python -m unittest discover -s tests -p 'test_slate_*.py'
+      - name: Verify interactive matchup panels in Chrome across all tracks
+        run: python -m scripts.slate_panel_smoke
       - run: python -m unittest discover -s tests -p 'test_recovery_intake.py'

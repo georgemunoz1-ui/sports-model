@@ -11,6 +11,11 @@ import sys
 
 import numpy as np
 
+if __package__:
+    from .slate_panels import verify_packet
+else:
+    from slate_panels import verify_packet
+
 
 def sha(blob):
     return hashlib.sha256(blob).hexdigest()
@@ -26,6 +31,7 @@ def verify(root, prior=None):
     for x in s['sources']:
         assert x['status']=='ok' and sha(gzip.decompress((root/x['file']).read_bytes()))==x['sha256_raw']
     games = d['games']
+    views = verify_packet(root, d)
     assert len(games)==len(set(g['id'] for g in games))==sum(s['counts'].values())
     assert [g['id'] for g in games]==[g['id'] for g in read('slate.json')]
     if prior:
@@ -35,7 +41,7 @@ def verify(root, prior=None):
         index = {g['id']:g for g in old['games']}
     counts = Counter()
     records = []
-    for g in games:
+    for g, view in zip(games, views):
         k=g['id']
         m=g['meta']
         stamp=lambda t:datetime.fromisoformat(t.replace('Z','+00:00'))
@@ -50,6 +56,11 @@ def verify(root, prior=None):
         assert h.shape==a.shape==(g['n'],) and h.min()>=0 and a.min()>=0
         assert np.all(h!=a) or g['league'] in ('NFL','MLS')
         assert h.mean()==g['home_mean'] and a.mean()==g['away_mean']
+        packed = view['visual']
+        assert (packed['n'], packed['line'], packed['total']) == (g['n'], g['line'], g['total'])
+        freq = Counter(zip(h.tolist(), a.tolist()))
+        assert packed['pairs'] == [[home, away, freq[home, away]] for home, away in sorted(freq)]
+        counts['matchup_panels'] += 8
         margin,total=h-a,h+a
         if 'ml_draws' in m:
             b=root/m['ml_draws']
@@ -85,7 +96,8 @@ def verify(root, prior=None):
                 counts['sweep_lines']+=1
         if prior and k in index:
             o=index[k]
-            assert all(g[f]==o[f] for f in ('hid','aid','start','league'))
+            assert all(g.get(f)==o.get(f) for f in ('hid','aid','start','league','neutral'))
+            assert g['prior_quote'] == o['quote']
             assert g['refresh'][:4]==[o['total'],o['markets']['OU'][0]['win'],np.mean(total>o['total']),np.mean(total>g['total'])]
             counts['matched']+=1
         counts['trials']+=len(margin)

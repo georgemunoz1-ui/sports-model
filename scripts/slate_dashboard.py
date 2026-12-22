@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 from .slate_sources import capture
+from . import slate_panels
 from .slate_draws import generate
 from .slate_native import native
 from .slate_safety import flags
@@ -110,6 +111,7 @@ def build(day, root, games, fallback, verified, prior=None):
     extra = read(root/'native-ml.json',{})
     holds = read(root/'hold-reasons.json',{})
     rows = []
+    visuals = {}
     for game in games:
         g = game.copy()
         rows.append(g)
@@ -132,12 +134,13 @@ def build(day, root, games, fallback, verified, prior=None):
                 calc = analytics(h,a,q,soccer=g['league']=='MLS')
                 if meta.get('n',calc['n']) != calc['n']:
                     raise ValueError('wrong sample size')
+                packed = slate_panels.bundle(h, a, calc['line'], calc['total'])
                 if meta.get('pooled'):
                     meta['pooled'] = True
                 meta.update(sha256=sha,total_mean=calc['home_mean']+calc['away_mean'],
                             margin_mean=calc['home_mean']-calc['away_mean'])
                 prior_game = old.get(key)
-                if prior_game and all(prior_game[f]==g[f] for f in ['league','start','hid','aid']):
+                if prior_game and all(prior_game.get(f)==g.get(f) for f in ['league','start','hid','aid','neutral']):
                     meta['prior_total'] = prior_game['meta']['total_mean']
                     v = prior_game['total']
                     totals = h.astype(float)+a
@@ -147,6 +150,7 @@ def build(day, root, games, fallback, verified, prior=None):
                     meta.update(extra[key])
                 p = calc['markets']['OU'][0]['conditional']
                 g.update(calc,kind=label,meta=meta,flags=flags(g,meta,None if p is None else max(p,1-p)))
+                visuals[key] = packed
                 break
             except Exception as e:
                 g['issues'].append(label+' '+str(e))
@@ -164,10 +168,18 @@ def build(day, root, games, fallback, verified, prior=None):
     removed = sorted(set(old) - {g['id'] for g in rows})
     card['prior_only'] = [dict(id=k,home=old[k]['home'],away=old[k]['away'],start=old[k]['start'])
                           for k in removed]
+    views = slate_panels.bind(card, previous)
+    for view in views:
+        if view['id'] in visuals:
+            view['visual'] = visuals[view['id']]
     payload = encode(card)
     (root/'card.json').write_text(payload)
     template = (HERE/'slate_view.html').read_text().replace('/*RELIABILITY*/',(HERE/'reliability.js').read_text())
-    (root/'card.html').write_text(template.replace('/*CARD*/',payload.replace('<',r'\u003c')))
+    head, tail = template.split('<!--MATCHLAB-->')
+    page = head + slate_panels.embed(views, day, linked=True) + tail.replace(
+        '/*CARD*/',payload.replace('<',r'\u003c'))
+    (root/'card.html').write_text(page)
+    (root/'visual-manifest.json').write_text(encode(slate_panels.manifest(card, views, page)))
     records = []
     for g in rows:
         for market, sides in g.get('markets',{}).items():

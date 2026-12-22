@@ -126,6 +126,11 @@ def render(folder, audit=None):
         return json.loads(raw)
     card = read('card.json',True)
     markets = read('markets.csv',True)
+    if (root/'visual-manifest.json').is_file():
+        visual = read('visual-manifest.json', True)
+        if (sha((root/'card.html').read_bytes()) != visual['card_sha256']
+                or [v['id'] for v in visual['events']] != [g['id'] for g in card['games']]):
+            raise ValueError('Matchup visual evidence mismatch')
     nfl, totals, q = map(read,['nfl.csv','totals.csv','forward-qualification.json'])
     holds = [read(k+'.json') for k in ('nba','nhl')]
     identity = sha(json.dumps(hashes,sort_keys=True).encode())
@@ -252,7 +257,7 @@ b{padding:4px;display:block}svg,progress{width:100%;display:block;margin:14px 0;
 svg{font:13px system-ui;fill:#15344a}.scroll{overflow:auto}.rail{min-width:120px;background:#ebf1f5;height:7px;margin:5px;position:relative}
 i{position:absolute;top:0;bottom:0} a{color:#135da1}</style>'''
     page += f'<h1>Council dashboard　{esc(card["day"])}</h1><p>{len(games)} fixtures · built {esc(card["built"])} · RED/HOLD · NO_PICK · ACTION_OFF · 0 units · overlay off</p>'
-    page += '<p><a href="card.html">Game card</a> · <a href="markets.csv">Market rows</a> · <a href="dashboard-manifest.json">Input hashes</a></p>'
+    page += '<p><a href="card.html">Game card · eight matchup panels</a> · <a href="markets.csv">Market rows</a> · <a href="dashboard-manifest.json">Input hashes</a></p>'
     page += '<main>'+''.join(panels)+'</main></html>'
     raw = page.encode()
     manifest = dict(epoch='file-v1',render_id=identity,inputs=hashes,panels=len(panels),games=len(games),

@@ -3,6 +3,8 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - '.agents/**'
+      - 'skills-lock.json'
       - '.github/workflows/pr-reconciliation-acceptance.yml'
       - 'models/common/margins/**'
       - 'pipelines/margins/**'

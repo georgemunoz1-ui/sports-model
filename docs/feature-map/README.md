@@ -4,6 +4,8 @@ Use this guide to find a model input, decide which component owns a failure, and
 
 **Research only.** RED/HOLD, NO_PICK, ACTION_OFF, market overlay off, zero units and no automatic promotion. The map makes no model, default, workflow dispatch or release decisions.
 
+See the [runtime evidence audit](EVIDENCE.md) for the [leakage and cleanup backlog](2026-12-21/no-runtime-evidence.csv) and [traced columns](2026-12-21/traced.csv).
+
 ## Start in one minute
 
 Run from the repository root with Python 3.10 or later and Git. No packages, credentials, network or model execution are needed. Open the new HTML file in a browser. The data and filters work offline. Source links open GitHub at the recorded revision.

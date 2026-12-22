@@ -13,6 +13,8 @@ on:
         required: true
   pull_request:
     paths:
+      - '.agents/**'
+      - 'skills-lock.json'
       - '.github/workflows/daily-card.yml'
       - 'scripts/slate_*'
       - 'scripts/council_views.py'

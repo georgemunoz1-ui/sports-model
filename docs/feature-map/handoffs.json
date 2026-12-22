@@ -4,10 +4,10 @@
   {"id":"AGENT-03","title":"Market and clock checks","routes":["quotes","contracts","close","cbb-price","external"],"return":"Same-book quote pairs, observed time, line orientation, settlement and close eligibility."},
   {"id":"AGENT-04","title":"Hosted execution and verification","routes":["daily","card","simulation","dashboard","admission","display","watch","incident"],"return":"Revision, run, attempt, model IDs, simulation manifest, readback and held products."},
   {"id":"AGENT-05","title":"Attribution and evaluation","routes":["archive","register","results","grade","evaluation","calibration","release"],"return":"Matched populations, pending and excluded observations, scores and validation decision."},
-  {"id":"control","title":"Control reviewer","routes":["council","defaults","capability","identity"],"return":"Check the listed control identity and its supported targets against the assigned packet."},
+  {"id":"control","title":"Control reviewer","routes":["council","feature-evidence","defaults","capability","identity"],"return":"Check the listed control identity and its supported targets against the assigned packet."},
   {"id":"challenger","title":"Challenger reviewer","routes":["council","law","history","nba-eff","cfb-eff","accuracy"],"return":"Identify the alternative, independent information and any shared inputs or missing comparison."},
   {"id":"personnel","title":"Personnel reviewer","routes":["council","roster","availability","news","nfl-context","wnba-recovery"],"return":"Separate reported status from confirmed availability and applied numeric effects."},
   {"id":"football","title":"Football reviewer","routes":["council","nfl-state","nfl-qb","nfl-ats","nfl-qb-margin","cfb-scope","cfb"],"return":"Identify the exact arm, QB and division scope, spread convention and total holds."},
   {"id":"uncertainty","title":"Uncertainty reviewer","routes":["council","simulation","margins","totals","law","evaluation"],"return":"Check distribution support, dependence and resulting limitations."},
-  {"id":"governance","title":"Governance reviewer","routes":["council","admission","archive","register","release"],"return":"Record the missing evidence, local or global holds and authority limits."}
+  {"id":"governance","title":"Governance reviewer","routes":["council","feature-evidence","admission","archive","register","release"],"return":"Record the missing evidence, local or global holds and authority limits."}
 ]

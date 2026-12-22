@@ -37,6 +37,12 @@ def verify(root, prior=None):
     records = []
     for g in games:
         k=g['id']
+        if g['league'] in ('FBS','FCS'):
+            assert g['id'] in [x['id'] for x in read('slate.json') if x['league']==g['league']]
+            assert g.get('disposition') == 'CFB_OFFLINE_ONLY' and not g.get('archive')
+            assert not any(k in g for k in ('markets','meta','grid','sweep','refresh','n'))
+            counts['cfb_held'] += 1
+            continue
         m=g['meta']
         stamp=lambda t:datetime.fromisoformat(t.replace('Z','+00:00'))
         assert stamp(m['created'])<=stamp(d['built'])<stamp(g['start'])
@@ -112,3 +118,5 @@ if __name__=='__main__':
             w=csv.DictWriter(f,fieldnames=records[0])
             w.writeheader()
             w.writerows(records)
+    if result['counts'].get('cfb_held'):
+        raise SystemExit('Partial coverage: CFB offline only. Retained independent readback.')

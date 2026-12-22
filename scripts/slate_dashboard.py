@@ -12,6 +12,7 @@ import numpy as np
 
 from .slate_sources import capture
 from .slate_draws import generate
+from .cfb_event_pins import LEAGUES as COLLEGE, HOLD as CFB_HOLD
 from .slate_native import native
 from .slate_safety import flags
 from .slate_context import reasons, context
@@ -118,6 +119,13 @@ def build(day, root, games, fallback, verified, prior=None):
         start = datetime.fromisoformat(g['start'].replace('Z','+00:00'))
         g['pt'] = start.astimezone(ZoneInfo('America/Los_Angeles')).strftime('%I:%M %p')
         g['issues'] = []
+        if g['league'] in COLLEGE:
+            if key in fallback or key in verified:
+                raise ValueError('CFB_PAIR_IMPORT_NOT_AUTHORIZED')
+            g['issues'].append(CFB_HOLD)
+            g['context'] = context(g,holds)
+            g['disposition'] = 'CFB_OFFLINE_ONLY'
+            continue
         for label, data in [('Native pairs',verified),('History simulation',fallback)]:
             if key not in data:
                 continue

@@ -15,6 +15,9 @@ on:
     paths:
       - '.github/workflows/daily-card.yml'
       - 'scripts/slate_*'
+      - 'scripts/cfb_event_pins.py'
+      - 'scripts/cfb_bowl_research.py'
+      - 'scripts/prepare_cfb_current.py'
       - 'scripts/council_views.py'
       - 'research/council_baseline/**'
       - 'tests/test_slate_*'

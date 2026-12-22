@@ -32,6 +32,10 @@ def prepare(source,output):
     finals=current[current.completed&current.home_points.notna()&current.away_points.notna()].copy()
     if (finals.kick>=now).any():raise ValueError('FUTURE_FINAL')
     pending=current[(~current.completed)&(current.kick>now)&(current.kick<now+dt.timedelta(days=7))]
+    # A postseason week index can reset to one. Never truncate regular
+    # season training to week zero or silently call a regular-season arm.
+    from scripts.cfb_event_pins import check_week_scope
+    check_week_scope(pending.to_dict('records'))
     if len(pending):
         first_week=int(pending.week.min())
         finals=finals[finals.week<first_week].copy()  # Freeze before the forecast week, including midweek refreshes.

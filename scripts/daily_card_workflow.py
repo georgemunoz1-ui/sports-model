@@ -1315,7 +1315,7 @@ def build_aggregate(day, inputs, output):
             writer.writerow(csv_row)
     panels.sort(key=lambda p: (instant(p["start"]), p["league"], p["event"]))
     write(output / "simulation-view.json", panels)
-    (output / "simulation-view.html").write_text(render(day, panels), encoding="utf-8")
+    (output / "simulation-view.html").write_text(render(day, panels, board), encoding="utf-8")
     write_visible_card(output, day, status, fields, board)
     receipt = verify_aggregate_display(inputs, output, day)
     write(output / "display-verification.json", receipt)
@@ -1412,7 +1412,7 @@ def verify_aggregate_display(inputs, output, day):
         raise ValueError("DISPLAY_REPORT_COVERAGE")
     panels.sort(key=lambda p: (instant(p["start"]), p["league"], p["event"]))
     if (panels != read(output / "simulation-view.json") or
-            render(day, panels).encode() != (output / "simulation-view.html").read_bytes()):
+            render(day, panels, expected).encode() != (output / "simulation-view.html").read_bytes()):
         raise ValueError("DISPLAY_SIMULATION_VIEW_MISMATCH")
     if report.get("quote_clock_counts") != {k: sum(r[k] for r in expected) for k in ("quoted_sides", "untimed_quote_sides")}:
         raise ValueError("DISPLAY_QUOTE_CLOCK_CENSUS_MISMATCH")

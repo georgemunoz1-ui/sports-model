@@ -1,0 +1,23 @@
+# CFB bowl isolation and offline evaluation
+
+RED/HOLD · NO_PICK · ACTION_OFF · 0 units · market overlay OFF.
+
+The shared slate excludes historical FBS/FCS resampling. It keeps unserved fixtures visible and exits with partial coverage. The independent native stage still has its own defaults and checks. A postseason week reset stops before the regular-season training filter. No week number is forged. There is no claim of native recovery. Missing or unknown phase on a week-one record remains blocked.
+
+## Snapshot registry
+
+Initialize once with `python -m scripts.cfb_bowl_research --initialize --registry /persistent/bowls.sqlite`. Retain that same file on every research run, separately from output directories. An absent database fails closed. SQLite serializes writes per snapshot. A new empty database cannot detect old changes. This branch does not provision cross-run storage on GitHub or certify an upstream provider. Do not combine historical and challenger runs in the same registry unless deliberately recording a model cutover.
+
+Call `scripts.cfb_event_pins.diagnostic(registry, event, snapshot, schedules)` for isolated offline history research. Supply the received schedule bytes and retrieval receipt by team ID. The score pool is fitted on regular finals involving those teams alone. The digest covers sorted accepted rows independent of unrelated fixtures. The draw digest uses ordered little-endian int32 home and away scores, independent of compression. Old NPZ file checksums have a different encoding. A change in history, draws, model or event identity rejects the run before a comparison report is emitted. Each admitted event is retained even if another event is rejected later.
+
+A manually reviewed cutover file maps event ID to an object with `before` and `after` pin digests, a nonempty `reason` and a timestamp `recorded` after the parent and by the new snapshot. The failure supplies both digests. Replays cannot rewrite the same timestamp. Markers are lineage evidence only. They cannot authorize deployment.
+
+## Walk-forward challenger
+
+Run `python -m scripts.cfb_bowl_research --registry /persistent/bowls.sqlite --cases cases.json --receipts receipts.json --output fresh-report.json` with optional `--cutovers changes.json`. Use a separate persistent registry per experiment. Tests in `tests/test_slate_cfb_bowls.py` include synthetic examples.
+
+- Cases are ordered triples of feature, final and close packets. Use null for a missing close. Each packet has a record, a source ID and, for features, a cutoff. Records include observed and captured clocks plus event (league FBS, numeric string id/hid/aid, timezone-aware start, neutral true). The separately vetted receipts map canonical record SHA-256 to source ID. Never derive trust by generating a receipts file from the rows being evaluated. The checker binds content and timestamps only. Provider authentication and historical receipt retention are external dependencies.
+- Only postseason bowls with both pregame personnel reports are supported. Each team supplies pregame points for and allowed, unavailable offensive and defensive snap shares in [0,1] with overlapping departures counted once, starting QB absence and explicit verification of opt-outs, portal and QB status. Missing reports cannot map to zero. The two scores in a final must include overtime.
+- A paired ridge regression is trained exclusively on prior completed bowls available before each target cutoff. First 30 eligible games are warmup. This is a fit constraint, never a qualification rule. The experimental bivariate normal residual model rounds scores and conditions on nonnegative decisive outcomes. It does not simulate drives, football key numbers or separate OT. Do not infer that it improves accuracy.
+- Closing prices are isolated in evaluation. Two same-line decimal sides in home-first or over-first order use proportional normalization. Spread sign is the home handicap. Pushes are recorded and omitted from binary Brier. Whole-distribution CRPS requires a complete closing ladder with integer support [low, high] and one pair of greater-first prices at every half-point between those bounds. A missing ladder leaves CRPS empty. No CDF is invented from a single spread. Each mean pair is [challenger, market].
+- The descriptive screen requires better matched mean Brier for ML, ATS and totals and better matched CRPS for margin and total. Missing comparisons fail the screen. Even a positive screen carries no selection, publication or production authority. Existing five-part gates, issue 173, PR 207 readiness checks and original forecasts are untouched.

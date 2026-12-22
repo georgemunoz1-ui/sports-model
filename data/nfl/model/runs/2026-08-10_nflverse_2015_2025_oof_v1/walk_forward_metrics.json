@@ -1,0 +1,60 @@
+{
+  "games": 1865,
+  "home_margin": {
+    "model_mae": 10.410696527638542,
+    "paired_mae_difference_model_minus_base": {
+      "blocks": 124,
+      "bootstrap_reps": 20000,
+      "bootstrap_seed": 20260810,
+      "ci95_high": -0.530253263917565,
+      "ci95_low": -0.9114737385314242,
+      "estimate": -0.7206890540005828
+    },
+    "training_mean_baseline_mae": 11.13138558163912
+  },
+  "home_win": {
+    "accuracy_at_0_5": 0.6085790884718498,
+    "base_rate_brier": 0.2500703172504263,
+    "base_rate_log_loss": 0.6933140510856955,
+    "calibration_intercept": -0.07313437140585706,
+    "calibration_slope": 0.8738213327062253,
+    "ece_equal_count_10": 0.04762106974966266,
+    "model_brier": 0.22937104041440537,
+    "model_log_loss": 0.6501455256400694,
+    "paired_brier_difference_model_minus_base": {
+      "blocks": 124,
+      "bootstrap_reps": 20000,
+      "bootstrap_seed": 20260810,
+      "ci95_high": -0.014043303006933072,
+      "ci95_low": -0.027322850600122184,
+      "estimate": -0.020699276836020932
+    },
+    "primary_gate_pass": true,
+    "roc_auc": 0.6667717455566641
+  },
+  "market_benchmark": "NOT_AVAILABLE unless separately supplied as a coherent evaluation-only board",
+  "model_id": "nfl.rs.epa_logit_ridge.v0_1.shadow",
+  "promotion": "NO_PROMOTE; prospective and operational gates remain unsatisfied regardless of retrospective metrics",
+  "role": "WALK_FORWARD_DIAGNOSTIC; NO WAGER AUTHORITY",
+  "seasons": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "total_points": {
+    "model_mae": 10.980617632625053,
+    "paired_mae_difference_model_minus_base": {
+      "blocks": 124,
+      "bootstrap_reps": 20000,
+      "bootstrap_seed": 20260810,
+      "ci95_high": 0.10662482265033672,
+      "ci95_low": -0.07571654238186684,
+      "estimate": 0.013887558085923627
+    },
+    "training_mean_baseline_mae": 10.966730074539129
+  }
+}

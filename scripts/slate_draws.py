@@ -199,6 +199,8 @@ def tilt(pool, center):
 
 
 def simulate(g, predict, digest, root):
+    if g['league'] in ('FBS','FCS'):
+        raise ValueError('CFB_HISTORY_OFFLINE_ONLY')
     identity = {k:g[k] for k in ('id','league','start','neutral','hid','aid')}
     if not g["id"].isdigit() or type(g["neutral"]) is not bool:
         raise ValueError("Invalid event identity")
@@ -233,6 +235,9 @@ def generate(games, root:Path):
     excluded = {g["id"] for g in games}
     results, errors = {}, {}
     for league, slate in grouped.items():
+        if league in ("FBS", "FCS"):
+            errors.update({g["id"]: "CFB_HISTORY_OFFLINE_ONLY" for g in slate})
+            continue
         try:
             season, members, teams, roster = teams_for(root, league, slate)
             with concurrent.futures.ThreadPoolExecutor(9) as ex:

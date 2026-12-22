@@ -36,7 +36,9 @@ def source_rows(card_path, review_path, saved=None):
         generated = row["forecast_status"] == "FORECAST_GENERATED"
         item = summary_row(league, row, reviews[row["event_id"]], card_path.parent, generated, card.get("as_of_utc"))
         # The standalone runner saved a diagnostic forecast. It did not run the daily pregame verifier.
-        item.update(verified_pregame=False, native_status=row["forecast_status"])
+        item.update(verified_pregame=False, native_status=row["forecast_status"],
+                    panel_cutoff=card.get("as_of_utc") if generated else None,
+                    panel_writer=card.get("generated_at_utc"))
         board.append(item)
     hashes = {"native_card_sha256": hashlib.sha256(card_bytes).hexdigest(),
               "forecast_review_sha256": hashlib.sha256(review_bytes).hexdigest()}
@@ -44,6 +46,28 @@ def source_rows(card_path, review_path, saved=None):
     producer = provenance.assembler_for_readback(saved) if saved is not None else provenance.execution()
     return day, board, hashes, provenance.publication(day, producer, {league: native}, board,
                   assembled_at=saved["assembled_at_utc"] if saved is not None else None)
+
+
+def _manual_panels(day, board):
+    """Summary-only until a daily stage receipt verifies native pair identity."""
+    from scripts.card_simulation_view import panel_game
+    from scripts.slate_panels import embed
+    from html import escape
+    games = [panel_game(dict(event=s["event_id"], league=s["league"], start=s["start_utc"],
+                             home=s["home"], away=s["away"], status=s["native_status"],
+                             cutoff=s.get("panel_cutoff"), writer=s.get("panel_writer"),
+                             reason="Manual diagnostic. No daily verification of paired scores."), s)
+             for s in board]
+    return ('<!doctype html><html lang="en"><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width">'
+            '<title>Manual diagnostics</title><body><h1>' + escape(day) +
+            ' · Manual research only</h1>' + embed(games, day) + '</body></html>\n').encode()
+
+
+def _verify_panels(output, day, board):
+    page = output / "simulation-view.html"
+    if page.is_symlink() or not page.is_file() or page.read_bytes() != _manual_panels(day, board):
+        raise ValueError("MANUAL_SIMULATION_VIEW_MISMATCH")
 
 
 def check(card_path, review_path, output, *, verify_only=False):
@@ -56,10 +80,12 @@ def check(card_path, review_path, output, *, verify_only=False):
             stage = Path(scratch) / "candidate"
             stage.mkdir()
             (stage / "provenance.json").write_text(json.dumps(record, sort_keys=True, allow_nan=False) + "\n")
+            (stage / "simulation-view.html").write_bytes(_manual_panels(day, board))
             write_visible_card(stage, day, "Manual research card", FIELDS, board)
             _, expected, hashes, check_record = source_rows(card_path, review_path, record)
             if source_hashes != hashes or check_record != record:
                 raise ValueError("Saved sources changed during rendering")
+            _verify_panels(stage, day, expected)
             verify_visible_card(stage, expected)
             stage.rename(output)
     else:
@@ -67,13 +93,15 @@ def check(card_path, review_path, output, *, verify_only=False):
         if not isinstance(saved, dict) or saved.get("schema") != "sports.card_publication.v1" or not {
                 "assembler", "assembled_at_utc"}.issubset(saved):
             raise ValueError("MANUAL_PROVENANCE_READBACK_MISMATCH")
-        _, expected, hashes, check_record = source_rows(card_path, review_path, saved)
+        day, expected, hashes, check_record = source_rows(card_path, review_path, saved)
         if saved != check_record:
             raise ValueError("MANUAL_PROVENANCE_READBACK_MISMATCH")
+        _verify_panels(output, day, expected)
         verify_visible_card(output, expected)
     return {**hashes, "checked_rows": len(expected),
             "provenance_sha256": hashlib.sha256((output / "provenance.json").read_bytes()).hexdigest(),
             "native_provenance_sha256": hashlib.sha256((card_path.parent / "forecast-provenance.json").read_bytes()).hexdigest(),
+            "simulation_view_sha256": hashlib.sha256((output / "simulation-view.html").read_bytes()).hexdigest(),
             "html_sha256": hashlib.sha256((output / "board.html").read_bytes()).hexdigest(),
             "summary_sha256": hashlib.sha256((output / "board-summary.md").read_bytes()).hexdigest()}
 

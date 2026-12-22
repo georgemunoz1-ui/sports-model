@@ -1,0 +1,120 @@
+{
+  "artifact_sha256": "1d72eb8f27d5edfda781373455167ea921ef01a0b736e1096f337bf2a81cf18b",
+  "authority": false,
+  "feature_audit": {
+    "feature_rows": 3167,
+    "model_id": "nfl.rs.epa_logit_ridge.v0_2.shadow",
+    "pbp_rows_considered": 508914,
+    "qualifying_plays": 193818,
+    "qualifying_rows_excluded_for_null_metric": 0,
+    "same_week_update_policy": "batch_after_all_week_features",
+    "target_complete_rows": 2885,
+    "weeks_processed": 210
+  },
+  "feature_sha256": "fa1bfdf5fd41c084762f321ed4cab566fbd90ce1c08ad158e1cfc21c842d2755",
+  "load_audit": {
+    "completed_games_with_pbp": 2895,
+    "completed_games_without_pbp": 0,
+    "games_loaded": 3167,
+    "games_seasons": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "pbp_rows_loaded": 508914,
+    "pbp_seasons": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "source_schema_adapters": [
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4624,
+        "filename": "play_by_play_2015.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4524,
+        "filename": "play_by_play_2016.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4414,
+        "filename": "play_by_play_2017.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4592,
+        "filename": "play_by_play_2018.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4598,
+        "filename": "play_by_play_2019.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4268,
+        "filename": "play_by_play_2020.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4717,
+        "filename": "play_by_play_2021.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4563,
+        "filename": "play_by_play_2022.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4555,
+        "filename": "play_by_play_2023.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4934,
+        "filename": "play_by_play_2024.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4732,
+        "filename": "play_by_play_2025.csv.gz"
+      }
+    ],
+    "team_alias_replacements": {
+      "OAK->LV": 80,
+      "SD->LAC": 32,
+      "STL->LA": 16
+    }
+  },
+  "matched_coefficients": 54,
+  "official_units": 0,
+  "original_commit": "a411de6dc86666e4103b7037ee9dd8f5601eec53",
+  "parameters_sha256": "131cb804353530ab1e764b32abb0a88f44f09e10713bece30e0c76f296e8aeca",
+  "transform_heads": [
+    "home_win",
+    "home_margin",
+    "total_points"
+  ],
+  "transform_sha256": "f017a95578e056c1da799aaf29d218bf46bd480fbb4d214ecaad120f7f88cf68"
+}

@@ -1,0 +1,174 @@
+{
+  "created_utc": "2026-08-10T22:37:20.799873Z",
+  "feature_audit": {
+    "feature_rows": 3167,
+    "model_id": "nfl.rs.epa_logit_ridge.v0_2.shadow",
+    "pbp_rows_considered": 508914,
+    "qualifying_plays": 193818,
+    "qualifying_rows_excluded_for_null_metric": 0,
+    "same_week_update_policy": "batch_after_all_week_features",
+    "target_complete_rows": 2885,
+    "weeks_processed": 210
+  },
+  "load_audit": {
+    "completed_games_with_pbp": 2895,
+    "completed_games_without_pbp": 0,
+    "games_loaded": 3167,
+    "games_seasons": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "pbp_rows_loaded": 508914,
+    "pbp_seasons": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "source_schema_adapters": [
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4624,
+        "filename": "play_by_play_2015.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4524,
+        "filename": "play_by_play_2016.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4414,
+        "filename": "play_by_play_2017.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4592,
+        "filename": "play_by_play_2018.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4598,
+        "filename": "play_by_play_2019.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4268,
+        "filename": "play_by_play_2020.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4717,
+        "filename": "play_by_play_2021.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4563,
+        "filename": "play_by_play_2022.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4555,
+        "filename": "play_by_play_2023.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4934,
+        "filename": "play_by_play_2024.csv.gz"
+      },
+      {
+        "adapter": "no_play := 1[lower(play_type) == 'no_play']",
+        "derived_true_rows": 4732,
+        "filename": "play_by_play_2025.csv.gz"
+      }
+    ],
+    "team_alias_replacements": {
+      "OAK->LV": 80,
+      "SD->LAC": 32,
+      "STL->LA": 16
+    }
+  },
+  "model_id": "nfl.rs.epa_logit_ridge.v0_2.shadow",
+  "role": "OFFLINE_SHADOW; $0; NO FORECAST AUTHORITY",
+  "run_id": "2026-08-10_nflverse_2015_2025_oof_v2",
+  "source_hashes": [
+    {
+      "filename": "SOURCE_MANIFEST.json",
+      "sha256": "0ed62004d5e51979b8da56f2da52aaa1d222fb2fdc78d026f4b6d444c2b191b4"
+    },
+    {
+      "filename": "nfl_games.csv",
+      "sha256": "59b06a7d7975da88f72fa370fe72cc4fd3aa551cda256c4c1e42e10c720cb850"
+    },
+    {
+      "filename": "play_by_play_2015.csv.gz",
+      "sha256": "837811471df06c43d55faede7a363274484da11e71f49d8e0801baede3a5965d"
+    },
+    {
+      "filename": "play_by_play_2016.csv.gz",
+      "sha256": "dc1703d9aae3ec697ac2787617f82b6f074d0c151e1a54f8217f570a63dcb5ed"
+    },
+    {
+      "filename": "play_by_play_2017.csv.gz",
+      "sha256": "74032964ca6bdfc5bbe186253231a533d2d82aa531fac02b9382da01b3a8b34e"
+    },
+    {
+      "filename": "play_by_play_2018.csv.gz",
+      "sha256": "d37899610b397b96a90da6902827de5b46c5457b93e0e16d5f95a8eb524e4a7d"
+    },
+    {
+      "filename": "play_by_play_2019.csv.gz",
+      "sha256": "b764668137052be23745953cbc33fa17e537a70c81e9b73785a19a15e7288216"
+    },
+    {
+      "filename": "play_by_play_2020.csv.gz",
+      "sha256": "8f8be4e1f53aa8b504b52b1a4f38559b4d9a6bf5885a4e70bb50fba4228f4838"
+    },
+    {
+      "filename": "play_by_play_2021.csv.gz",
+      "sha256": "e8743a568f99667a8bdcd29ba12224ee1782ad2b7916bee78ee335c099383739"
+    },
+    {
+      "filename": "play_by_play_2022.csv.gz",
+      "sha256": "0c69a71eb39498956c7b1d5c1ca52ce7fe679934a95d1af249facb5ea9829ea4"
+    },
+    {
+      "filename": "play_by_play_2023.csv.gz",
+      "sha256": "4649804ee0f0a40b41e51ec75a1ce921949d7fab5459213488656b92f78560e8"
+    },
+    {
+      "filename": "play_by_play_2024.csv.gz",
+      "sha256": "f7075073401727c98e2c22f88b5ee9a178a98f1e53e10033f972c8bd6f0e940a"
+    },
+    {
+      "filename": "play_by_play_2025.csv.gz",
+      "sha256": "9c25c980f103d58fae5a0675f572aa4857e4672f6599973c1bc8a50e586a04e6"
+    },
+    {
+      "filename": "data/nfl/model/NFL_RS_EPA_0_2_PREREG.json",
+      "sha256": "8e8c935db36c73852d0a4c0cea7c2ed79483d122cc0e585c2cd479e62667fa6b"
+    },
+    {
+      "filename": "data/nfl/model/INPUT_CONTRACT_V0_2.json",
+      "sha256": "0fd19b7b09a1042efd621943188f9b9c0945b4bc07fff81149503d816192a2a4"
+    }
+  ],
+  "source_manifest_record_id": "nflverse_regular_2015_2025_2026-08-10T1930Z"
+}

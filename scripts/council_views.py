@@ -1,6 +1,6 @@
 """Offline view of a hosted card and versioned council reference evidence.
 
-Run python charts21.py CARD_DIR [AUDIT_DIR]. A same-named local audit
+Run python scripts/council_views.py CARD_DIR [AUDIT_DIR]. A same-named local audit
 input in CARD_DIR supersedes the supplied reference. No network or action path.
 """
 import csv
@@ -109,6 +109,51 @@ def tilt(cb):
     return chart+'</svg><small>Squares mark 5 pp bin means. LOESS uses individual games, 70% spans and pointwise 95% intervals from 1,000 resamples. Inset groups scores in 5-point bins.</small>'
 
 
+def coverage_by_game(games, markets):
+    """Count distinct expected sides, even for a fixture without any rows."""
+    coverage = {}
+    for eid, game in games.items():
+        teams = [game['home'], game['away']]
+        winners = teams + (['Draw'] if game['league'] == 'MLS' else [])
+        if not all(isinstance(v, str) and v.strip() for v in winners) or len(set(winners)) != len(winners):
+            raise ValueError('Ambiguous fixture sides')
+        coverage[eid] = dict(event=eid, league=game['league'])
+        for market, sides in [('ML', winners), ('ATS', teams), ('OU', ['Over', 'Under'])]:
+            coverage[eid][market] = dict(expected=len(sides), missing=sides.copy(), priced=0)
+    for row in markets:
+        event = coverage.get(row['event'])
+        if not event or row['league'] != event['league'] or row['market'] not in ('ML','ATS','OU'):
+            raise ValueError('Market outside fixture scope')
+        cell = event[row['market']]
+        if row['side'] not in cell['missing']:
+            raise ValueError('Duplicate or unknown market side')
+        cell['missing'].remove(row['side'])
+        if row['odds']:
+            if row['quoted'] != 'True' or not math.isfinite(float(row['odds'])) or abs(float(row['odds'])) < 100:
+                raise ValueError('Invalid quoted American price')
+            cell['priced'] += 1
+    return list(coverage.values())
+
+
+def coverage_table(games, coverage):
+    rows = []
+    for item in coverage:
+        game = games[item['event']]
+        row = [esc(item['league']), esc(item['event']), esc(game['away']+' @ '+game['home'])]
+        for market in ('ML', 'ATS', 'OU'):
+            cell = item[market]
+            missing = cell['missing']
+            label = f"{cell['expected']-len(missing)}/{cell['expected']} · {cell['priced']} priced"
+            if missing:
+                label += ' · missing ' + ', '.join(missing)
+            row.append(esc(label))
+        rows.append(row)
+    return ('<details><summary>Fixture coverage · observed / expected sides</summary>'
+            + table(['League','Event','Fixture','ML','ATS','Total'], rows) + '</details>'
+            + '<small>No independent ballots are counted here. Row presence and price capture '
+              'do not establish eligibility or agreement.</small>')
+
+
 def render(folder, audit=None):
     root = Path(folder)
     audit = Path(audit or folder)
@@ -126,6 +171,11 @@ def render(folder, audit=None):
         return json.loads(raw)
     card = read('card.json',True)
     markets = read('markets.csv',True)
+    if (root/'visual-manifest.json').is_file():
+        visual = read('visual-manifest.json', True)
+        if (sha((root/'card.html').read_bytes()) != visual['card_sha256']
+                or [v['id'] for v in visual['events']] != [g['id'] for g in card['games']]):
+            raise ValueError('Matchup visual evidence mismatch')
     nfl, totals, q = map(read,['nfl.csv','totals.csv','forward-qualification.json'])
     holds = [read(k+'.json') for k in ('nba','nhl')]
     identity = sha(json.dumps(hashes,sort_keys=True).encode())
@@ -148,22 +198,20 @@ def render(folder, audit=None):
         '</svg><p>At 30 games, replicate for a positive lower bound, contradict for a negative upper bound, otherwise retire. No interim test.</p>', 'spec-v1')
     games = {str(g['id']):g for g in card['games']}
     mat = defaultdict(Counter)
-    seen = set()
+    if len(games) != len(card['games']):
+        raise ValueError('Duplicate fixture ID')
+    coverage = coverage_by_game(games, markets)
     for r in markets:
-        key = r['event'],r['market'],r['side']
-        if key in seen:
-            raise ValueError('Duplicate market side')
-        seen.add(key)
         g = games[r['event']]
         i = 0 if r['odds'] else 3 if g.get('meta',{}).get('pooled') else 1 if r['market']!='ML' and r['quoted']=='False' else 2
         mat[r['league']][i] += 1
     total = sum(mat.values(),Counter())
     counts = sum(total.values())
-    expected = sum(7 if g['league']=='MLS' else 6 for g in games.values())
+    expected = sum(row[k]['expected'] for row in coverage for k in ('ML','ATS','OU'))
     for g in games.values():
         mat[g['league']]
     panel('Market capture',f'{counts} rows · {counts-total[0]} unpriced · {expected-counts} missing side rows, including MLS draws in the census.'+table(
-        ['League','Captured','Hyp-Thresh','Missing-Px','Pooled-Opp','Sides'],[[esc(k),*(f'<b style="background:{color}">{v[i]}</b>' for i,color in enumerate(['#b5d5ea','#f3ecd1','#ffd6b5','#ffb6ae'])),str(sum(v.values()))+spark(0,sum(v.values()),0,max(1,counts))] for k,v in sorted(mat.items())+[('All',total)]])+'<small>One reason per side. Pooled opponents take priority over scenarios among unpriced sides.</small>')
+        ['League','Captured','Hyp-Thresh','Missing-Px','Pooled-Opp','Sides'],[[esc(k),*(f'<b style="background:{color}">{v[i]}</b>' for i,color in enumerate(['#b5d5ea','#f3ecd1','#ffd6b5','#ffb6ae'])),str(sum(v.values()))+spark(0,sum(v.values()),0,max(1,counts))] for k,v in sorted(mat.items())+[('All',total)]])+'<small>One reason per side. Pooled opponents take priority over scenarios among unpriced sides.</small>'+coverage_table(games, coverage))
     cb = [r for r in totals if r['league']=='CBB']
     high = [r for r in cb if float(r['model_p'])>=.6]
     panel('CBB actual minus line',f'{esc(cb[0]["start"][:10])} reference · {len(cb)} totals · {sum(r["result"]=="W" for r in high)}/{len(high)} wins at ≥60% confidence.'+tilt(cb) if cb else '')
@@ -252,11 +300,11 @@ b{padding:4px;display:block}svg,progress{width:100%;display:block;margin:14px 0;
 svg{font:13px system-ui;fill:#15344a}.scroll{overflow:auto}.rail{min-width:120px;background:#ebf1f5;height:7px;margin:5px;position:relative}
 i{position:absolute;top:0;bottom:0} a{color:#135da1}</style>'''
     page += f'<h1>Council dashboard　{esc(card["day"])}</h1><p>{len(games)} fixtures · built {esc(card["built"])} · RED/HOLD · NO_PICK · ACTION_OFF · 0 units · overlay off</p>'
-    page += '<p><a href="card.html">Game card</a> · <a href="markets.csv">Market rows</a> · <a href="dashboard-manifest.json">Input hashes</a></p>'
+    page += '<p><a href="card.html">Game card · eight matchup panels</a> · <a href="markets.csv">Market rows</a> · <a href="dashboard-manifest.json">Input hashes</a></p>'
     page += '<main>'+''.join(panels)+'</main></html>'
     raw = page.encode()
     manifest = dict(epoch='file-v1',render_id=identity,inputs=hashes,panels=len(panels),games=len(games),
-                    market_rows=counts,priced=total[0],dashboard_sha256=sha(raw))
+                    coverage=coverage,missing_sides=expected-counts,market_rows=counts,priced=total[0],dashboard_sha256=sha(raw))
     meta = json.dumps(manifest,indent=2).encode()
     for directory in (root/'epochs'/identity,root):
         directory.mkdir(parents=True,exist_ok=True)

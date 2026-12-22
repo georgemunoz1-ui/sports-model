@@ -3,12 +3,16 @@ name: research-tests
 on:
   push:
     paths:
+      - '.agents/**'
+      - 'skills-lock.json'
       - 'research/**'
       - 'scripts/research_coverage_readback.py'
       - 'tests/test_p0p1_*.py'
       - '.github/workflows/research-tests.yml'
   pull_request:
     paths:
+      - '.agents/**'
+      - 'skills-lock.json'
       - 'research/**'
       - 'scripts/research_coverage_readback.py'
       - 'tests/test_p0p1_*.py'
@@ -27,6 +31,14 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Rebuild pinned council reference index
+        run: python3 -m research.council.skill_catalog > "$RUNNER_TEMP/council-catalog.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: council-catalog-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/council-catalog.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Install numerical research dependencies
         run: python3 -m pip install -r requirements-consolidated.txt
       - name: Run research unit and integration suite

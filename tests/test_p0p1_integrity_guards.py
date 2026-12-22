@@ -25,6 +25,22 @@ class IntegrityGuards(unittest.TestCase):
                 problems, n = results.winner_name_mismatch([row], td)
             self.assertEqual((len(problems), n), (5, 0))
 
+    def test_box_counts_are_metadata_and_must_reconcile(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            day = "2026-08-08"
+            meta = dict(record_id="BOXDUMP-EVIDENCE-test", games={day: 1},
+                        parsed="test_parsed.json", sha256="1"*64)
+            (root/"MANIFEST.json").write_text(json.dumps(meta))
+            report = root/meta["parsed"]
+            for sha, count in (("1"*64, 1), ("2"*64, 1), ("1"*64, 2)):
+                report.write_text(json.dumps(dict(source_sha256=sha, by_date={day: [{}]*count})))
+                issues, checked = results.winner_name_mismatch([], td)
+                self.assertEqual(checked, 0)
+                self.assertEqual(len(issues), int(sha != meta["sha256"] or count != 1))
+            report.unlink()
+            self.assertIn("CORRUPT_EVIDENCE", results.winner_name_mismatch([], td)[0][0])
+
     def test_unexpected_probe_error_propagates_and_restores(self):
         original = board.run_board
         gate = board.CS.status

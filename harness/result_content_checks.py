@@ -80,6 +80,29 @@ def unreconciled_echoes(rows):
     return [h for h in dup_score_pairs(rows) if h["second_tier"] != "1"]
 
 
+def _check_box_manifest(path, data):
+    """The box-dump manifest indexes counts, without verbatim winner names."""
+    counts = data["games"]
+    parsed = data.get("parsed")
+    digest = data.get("sha256")
+    if not (os.path.basename(path) == "MANIFEST.json"
+            and str(data.get("record_id")).startswith("BOXDUMP-EVIDENCE-")
+            and isinstance(parsed, str) and parsed.endswith("_parsed.json")
+            and isinstance(digest, str) and len(digest) == 64
+            and all(c in "0123456789abcdef" for c in digest)
+            and counts and all(type(v) is int and v >= 0 for v in counts.values())):
+        raise ValueError("invalid box-dump manifest")
+    for day in counts:
+        dt.date.fromisoformat(day)
+    with open(os.path.join(os.path.dirname(path), os.path.basename(parsed)), encoding="utf-8") as fh:
+        report = json.load(fh)
+    days = report.get("by_date") if isinstance(report, dict) else None
+    if not (isinstance(days, dict) and report.get("source_sha256") == digest
+            and all(isinstance(rows, list) for rows in days.values())
+            and counts == {day: len(rows) for day, rows in days.items()}):
+        raise ValueError("box-dump counts or source digest disagree with parsed report")
+
+
 def winner_name_mismatch(rows, evidence_dir="data/mlb/evidence"):
     """Compare each row's winner against a winner NAME recorded verbatim in its evidence file.
 
@@ -93,6 +116,9 @@ def winner_name_mismatch(rows, evidence_dir="data/mlb/evidence"):
         try:
             with open(p, encoding="utf-8") as fh:
                 d = json.load(fh)
+            if isinstance(d, dict) and isinstance(d.get("games"), dict):
+                _check_box_manifest(p, d)
+                continue
             if not isinstance(d, dict) or not isinstance(d.get("games", []), list):
                 raise ValueError("expected evidence object with optional games list")
         except (OSError, ValueError) as exc:

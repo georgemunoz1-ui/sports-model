@@ -49,6 +49,11 @@ jobs:
               for i in sorted({1, len(pages)+1}):
                   p = json.loads(subprocess.check_output(['gh','api',f'{route}?per_page=100&page={i}']))
                   print('Page',i,'count',len(p['artifacts']),'declared',p['total_count'])
+              data = subprocess.check_output(['gh','api','--paginate','--slurp','-H','X-GitHub-Api-Version: 2026-03-10',route+'?per_page=89'])
+              repeat = json.loads(data)
+              def sizes_key(pp):
+                  return {(r['id'],r['size_in_bytes'],r['expired']) for page in pp for r in page['artifacts']}
+              print('Rescan',len(repeat), 'declared', sorted({page['total_count'] for page in repeat}), 'rows', len(sizes_key(repeat)), 'expired', sum(x[2] for x in sizes_key(repeat)), 'symmetric difference',len(sizes_key(repeat)^sizes_key(pages)))
           PY
       - name: Persist explicit threshold transition if configured
         env:

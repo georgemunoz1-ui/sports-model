@@ -57,7 +57,11 @@ class TestMap(unittest.TestCase):
     def test_inventory_and_review_separation(self):
         self.assertEqual(next(fm.inventory(['models/current/cfb.py'],'feature_row'))['path'],
                          'models/current/cfb.py')
-        self.assertTrue(all('shadow_council/' not in p for r in self.routes for p in r['sources']))
+        # Numerical code now has a scoped route. Preserve the earlier review snapshot.
+        live = {r['id'] for r in self.routes if any('shadow_council/' in p for p in r['sources'])}
+        self.assertEqual(live, {'council-lab'})
+        self.assertEqual(self.select(file='research/shadow_council/freeze.py'), ['council-lab'])
+        self.assertEqual(self.select(file='.github/workflows/council-lab.yml'), ['council-lab'])
         self.assertIn(214,{entry['number'] for entry in self.reviews})
 
     def test_supplementary_source_coverage(self):

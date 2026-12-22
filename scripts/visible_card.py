@@ -15,8 +15,8 @@ COLUMNS = (
 )
 FORECAST_FIELDS = {key for key, _ in COLUMNS[6:]}
 NOTICE = "Locally validated only until this exact artifact has hosted verification. Research forecasts. Wagering authority OFF. Official units 0.0."
-PANEL_HTML = '<p><a href="simulation-view.html">View verified score draws and exact-line settlements</a></p>'
-PANEL_MD = '[View verified score draws and exact-line settlements](simulation-view.html)'
+PANEL_HTML = '<p><a href="simulation-view.html">View eight matchup panels, verified score draws where available, and market comparisons</a></p>'
+PANEL_MD = '[View eight matchup panels, verified score draws where available, and market comparisons](simulation-view.html)'
 SUMMARY = "Winner, spread and total comparisons"
 CSS = """body{font:16px/1.5 system-ui,sans-serif;margin:1.5rem;color:#172d35;background:white}
 table{border-collapse:collapse;margin:0 0 1.5rem}th,td{padding:.45rem .6rem;text-align:left;

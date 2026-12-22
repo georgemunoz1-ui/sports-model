@@ -15,7 +15,7 @@ code{overflow-wrap:anywhere} @media(max-width:850px){.pair{grid-template-columns
 </style>
 <main><header id="head"></header>
 <nav><a href="dashboard.html">Council dashboard</a><select id="league" aria-label="League"></select><input id="search" placeholder="Find team or game"><select id="mode" aria-label="Coverage"><option>All games</option><option>Quoted lines</option><option>Scenario lines</option><option>Native pairs</option><option>History simulation</option></select><button id="prev">← Previous</button><button id="next">Next →</button></nav>
-<div id="counter"></div><div class=scroll id=list></div><div id=detail></div><!--AUDIT--></main>
+<div id="counter"></div><div class=scroll id=list></div><!--MATCHLAB--><details><summary>Settlement, risk and reliability details</summary><div id=detail></div></details><!--AUDIT--></main>
 <script>
 const D=/*CARD*/, G=D.games, $=id=>document.getElementById(id)
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -43,10 +43,11 @@ function redraw(reset){
  ids=G.map((g,i)=>i).filter(i=>{let g=G[i];return (league=='All leagues'||g.league==league)&&
  [true,priced(g),!priced(g),g.kind=='Native pairs',g.kind=='History simulation'][mode]&&[g.home,g.away,g.habbr,g.aabbr,g.id].join(' ').toLowerCase().includes(s)})
  if(reset)cur=ids[0]
- $('counter').innerHTML='<small>'+ids.length+' games · Select any row to inspect all five views. Means and moneylines use paired scores. Times Pacific.</small>'
+ $('counter').innerHTML='<small>'+ids.length+' games · Select any row to inspect eight matchup panels. Means and moneylines use paired scores. Times Pacific.</small>'
  $('list').innerHTML='<table><thead><tr><th>Matchup</th><th>PT</th><th>Mean A–H</th><th>ML</th><th>ATS</th><th>Total</th><th>Source</th></tr></thead><tbody>'+ids.map(i=>{
  const g=G[i];return '<tr data-i="'+i+'" class="'+(i===cur?'chosen':'')+'"><td><button>'+esc(g.league+'　'+g.aabbr+' @ '+g.habbr)+(g.archive?' *':'')+'</button></td><td>'+esc(g.pt)+'</td>'+(g.markets?'<td>'+fix(g.away_mean)+' – '+fix(g.home_mean)+'</td><td>'+['ML','ATS','OU'].map(k=>lean(g,k)).join('</td><td>')+'</td><td>'+(g.meta.pooled?'Pooled':esc(g.kind))+'</td>':'<td colspan=5>Unavailable</td>')+'</tr>'}).join('')+'</tbody></table>'
  document.querySelectorAll('tr[data-i]').forEach(el=>el.onclick=()=>{cur=+el.dataset.i;redraw(false)})
+ $('matchlab').dispatchEvent(new CustomEvent('fixture',{detail:cur??-1}))
  $('detail').innerHTML=cur==null?'':render(G[cur])
  document.querySelectorAll('.cell').forEach(el=>{el.onclick=()=>{$('settle').textContent=el.title};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}})
 }

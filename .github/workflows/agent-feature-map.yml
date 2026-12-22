@@ -2,6 +2,8 @@ name: Agent feature map
 on:
   pull_request:
     paths:
+      - '.agents/**'
+      - 'skills-lock.json'
       - 'docs/feature-map/**'
       - 'docs/research/V3_EXECUTION_PLAN_20261211.json'
       - 'tests/feature_map_browser.py'

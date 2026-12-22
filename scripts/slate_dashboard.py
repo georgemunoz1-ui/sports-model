@@ -11,7 +11,9 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 from .slate_sources import capture
+from . import slate_panels
 from .slate_draws import generate
+from .cfb_event_pins import LEAGUES as COLLEGE, HOLD as CFB_HOLD
 from .slate_native import native
 from .slate_safety import flags
 from .slate_context import reasons, context
@@ -110,6 +112,7 @@ def build(day, root, games, fallback, verified, prior=None):
     extra = read(root/'native-ml.json',{})
     holds = read(root/'hold-reasons.json',{})
     rows = []
+    visuals = {}
     for game in games:
         g = game.copy()
         rows.append(g)
@@ -118,6 +121,13 @@ def build(day, root, games, fallback, verified, prior=None):
         start = datetime.fromisoformat(g['start'].replace('Z','+00:00'))
         g['pt'] = start.astimezone(ZoneInfo('America/Los_Angeles')).strftime('%I:%M %p')
         g['issues'] = []
+        if g['league'] in COLLEGE:
+            if key in fallback or key in verified:
+                raise ValueError('CFB_PAIR_IMPORT_NOT_AUTHORIZED')
+            g['issues'].append(CFB_HOLD)
+            g['context'] = context(g,holds)
+            g['disposition'] = 'CFB_OFFLINE_ONLY'
+            continue
         for label, data in [('Native pairs',verified),('History simulation',fallback)]:
             if key not in data:
                 continue
@@ -132,12 +142,13 @@ def build(day, root, games, fallback, verified, prior=None):
                 calc = analytics(h,a,q,soccer=g['league']=='MLS')
                 if meta.get('n',calc['n']) != calc['n']:
                     raise ValueError('wrong sample size')
+                packed = slate_panels.bundle(h, a, calc['line'], calc['total'])
                 if meta.get('pooled'):
                     meta['pooled'] = True
                 meta.update(sha256=sha,total_mean=calc['home_mean']+calc['away_mean'],
                             margin_mean=calc['home_mean']-calc['away_mean'])
                 prior_game = old.get(key)
-                if prior_game and all(prior_game[f]==g[f] for f in ['league','start','hid','aid']):
+                if prior_game and all(prior_game.get(f)==g.get(f) for f in ['league','start','hid','aid','neutral']):
                     meta['prior_total'] = prior_game['meta']['total_mean']
                     v = prior_game['total']
                     totals = h.astype(float)+a
@@ -147,6 +158,7 @@ def build(day, root, games, fallback, verified, prior=None):
                     meta.update(extra[key])
                 p = calc['markets']['OU'][0]['conditional']
                 g.update(calc,kind=label,meta=meta,flags=flags(g,meta,None if p is None else max(p,1-p)))
+                visuals[key] = packed
                 break
             except Exception as e:
                 g['issues'].append(label+' '+str(e))
@@ -164,10 +176,18 @@ def build(day, root, games, fallback, verified, prior=None):
     removed = sorted(set(old) - {g['id'] for g in rows})
     card['prior_only'] = [dict(id=k,home=old[k]['home'],away=old[k]['away'],start=old[k]['start'])
                           for k in removed]
+    views = slate_panels.bind(card, previous)
+    for view in views:
+        if view['id'] in visuals:
+            view['visual'] = visuals[view['id']]
     payload = encode(card)
     (root/'card.json').write_text(payload)
     template = (HERE/'slate_view.html').read_text().replace('/*RELIABILITY*/',(HERE/'reliability.js').read_text())
-    (root/'card.html').write_text(template.replace('/*CARD*/',payload.replace('<',r'\u003c')))
+    head, tail = template.split('<!--MATCHLAB-->')
+    page = head + slate_panels.embed(views, day, linked=True) + tail.replace(
+        '/*CARD*/',payload.replace('<',r'\u003c'))
+    (root/'card.html').write_text(page)
+    (root/'visual-manifest.json').write_text(encode(slate_panels.manifest(card, views, page)))
     records = []
     for g in rows:
         for market, sides in g.get('markets',{}).items():

@@ -1,0 +1,65 @@
+{
+  "integration_disposition": "Preserve the original regular-season offline shadow identity in the NFL namespace. Original harness files resolve as inert evidence. Previous shared-harness pins remain historical and are not applied to the current MLB registry. Never execute archived code or deserialize fitted estimators. No selection, forecast or paper policy is activated.",
+  "models": {
+    "nfl.rs.epa_logit_ridge.v0_2.shadow": {
+      "accepted_run": "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2",
+      "action_authority": false,
+      "default_eligible": false,
+      "estimators": {
+        "home_margin": "Ridge(alpha=10.0)",
+        "home_win": "L2 LogisticRegression(C=1.0)",
+        "total_points": "Ridge(alpha=10.0)"
+      },
+      "feature_source": "harness/nfl_regular_data.py",
+      "fit_status": "VALIDATED_SHADOW_ARTIFACT",
+      "forecast_authority": "NONE",
+      "forecast_registration": false,
+      "input_contract": "data/nfl/model/INPUT_CONTRACT_V0_2.json",
+      "live_authority": false,
+      "market_overlay": false,
+      "note": "Regular season only. Preseason is DATA_CAPTURE_ONLY. No V13/V14 identity or source is reused.",
+      "official_units": 0,
+      "preregistration": "data/nfl/model/NFL_RS_EPA_0_2_PREREG.json",
+      "preseason": "DATA_CAPTURE_ONLY",
+      "promotion": "NO_PROMOTE",
+      "prospective_paper_armed": false,
+      "publication_eligible": false,
+      "role": "REGULAR_SEASON_OFFLINE_SHADOW",
+      "score_simulation": "WITHDRAWN",
+      "source": "harness/nfl_regular_model.py",
+      "stake": "$0",
+      "targets": [
+        "home_win",
+        "home_margin",
+        "total_points"
+      ],
+      "validation_source": "harness/nfl_regular_validate.py"
+    }
+  },
+  "parent": "harness/nfl_model_registry_v3.py",
+  "parent_commit": "a411de6dc86666e4103b7037ee9dd8f5601eec53",
+  "rj006_receipt_sha256": "7b3bc092f74c1f15eb80fb8c8d3e0b12218f907459b6d373315080b627f19515",
+  "schema": "sports.nfl.offline_registry.v4",
+  "sources": {
+    "data/nfl/model/FIREWALL_PINS_V3.json": {
+      "path": "data/nfl/model/recovered/offline/FIREWALL_PINS_V3.json",
+      "sha256": "434690696943ddf9ed1f80ed57ad8017b0e67e92a5a272136029a8be04455083"
+    },
+    "harness/nfl_model_registry_v3.py": {
+      "path": "data/nfl/model/recovered/offline/nfl_model_registry_v3.py.txt",
+      "sha256": "889b5c9ca9d80c471d9fd67e9db6fb3687c73c83a483067d429399363e9c449c"
+    },
+    "harness/nfl_regular_data.py": {
+      "path": "data/nfl/model/recovered/offline/nfl_regular_data.py.txt",
+      "sha256": "f017a95578e056c1da799aaf29d218bf46bd480fbb4d214ecaad120f7f88cf68"
+    },
+    "harness/nfl_regular_model.py": {
+      "path": "data/nfl/model/recovered/offline/nfl_regular_model.py.txt",
+      "sha256": "5e3d91d12d35facbe0a27932ec44c701b2b650ed938ce17a2290b2f90d4114d9"
+    },
+    "harness/nfl_regular_validate.py": {
+      "path": "data/nfl/model/recovered/offline/nfl_regular_validate.py.txt",
+      "sha256": "bd8dca4ccb7eca8c42d79517c5574b22949b62eb08eec3e1afdec717a1a51ba6"
+    }
+  }
+}

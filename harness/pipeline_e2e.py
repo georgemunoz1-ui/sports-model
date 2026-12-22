@@ -191,21 +191,18 @@ def selftest():
         mod = MODULES.get(modname) or sys.modules[__name__]
         orig = getattr(mod, attr)
         try:
-            # a stub that answers everything plausibly. Return shapes differ across gates, so the
-            # probe tolerates a raise: what is being asserted is whether the TRACE saw the call,
-            # not whether the stubbed pipeline still runs to completion.
-            setattr(mod, attr, lambda *a, **kw: {"status": "OK", "problems": [], "n_problems": 0,
-                                                 "may_publish_decision_board": False,
-                                                 "anchored": True})
-            traced = tuple(g for g in REQUIRED_GATES if g != (stage, modname, attr))
-            with _Trace(traced) as tr2:
-                try:
-                    run_board(**DEFAULT_RUN)
-                except Exception:
-                    pass
-            missing = [g for g in REQUIRED_GATES if g not in set(tr2.called)]
-            if (stage, modname, attr) not in missing:
-                f.append(f"bypassing {stage} must be detectable")
+            # Omit one wrapper and supply a compatible response for that gate.
+            # Every other gate must still run, and any board exception must propagate.
+            response = ((None, None) if stage == "REPLACEMENT" else
+                        {"status": "OK", "problems": [], "n_problems": 0,
+                         "may_publish_decision_board": False, "anchored": True})
+            setattr(mod, attr, lambda *a, **kw: response)
+            target = (stage, modname, attr)
+            with _Trace(tuple(g for g in REQUIRED_GATES if g != target)) as tr2:
+                run_board(**DEFAULT_RUN)
+            missing = set(REQUIRED_GATES) - tr2.called
+            if missing != {target}:
+                f.append(f"bypassing {stage} must be detectable in isolation, missing={missing}")
         finally:
             setattr(mod, attr, orig)
 

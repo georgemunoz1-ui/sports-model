@@ -80,6 +80,29 @@ def unreconciled_echoes(rows):
     return [h for h in dup_score_pairs(rows) if h["second_tier"] != "1"]
 
 
+def _check_box_manifest(path, data):
+    """The box-dump manifest indexes counts, without verbatim winner names."""
+    counts = data["games"]
+    parsed = data.get("parsed")
+    digest = data.get("sha256")
+    if not (os.path.basename(path) == "MANIFEST.json"
+            and str(data.get("record_id")).startswith("BOXDUMP-EVIDENCE-")
+            and isinstance(parsed, str) and parsed.endswith("_parsed.json")
+            and isinstance(digest, str) and len(digest) == 64
+            and all(c in "0123456789abcdef" for c in digest)
+            and counts and all(type(v) is int and v >= 0 for v in counts.values())):
+        raise ValueError("invalid box-dump manifest")
+    for day in counts:
+        dt.date.fromisoformat(day)
+    with open(os.path.join(os.path.dirname(path), os.path.basename(parsed)), encoding="utf-8") as fh:
+        report = json.load(fh)
+    days = report.get("by_date") if isinstance(report, dict) else None
+    if not (isinstance(days, dict) and report.get("source_sha256") == digest
+            and all(isinstance(rows, list) for rows in days.values())
+            and counts == {day: len(rows) for day, rows in days.items()}):
+        raise ValueError("box-dump counts or source digest disagree with parsed report")
+
+
 def winner_name_mismatch(rows, evidence_dir="data/mlb/evidence"):
     """Compare each row's winner against a winner NAME recorded verbatim in its evidence file.
 
@@ -88,17 +111,24 @@ def winner_name_mismatch(rows, evidence_dir="data/mlb/evidence"):
     records without a `winner` field are reported as UNCHECKABLE rather than silently passing.
     """
     ev = {}
+    mism, checked = [], 0
     for p in glob.glob(os.path.join(evidence_dir, "**", "*.json"), recursive=True):
         try:
-            d = json.load(open(p))
-        except Exception:
+            with open(p, encoding="utf-8") as fh:
+                d = json.load(fh)
+            if isinstance(d, dict) and isinstance(d.get("games"), dict):
+                _check_box_manifest(p, d)
+                continue
+            if not isinstance(d, dict) or not isinstance(d.get("games", []), list):
+                raise ValueError("expected evidence object with optional games list")
+        except (OSError, ValueError) as exc:
+            mism.append(f"CORRUPT_EVIDENCE {p}: {type(exc).__name__}: {exc}")
             continue
         for g in (d.get("games") or []):
             if not isinstance(g, dict):
                 continue
             if g.get("away") and g.get("home") and g.get("winner"):
                 ev[(d.get("date") or "", g["away"], g["home"])] = (g["winner"], p)
-    mism, checked = [], 0
     for r in _finals(rows):
         k = (r["date"], r["away"], r["home"])
         if k not in ev:
@@ -269,6 +299,13 @@ def selftest():
             fails.append(f"winner-only row handling wrong: expected only KC@LAD missing, got {miss}")
         if _finals(wrows):
             fails.append("winner-only row leaked into _finals() — echo/label logic must not see it")
+    # CORRUPT EVIDENCE: malformed JSON must fail closed rather than silently skipping
+    with tempfile.TemporaryDirectory() as td:
+        with open(os.path.join(td, "bad.json"), "w") as f:
+            f.write("{not valid json")
+        bad_mism, _ = winner_name_mismatch([], evidence_dir=td)
+        if not any("CORRUPT_EVIDENCE" in m for m in bad_mism):
+            fails.append("corrupt evidence JSON was silently skipped instead of failing closed")
     fails += _selftest_pendings()
     if fails:
         print("result_content_checks selftest: FAIL")

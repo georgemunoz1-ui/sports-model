@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""NFL v0.2 registry with append-only shared-governance integration pins.
+
+INTEGRATION_RISK.json simultaneously prohibits edits to the shared MLB registry and
+requires a distinct NFL model identity.  This nfl_* registry satisfies both controls:
+the shared registry stays byte-exact and identity uniqueness is checked against it.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+
+BASE = Path(__file__).resolve().parents[1]
+MODEL_ID = "nfl.rs.epa_logit_ridge.v0_2.shadow"
+PINS_PATH = BASE / "data/nfl/model/FIREWALL_PINS_V3.json"
+LEGACY_PINS_PATH = BASE / "data/nfl/model/FIREWALL_PINS_V2.json"
+
+REGISTRY = {
+    MODEL_ID: {
+        "role": "REGULAR_SEASON_OFFLINE_SHADOW",
+        "source": "harness/nfl_regular_model.py",
+        "feature_source": "harness/nfl_regular_data.py",
+        "validation_source": "harness/nfl_regular_validate.py",
+        "preregistration": "data/nfl/model/NFL_RS_EPA_0_2_PREREG.json",
+        "input_contract": "data/nfl/model/INPUT_CONTRACT_V0_2.json",
+        "targets": ["home_win", "home_margin", "total_points"],
+        "estimators": {
+            "home_win": "L2 LogisticRegression(C=1.0)",
+            "home_margin": "Ridge(alpha=10.0)",
+            "total_points": "Ridge(alpha=10.0)"
+        },
+        "fit_status": "VALIDATED_SHADOW_ARTIFACT",
+        "accepted_run": "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2",
+        "forecast_authority": "NONE",
+        "stake": "$0",
+        "note": "Regular season only. Preseason is DATA_CAPTURE_ONLY. No V13/V14 identity or source is reused."
+    }
+}
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def selftest() -> int:
+    failures: list[str] = []
+    pins = json.loads(PINS_PATH.read_text(encoding="utf-8"))
+    if (
+        pins.get("record_id")
+        != "NFL-RS-EPA-0.2-FIREWALL-PINS-V3-WNBA-ACTIVATION-DISPOSITION"
+        or pins.get("supersedes") != "data/nfl/model/FIREWALL_PINS_V2.json"
+    ):
+        failures.append("NFL integration-disposition pin identity drifted")
+    if not LEGACY_PINS_PATH.is_file():
+        failures.append("legacy NFL firewall pins are missing")
+    elif sha256(LEGACY_PINS_PATH) != pins.get("superseded_pins_sha256"):
+        failures.append("legacy NFL firewall pins changed after successor disposition")
+    for section in (
+        "protected_preexisting_files",
+        "superseded_v0_1_files",
+        "frozen_model_files",
+        "accepted_run_files",
+    ):
+        for relative, expected in pins.get(section, {}).items():
+            path = BASE / relative
+            if not path.is_file():
+                failures.append(f"missing pinned file: {relative}")
+            elif sha256(path) != expected:
+                failures.append(f"hash drift: {relative} {sha256(path)[:12]} != {expected[:12]}")
+
+    source_manifest_path = BASE / "data/nfl/source/nflverse_2026-08-10T1930Z/SOURCE_MANIFEST.json"
+    if not source_manifest_path.is_file():
+        failures.append("immutable NFL source manifest is missing")
+    else:
+        source_manifest = json.loads(source_manifest_path.read_text(encoding="utf-8"))
+        source_root = source_manifest_path.parent
+        for entry in source_manifest.get("files", []):
+            filename = str(entry.get("filename", ""))
+            if not filename or Path(filename).name != filename:
+                failures.append(f"unsafe source-manifest filename: {filename!r}")
+                continue
+            path = source_root / filename
+            expected = str(entry.get("sha256", ""))
+            if not path.is_file():
+                failures.append(f"missing immutable source byte: {filename}")
+            elif sha256(path) != expected:
+                failures.append(
+                    f"source hash drift: {filename} {sha256(path)[:12]} != {expected[:12]}"
+                )
+
+    prereg = json.loads((BASE / REGISTRY[MODEL_ID]["preregistration"]).read_text(encoding="utf-8"))
+    status = json.loads((BASE / "data/nfl/model/STATUS.json").read_text(encoding="utf-8"))
+    if prereg.get("model_id") != MODEL_ID or status.get("model_id") != MODEL_ID:
+        failures.append("model_id differs across registry/preregistration/status")
+    if prereg.get("status") != "FROZEN_SPEC_BEFORE_DATA_FIT":
+        failures.append("preregistration is not frozen-before-fit")
+    if status.get("regular_season", {}).get("historical_fit") != "VALIDATED_SHADOW_ARTIFACT":
+        failures.append("registry expects VALIDATED_SHADOW_ARTIFACT but status differs")
+    accepted = BASE / REGISTRY[MODEL_ID]["accepted_run"]
+    if not accepted.is_dir():
+        failures.append("accepted run directory is missing")
+    else:
+        run_status = json.loads((accepted / "RUN_STATUS.json").read_text(encoding="utf-8"))
+        source_audit = json.loads((accepted / "source_audit.json").read_text(encoding="utf-8"))
+        if run_status.get("model_id") != MODEL_ID or run_status.get("promotion") != "NO_PROMOTE":
+            failures.append("accepted run identity/promotion binding failed")
+        if source_audit.get("load_audit", {}).get("completed_games_without_pbp") != 0:
+            failures.append("accepted run has incomplete completed-game PBP coverage")
+    invalid_v1 = BASE / "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v1/INVALIDATION.json"
+    if not invalid_v1.is_file():
+        failures.append("rejected v0.1 run lacks append-only invalidation")
+
+    sys.path.insert(0, str(BASE / "harness"))
+    import model_registry as shared_registry
+    import nfl_regular_data as regular_data
+    import nfl_regular_model as regular_model
+
+    if MODEL_ID in shared_registry.REGISTRY:
+        failures.append("NFL model_id collides with shared MLB registry")
+    if list(prereg.get("frozen_features", [])) != regular_data.MODEL_FEATURES:
+        failures.append("implemented feature order differs from frozen preregistration")
+    estimators = regular_model.new_estimators()
+    if estimators["home_win"].named_steps["estimator"].C != 1.0:
+        failures.append("logistic C drifted")
+    if estimators["home_margin"].named_steps["estimator"].alpha != 10.0:
+        failures.append("margin ridge alpha drifted")
+    if estimators["total_points"].named_steps["estimator"].alpha != 10.0:
+        failures.append("total ridge alpha drifted")
+
+    if failures:
+        print("nfl_model_registry_v3: FAIL")
+        for failure in failures:
+            print(f"  {failure}")
+        return 1
+    print(
+        f"nfl_model_registry_v3: PASS ({MODEL_ID}; source/model unchanged; "
+        "shared-governance disposition verified; NO_PROMOTE; $0)"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(selftest())

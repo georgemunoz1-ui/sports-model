@@ -169,6 +169,48 @@ def exact_lines(league, row, review, product, values, cutoff, scope, verified_sn
     return results
 
 
+def _panel_quote(league, row, review, products, proofs, cutoff, scope):
+    """A single provider, source, timestamp and threshold per displayed market."""
+    sources = {}
+    def add(q):
+        key = (q["provider"], q["source_sha256"], q["observed"], q["retrieved"])
+        group = sources.setdefault(key, {})
+        product = q["product"]
+        values = group.setdefault(product, {})
+        if product == "margin":
+            line = q["line"] if q["side"] == "HOME" else -q["line"]
+            values.setdefault("home_line", set()).add(line)
+        elif product == "total":
+            values.setdefault("total", set()).add(q["line"])
+        field = {"moneyline": {"HOME": "home_ml", "AWAY": "away_ml"},
+                 "margin": {"HOME": "home_ats", "AWAY": "away_ats"},
+                 "total": {"OVER": "over", "UNDER": "under"}}[product][q["side"]]
+        if q.get("american_odds") is not None:
+            values.setdefault(field, set()).add(q["american_odds"])
+
+    for product in products.values():
+        for item in product["contracts"]:
+            add(item["snapshot"])  # already accepted by exact_lines
+    for c in review.get("contracts", []):
+        q = c["snapshot"]
+        if (q.get("product") != "moneyline" or league == "mls" or D.digest(q) not in proofs
+                or q.get("settlement") != scope or not q.get("observed")
+                or (league == "nfl" and q.get("tie_policy") != "REFUND")):
+            continue
+        _validate_snapshot(q, row, league)
+        if (D.stamp(q["observed"]) == D.stamp(cutoff) and D.stamp(q["retrieved"]) <= D.stamp(cutoff)
+                and q.get("clock_basis") != "RETRIEVAL_ONLY" and quote_labels_compatible(q, "SAME_CUTOFF")):
+            add(q)
+    if len(sources) != 1:
+        return {}
+    (book, source, captured, _), groups = next(iter(sources.items()))
+    fields = {}
+    for values in groups.values():
+        if all(len(v) == 1 for v in values.values()):
+            fields.update({k: next(iter(v)) for k, v in values.items()})
+    return dict(book=book, captured=captured, source_sha256=source, **fields) if fields else {}
+
+
 def panel(league, row, review, card, receipt, root, hashes):
     cutoff = card.get("as_of_utc")
     base = dict(league=league, event=row["event_id"], away=row.get("away_team"), home=row.get("home_team"),
@@ -212,13 +254,18 @@ def panel(league, row, review, card, receipt, root, hashes):
             products[product] = dict(median=q[3], central_50=[q[2],q[4]], central_80=[q[1],q[5]],
                                      central_95=[q[0],q[6]], contracts=exact_lines(
                                          league, row, review, product, values, cutoff, scope, proofs))
-        return dict(base, status="VERIFIED_SCORE_DRAWS", seed=seed, version=version, count=n,
-                    files=files, settlement=scope, products=products,
-                    contract_law_checks=native_law_checks(league, row, review, h, a))
+        checks = native_law_checks(league, row, review, h, a)
     except AdmissionError:
         raise
     except (ValueError, KeyError, TypeError, OSError, EOFError, BadZipFile) as exc:
         return dict(base, status="POINT_ONLY" if points else "NO_SCORE_PROJECTION", reason=str(exc))
+
+    # Rendering errors must fail readback rather than recategorizing verified forecasts.
+    from scripts.slate_panels import bundle
+    quote = _panel_quote(league, row, review, products, proofs, cutoff, scope)
+    return dict(base, status="VERIFIED_SCORE_DRAWS", seed=seed, version=version, count=n,
+                quote=quote, visual=bundle(h, a, quote.get("home_line"), quote.get("total")),
+                files=files, settlement=scope, products=products, contract_law_checks=checks)
 
 
 def _zones(p):
@@ -237,7 +284,34 @@ def _zones(p):
     return "".join(parts)
 
 
-def render(day, rows):
+def panel_game(row, summary):
+    game = dict(id=row["event"], league=row["league"].upper(), start=row["start"],
+                home=row["home"], away=row["away"], quote=row.get("quote", {}),
+                meta={"model": row.get("model"), "created": row.get("writer"),
+                      "sha256": next(iter(row["files"].values())) if len(row.get("files", {})) == 1 else None},
+                archive="POST_START" in str(row.get("reason")) or row["status"] == "POST_START",
+                kind="Native pairs" if "visual" in row else row["status"],
+                issues=[row["reason"]] if row.get("reason") else [],
+                summary={label: summary[k] for k, label in (
+                    ("model_favorite", "Model"), ("simulation_favorite", "Simulation"),
+                    ("market_favorite", "Market"), ("spread_forecast", "Spread"),
+                    ("total_forecast", "Total"), ("score_comparison", "Score")) if k in summary})
+    if "visual" in row:
+        game["visual"] = row["visual"]
+    if row.get("cutoff") and row["status"] != "NO_VERIFIED_FORECAST" and not game["archive"]:
+        try:
+            cutoff, start = D.stamp(row["cutoff"]), D.stamp(row["start"])
+            created = D.stamp(row["writer"]) if row.get("writer") else cutoff
+        except ValueError:
+            game["issues"].append("No verified clock for external comparisons")
+        else:
+            game["archive"] = created >= start
+            if cutoff <= created < start:
+                game["cutoff"] = row["cutoff"]
+    return game
+
+
+def render(day, rows, board=()):
     e = lambda v: escape(str(v))
     parts = ['<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width">',
              '<title>Verified score draws</title><style>body{font:16px/1.5 system-ui;max-width:74rem;margin:auto;padding:1rem;color:#203445}'
@@ -247,6 +321,10 @@ def render(day, rows):
              '<p>Research only · NO_PICK · 0.0 units. Zones are outcome ranges, not confidence intervals. '
              'Dark dot: median. Dashed marker: authenticated cutoff line on the score axis. '
              'Same-cutoff no-vig is conditional on a decisive result. Closing prices are retrospective only.</p>']
+    from scripts.slate_panels import embed
+    by_id = {(s["league"], s["event_id"]): s for s in board}
+    games = [panel_game(r, by_id.get((r["league"], r["event"]), {})) for r in rows]
+    parts.append(embed(games, day))
     for row in rows:
         parts.append(f'<article><h2>{e(row["league"].upper())} · {e(row["away"])} at {e(row["home"])}</h2>'
                      f'<small>{e(row["event"])} · {e(row["model"] or "Model unavailable")} · cutoff {e(row["cutoff"] or "unknown")}</small>')

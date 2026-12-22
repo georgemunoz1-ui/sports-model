@@ -1,0 +1,51 @@
+{
+  "action_authority": false,
+  "bundle": "sportsmodel_wnba_nfl_personnel_a411de6.bundle",
+  "bundle_head": "a411de6dc86666e4103b7037ee9dd8f5601eec53",
+  "bundle_sha256": "97a9889fe2be3b5c4cd5c1c53e972f499e2426cb924da1146ddf768408d67997",
+  "files": {
+    "data/nfl/model/INPUT_CONTRACT_V0_2.json": "0fd19b7b09a1042efd621943188f9b9c0945b4bc07fff81149503d816192a2a4",
+    "data/nfl/model/MANIFEST_V0_2.json": "7925d7137e2345cce3116f1a174077b707f60a2f47d7366e7153c8f381fb5f82",
+    "data/nfl/model/NFL_RS_EPA_0_2_PREREG.json": "8e8c935db36c73852d0a4c0cea7c2ed79483d122cc0e585c2cd479e62667fa6b",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v1/INVALIDATION.json": "e1caf83ada38b8eb80f6515665b3366f9270e2448ec5f778bb03389107c98e8a",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v1/RUN_STATUS.json": "dca513c3d53d531cb01a566753f992ebab14d04f085413e8ae20ab6a7cc6e8e3",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v1/walk_forward_metrics.json": "a44f32f6a614ddac339410389bf75426e8fce1d30a61aaf93e14b3ce6a77ffa6",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/RUN_STATUS.json": "74d47d99c33663fb259747cc06744f57f80b8d6fdbf0e04cc5c26b9abcd5623b",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/features.csv": "fa1bfdf5fd41c084762f321ed4cab566fbd90ce1c08ad158e1cfc21c842d2755",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/final_shadow.joblib": "1d72eb8f27d5edfda781373455167ea921ef01a0b736e1096f337bf2a81cf18b",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/final_shadow_metadata.json": "1042de457955baaf9fed1e7531834c9ea0bd304a85a8cedbbdba151e328ccab3",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/source_audit.json": "b38af59f1f265b488a22175bf9a0520720d093d26698589ee17d106ed121665a",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/standardized_coefficients.csv": "6f4f1ae3891030692319f058d2f3a64411ac9feca3b052eba7d8ee386b1057a6",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/walk_forward_folds.json": "881caa7d0060f9a2b8dc2ddcac40e7e49fedd1ac05ef4abdb8133168b42859b8",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/walk_forward_metrics.json": "9ae70459bf8762aba12ec9f52f7b611a2ab00e85c23ece0e1ee54bdae805a8aa",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/walk_forward_predictions.csv": "4e883ac469a84fa19485346f13c4ae8968adec2d3bced5d67487aa6da9be9220",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/SOURCE_MANIFEST.json": "0ed62004d5e51979b8da56f2da52aaa1d222fb2fdc78d026f4b6d444c2b191b4"
+  },
+  "first_commit": "1d089d45b9f6824e2c202c8151624f45138b2d2b",
+  "market_overlay": false,
+  "official_units": 0,
+  "original_commit": "f3cf5b1d53b4f54bb76c813055c3d79e49c1e9c0",
+  "original_commit_time": "2026-08-11T00:57:34+02:00",
+  "prior_recovery_pins": {
+    "data/nfl/model/recovered/NFL_V0_2_REPORTING_DISPOSITION_2026-08-11.json": "b4fbc2d66d81652bf0220efb1f6ec54901bdfc49a807126f8b45b8fb273a5989",
+    "data/nfl/model/recovered/STATUS.json": "6935de06e3f4d25e93880b2f29f29252aaf711260fbf35342c6b3bb6bd0469ef",
+    "data/nfl/model/recovered/walk_forward_metrics.json": "9ae70459bf8762aba12ec9f52f7b611a2ab00e85c23ece0e1ee54bdae805a8aa"
+  },
+  "schema": "sports.nfl.rj006.originals.v1",
+  "scope": "Recovered original Git objects. All 12 source files matched the retained manifest in the local archive. These raw NFLverse bytes are outside this PR. No serialized model was loaded. No active default or prospective authority.",
+  "source_pins": {
+    "data/nfl/source/nflverse_2026-08-10T1930Z/nfl_games.csv": "59b06a7d7975da88f72fa370fe72cc4fd3aa551cda256c4c1e42e10c720cb850",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/play_by_play_2015.csv.gz": "837811471df06c43d55faede7a363274484da11e71f49d8e0801baede3a5965d",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/play_by_play_2016.csv.gz": "dc1703d9aae3ec697ac2787617f82b6f074d0c151e1a54f8217f570a63dcb5ed",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/play_by_play_2017.csv.gz": "74032964ca6bdfc5bbe186253231a533d2d82aa531fac02b9382da01b3a8b34e",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/play_by_play_2018.csv.gz": "d37899610b397b96a90da6902827de5b46c5457b93e0e16d5f95a8eb524e4a7d",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/play_by_play_2019.csv.gz": "b764668137052be23745953cbc33fa17e537a70c81e9b73785a19a15e7288216",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/play_by_play_2020.csv.gz": "8f8be4e1f53aa8b504b52b1a4f38559b4d9a6bf5885a4e70bb50fba4228f4838",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/play_by_play_2021.csv.gz": "e8743a568f99667a8bdcd29ba12224ee1782ad2b7916bee78ee335c099383739",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/play_by_play_2022.csv.gz": "0c69a71eb39498956c7b1d5c1ca52ce7fe679934a95d1af249facb5ea9829ea4",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/play_by_play_2023.csv.gz": "4649804ee0f0a40b41e51ec75a1ce921949d7fab5459213488656b92f78560e8",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/play_by_play_2024.csv.gz": "f7075073401727c98e2c22f88b5ee9a178a98f1e53e10033f972c8bd6f0e940a",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/play_by_play_2025.csv.gz": "9c25c980f103d58fae5a0675f572aa4857e4672f6599973c1bc8a50e586a04e6"
+  },
+  "v2_tree": "ab9556e32d7fc489d5fffa6bbf1391bce44864e8"
+}

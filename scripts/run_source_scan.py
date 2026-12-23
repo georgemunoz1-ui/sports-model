@@ -31,15 +31,21 @@ def inventory(folder, day, stages=STAGES):
             for rec in report["sources" if label == "schedule" else "pages"]:
                 if rec.get("date_et", report.get("date_et")) != str(day):
                     raise ValueError("unexpected sample date")
-                if rec.get("file"):
-                    raw = path.parent/rec["file"]
-                    if raw.resolve().parent != path.parent.resolve() or digest(raw) != rec["sha256"]:
-                        raise ValueError("source bytes changed")
+                for receipt in (rec,rec.get("schedule", {})):
+                    if receipt.get("file"):
+                        raw = path.parent/receipt["file"]
+                        if raw.resolve().parent != path.parent.resolve() or digest(raw) != receipt["sha256"]:
+                            raise ValueError("source bytes changed")
                 counts[rec["status"]] += 1
             if not counts:
                 raise ValueError("empty stage")
+            matches = digest(HERE/(name+".py")) == report["parser_sha256"]
+            if label == "specialists":
+                expected = {"scripts."+n:digest(HERE/(n+".py")) for n in
+                            ("source_scoresandodds","source_alt_books","source_bettingpros")}
+                matches = matches and report.get("parsers") == expected
             summary["stages"][label] = dict(pages=dict(counts), report_sha256=digest(path),
-                parser_matches=digest(HERE/(name+".py")) == report["parser_sha256"])
+                                             parser_matches=matches)
         except (OSError, KeyError, ValueError, TypeError) as exc:
             summary["stages"][label] = {"error": str(exc)[:200]}
     return summary

@@ -98,7 +98,12 @@ def verify_boards(day, root):
                 replay = sbr.parse(body,league,r["market"],r["period"],day,r["retrieved"])
                 active = bool(replay["quotes"])
             else:
-                replay = specialist.extract(body,r,league,r["route"],date)
+                context = None
+                if r["route"] == "ScoresAndOdds":
+                    if r["schedule"]["file"] != f"{league}-ScoresAndOdds-events.html":
+                        raise ValueError("CONTEXT_FILE")
+                    context = (root/stage/r["schedule"]["file"]).read_bytes()
+                replay = specialist.extract(body,r,league,r["route"],date,context)
                 active = bool(replay["rows"])
             if any(r[k] != v for k,v in replay.items()) or active != (r["status"] == "PARSED"):
                 raise ValueError("BOARD_REPLAY")

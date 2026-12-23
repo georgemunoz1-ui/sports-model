@@ -52,6 +52,7 @@ _ALIASES = {
         ("LIU Sharks","Long Island University Sharks"),
         ("FDU Knights","Fairleigh Dickinson Knights"),
         ("Utah Runnin' Utes","Utah Utes"),
+        ("Southeastern Louisiana Lions","SE Louisiana Lions"),
         ("California Riverside Highlanders","UC Riverside Highlanders"),
     )},
     "NBA": _aliases(("Los Angeles Clippers", "LA Clippers"), ("Los Angeles Lakers", "LA Lakers")),
@@ -60,7 +61,7 @@ _ALIASES = {
 }
 _MARKETS = {"moneyline": "ML", "spread": "ATS", "total": "TOTAL"}
 _PRESTART = {"SBR": "6", "SportsLine": "SCHEDULED", "VegasInsider": "https://schema.org/EventScheduled",
-             "BettingPros": "scheduled"}
+             "BettingPros": "scheduled", "ScoresAndOdds": "https://schema.org/EventScheduled"}
 _ET = ZoneInfo("America/New_York")
 
 
@@ -161,6 +162,10 @@ def _match(games, provider, page, names, q):
     matches = [i for i, g in enumerate(games) if g["league"] == league and
                all(any(same_team(league, g[s], name) for name in side_names[s]) for s in side_names)]
     if not matches:
+        if any(g["league"] == league and
+               all(any(same_team(league, g[other], name) for name in side_names[s])
+                   for s,other in (("home","away"),("away","home"))) for g in games):
+            return None, "REVERSED_ORIENTATION"
         return None, "TEAM_PAIR_UNRESOLVED"
     when = _clock(q.get("scheduled_start", q.get("start")))
     if provider == "VSiN":
@@ -272,6 +277,8 @@ def review(scan_root: Path, games: list[dict]) -> dict:
                    source_url=page["url"], source_sha256=page["sha256"], captured_at=capture,
                    price_time=issued, model_id=game.get("model_id"), cutoff=game.get("cutoff"),
                    forecast_sha256=game.get("forecast_sha256"), status="HOLD", conflict=False)
+        if provider == "ScoresAndOdds":
+            row.update(context_sha256=page["schedule"]["sha256"], context_url=page["schedule"]["url"])
         rows.append(row)
         if provider == "VSiN":
             row.update(market="DISPLAY", display=q)

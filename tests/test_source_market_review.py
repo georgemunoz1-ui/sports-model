@@ -222,3 +222,11 @@ def test_current_exact_book_pair_reaches_review_only_with_verified_time_and_stat
         if not reason:
             assert row["timing"] == "CAPTURED_BY_CUTOFF" and row["price_time"] is None
             assert row["line"] == -9.5 and row["operator"] == "draftkings"
+
+
+def test_southeastern_louisiana_and_reversed_pair(tmp_path):
+    assert same_team("CBB","SE Louisiana Lions","Southeastern Louisiana Lions")
+    assert not same_team("CBB","SE Louisiana Lions","Louisiana Ragin' Cajuns")
+    save(tmp_path, [price(home="Arizona State",away="Washington")])
+    result = review(tmp_path, [game()])
+    assert not result["rows"] and result["holds"]["SBR_REVERSED_ORIENTATION"] == 1

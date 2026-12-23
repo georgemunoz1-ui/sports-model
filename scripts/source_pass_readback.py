@@ -46,11 +46,16 @@ def observations(doc, reports, origin, earlier=None):
                     found += 1
                     yield dict(origin=origin, route=route, layer=layer, board=day, index=index,
                                event=event.get("native_event_id", row["event_id"]).removeprefix(league+":"),
+                               method=row.get("method"), model=row.get("model"), push=row.get("push"),
+                               context_sha256=row.get("context_sha256"), provider_event_id=row.get("provider_event_id"),
+                               native_law_sha256=row.get("native_law_sha256"),
+                               native_witness_sha256=row.get("native_witness_sha256"),
+                               input_snapshot_hash=row.get("input_snapshot_hash"),
                                **{k: row[k] for k in ("league", "provider", "operator", "kind", "period",
                                   "market", "american", "line", "source_sha256", "captured_at", "cutoff",
                                   "forecast_sha256", "model_id", "event_id")})
         expected = earlier["leagues"][league] if earlier else block["markets"]
-        check(found == expected["compared"], "OFFER_COUNT")
+        check(found == expected.get("evaluations", expected["compared"]), "OFFER_COUNT")
 
 
 def key(row):
@@ -85,11 +90,46 @@ def summarize(rows):
                 research_only=len(union-native), native_union=len(native),
                 native_pair_imports=len(routes["NATIVE_PAIRS"]), direct_native=len(routes["DIRECT_NATIVE"]),
                 research_also_native=len(routes["RESEARCH"] & native),
+                direct_also_imported=len(routes["NATIVE_PAIRS"] & routes["DIRECT_NATIVE"]),
+                direct_only=len(routes["DIRECT_NATIVE"]-routes["NATIVE_PAIRS"]),
+                direct_by_market=dict(Counter(k[3] for k in routes["DIRECT_NATIVE"])),
                 repriced_offers=sum(len(v)>1 for v in prices.values()),
                 differing_terms_across_publishers=differences,
                 by_market=dict(Counter(k[3] for k in union)),
                 by_book=[dict(provider=p, operator=o, market=m, kind=t, offers=n)
                          for (p,o,m,t), n in sorted(by_book.items())])
+
+
+def normalize_events(rows):
+    seen = {}
+    for row in rows:
+        if row["route"] == "RESEARCH" or not row["provider_event_id"]:
+            continue
+        k = row["league"],row["provider"],row["provider_event_id"]
+        check(seen.setdefault(k,row["event"]) == row["event"], "NATIVE_EVENT_CONFLICT")
+    for row in rows:
+        k = row["league"],row["provider"],row["provider_event_id"]
+        if row["route"] == "RESEARCH" and k in seen:
+            row["event"] = seen[k]
+
+
+def direct_diagnostic(league, group, linked, refresh):
+    stage = group["stage"]
+    verified = linked["stages"].get(league.lower(), {})
+    diagnostic = dict(stage_status=stage["status"], reason=stage.get("reason"),
+                      verified_heads=verified.get("verified"), stage_hold=verified.get("held"),
+                      rejected=verified.get("rejected",{}), source_trace=stage.get("trace"))
+    for label, reports in (("initial",linked["reports"]), ("refresh",refresh)):
+        counts = Counter()
+        for report in reports.get("native",{}).values():
+            for row in report["rows"]:
+                if row["league"] != league:
+                    continue
+                reason = ("CONFLICT" if row["conflict"] else row.get("reason","HOLD")
+                          if row["status"] != "DIAGNOSTIC" else row["timing"])
+                counts[reason] += 1
+        diagnostic[label+"_matched_rows"] = dict(counts)
+    return diagnostic
 
 
 def packet(day, folder, stages):
@@ -128,11 +168,15 @@ def build(day, initial, refresh, stages):
     rows = list(observations(one,before,"initial"))
     rows.extend(observations(two,after,"refresh"))
     rows.extend(observations(two,linked["reports"],"initial_to_native",linked))
+    # ESPN slate IDs and native IDs can differ (especially for NFL). Link through the
+    # same verified quote on the same page, then carry that linkage to the other pass.
+    normalize_events(rows)
     leagues = {}
     for league in audit.LEAGUES:
         group = two["leagues"][league]
         leagues[league] = dict(initial=c1[league], refresh=c2[league], source_use=group["source_use"],
                                stage=group["stage"]["status"],
+                               direct_diagnostic=direct_diagnostic(league,group,linked,after),
                                **summarize([r for r in rows if r["league"]==league]))
     files = ("source-run-audit.json","source-absence-ledger.json","pregame-timing.json")
     digests = {label+"/"+f:sw.scanner.digest(folder/f)

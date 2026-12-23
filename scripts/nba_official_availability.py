@@ -72,6 +72,12 @@ def acquire(root):
         sources["report"] = fetch(root, url)
     except (OSError, ValueError) as exc:
         sources["failure"] = f"{type(exc).__name__}:{exc}"
+    if "report" in sources:
+        from scripts.nba_availability_readiness import PLAYERS, producer
+        try:
+            sources["roster"] = dict(fetch(root, PLAYERS), producer=producer())
+        except (ValueError, OSError) as exc:
+            sources["roster_failure"] = f"{type(exc).__name__}:{exc}"
     return sources
 
 
@@ -108,16 +114,18 @@ def sections(text):
     return games
 
 
-def team_section(text):
+def team_section(text, labels=None):
     if text is None:
         return {"status": "TEAM_OMITTED"}
     # Require affirmative language. Empty, omitted and unsubmitted are distinct.
     head = text.splitlines()[0].strip() if text else ""
     # Only the player and designation columns count. Treat an unknown or
     # wrapped designation as unresolved rather than crediting a partial list.
-    statuses = []
+    statuses, names = [], []
     for line in text.splitlines():
         if ", " not in line:
+            if labels is not None and re.search(r"\s{2,}(Out|Doubtful|Questionable|Probable|Available)\b", line):
+                return {"status": "UNRESOLVED_SECTION"}
             continue
         columns = re.split(r"\s{2,}", line.strip())
         if ", " not in columns[0]:
@@ -125,16 +133,19 @@ def team_section(text):
         if len(columns) < 2 or columns[1] not in {"Out", "Doubtful", "Questionable", "Probable", "Available"}:
             return {"status": "UNRESOLVED_SECTION"}
         statuses.append(columns[1])
+        names.append((columns[0], columns[1]))
     if head == "NOT YET SUBMITTED" and not statuses:
         return {"status": "NOT_SUBMITTED"}
     if head in {"NO INJURIES TO REPORT", "NO INJURIES REPORTED"} and not statuses:
         return {"status": "EXPLICIT_NO_INJURIES"}
     if not statuses or "NOT YET SUBMITTED" in text or "NO INJURIES" in text:
         return {"status": "UNRESOLVED_SECTION"}
+    if labels is not None:
+        labels.extend(names)
     return {"status": "LISTED", "observed_designations": dict(Counter(statuses))}
 
 
-def match(event, games, issued, cutoff):
+def match(event, games, issued, cutoff, labels=None):
     tip = stamp(event["start_time_utc"])
     if cutoff >= tip:
         return {"status": "POST_START"}
@@ -154,7 +165,7 @@ def match(event, games, issued, cutoff):
         section = text.partition(label)[2] if label in text else None
         if side == "away" and section is not None:
             section = section.partition(home)[0]
-        teams[side] = team_section(section)
+        teams[side] = team_section(section, labels[side] if labels is not None else None)
     both = all(x["status"] in {"LISTED", "EXPLICIT_NO_INJURIES"} for x in teams.values())
     return {"status": "BOTH_TEAM_SECTIONS" if both else "INCOMPLETE_TEAM_SECTIONS", **teams}
 
@@ -171,11 +182,22 @@ def official(root, sources, cutoff, items):
     text, created = read_pdf(native.raw(root, pdf["response"]), expected)
     require(created <= index_time, "NBA_DOCUMENT_FROM_FUTURE")
     games = sections(text)
-    rows = {eid: match(item["event"], games, expected.astimezone(dt.timezone.utc), cutoff)
+    labels = {eid: {s: [] for s in SIDES} for eid in items}
+    rows = {eid: match(item["event"], games, expected.astimezone(dt.timezone.utc), cutoff,
+                       labels[eid] if "roster" in sources else None)
             for eid, item in items.items()}
-    return {"status": "PARSED" if games else "NO_GAME_SECTIONS", "events": rows,
+    result = {"status": "PARSED" if games else "NO_GAME_SECTIONS", "events": rows,
             "document_created_utc": created.isoformat(), "report_label_et": expected.isoformat(),
             "publication_time_verified": False, "coverage": dict(Counter(r["status"] for r in rows.values()))}
+    if "roster" in sources:
+        from scripts.nba_availability_readiness import readiness
+        try:
+            result["identity"] = readiness(root, sources, items, cutoff, rows, labels)
+        except (KeyError, ValueError, TypeError, OSError, AttributeError) as exc:
+            result["identity"] = dict(status="ROSTER_HOLD", reason=str(exc), numerical_use=False)
+    elif "roster_failure" in sources:
+        result["identity"] = dict(status="ROSTER_UNAVAILABLE", numerical_use=False)
+    return result
 
 
 def native_clocks(root, item, cutoff):
@@ -246,6 +268,9 @@ def replay(root):
     bundle = json.loads((root / "bundle.json").read_bytes())
     saved = native.load(root, bundle["official_availability"])
     require(saved == audit(root, bundle, saved["sources"]), "NBA_AVAILABILITY_REPLAY")
+    if "roster" in saved["sources"]:
+        from scripts.nba_availability_readiness import verify_stage
+        verify_stage(root, saved)
     return saved
 
 

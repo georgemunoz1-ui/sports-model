@@ -88,7 +88,7 @@ def verify_boards(day, root):
         report = check_stage(root, day, stage)
         expected = ({(l,p,m) for l in sbr.LEAGUES for p in ("FG", "1H") for m in sbr.MARKETS
                     if p=="FG" or l in {"CFB","NFL","CBB","NBA","WNBA"}} if stage == "books" else
-                    {(l,k) for l in specialist.LEAGUES for k in specialist.addresses(l,date)})
+                    specialist.expected_routes(root/stage,report,date))
         if stage == "specialists" and (report.get("parsers") != specialist.parser_hashes()
                 or report.get("schema") != "research.specialist_boards.v2"):
             raise ValueError("SPECIALIST_PARSER_BINDING")
@@ -340,19 +340,44 @@ def native_comparisons(day, stages, board_roots):
     from scripts.source_market_review import review
     from scripts.slate_native import stage, clock
     games, scope = [], {}
-    # CBB and NFL paired outputs use the slate_native path in the main review.
-    for league in ("mlb","wnba","nba","nhl","mls","cfb"):
+    from scripts import source_native_laws as laws
+    from zoneinfo import ZoneInfo
+    for league in ("mlb","wnba","nba","nhl","mls","cfb","cbb","nfl"):
         try:
             receipt, card, load, provenance = stage(stages, day, league)
             rows = {r["event_id"]:r for r in card["forecasts"] if r["forecast_status"]=="FORECAST_GENERATED"}
-            if (card["card_date"]!=day or len(rows)!=card["forecast_count"] or
+            if (card.get("card_date", card.get("date"))!=day or len(rows)!=card["forecast_count"] or
+                    len(rows)!=sum(r["forecast_status"]=="FORECAST_GENERATED" for r in card["forecasts"]) or
                     len(receipt["verified_event_ids"])!=len(set(receipt["verified_event_ids"]))):
                 raise ValueError("NATIVE_CENSUS")
-            group = []
+            group, rejected = [], {}
+            if league in ("cbb", "nfl"):
+                from scripts.source_run_audit import _source_trace
+                _, traces = _source_trace(stages/provenance["stage"], receipt, card, load)
             for key in receipt["verified_event_ids"]:
                 r = rows[key]
-                if (clock(card["generated_at_utc"]) >= clock(r["start_time_utc"]) or r["dose"]!=0 or
-                        r["action_authority"] is not False or r.get("identity_semantics")!="market_blind_numeric.v2"):
+                start = clock(r["start_time_utc"])
+                if (clock(card["generated_at_utc"]) >= start or r.get("dose",0)!=0 or
+                        r["action_authority"] is not False or r.get("market_input",False) is not False):
+                    raise ValueError("NATIVE_SCOPE")
+                game = dict(league=league.upper(), event_id=key, home=r["home_team"], away=r["away_team"],
+                            start=r["start_time_utc"], model_id=r["model_id"], cutoff=card["as_of_utc"],
+                            forecast_sha256=receipt["card_sha256"])
+                if league in ("cbb","nfl"):
+                    if start.astimezone(ZoneInfo("America/Los_Angeles")).date().isoformat() != day:
+                        raise ValueError("NATIVE_PACIFIC_SLATE")
+                    try:
+                        if (key not in traces or not r.get("input_snapshot_hash") or
+                                traces[key].get("input_snapshot_hash") != r["input_snapshot_hash"]):
+                            raise ValueError("NATIVE_INPUT_TRACE_UNVERIFIED")
+                        reader = laws.college if league=="cbb" else laws.quarterback
+                        game.update(reader(card,r,load))
+                        game["input_snapshot_hash"] = r["input_snapshot_hash"]
+                        group.append(game)
+                    except (ValueError, KeyError, TypeError, AttributeError, OSError, IndexError) as exc:
+                        rejected[key] = str(exc)[:160]
+                    continue
+                if r["dose"]!=0 or r.get("identity_semantics")!="market_blind_numeric.v2":
                     raise ValueError("NATIVE_SCOPE")
                 name = Path(r["simulation"]["draw_directory"]).name
                 if name not in {key.replace(":","_"),key.replace(":","_")+".semantic-v2"}:
@@ -360,9 +385,6 @@ def native_comparisons(day, stages, board_roots):
                 folder = "card/draws/"+name+"/"
                 def array(field):
                     return np.load(io.BytesIO(load(folder+field+".npy")), allow_pickle=False)
-                game = dict(league=league.upper(), event_id=key, home=r["home_team"], away=r["away_team"],
-                            start=r["start_time_utc"], model_id=r["model_id"], cutoff=card["as_of_utc"],
-                            forecast_sha256=receipt["card_sha256"])
                 if league=="mls":
                     pair = np.column_stack([array("home_goals"),array("away_goals")])
                     if pair.shape!=(card["simulation_count"],2):
@@ -380,7 +402,7 @@ def native_comparisons(day, stages, board_roots):
                     game["model_p_home"] = r["model_p"] if home else 1-r["model_p"]
                 group.append(game)
             games.extend(group)
-            scope[league] = dict(provenance, verified=len(group))
+            scope[league] = dict(provenance, verified=len(group), rejected=rejected)
         except (KeyError, ValueError, TypeError, OSError, AttributeError, IndexError) as exc:
             scope[league] = dict(held=str(exc)[:160])
     reports = {}
@@ -390,4 +412,4 @@ def native_comparisons(day, stages, board_roots):
             verify_boards(sample,path)
             reports[sample] = review(path,selected)
     return dict(stages=scope, reports=reports, forecast_input=False, action_authority=False,
-                paired_imports="See book-comparisons.json for CBB and NFL paired products.")
+                paired_imports="CBB and NFL paired products remain separate. Use two-pass-readback.json for unique offers.")

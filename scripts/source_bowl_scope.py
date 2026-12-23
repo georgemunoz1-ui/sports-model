@@ -229,7 +229,9 @@ def _readiness(recovery, operational, detail):
                 item.update(status="SCORING_PRIORS_ONLY", regular_season_priors=priors)
             else:
                 item["status"] = "REGULAR_SEASON_PRIORS_INCOMPLETE"
-    return dict(events=rows, operational_binding=binding, schedule_sha256=source["sha256"],
+    from scripts import source_bowl_personnel
+    personnel = source_bowl_personnel.inventory(recovery, detail, rows)
+    return dict(events=rows, personnel_inventory=personnel, operational_binding=binding, schedule_sha256=source["sha256"],
                 schedule_retrieved_utc=source["retrieved_at_utc"], evaluated_utc=clock.isoformat(),
                 scoreboard_sources=[{k: r[k] for k in ("url", "raw_sha256", "retrieved_at_utc")} for r in requests],
                 scoreboard_only_ids=sorted(i for i, rec in events.items()

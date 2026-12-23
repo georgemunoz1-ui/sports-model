@@ -91,3 +91,20 @@ def test_conflicting_logo():
     html, game = example()
     with pytest.raises(ValueError, match="BOOK_LOGO"):
         run(html.replace("icn-draftkings", "icn-betmgm"), game)
+
+
+def test_blank_requires_both_documents_and_exact_date():
+    def page(suffix):
+        return (f'<meta property="og:url" content="/nba{suffix}?date={DAY}" />'
+                '<div class="module-body blank-slate"> <h3>There are no games scheduled today.').encode()
+    table='<table data-role="sorter" class="odds-table game-table ">'
+    table+="".join(f'<tbody id="odds-table-{k}--0"> </tbody>' for k in ("spread","total","moneyline"))
+    grid,events=page("/odds")+(table+"</table>").encode(),page("")
+    with pytest.raises(ValueError):
+        parse(grid.replace(b" </tbody>",b"<td>150</td></tbody>"),events,"NBA",DAY,STAMP)
+    assert parse(grid,events,"NBA",DAY,STAMP)==dict(rows=[],holds={"EXPLICIT_EMPTY_BOARD":1},page_events=0)
+    for wrong in (b"",grid,events+b"SportsEvent",events.replace(b"12-23",b"12-24")):
+        with pytest.raises(ValueError):
+            parse(grid,wrong,"NBA",DAY,STAMP)
+    with pytest.raises(ValueError):
+        parse(grid,events,"CBB",DAY,STAMP)

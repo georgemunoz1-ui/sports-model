@@ -91,6 +91,11 @@ def main():
                 rel=f['relative_path'].replace('2025',str(today.year))
                 binaries.append((f'wnba_{family}_{f["role"]}.parquet',f'https://raw.githubusercontent.com/{meta["repository"]}/master/{rel}',None))
     with ThreadPoolExecutor(max_workers=6) as pool: binary_results=list(pool.map(lambda s:binary(a.output,s),binaries))
+    from scripts import source_bowl_personnel
+    try:
+        binary_results.extend(source_bowl_personnel.capture(a.output,slate,binary_results))
+    except (ValueError, OSError, TypeError, KeyError, AttributeError) as exc:
+        binary_results.append(dict(name="cfb_bowl/inventory",status="FAILED",error=str(exc)[:160]))
     report={'created_at_utc':dt.datetime.now(dt.timezone.utc).isoformat(),'source_capture_only':True,'sources':[r for r,_ in results],'binary_sources':binary_results,'action_authority':False}
     save_json(a.output/'report.json',report)
     save_json(a.output/'manifest.json',{str(p.relative_to(a.output)):hashlib.sha256(p.read_bytes()).hexdigest() for p in a.output.rglob('*') if p.is_file()})

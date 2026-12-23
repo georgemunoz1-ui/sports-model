@@ -43,7 +43,7 @@ def inventory(folder, day, stages=STAGES):
             matches = digest(HERE/(name+".py")) == report["parser_sha256"]
             if label == "specialists":
                 expected = {"scripts."+n:digest(HERE/(n+".py")) for n in
-                            ("source_scoresandodds","source_alt_books","source_bettingpros")}
+                            ("source_scoresandodds","source_alt_books","source_bettingpros","source_bettingpros_mls")}
                 matches = matches and report.get("parsers") == expected
             summary["stages"][label] = dict(pages=dict(counts), report_sha256=digest(path),
                                              parser_matches=matches)

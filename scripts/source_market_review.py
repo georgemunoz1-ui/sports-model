@@ -45,7 +45,10 @@ _COLLEGE = _aliases(
     ("Toledo Rockets", "Toledo"),
 )
 _ALIASES = {
-    "CFB": _COLLEGE, "CBB": {**_COLLEGE, **_aliases(
+    "CFB": {**_COLLEGE, **_aliases(
+        ("Wyoming Cowboys","Wyoming"), ("Tulane Green Wave","Tulane"),
+        ("San Diego State Aztecs","San Diego State"), ("UNLV Rebels","UNLV"),
+    )}, "CBB": {**_COLLEGE, **_aliases(
         # Full CBB names only. SportsLine must still supply its team objects on
         # the same page, in the same orientation, at the exact scheduled UTC.
         ("UConn Huskies","Connecticut Huskies"),
@@ -59,6 +62,10 @@ _ALIASES = {
         ("Southeastern Louisiana Lions","SE Louisiana Lions"),
         ("California Riverside Highlanders","UC Riverside Highlanders"),
     )},
+    "MLS": _aliases(("Vancouver Whitecaps", "Vancouver Whitecaps FC"),
+                    ("Chicago Fire FC", "Chicago Fire"), ("Houston Dynamo FC","Houston Dynamo"),
+                    ("Los Angeles Galaxy","LA Galaxy"), ("Los Angeles FC","LAFC"),
+                    ("Seattle Sounders FC","Seattle Sounders"), ("Saint Louis City SC","St Louis CITY SC")),
     "NBA": _aliases(("Los Angeles Clippers", "LA Clippers"), ("Los Angeles Lakers", "LA Lakers")),
     "NHL": _aliases(("Los Angeles Kings", "LA Kings"), ("St Louis Blues", "Saint Louis Blues")),
     "NFL": _aliases(("Los Angeles Rams", "LA Rams"), ("Los Angeles Chargers", "LA Chargers")),
@@ -203,6 +210,15 @@ def _odds(league, market, line, american):
 def _law(game, market, line, scores):
     league = game["league"]
     p = game.get("model_p_home")
+    if league == "CBB" and game.get("native_marginals") and market in {"ATS","TOTAL"}:
+        from scripts.source_native_laws import settle
+        return settle(game["native_marginals"]["total" if market=="TOTAL" else "margin"], market, line)
+    if market == "ML" and league == "NFL" and game.get("qb_decisive_only") is True:
+        from scripts.source_native_laws import QB, probability
+        if game.get("model_id") != QB or not probability(p) or not game.get("native_witness_sha256"):
+            raise ValueError("NFL_NATIVE_BINARY")
+        return dict(method="NATIVE_QB_NON_TIE", model={"home":p,"away":1-p}, push=None,
+                    settlement="TIES_REFUND_CONDITIONAL_PROBABILITY")
     if market == "ML" and league not in ("MLS", "NFL") and p is not None:
         if isinstance(p, (bool, np.bool_)) or not isinstance(p, (int, float, np.number)) or not 0 <= p <= 1:
             raise ValueError("INVALID_WINNER_PROBABILITY")
@@ -281,6 +297,9 @@ def review(scan_root: Path, games: list[dict]) -> dict:
                    source_url=page["url"], source_sha256=page["sha256"], captured_at=capture,
                    price_time=issued, model_id=game.get("model_id"), cutoff=game.get("cutoff"),
                    forecast_sha256=game.get("forecast_sha256"), status="HOLD", conflict=False)
+        for field in ("native_law_sha256","native_witness_sha256","input_snapshot_hash"):
+            if field in game:
+                row[field] = game[field]
         if provider == "ScoresAndOdds":
             row.update(context_sha256=page["schedule"]["sha256"], context_url=page["schedule"]["url"])
         rows.append(row)
@@ -315,8 +334,8 @@ def review(scan_root: Path, games: list[dict]) -> dict:
             if row["kind"] == "PRESTART_RETRIEVAL_ONLY" and _clock(q.get("timestamp_captured")) != captured:
                 raise ValueError("CAPTURE_CLOCK_MISMATCH")
             if row["kind"] == "PRESTART_RETRIEVAL_ONLY":
-                if (captured >= start or provider not in _PRESTART
-                        or q.get("provider_status") != _PRESTART[provider]):
+                expected = "not_started" if (league,provider)==("MLS","BettingPros") else _PRESTART.get(provider)
+                if captured >= start or expected is None or q.get("provider_status") != expected:
                     raise ValueError("STARTED_OR_UNKNOWN")
             elif row["kind"] != "REPORTED_OPEN":
                 raise ValueError("UNSUPPORTED_PRICE_VINTAGE")

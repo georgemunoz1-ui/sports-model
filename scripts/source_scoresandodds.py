@@ -126,6 +126,24 @@ def parse(raw: bytes, events: bytes, league, day, retrieved):
     _require(league in _SPORT, "UNSUPPORTED_LEAGUE")
     _instant(retrieved)
     schedule = _schedule(events)
+    # A dated empty page has no grid. Require both exact league/date documents
+    # and explicit empty-state text. This says nothing about league eligibility.
+    marker = b'<div class="module-body blank-slate"> <h3>There are no games scheduled today.'
+    if any(marker in blob for blob in (raw, events)):
+        import urllib.parse
+        for blob, url in zip((raw,events),urls(league,day)):
+            identity = urllib.parse.urlsplit(url)
+            expected = identity.path + "?" + identity.query
+            _require(re.findall(r'<meta property="og:url" content="([^"]+)"',blob.decode()) == [expected]
+                     and blob.count(marker) == 1 and b'SportsEvent' not in blob
+                     and not schedule,
+                     "INCONSISTENT_EMPTY_BOARD")
+        table = _one(r'<table data-role="sorter" class="odds-table game-table ">(.*?)</table>', raw.decode())
+        empty = re.findall(r'<tbody id="odds-table-(\w+)--0"[^>]*>\s*</tbody>', table)
+        _require(empty == ["spread","total","moneyline"] and table.count("<tbody") == 3
+                 and "<td" not in table and raw.count(b'class="odds-table game-table') == 1
+                 and b'class="odds-table game-table' not in events, "INCONSISTENT_EMPTY_GRID")
+        return dict(rows=[], holds={"EXPLICIT_EMPTY_BOARD":1}, page_events=0)
     books, groups = _grid(raw)
     rows, holds = [], Counter()
     for market, body in groups:

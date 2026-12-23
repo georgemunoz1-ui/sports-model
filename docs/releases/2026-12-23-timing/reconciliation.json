@@ -1,0 +1,952 @@
+{
+  "action_authority": false,
+  "authenticated_feed": false,
+  "manual_cfb_replay": {
+    "historical_feature_rows_replayed": 36901,
+    "original_gate": "CFB_POSTSEASON_WEEK_RESET_HOLD: no approved bowl arm",
+    "pending_7d_count": 16,
+    "slate_event_count": 3
+  },
+  "original_slot": "12:17 UTC",
+  "populations": {
+    "expanded": {
+      "built": "2026-12-23T04:05:35.373445+00:00",
+      "cbb_split": {
+        "matched_forecast_holds": {
+          "by_disposition": {},
+          "by_market": {},
+          "by_reason": {},
+          "by_source": {},
+          "count": 0
+        },
+        "uncompared_by_game_market_source": [
+          {
+            "count": 7,
+            "disposition": "OUT_OF_SCOPE",
+            "event_id": null,
+            "league": "CBB",
+            "market": "ATS",
+            "provider_event_id": 238373380,
+            "reason_code": "WRONG_PACIFIC_SLATE",
+            "source": "ScoresAndOdds"
+          },
+          {
+            "count": 7,
+            "disposition": "SCHEDULE_HOLD",
+            "event_id": null,
+            "league": "CBB",
+            "market": "ATS",
+            "provider_event_id": 236938230,
+            "reason_code": "REVERSED_ORIENTATION",
+            "source": "ScoresAndOdds"
+          },
+          {
+            "count": 7,
+            "disposition": "OUT_OF_SCOPE",
+            "event_id": null,
+            "league": "CBB",
+            "market": "TOTAL",
+            "provider_event_id": 238373380,
+            "reason_code": "WRONG_PACIFIC_SLATE",
+            "source": "ScoresAndOdds"
+          },
+          {
+            "count": 7,
+            "disposition": "SCHEDULE_HOLD",
+            "event_id": null,
+            "league": "CBB",
+            "market": "TOTAL",
+            "provider_event_id": 236938230,
+            "reason_code": "REVERSED_ORIENTATION",
+            "source": "ScoresAndOdds"
+          },
+          {
+            "count": 6,
+            "disposition": "OUT_OF_SCOPE",
+            "event_id": null,
+            "league": "CBB",
+            "market": "ML",
+            "provider_event_id": 238373380,
+            "reason_code": "WRONG_PACIFIC_SLATE",
+            "source": "ScoresAndOdds"
+          },
+          {
+            "count": 7,
+            "disposition": "SCHEDULE_HOLD",
+            "event_id": null,
+            "league": "CBB",
+            "market": "ML",
+            "provider_event_id": 236938230,
+            "reason_code": "REVERSED_ORIENTATION",
+            "source": "ScoresAndOdds"
+          }
+        ],
+        "unmatched_or_partial_records": {
+          "by_disposition": {
+            "OUT_OF_SCOPE": 20,
+            "SCHEDULE_HOLD": 21
+          },
+          "by_market": {
+            "ATS": 14,
+            "ML": 13,
+            "TOTAL": 14
+          },
+          "by_reason": {
+            "REVERSED_ORIENTATION": 21,
+            "WRONG_PACIFIC_SLATE": 20
+          },
+          "by_source": {
+            "ScoresAndOdds": 41
+          },
+          "count": 41
+        },
+        "unsimulated_game_records": {
+          "by_disposition": {},
+          "by_market": {},
+          "by_reason": {},
+          "by_source": {},
+          "count": 0
+        }
+      },
+      "code_sha": "local",
+      "date_pt": "2026-12-23",
+      "leagues": {
+        "CBB": {
+          "comparisons": 209,
+          "games": 10,
+          "games_compared": 8,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 250,
+          "scope": null,
+          "simulated": 9,
+          "stage": "NOT_REQUESTED"
+        },
+        "CFB": {
+          "comparisons": 0,
+          "games": 4,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 222,
+          "scope": null,
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "MLB": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "MLS": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "NBA": {
+          "comparisons": 598,
+          "games": 15,
+          "games_compared": 15,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 598,
+          "scope": null,
+          "simulated": 15,
+          "stage": "NOT_REQUESTED"
+        },
+        "NFL": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_SLATE_DAY",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "NHL": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "WNBA": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        }
+      },
+      "ledger_sha256": "c224f0b62a3c49981eef8eecb549559ee0a2b2ec1100793dffaf37262110c9d5",
+      "measures": {
+        "by_kind": {
+          "PRESTART_RETRIEVAL_ONLY": 651,
+          "REPORTED_OPEN": 156
+        },
+        "compared": {
+          "by_disposition": {
+            "COMPARED": 807
+          },
+          "by_market": {
+            "ATS": 274,
+            "ML": 259,
+            "TOTAL": 274
+          },
+          "by_reason": {
+            "VERIFIED_BY_CUTOFF": 807
+          },
+          "by_source": {
+            "BettingPros": 145,
+            "ScoresAndOdds": 341,
+            "SportsLine": 321
+          },
+          "count": 807
+        },
+        "complete_records": {
+          "by_disposition": {
+            "COMPARED": 807,
+            "MODEL_NOT_APPROVED": 222,
+            "OUT_OF_SCOPE": 20,
+            "SCHEDULE_HOLD": 21
+          },
+          "by_market": {
+            "ATS": 364,
+            "ML": 342,
+            "TOTAL": 364
+          },
+          "by_reason": {
+            "CFB_HISTORY_OFFLINE_ONLY": 222,
+            "REVERSED_ORIENTATION": 21,
+            "VERIFIED_BY_CUTOFF": 807,
+            "WRONG_PACIFIC_SLATE": 20
+          },
+          "by_source": {
+            "BettingPros": 145,
+            "ScoresAndOdds": 454,
+            "SportsLine": 399,
+            "VegasInsider": 72
+          },
+          "count": 1070
+        },
+        "draws": 3600000,
+        "games": 29,
+        "games_compared": 23,
+        "simulated": 24,
+        "timestamp_coverage": {
+          "collected": {
+            "publication_time_verified": {
+              "count": 0,
+              "share": 0.0
+            },
+            "records": 1070,
+            "retrieval_time_verified": {
+              "count": 1070,
+              "share": 1.0
+            }
+          },
+          "compared": {
+            "publication_time_verified": {
+              "count": 0,
+              "share": 0.0
+            },
+            "records": 807,
+            "retrieval_time_verified": {
+              "count": 807,
+              "share": 1.0
+            }
+          }
+        }
+      },
+      "native_this_pass": 0,
+      "nhl_calendar": {
+        "2026-12-20": 9,
+        "2026-12-21": 5,
+        "2026-12-22": 11,
+        "2026-12-23": 0,
+        "2026-12-24": 0,
+        "2026-12-25": 0,
+        "2026-12-26": 11
+      },
+      "original_audit_sha256": "c65490cb8323a3f988b1e4caf26ab2a8f0c2db4ad3c2b6065a9700c96d6d6d92",
+      "price_ledger_sha256": "86f479b9d0c44ff7cb612fb1e996530450df734fca378edc4d11ee38373b33e3",
+      "price_timing": {
+        "at_or_after_start": 0,
+        "before_start": 1070,
+        "by_kind": {
+          "PRESTART_RETRIEVAL_ONLY": 872,
+          "REPORTED_OPEN": 198
+        },
+        "by_reason": {
+          "CFB_HISTORY_OFFLINE_ONLY": 222,
+          "REVERSED_ORIENTATION": 21,
+          "VERIFIED_BY_CUTOFF": 807,
+          "WRONG_PACIFIC_SLATE": 20
+        },
+        "clock_unverified": 0,
+        "earliest_priced_start_utc": "2026-12-23T05:00:00+00:00",
+        "first_price_utc": "2026-12-23T04:05:11.375288+00:00",
+        "last_price_utc": "2026-12-23T04:05:25.973986+00:00",
+        "latest_priced_start_utc": "2026-12-24T03:30:00+00:00",
+        "maximum_lead_seconds": 84275.395224,
+        "minimum_lead_seconds": 3279.684242,
+        "records": 1070
+      },
+      "run_id": "local",
+      "trigger": null
+    },
+    "initial": {
+      "built": "2026-12-23T04:02:35.898518+00:00",
+      "code_sha": "6fad9b606a47426637725fe9538569a2b35cd58e",
+      "date_pt": "2026-12-22",
+      "leagues": {
+        "CBB": {
+          "comparisons": 0,
+          "games": 1,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 3495,
+          "scope": null,
+          "simulated": 1,
+          "stage": "NOT_REQUESTED"
+        },
+        "CFB": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 175,
+          "scope": "NO_REMAINING_PREGAME_EVENTS",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "MLB": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "MLS": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "NBA": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 129,
+          "scope": "NO_REMAINING_PREGAME_EVENTS",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "NFL": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_SLATE_DAY",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "NHL": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 271,
+          "scope": "NO_REMAINING_PREGAME_EVENTS",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "WNBA": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        }
+      },
+      "ledger_sha256": "8059c36e8f47ca82edcd03143558da33a37705263aa6a2d7f1a236c43f03a33f",
+      "measures": {
+        "by_kind": {},
+        "compared": {
+          "by_disposition": {},
+          "by_market": {},
+          "by_reason": {},
+          "by_source": {},
+          "count": 0
+        },
+        "complete_records": {
+          "by_disposition": {
+            "TIMING_HOLD": 4070
+          },
+          "by_market": {
+            "ATS": 1339,
+            "ML": 1251,
+            "TOTAL": 1480
+          },
+          "by_reason": {
+            "CAPTURE_AT_OR_AFTER_START": 4070
+          },
+          "by_source": {
+            "SBR": 3871,
+            "SportsLine": 199
+          },
+          "count": 4070
+        },
+        "draws": 150000,
+        "games": 1,
+        "games_compared": 0,
+        "simulated": 1,
+        "timestamp_coverage": {
+          "collected": {
+            "publication_time_verified": {
+              "count": 0,
+              "share": 0.0
+            },
+            "records": 4070,
+            "retrieval_time_verified": {
+              "count": 4070,
+              "share": 1.0
+            }
+          },
+          "compared": {
+            "publication_time_verified": {
+              "count": 0,
+              "share": null
+            },
+            "records": 0,
+            "retrieval_time_verified": {
+              "count": 0,
+              "share": null
+            }
+          }
+        }
+      },
+      "native_this_pass": 0,
+      "original_audit_sha256": "3bcaa91daabda127c353a78483d1660b8b1c50c9f96618e55f3415a205af6ced",
+      "price_ledger_sha256": "37d51382ddf0eae5ddaf0f0b6ce0fabd93ed11f2cf3f126b9ea123a95ea18572",
+      "price_timing": {
+        "at_or_after_start": 4070,
+        "before_start": 0,
+        "by_kind": {
+          "REPORTED_OPEN": 4070
+        },
+        "by_reason": {
+          "CAPTURE_AT_OR_AFTER_START": 4070
+        },
+        "clock_unverified": 0,
+        "earliest_priced_start_utc": "2026-12-22T17:00:00+00:00",
+        "first_price_utc": "2026-12-23T04:01:59.283182+00:00",
+        "last_price_utc": "2026-12-23T04:02:30.512837+00:00",
+        "latest_priced_start_utc": "2026-12-23T03:30:00+00:00",
+        "maximum_lead_seconds": -1948.523286,
+        "minimum_lead_seconds": -39743.766007,
+        "records": 4070
+      },
+      "run_id": "51242965503",
+      "trigger": "workflow_dispatch"
+    },
+    "probe": {
+      "built": "2026-12-23T03:59:01.634129+00:00",
+      "code_sha": "local",
+      "date_pt": "2026-12-23",
+      "leagues": {
+        "CBB": {
+          "comparisons": 48,
+          "games": 10,
+          "games_compared": 2,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 48,
+          "scope": null,
+          "simulated": 9,
+          "stage": "NOT_REQUESTED"
+        },
+        "CFB": {
+          "comparisons": 0,
+          "games": 4,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 130,
+          "scope": null,
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "MLB": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "MLS": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "NBA": {
+          "comparisons": 313,
+          "games": 15,
+          "games_compared": 15,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 313,
+          "scope": null,
+          "simulated": 15,
+          "stage": "NOT_REQUESTED"
+        },
+        "NFL": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_SLATE_DAY",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "NHL": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        },
+        "WNBA": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "INITIAL_PASS",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NOT_REQUESTED"
+        }
+      },
+      "ledger_sha256": "982db431388cb1809a36bb7dfc7178ccba723ac1b6eae5b20cada858647ecb8d",
+      "measures": {
+        "by_kind": {
+          "PRESTART_RETRIEVAL_ONLY": 307,
+          "REPORTED_OPEN": 54
+        },
+        "compared": {
+          "by_disposition": {
+            "COMPARED": 361
+          },
+          "by_market": {
+            "ATS": 101,
+            "ML": 105,
+            "TOTAL": 155
+          },
+          "by_reason": {
+            "VERIFIED_BY_CUTOFF": 361
+          },
+          "by_source": {
+            "BettingPros": 145,
+            "SportsLine": 216
+          },
+          "count": 361
+        },
+        "complete_records": {
+          "by_disposition": {
+            "COMPARED": 361,
+            "MODEL_NOT_APPROVED": 130
+          },
+          "by_market": {
+            "ATS": 141,
+            "ML": 143,
+            "TOTAL": 207
+          },
+          "by_reason": {
+            "CFB_HISTORY_OFFLINE_ONLY": 130,
+            "VERIFIED_BY_CUTOFF": 361
+          },
+          "by_source": {
+            "BettingPros": 145,
+            "SportsLine": 274,
+            "VegasInsider": 72
+          },
+          "count": 491
+        },
+        "draws": 3600000,
+        "games": 29,
+        "games_compared": 17,
+        "simulated": 24,
+        "timestamp_coverage": {
+          "collected": {
+            "publication_time_verified": {
+              "count": 0,
+              "share": 0.0
+            },
+            "records": 491,
+            "retrieval_time_verified": {
+              "count": 491,
+              "share": 1.0
+            }
+          },
+          "compared": {
+            "publication_time_verified": {
+              "count": 0,
+              "share": 0.0
+            },
+            "records": 361,
+            "retrieval_time_verified": {
+              "count": 361,
+              "share": 1.0
+            }
+          }
+        }
+      },
+      "native_this_pass": 0,
+      "original_audit_sha256": "5463ed9f04fd127d053ca7832d351581a829125d7ddd8601eec5a192b6934759",
+      "price_ledger_sha256": "6ab98822c7e78758c42e2293efbae6e47bef96202305a05abd5f466640322ba7",
+      "price_timing": {
+        "at_or_after_start": 0,
+        "before_start": 491,
+        "by_kind": {
+          "PRESTART_RETRIEVAL_ONLY": 415,
+          "REPORTED_OPEN": 76
+        },
+        "by_reason": {
+          "CFB_HISTORY_OFFLINE_ONLY": 130,
+          "VERIFIED_BY_CUTOFF": 361
+        },
+        "clock_unverified": 0,
+        "earliest_priced_start_utc": "2026-12-23T19:00:00+00:00",
+        "first_price_utc": "2026-12-23T03:58:39.734781+00:00",
+        "last_price_utc": "2026-12-23T03:58:51.074016+00:00",
+        "latest_priced_start_utc": "2026-12-24T03:30:00+00:00",
+        "maximum_lead_seconds": 84670.026667,
+        "minimum_lead_seconds": 54079.239228,
+        "records": 491
+      },
+      "run_id": "local",
+      "trigger": null
+    },
+    "refresh": {
+      "built": "2026-12-23T04:07:28.687691+00:00",
+      "code_sha": "6fad9b606a47426637725fe9538569a2b35cd58e",
+      "date_pt": "2026-12-22",
+      "leagues": {
+        "CBB": {
+          "comparisons": 0,
+          "games": 1,
+          "games_compared": 0,
+          "native_counts": {
+            "OUT_OF_SCOPE": 12,
+            "SCHEDULE_HOLD": 1,
+            "TIMING_HOLD": 74
+          },
+          "native_reason": "NATIVE_FIXTURE_DISPOSITIONS",
+          "prices": 3495,
+          "scope": null,
+          "simulated": 1,
+          "stage": "PARTIAL_NATIVE_OUTPUT"
+        },
+        "CFB": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "UNCLASSIFIED",
+          "prices": 169,
+          "scope": "NO_REMAINING_PREGAME_EVENTS",
+          "simulated": 0,
+          "stage": "BLOCKED_OR_FAILED"
+        },
+        "MLB": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "NO_SCHEDULED_EVENTS_IN_CAPTURED_PROVIDER_SCOPE",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NO_SCHEDULED_EVENTS_IN_CAPTURED_PROVIDER_SCOPE"
+        },
+        "MLS": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "NO_SCHEDULED_EVENTS_IN_CAPTURED_PROVIDER_SCOPE",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NO_SCHEDULED_EVENTS_IN_CAPTURED_PROVIDER_SCOPE"
+        },
+        "NBA": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": {
+            "TIMING_HOLD": 3
+          },
+          "native_reason": "NATIVE_FIXTURE_DISPOSITIONS",
+          "prices": 146,
+          "scope": "NO_REMAINING_PREGAME_EVENTS",
+          "simulated": 0,
+          "stage": "PARTIAL_NATIVE_OUTPUT"
+        },
+        "NFL": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE",
+          "prices": 0,
+          "scope": "NO_SLATE_DAY",
+          "simulated": 0,
+          "stage": "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE"
+        },
+        "NHL": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": {
+            "TIMING_HOLD": 11
+          },
+          "native_reason": "NATIVE_FIXTURE_DISPOSITIONS",
+          "prices": 361,
+          "scope": "NO_REMAINING_PREGAME_EVENTS",
+          "simulated": 0,
+          "stage": "PARTIAL_NATIVE_OUTPUT"
+        },
+        "WNBA": {
+          "comparisons": 0,
+          "games": 0,
+          "games_compared": 0,
+          "native_counts": null,
+          "native_reason": "NO_SCHEDULED_EVENTS_IN_CAPTURED_PROVIDER_SCOPE",
+          "prices": 0,
+          "scope": "NO_EVENTS_IN_CAPTURED_SCOPE",
+          "simulated": 0,
+          "stage": "NO_SCHEDULED_EVENTS_IN_CAPTURED_PROVIDER_SCOPE"
+        }
+      },
+      "ledger_sha256": "6ac1ab25f63c011c217a89ea4436f832cee3f9c7502dd73fe8c59a0a9df5e7b3",
+      "measures": {
+        "by_kind": {},
+        "compared": {
+          "by_disposition": {},
+          "by_market": {},
+          "by_reason": {},
+          "by_source": {},
+          "count": 0
+        },
+        "complete_records": {
+          "by_disposition": {
+            "TIMING_HOLD": 4171
+          },
+          "by_market": {
+            "ATS": 1393,
+            "ML": 1298,
+            "TOTAL": 1480
+          },
+          "by_reason": {
+            "CAPTURE_AT_OR_AFTER_START": 4171
+          },
+          "by_source": {
+            "SBR": 3879,
+            "SportsLine": 292
+          },
+          "count": 4171
+        },
+        "draws": 150000,
+        "games": 1,
+        "games_compared": 0,
+        "simulated": 1,
+        "timestamp_coverage": {
+          "collected": {
+            "publication_time_verified": {
+              "count": 0,
+              "share": 0.0
+            },
+            "records": 4171,
+            "retrieval_time_verified": {
+              "count": 4171,
+              "share": 1.0
+            }
+          },
+          "compared": {
+            "publication_time_verified": {
+              "count": 0,
+              "share": null
+            },
+            "records": 0,
+            "retrieval_time_verified": {
+              "count": 0,
+              "share": null
+            }
+          }
+        }
+      },
+      "native_this_pass": 0,
+      "original_audit_sha256": "061a72e81534e0a127dfa2980bee5e1f6091d10385731f24225151c755ae57ce",
+      "price_ledger_sha256": "69c30d029ff2d6ff01ebf7e0bc4589fb336e3d23101405ac8dda15c1a48cb922",
+      "price_timing": {
+        "at_or_after_start": 4171,
+        "before_start": 0,
+        "by_kind": {
+          "REPORTED_OPEN": 4171
+        },
+        "by_reason": {
+          "CAPTURE_AT_OR_AFTER_START": 4171
+        },
+        "clock_unverified": 0,
+        "earliest_priced_start_utc": "2026-12-22T17:00:00+00:00",
+        "first_price_utc": "2026-12-23T04:06:51.642867+00:00",
+        "last_price_utc": "2026-12-23T04:07:23.443407+00:00",
+        "latest_priced_start_utc": "2026-12-23T03:30:00+00:00",
+        "maximum_lead_seconds": -2219.160153,
+        "minimum_lead_seconds": -40037.074552,
+        "records": 4171
+      },
+      "run_id": "51242965503",
+      "trigger": "workflow_dispatch"
+    }
+  },
+  "pr232_checks": {
+    "cause": "RJ-005 overdue",
+    "counts": {
+      "FAILURE": 1,
+      "SKIPPED": 18,
+      "SUCCESS": 8
+    },
+    "failure": [
+      "https://github.com/georgemunoz1-ui/sports-model/actions/runs/51243543631/job/158285511050"
+    ]
+  },
+  "price_clock": "Aggregator retrieval time only. Publication time unverified. No closing or trading assertion.",
+  "research_only": true,
+  "scheduled_creation_history": [
+    {
+      "conclusion": "failure",
+      "createdAt": "2026-12-22T19:20:02Z",
+      "creation_delay_seconds": 25382,
+      "databaseId": 51147425113,
+      "headSha": "b445877f138d2979089eb8f235f14e43350f5cfd",
+      "status": "completed",
+      "updatedAt": "2026-12-22T19:24:01Z"
+    },
+    {
+      "conclusion": "failure",
+      "createdAt": "2026-12-21T21:04:08Z",
+      "creation_delay_seconds": 31628,
+      "databaseId": 50898656397,
+      "headSha": "3dbf6e458e7acb4dfc84e7ca7d4fe133b7e25aed",
+      "status": "completed",
+      "updatedAt": "2026-12-21T21:20:34Z"
+    },
+    {
+      "conclusion": "failure",
+      "createdAt": "2026-12-20T17:20:34Z",
+      "creation_delay_seconds": 18214,
+      "databaseId": 50655967652,
+      "headSha": "aa89bdd539b2aac58f147441b74bc19346a8b887",
+      "status": "completed",
+      "updatedAt": "2026-12-20T17:24:35Z"
+    },
+    {
+      "conclusion": "failure",
+      "createdAt": "2026-12-19T17:05:49Z",
+      "creation_delay_seconds": 17329,
+      "databaseId": 50515020170,
+      "headSha": "74710860b2f8afb940560ce033d3b5857e867181",
+      "status": "completed",
+      "updatedAt": "2026-12-19T17:09:43Z"
+    },
+    {
+      "conclusion": "failure",
+      "createdAt": "2026-12-18T17:43:05Z",
+      "creation_delay_seconds": 19565,
+      "databaseId": 50352439409,
+      "headSha": "8702363938fa6910cd1b590a0e15c4e18d0960e4",
+      "status": "completed",
+      "updatedAt": "2026-12-18T17:50:02Z"
+    },
+    {
+      "conclusion": "failure",
+      "createdAt": "2026-12-17T17:55:30Z",
+      "creation_delay_seconds": 20310,
+      "databaseId": 50119639866,
+      "headSha": "58ab867c448882a8af6d16fea9a11115c5a41a97",
+      "status": "completed",
+      "updatedAt": "2026-12-17T18:16:19Z"
+    },
+    {
+      "conclusion": "failure",
+      "createdAt": "2026-12-16T21:04:31Z",
+      "creation_delay_seconds": 31651,
+      "databaseId": 49904485896,
+      "headSha": "fd3d7c8d415fe025a541918b323d1e0adbc6af41",
+      "status": "completed",
+      "updatedAt": "2026-12-16T21:10:31Z"
+    }
+  ],
+  "scheduled_observation": false
+}

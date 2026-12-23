@@ -656,7 +656,15 @@ def shared(league, day, inputs, output, operational_inputs=None):
             roots=[recovery,operational]
     elif league == "cfb":
         verify_manifest(recovery)
-        run("prepare_cfb_current", "--source", recovery, "--output", packages)
+        rc = run("prepare_cfb_current", "--source", recovery, "--output", packages,
+                 "--scope-day", day, allowed=(0,3))
+        if rc == 3:
+            hold = read(packages / "bowl-hold.json")
+            if (hold.get("status") != "BLOCKED_OR_FAILED" or hold.get("absence_class") != "MODEL_NOT_APPROVED"
+                    or not hold.get("reason","").startswith("MODEL_NOT_APPROVED:CFB_POSTSEASON")
+                    or hold.get("card") or hold.get("action_authority",False) is not False):
+                raise ValueError("INVALID_BOWL_SCOPE_RECEIPT")
+            return hold
         roots = [recovery]
     else:
         verify_manifest(operational)

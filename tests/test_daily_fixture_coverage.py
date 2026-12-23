@@ -109,7 +109,7 @@ class FixtureCoverage(unittest.TestCase):
     def test_capture_overlaps_checks_and_models_still_require_admission(self):
         workflow = Path(__file__).resolve().parents[1] / ".github/workflows/daily-card.yml"
         wf = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)
-        self.assertEqual(wf["on"]["schedule"], [{"cron": "17 12 * * *"}])
+        self.assertEqual(wf["on"]["schedule"], [{"cron": "11 8 * * *"}])
         jobs = wf["jobs"]
         self.assertNotIn("needs", jobs["source_date"])
         self.assertNotIn("pull_request", jobs["source_date"]["if"])

@@ -222,17 +222,20 @@ def main():
         parser.add_argument('--'+k,type=Path,required=k=='output')
     args = parser.parse_args()
     root = args.output
+    started = utc()
     games = capture(args.day,root)
     from . import source_workflow as sw
     schedules = root/'schedule-scan'
-    sw.acquire_schedules(args.day,schedules)
-    model_games, checks = sw.model_fixtures(games,args.day,schedules)
-    sw.write(root/'source-fixtures.json',checks)
-    board_roots = {}
-    for sample in sw.board_dates(args.day,games):
-        directory = root/('book-scan-'+sample)
-        board_roots[sample] = directory
-        sw.acquire_boards(sample,directory)
+    from concurrent.futures import ThreadPoolExecutor
+    board_roots = {sample:root/('book-scan-'+sample) for sample in sw.board_dates(args.day,games)}
+    # Start the independent book collector immediately. Its pages never enter the model.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = [pool.submit(sw.acquire_boards, sample, path) for sample,path in board_roots.items()]
+        sw.acquire_schedules(args.day,schedules)
+        model_games, checks = sw.model_fixtures(games,args.day,schedules)
+        sw.write(root/'source-fixtures.json',checks)
+        for worker in pending:
+            worker.result()
     fallback = generate(model_games,root)
     (root/'fallback.json').write_text(encode(fallback))
     verified = {}
@@ -266,6 +269,13 @@ def main():
         from . import source_early_markets
         sw.write(root/'early-native-comparisons.json',
                  source_early_markets.build(args.day,root,args.prior,args.stages,audit))
+    from . import source_timing, source_absence_ledger, source_mls_secondary
+    source_absence_ledger.write_ledger(args.day,root,audit,args.stages)
+    source_timing.write_timing(args.day,root,audit,started)
+    secondary = source_mls_secondary.acquire(args.day,root)
+    if secondary['status'] != 'FAILED':
+        if secondary != source_mls_secondary.verify(args.day,root):
+            raise ValueError('MLS_SECONDARY_REPLAY')
     if summary['prior_only'] or not summary['sources'] or summary['games'] != summary['paired'] or summary['archive']:
         raise SystemExit('Partial coverage, retaining evidence')
 

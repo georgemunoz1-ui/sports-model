@@ -65,6 +65,9 @@ def slot(day):
     if len(schedules) != 1 or not re.fullmatch(r"\d+ \d+ \* \* \*", schedules[0]):
         raise ValueError("DAILY_WORKFLOW_FIXED_UTC_SLOT_REQUIRED")
     minute, hour, *_ = schedules[0].split()
+    # Preserve the original schedule when reviewing archived December runs.
+    if date(2026,11,29) <= day < date(2026,12,23):
+        return datetime.combine(day, time(12,17), UTC)
     return datetime.combine(day, time(int(hour), int(minute)), UTC)
 
 

@@ -1,7 +1,7 @@
 name: Research forecast control observer
 on:
   schedule:
-    - cron: '37 12 * * *'
+    - cron: '31 8 * * *'
     - cron: '47 10 * * *'
     - cron: '0 23 * * 5'
   workflow_dispatch:
@@ -32,7 +32,7 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
         run: |
           case "$SCHEDULE" in
-            '37 12 * * *') mode=clock ;;
+            '31 8 * * *') mode=clock ;;
             '47 10 * * *') mode=postgame ;;
             '0 23 * * 5') mode=weekly ;;
             '') mode="$REQUESTED_MODE" ;;

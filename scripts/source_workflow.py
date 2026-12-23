@@ -36,7 +36,12 @@ def acquire_schedules(day, root, leagues=None):
                                 error=str(exc)[:150]))
     write(directory/"report.json", dict(schema="research.source_schedules.v1", sources=sources,
           forecast_input=False, parser_sha256=scanner.digest(Path(schedules.__file__))))
-    write(root/"scan.json", scanner.inventory(root, day, ["schedule"]))
+    manifest = scanner.inventory(root, day, ["schedule"])
+    if not leagues or "MLS" in leagues:
+        from scripts import source_mls
+        source_mls.acquire(day,root)
+        manifest["mls_sprint_sha256"] = scanner.digest(root/"mls-schedule/report.json")
+    write(root/"scan.json", manifest)
 
 
 def check_stage(root, day, stage):
@@ -47,6 +52,9 @@ def check_stage(root, day, stage):
             manifest.get("forecast_input") is not False or actual.get("parser_matches") is not True
             or manifest["stages"][stage] != actual):
         raise ValueError("SOURCE_RECEIPT_MISMATCH_" + stage)
+    if stage=="schedule" and manifest.get("mls_sprint_sha256") and (
+            manifest["mls_sprint_sha256"] != scanner.digest(root/"mls-schedule/report.json")):
+        raise ValueError("MLS_SCAN_BINDING")
     return read(root/stage/"report.json")
 
 
@@ -299,3 +307,63 @@ def replay_models(day, root):
     if any(r["status"]=="SIMULATED" and k not in verified for k,r in traces.items()):
         raise ValueError("UNVERIFIED_USE")
     return dict(verified_events=verified, count=len(verified), action_authority=False)
+
+
+def native_comparisons(day, stages, board_roots):
+    """Post-run cross-check of verified native research. Never substitute joint laws for winner heads."""
+    import io
+    import numpy as np
+    from scripts.source_market_review import review
+    from scripts.slate_native import stage, clock
+    games, scope = [], {}
+    # CBB and NFL paired outputs use the slate_native path in the main review.
+    for league in ("mlb","wnba","nba","nhl","mls","cfb"):
+        try:
+            receipt, card, load, provenance = stage(stages, day, league)
+            rows = {r["event_id"]:r for r in card["forecasts"] if r["forecast_status"]=="FORECAST_GENERATED"}
+            if (card["card_date"]!=day or len(rows)!=card["forecast_count"] or
+                    len(receipt["verified_event_ids"])!=len(set(receipt["verified_event_ids"]))):
+                raise ValueError("NATIVE_CENSUS")
+            group = []
+            for key in receipt["verified_event_ids"]:
+                r = rows[key]
+                if (clock(card["generated_at_utc"]) >= clock(r["start_time_utc"]) or r["dose"]!=0 or
+                        r["action_authority"] is not False or r.get("identity_semantics")!="market_blind_numeric.v2"):
+                    raise ValueError("NATIVE_SCOPE")
+                name = Path(r["simulation"]["draw_directory"]).name
+                if name not in {key.replace(":","_"),key.replace(":","_")+".semantic-v2"}:
+                    raise ValueError("DRAW_DIRECTORY")
+                folder = "card/draws/"+name+"/"
+                def array(field):
+                    return np.load(io.BytesIO(load(folder+field+".npy")), allow_pickle=False)
+                game = dict(league=league.upper(), event_id=key, home=r["home_team"], away=r["away_team"],
+                            start=r["start_time_utc"], model_id=r["model_id"], cutoff=card["as_of_utc"],
+                            forecast_sha256=receipt["card_sha256"])
+                if league=="mls":
+                    pair = np.column_stack([array("home_goals"),array("away_goals")])
+                    if pair.shape!=(card["simulation_count"],2):
+                        raise ValueError("MLS_SCORE_PAIRS")
+                    game["scores"] = pair
+                else:
+                    flags = array("hw" if league=="mlb" else "winner_draws")
+                    if (flags.shape!=(card["simulation_count"],) or not np.isin(flags,[0,1]).all()
+                            or r["model_winner"] not in (r["home_team"],r["away_team"])):
+                        raise ValueError("WINNER_SHAPE")
+                    home = r["model_winner"]==r["home_team"]
+                    p = float(flags.mean())
+                    if abs((p if home else 1-p)-r["sim_p"])>1e-9:
+                        raise ValueError("WINNER_REPLAY")
+                    game["model_p_home"] = r["model_p"] if home else 1-r["model_p"]
+                group.append(game)
+            games.extend(group)
+            scope[league] = dict(provenance, verified=len(group))
+        except (KeyError, ValueError, TypeError, OSError, AttributeError, IndexError) as exc:
+            scope[league] = dict(held=str(exc)[:160])
+    reports = {}
+    for sample,path in board_roots.items():
+        selected = [g for g in games if schedules.clock(g["start"]).astimezone(schedules.ET).date().isoformat()==sample]
+        if selected:
+            verify_boards(sample,path)
+            reports[sample] = review(path,selected)
+    return dict(stages=scope, reports=reports, forecast_input=False, action_authority=False,
+                paired_imports="See book-comparisons.json for CBB and NFL paired products.")

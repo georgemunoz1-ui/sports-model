@@ -344,7 +344,7 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
     context = adapter.build_context(schedule, as_of, True, overrides)
     official_trace = None
     scan_root = os.environ.get("SPORTS_OFFICIAL_SCAN_ROOT")
-    if scan_root and league.lower() in {"nba", "nhl", "mlb", "wnba"}:
+    if scan_root and league.lower() in {"nba", "nhl", "mlb", "wnba", "mls"}:
         from scripts.source_model_enrichment import bind_schedule
         schedule, context, official_trace = bind_schedule(
             Path(os.environ["SPORTS_RESEARCH_PACKAGE_DIR"]), Path(scan_root),

@@ -245,6 +245,8 @@ def main():
     sw.write(root/'source-native-pairs.json',verified)
     reports = sw.compare(args.day,root,games,fallback,verified,board_roots)
     sw.write(root/'book-comparisons.json',reports)
+    if args.stages:
+        sw.write(root/'native-book-comparisons.json',sw.native_comparisons(args.day,args.stages,board_roots))
     display = {k:v for r in reports.values() for k,v in r['display'].items()}
     for g in games:
         g['quote'] = display.get(g['id'],{})

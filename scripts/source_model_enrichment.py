@@ -100,6 +100,40 @@ def _details(raw, league):
                     status=g["gameStatus"])
 
 
+# Club codes corroborated by the official Sprint match slugs. These IDs belong
+# to MLS only. No alias, shared city, or kickoff alone can identify a matchup.
+MLS = {"MLS-CLU-"+code.zfill(6): name for code,name in {
+    "P":"Portland Timbers","J":"Colorado Rapids","1L":"St. Louis CITY SC","Q":"San Jose Earthquakes",
+    "K":"Sporting Kansas City","5":"FC Dallas","H":"Houston Dynamo FC","65":"San Diego FC",
+    "F":"Chicago Fire FC","4":"New York City FC","2":"Philadelphia Union","B":"New York Red Bulls",
+    "E":"Columbus Crew","8":"Inter Miami CF","7":"FC Cincinnati","M":"Toronto FC",
+    "N":"New England Revolution","A":"Atlanta United FC","6":"CF Montréal","9":"Nashville SC",
+    "I":"Charlotte FC","D":"D.C. United","1":"LAFC","C":"Vancouver Whitecaps","R":"Real Salt Lake",
+    "L":"Minnesota United FC","S":"Seattle Sounders FC","3":"Austin FC","O":"Orlando City SC","G":"LA Galaxy"
+}.items()}
+
+
+def _sprint(root, day, at, ttl, audit):
+    from scripts import source_mls
+    path = root/"mls-schedule/report.json"
+    receipt, report_hash = _read(path)
+    if receipt["status"] in ("FAILED","OUT_OF_SCOPE"):
+        raise FileNotFoundError("MLS_SPRINT_UNAVAILABLE")
+    manifest = json.loads((root/"scan.json").read_bytes())
+    _check(manifest["mls_sprint_sha256"] == report_hash and manifest["date_et"]==day
+           and manifest["action_authority"] is False, "MLS_SCAN_BINDING")
+    verified = source_mls.verify(day,root)
+    times = [schedules.clock(p["retrieved_utc"]) for p in verified["pages"]]
+    _check(times and max(times)<=at, "MLS_CLOCK")
+    if at-min(times)>dt.timedelta(hours=ttl):
+        raise FileNotFoundError("STALE_SCHEDULE")
+    audit.update(scan_sha256=_hash((root/"scan.json").read_bytes()), report_sha256=report_hash,
+                 source_sha256=_digest([p["sha256"] for p in verified["pages"]]),
+                 retrieved_utc=max(times).isoformat(), source_status=verified["status"],
+                 unconfirmed=len(verified["held"]), source="MLS_SPRINT_OFFICIAL")
+    return [dict(row, teams=[MLS[row[s]] for s in SIDES],scheduled=True) for row in verified["events"]]
+
+
 def _official(root, day, league, at, ttl, audit):
     manifest, audit["scan_sha256"] = _read(root/"scan.json")
     directory = root/"schedule"
@@ -145,9 +179,9 @@ def _compare(event, official, package, at):
     row = dict(event_id=event["event_id"], start_time_utc=event["start_time_utc"], teams=teams)
     if start <= at:
         return dict(row, status="POST_START")
-    if start.astimezone(schedules.ET).date() != start.astimezone(PACIFIC).date():
+    if league!="mls" and start.astimezone(schedules.ET).date() != start.astimezone(PACIFIC).date():
         return dict(row, status="OUTSIDE_ET_SCAN")
-    if league in ("nba", "nhl"):
+    if league in ("nba", "nhl", "mls"):
         candidates = [g for g in official if set(g["teams"]) == set(teams)]
     else:
         candidates = [g for g in official if event["event_id"] == league.upper()+":"+g["provider_id"]]
@@ -174,6 +208,10 @@ def _compare(event, official, package, at):
             replay = dict(event, start_time_utc=game["start_utc"], neutral_site=game["neutral"])
             x = feature(package["team_state"], replay, package["prior"])
             row["checked_features"] = {k: x[k] for k in ("home_rest", "away_rest", "neutral")}
+    if league == "mls" and not problems:
+        from models.current.baseline import feature
+        x = feature(package["team_state"],dict(event,start_time_utc=game["start_utc"]),package["prior"])
+        row["checked_features"] = {k:x[k] for k in ("home_rest","away_rest")}
     if league == "mlb":
         for side, pid in zip(SIDES, game["pitcher_ids"]):
             native = str(event[side+"_pitcher_id"])
@@ -196,8 +234,10 @@ def enrich(package_root: Path, scan_root: Path, league: str, day: str) -> dict:
                  source_sha256=None, checked_count=0, matched_count=0, events=[],
                  block_inference=False, model_features_changed=False,
                  source_as_predictor=False, action_authority=False)
-    if league not in {"nba", "nhl", "mlb", "wnba"}:
-        return dict(audit, status="HISTORICAL_ONLY" if league == "mls" else "NOT_SUPPORTED")
+    if league == "mls" and not (scan_root/"mls-schedule/report.json").is_file():
+        return dict(audit, status="HISTORICAL_ONLY")
+    if league not in {"nba", "nhl", "mlb", "wnba", "mls"}:
+        return dict(audit, status="NOT_SUPPORTED")
     package, audit["package_sha256"] = _read(package_root/league/"package.json")
     _check(package["league"] == league and package["action_authority"] is False
            and day in package["covered_dates"], "NATIVE_PACKAGE_SCOPE")
@@ -206,7 +246,8 @@ def enrich(package_root: Path, scan_root: Path, league: str, day: str) -> dict:
     if not events:
         return dict(audit, status="NO_NATIVE_TARGETS")
     try:
-        official = _official(scan_root, day, league, at, package["ttl_hours"], audit)
+        official = (_sprint(scan_root,day,at,package["ttl_hours"],audit) if league=="mls" else
+                    _official(scan_root, day, league, at, package["ttl_hours"], audit))
         _check(len({e["event_id"] for e in events}) == len(events), "DUPLICATE_NATIVE_EVENT")
         for event in events:
             _check(schedules.clock(event["start_time_utc"]).astimezone(PACIFIC).date().isoformat() == day,

@@ -222,16 +222,17 @@ def main():
     args = parser.parse_args()
     root = args.output
     games = capture(args.day,root)
-    try:
-        from .slate_supplement import recover
-        by_id = {r['id']:r for r in recover(args.day,root,games) if r.get('quote')}
-        for g in games:
-            if g['id'] in by_id:
-                r = by_id[g['id']]
-                g.update(quote=r['quote'],quote_source=r['file'])
-    except Exception as e:
-        (root/'supplement-error.txt').write_text(str(e))
-    fallback = generate(games,root)
+    from . import source_workflow as sw
+    schedules = root/'schedule-scan'
+    sw.acquire_schedules(args.day,schedules)
+    model_games, checks = sw.model_fixtures(games,args.day,schedules)
+    sw.write(root/'source-fixtures.json',checks)
+    board_roots = {}
+    for sample in sw.board_dates(args.day,games):
+        directory = root/('book-scan-'+sample)
+        board_roots[sample] = directory
+        sw.acquire_boards(sample,directory)
+    fallback = generate(model_games,root)
     (root/'fallback.json').write_text(encode(fallback))
     verified = {}
     if args.stages:
@@ -241,7 +242,22 @@ def main():
             (root/'import-failure.txt').write_text(str(e))
     if args.stages:
         (root/'hold-reasons.json').write_text(encode(reasons(args.stages,args.day)))
+    sw.write(root/'source-native-pairs.json',verified)
+    reports = sw.compare(args.day,root,games,fallback,verified,board_roots)
+    sw.write(root/'book-comparisons.json',reports)
+    if args.stages:
+        sw.write(root/'native-book-comparisons.json',sw.native_comparisons(args.day,args.stages,board_roots))
+    display = {k:v for r in reports.values() for k,v in r['display'].items()}
+    for g in games:
+        g['quote'] = display.get(g['id'],{})
+    for key,rec in checks.items():
+        if rec['status']=='BOUND' and key in fallback:
+            rec.update(status='SIMULATED', draw_sha256=fallback[key]['sha256'],
+                       model_id=fallback[key]['model'], created=fallback[key]['created'])
+    sw.write(root/'source-model-use.json',checks)
+    sw.write(root/'source-model-readback.json',sw.replay_models(args.day,root))
     summary = build(args.day,root,games,fallback,verified,args.prior)
+    sw.write(root/'book-readback.json',sw.audit(args.day,root))
     if summary['prior_only'] or not summary['sources'] or summary['games'] != summary['paired'] or summary['archive']:
         raise SystemExit('Partial coverage, retaining evidence')
 

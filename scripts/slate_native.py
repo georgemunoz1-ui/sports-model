@@ -148,7 +148,7 @@ def native(games, root: Path, stages: Path):
             f = forecast(g, r, c)
             record['source_event_id'] = f['event_id']
             created = c['generated_at_utc']
-            row = dict(model=f['model_id'], created=created, draws=f'native-scores/{key}.npz')
+            row = dict(model=f['model_id'], cutoff=c['as_of_utc'], created=created, draws=f'native-scores/{key}.npz')
             if g['league'] == 'CBB':
                 h, a, s = cbb(g, f, read)
                 row['notes'] = 'Hosted CBB research pairs including OT. Confidence uncalibrated.'
@@ -174,7 +174,7 @@ def native(games, root: Path, stages: Path):
                         raise ValueError(str(hold))
                 h, a, s, d = combined(g, f, read, r, created)
                 trace = d['trace']
-                row.update(model=trace['model_id'], created=d['computed'],
+                row.update(model=trace['model_id'], cutoff=trace['cutoff_utc'], created=d['computed'],
                            report_missing_count=trace['features']['report_missing_count'])
                 row['notes'] = ('QB ML conditional on no tie, ties refund. ' if key in winners else
                                 'Combined ML only, QB draw verification failed. ') + (

@@ -121,7 +121,7 @@ def extract(event,src,day):
         g[s[0]+'abbr']=team.get('abbreviation') or team['displayName']
     if g['aid']==g['hid'] or not all(g[x].isdecimal() for x in ('id','aid','hid')):
         raise ValueError('invalid identities')
-    g['quote']=quote(c.get('odds'),src['captured'],league)
+    g['quote']={}  # Schedule identity only. Prices are joined after simulation.
     return g
 
 def capture(day:str,root:Path)->list[dict]:

@@ -342,6 +342,13 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
     adapter = load_adapter(league)
     schedule = adapter.load_schedule(card_date, as_of)
     context = adapter.build_context(schedule, as_of, True, overrides)
+    official_trace = None
+    scan_root = os.environ.get("SPORTS_OFFICIAL_SCAN_ROOT")
+    if scan_root and league.lower() in {"nba", "nhl", "mlb", "wnba", "mls"}:
+        from scripts.source_model_enrichment import bind_schedule
+        schedule, context, official_trace = bind_schedule(
+            Path(os.environ["SPORTS_RESEARCH_PACKAGE_DIR"]), Path(scan_root),
+            league.lower(), card_date, as_of, schedule, context)
     if league.lower() == "nfl":
         context["retain_draws"] = True
     from scripts.daily_fixture_coverage import held_rows, observed_coverage
@@ -449,6 +456,8 @@ def generate(card_date, league, as_of, simulations, overrides, roster_bundle=Non
                           "current_roster_is_not_numerical_consumption": True},
         "forecasts": rows,
     }
+    if official_trace is not None:
+        card["official_schedule_trace"] = official_trace
     if schedule_only:
         card.update(observed_coverage(schedule, schedule_only, generated, actual_cutoff))
     return attach_grading(card)

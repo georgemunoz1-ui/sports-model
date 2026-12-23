@@ -261,6 +261,8 @@ def stage(output, day, label, fn):
             receipt.update(research_only=True, official_release=False, market_overlay=False,
                            registration_eligible=False, publication_eligible=False)
         result = fn(output)
+        if (output / "source-model-enrichment.json").is_file():
+            verify_source_use(label, output, result)
         receipt.update(result)
         if result.get("card"):
             card_path = inside(output, result["card"])
@@ -285,6 +287,57 @@ def stage(output, day, label, fn):
     write(output / "stage_manifest.json", manifest(output, "stage_manifest.json"))
     print(json.dumps(receipt, indent=2), flush=True)
     return rc
+
+
+def scheduled_acquisition(kind, day, output):
+    """Keep independent schedule receipts outside the frozen operational manifest."""
+    if kind == "operational":
+        from scripts.source_workflow import acquire_schedules
+        acquire_schedules(day, output / day / "source-checks")
+    result = acquire(kind, day, output)
+    if kind == "operational":
+        result["schedule_scan_sha256"] = digest(output / day / "source-checks/scan.json")
+    return result
+
+
+def preflight_source(league, day, scan, output, *, games=None, packages=None, env=None):
+    """Cross-check eligible inputs before prediction. Never pass prices to a model."""
+    if not (scan / "scan.json").is_file():
+        # Older retained operational bundles have no secondary scan.
+        write(output / "source-model-enrichment.json", dict(
+            status="NO_SOURCE_SCAN", league=league, date=day, action_authority=False))
+        return
+    from scripts.source_workflow import check_stage
+    check_stage(scan, day, "schedule")
+    if league in {"cfb", "nfl", "cbb"}:
+        from scripts.source_college_football import preflight
+        source = preflight(league, day, scan, output, games=games,
+                           package=packages / league / "package.json" if packages else None)
+    else:
+        from scripts.source_model_enrichment import enrich
+        source = enrich(packages, scan, league, day)
+        if source["matched_count"] and not source["block_inference"]:
+            env["SPORTS_OFFICIAL_SCAN_ROOT"] = str(scan.resolve())
+    write(output / "source-model-enrichment.json", source)
+    if source.get("block_inference"):
+        raise ValueError("SOURCE_SCHEDULE_CONFLICT")
+
+
+def verify_source_use(league, output, result):
+    path = output / "source-model-enrichment.json"
+    pre = read(path)
+    if not result.get("card") or pre["status"] == "NO_SOURCE_SCAN":
+        trace = dict(status="NO_SOURCE_BOUND_INFERENCE", verified_count=0, action_authority=False)
+    elif league in {"cfb", "nfl", "cbb"}:
+        from scripts.source_college_football import evidence
+        trace = evidence(pre, output, result)
+    else:
+        from scripts.source_model_enrichment import verify_inference
+        trace = verify_inference(pre, read(inside(output, result["card"])))
+    target = output / "source-model-use.json"
+    write(target, trace)
+    result.update(source_preflight_sha256=digest(path), source_use_sha256=digest(target),
+                  source_use_status=trace["status"], source_verified_count=trace["verified_count"])
 
 
 def acquire(kind, day, output):
@@ -629,6 +682,8 @@ def shared(league, day, inputs, output, operational_inputs=None):
         roots = [current, history]
     pkg = read(packages / league / "package.json")
     env = dict(os.environ, SPORTS_RESEARCH_PACKAGE_DIR=str(packages), SPORTS_SOURCE_BUNDLES=json.dumps([str(p.resolve()) for p in roots]))
+    env.pop("SPORTS_OFFICIAL_SCAN_ROOT", None)
+    preflight_source(league, day, operational.parent / "source-checks", output, packages=packages, env=env)
     flags = ["--initial-research-baselines"] if league in {"nba", "nhl","mls"} else []
     context_args = []
     expected_model = pkg["model_id"]
@@ -733,6 +788,8 @@ def shared(league, day, inputs, output, operational_inputs=None):
 
 def cbb(day, checkout, output):
     from scripts.cbb_identity_checkout import reviewed_identity_checkout
+    from scripts.source_workflow import acquire_schedules
+    acquire_schedules(day, output / "source-checks", {"CBB"})
     with reviewed_identity_checkout(checkout, output, CBB_COMMIT) as (runtime, mapping):
         result = _cbb_native(day, runtime, output)
         return {**result, "cbb_code_sha": CBB_COMMIT, "cbb_identity_mapping": mapping}
@@ -746,6 +803,7 @@ def _cbb_native(day, checkout, output):
     coverage = read(recon / "coverage.json")
     if coverage.get("status") == "BLOCKED" or not (recon / "manifest.json").is_file():
         raise ValueError("CBB_RECONCILIATION_BLOCKED:" + str(coverage.get("reason")))
+    preflight_source("cbb", day, output / "source-checks", output)
     run("cbb_history_capture", "--checkout", checkout, "--date", day, "--inputs", inputs)
     run("cbb_shadow", "card", "--date", day, "--inputs", inputs, "--output", native,
         "--reconciliation-inputs", recon, "--reconciliation-manifest-sha256", digest(recon / "manifest.json"), cwd=checkout)
@@ -916,6 +974,7 @@ def nfl(day, inputs, output):
     root = inputs / "operational"
     verify_manifest(root)
     games, schedule_receipt, schedule, season, census = nfl_schedule(root, day)
+    preflight_source("nfl", day, inputs / "source-checks", output, games=games)
     write(output / "schedule.json", {"date": day, "games": games, **census})
     if not games:
         return {"status": "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE", "native_scheduled": 0,
@@ -965,9 +1024,20 @@ def nfl(day, inputs, output):
 def nfl_recovery(day, inputs, output, checkout, resume_from=None):
     """Run the separately pinned reviewed NFL recovery procedure in its own process."""
     from scripts.daily_nfl_recovery import CHECKOUT_SHA, SEED_ID, WRAPPER_SHA256
-    resume_args = ("--resume-from", resume_from) if resume_from is not None else ()
-    rc = run("daily_nfl_recovery", "--date", day, "--inputs", inputs, "--output", output,
-             "--checkout", checkout, *resume_args, allowed=(0, 2))
+    # The pinned controller requires a completely empty pre-created output root.
+    # Retain the independent check on the outside until that controller returns.
+    with tempfile.TemporaryDirectory() as scratch:
+        try:
+            if (inputs / "source-checks/scan.json").is_file():
+                games, *_ = nfl_schedule(inputs / "operational", day)
+                preflight_source("nfl", day, inputs / "source-checks", Path(scratch), games=games)
+            resume_args = ("--resume-from", resume_from) if resume_from is not None else ()
+            rc = run("daily_nfl_recovery", "--date", day, "--inputs", inputs, "--output", output,
+                     "--checkout", checkout, *resume_args, allowed=(0, 2))
+        finally:
+            path = Path(scratch) / "source-model-enrichment.json"
+            if path.is_file():
+                write(output / path.name, read(path))
     result = read(output / "recovery_result.json")
     if (result.get("schema") != "sports.daily_nfl_recovery.v1"
             or result.get("required_checkout_sha") != CHECKOUT_SHA
@@ -1504,7 +1574,7 @@ def main():
         # original acquisition clock, not a new forecast.
         return finalize(a.date, a.inputs.resolve(), a.output.resolve())
     if a.command == "acquire":
-        return stage(a.output, a.date, "raw-" + a.kind, lambda out: acquire(a.kind, a.date, out))
+        return stage(a.output, a.date, "raw-" + a.kind, lambda out: scheduled_acquisition(a.kind, a.date, out))
     if a.command == "shared":
         return stage(a.output, a.date, a.league, lambda out: shared(
             a.league, a.date, a.inputs.resolve(), out,

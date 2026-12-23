@@ -15,15 +15,15 @@ The full scan stores actual current responses, even when requesting a past date.
 | Task | Primary check | Independent review and limits |
 |---|---|---|
 | Fixtures | League schedules for NBA, NHL, MLB and WNBA. nflverse schedule, cfbfastR FBS pairs, NCAA community mirror for CBB | Cross-check official clubs and schools. Reject season rollover, unconfirmed times and ambiguous team IDs. American Soccer Analysis provides historical MLS games only. |
-| Odds | Prefer timestamped direct books or authorized feeds for timestamp-sensitive work. Use VSiN to find Las Vegas book panels, Sportsbook Review for labeled opens, SportsLine to cross-check first-page opens | Preserve each book individually. Circa is a separate reference. No automatic fallback to scoreboard prices, no aggregation of conflicts and no close certification. A shared operator on multiple pages is one operator. |
+| Odds | Prefer timestamped direct books or authorized feeds for timestamp-sensitive work. Use dated ScoresAndOdds, BettingPros, VegasInsider and SportsLine observations. Separate Sportsbook Review and SportsLine reported openers | Preserve each book individually. Circa is a separate reference. No automatic fallback to scoreboard prices, no aggregation of conflicts and no close certification. A shared operator on multiple pages is one operator. |
 | Personnel | Official league, team and conference reports, checked for correct date and player identity | Bowl tracker and editorial reports flag items for corroboration. They cannot establish missing snaps, confirmed starters or no injuries. |
 | Game data | League game IDs, drives and box scores, NFL play-by-play and snaps, NCAA and school tables | Separate corrections, final results and live clocks. Do not join conflicting periods, start times or home orientations. |
 
-The three scripts use only public, fixed provider routes. The schedule parser exports selected fixture identity fields. Raw sources may contain outcomes, forecasts or markets. Keep the raw paths out of prediction inputs. SportsLine and VSiN expose moving boards and may omit entire games. Sportsbook Review can return a different week. Unmatched results are unknown coverage. None of these sources independently certifies executable or closing prices. First half is requested on Sportsbook Review for basketball and football. VSiN moneyline, spread and total cells remain unverified display text. An empty cell is never a zero price.
+The three scripts use only public, fixed provider routes. The schedule parser exports selected fixture identity fields. Raw sources may contain outcomes, forecasts or markets. Keep the raw paths out of prediction inputs. SportsLine and BettingPros expose moving boards and may omit entire games. Sportsbook Review can return a different week. Unmatched results are unknown coverage. None of these sources independently certifies executable or closing prices. First half is requested on Sportsbook Review for basketball and football. Archived VSiN displays have no comparison credit. VSiN is retired from acquisition. An empty cell is never a zero price.
 
 ## Daily execution
 
-The existing daily-card.yml entry points run the adapters. No credentials or new cron are required. Deployment requires a reviewed merge to the default branch. A successful manual or PR run only describes its own revision.
+The existing daily-card.yml entry points run the adapters. Public acquisition needs no operator credentials. The scheduled admission check uses the read-only Actions token. Deployment requires a reviewed merge to the default branch. A successful manual or PR run only describes its own revision.
 
 * The operational acquisition stage calls scheduled_acquisition. The independent eight-league schedule check lives in DATE/source-checks beside the immutable operational bundle. CBB has its own worker and captures the NCAA mirror locally. The NFL recovery controller still starts with an empty directory.
 * Before shared inference, exact eligible matches can provide official schedule fields to the in-memory adapter for NBA, NHL, WNBA and MLB. Official and native values must serialize identically. Team, venue, clock or starter conflicts hold affected work. Read source-model-enrichment.json and source-model-use.json for the field-level and feature-level evidence. An unavailable secondary source cannot establish a match. The regular-season CFB, NFL and men's CBB adapters retain their original numerical sources. They verify native history, model and input bindings separately from the secondary check. A verified native trace alone does not mean the secondary scan supplied numerical features.
@@ -40,3 +40,45 @@ For the Feb 19 through May 8, 2027 MLS Sprint regular season, the official MLS m
 Refresh workers also retain native-book-comparisons.json. Only authorized research imports qualify. For MLB, WNBA, NBA, NHL and regular CFB this requires a verified native winner and retained winner array. It cannot infer a spread or total from a binary outcome. MLS requires both goal arrays. CBB and the distinct NFL paired arm follow slate_native. Ordinary registration and legacy grading contracts retain their original price definitions. Archived results remain unchanged.
 
 Public availability varies by host. During the Dec 22 Pacific branch test, VSiN denied requests on the Actions runner and the WNBA endpoint returned HTML. VSiN display data is optional. A response code alone cannot certify data quality. Sportsbook Review returned no eligible rows on the tested Sept 13 and 20 dates for MLB, WNBA, MLS and NFL. Missing rows do not establish a missing event. A time-stamped authenticated feed would be needed to verify closing prices consistently.
+
+## Run 189 follow-up
+
+The scheduled producer has a primary 08:11 UTC trigger and a reserve at 08:23 UTC.
+Both share workflow concurrency. The guard verifies the workflow, branch, attempt, revision,
+Pacific date and prior job inventories before starting. A skipped source job is distinct
+from an earlier attempt to produce a slate. A failed producer cannot trigger a second
+automatic card. Inspect `schedule-admission-RUN-ATTEMPT/schedule-admission.json` for the
+actual producer run ID. A suppressed run can finish successfully without a card.
+Measure both clocks from 08:11 and flag starts later than 08:26. Both triggers depend
+on GitHub. A delayed scheduler can still delay both. The observer remains read-only.
+
+The refresh records `two-pass-readback.json` even if partial coverage makes the dashboard
+step exit nonzero, provided both packets can be replayed. To reproduce it on a clean
+copy of the same attempt, use Python 3.12 with the workflow's pinned dependencies.
+Place the extracted initial and refresh files in their own directories and retain
+the original dated evidence folder names under `research_inputs`. Use the run's exact
+revision and environment identity, and move the existing readback outside the copy first.
+
+```sh
+python -m scripts.source_pass_readback "$DATE" initial refresh research_inputs
+```
+
+Use `unique_offers` for the union of operator, publisher, fixture, sport, period, market
+and vintage. Rows provide the complete trace, including changing prices, line, forecast
+digest, capture instant and cutoff. The same offer can inform two research comparisons
+and one native comparison. Never sum these as distinct offers. Differing publisher terms
+may reflect movement. They do not establish a closing line or consensus.
+
+* NBA availability includes a separately replayable official injury report in
+  `availability/nba-official.json`. Run `python -m scripts.nba_official_availability PATH_TO_AVAILABILITY`.
+  It records named team sections, unsubmitted reports and the original player clock
+  problems independently. Enrollment still requires validated history and a reviewed fit.
+* NHL zero games requires three provider dates and an official zero on the correct date,
+  with the same attempt's manifest and timestamps. The old unestablished census stays held.
+* MLS retries one transient transport failure. A verified offseason calendar can classify
+  the slate while a failed publisher remains visible. Historical closes never supply live odds.
+* WNBA retains the season-specific schedule and a separate `wnba-inventory.json`.
+  Only an independent digest in `RJ005_CATALOG_SHA256` can bind a supplied rolling slot
+  catalog. A candidate report requires review and gains no automatic recovery credit.
+* CFB retains `packages/bowl-readiness.json` for schedule agreement and regular-season
+  samples. January bowls stay on the fall season. The postseason approval veto remains.

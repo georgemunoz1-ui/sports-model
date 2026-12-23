@@ -46,6 +46,10 @@ _COLLEGE = _aliases(
 )
 _ALIASES = {
     "CFB": _COLLEGE, "CBB": {**_COLLEGE, **_aliases(
+        # Full CBB names only. SportsLine must still supply its team objects on
+        # the same page, in the same orientation, at the exact scheduled UTC.
+        ("UConn Huskies","Connecticut Huskies"),
+        ("NJIT Highlanders","New Jersey Tech Highlanders"),
         ("Mississippi Rebels","Ole Miss Rebels"),
         ("American Eagles","American University Eagles"),
         ("Penn Quakers","Pennsylvania Quakers"),

@@ -290,6 +290,7 @@ def read_card(root,r,m):
     return rows
 CARD_STATUSES={"VERIFIED_NATIVE_OUTPUT","PARTIAL_NATIVE_OUTPUT","PARTIAL_NATIVE_PROVIDER_CENSUS_DISAGREEMENT"}
 HELD={"AVAILABILITY_FIT_UNENROLLED","AVAILABILITY_SOURCE_HELD"}
+CENSUS_HOLD="NO_NATIVE_FORECAST_CENSUS_NOT_ESTABLISHED"
 UNKNOWN="MISSING_OR_INVALID_ARTIFACT"
 
 
@@ -306,7 +307,7 @@ def native_execution(stages):
             outcome = "ARTIFACT_ABSENT" if s.get("artifact_absent") else "EVIDENCE_REJECTED"
         elif status == "BLOCKED_OR_FAILED":
             outcome = "PRODUCER_BLOCKED"
-        elif status in HELD or status == "POST_START_NO_NEW_FORECAST":
+        elif status in HELD or status in {CENSUS_HOLD, "POST_START_NO_NEW_FORECAST"}:
             outcome = "HELD"
         elif status in {EMPTY_PROVIDER, EMPTY_FBS_STATUS, "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE"}:
             outcome = "NO_EVENTS_IN_SOURCE_SCOPE"
@@ -330,10 +331,16 @@ def validate_status(root,r,m):
         need(r["research_only"] is True and all(r.get(k) is False for k in
              ("market_overlay", "official_release", "registration_eligible", "publication_eligible"))
              and not any(k in r for k in ("nfl_product_index","fallback_preview")), "RESEARCH_ONLY_SCOPE")
-    allowed=CARD_STATUSES|HELD|{EMPTY_PROVIDER,EMPTY_FBS_STATUS,"NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE",
+    allowed=CARD_STATUSES|HELD|{CENSUS_HOLD,EMPTY_PROVIDER,EMPTY_FBS_STATUS,"NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE",
                                 "POST_START_NO_NEW_FORECAST","BLOCKED_OR_FAILED"}
     need(status in ({"ACQUIRED","BLOCKED_OR_FAILED"} if label.startswith("raw-") else allowed),"UNSUPPORTED_STATUS")
-    need(bool(r.get("card"))==(status in CARD_STATUSES),"CARD_STATUS")
+    # A retained zero-row NHL card from the older producer is a held census.
+    # It cannot certify no games or count as an issued forecast.
+    if status == CENSUS_HOLD:
+        need(label == "nhl" and r.get("native_scheduled") == r.get("native_forecast_count") == 0
+             and not r.get("verified_event_ids") and r.get("fixture_inventory")
+             and r.get("independent_full_slate_census_verified") is False, "CENSUS_HOLD_SCOPE")
+    need(bool(r.get("card"))==(status in CARD_STATUSES or status == CENSUS_HOLD),"CARD_STATUS")
     if not r.get("card"):
         need(type(r.get("native_forecast_count",0)) is int and r.get("native_forecast_count",0)==0
              and not any(r.get(k) for k in ("verified_event_ids","retained_winner_draws_verified",
@@ -364,6 +371,8 @@ def stage_report(root,label,day,run,attempt,sha):
         p=member(root,r["fixture_inventory"],m);need(digest(p)==r["fixture_inventory_sha256"],"INVENTORY_HASH")
         inv=read(p);need(inv["date"]==day and inv["league"]==label and inv["action_authority"] is False,"INVENTORY_ID")
         need(len({x["event_id"] for x in inv["fixtures"]})==len(inv["fixtures"]),"DUPLICATE_INVENTORY")
+        if r["status"] == CENSUS_HOLD:
+            need(inv["fixtures"] == [] and not s["fixture_rows"], "CENSUS_HOLD_ROWS")
         s["provider_fixture_ids"]=[x["event_id"] for x in inv["fixtures"]]
         s["fixture_identity"]={x["event_id"]:[stamp(x["start_time_utc"]).isoformat(),str(x["home_id"]),
             str(x["away_id"]),x["home_team"],x["away_team"],x["source_sha256"]] for x in inv["fixtures"]}
@@ -372,12 +381,22 @@ def stage_report(root,label,day,run,attempt,sha):
         if not s["fixture_rows"]:
             holds={}
             if r.get("availability_holds"):
+                from scripts.capture_availability_reports import preflight_holds
                 records=read(member(root,r["availability_holds"],m))
+                bundle=read(member(root,r["source_bundle"],m))
+                pkg=read(member(root,f"packages/{label}/package.json",m))
+                enrolled = "fit" in bundle
+                need(enrolled == (r["status"] == "AVAILABILITY_SOURCE_HELD")
+                     and preflight_holds(bundle,pkg["events"],day,label,enrolled) == records, "HOLD_REPLAY")
                 match_rows(records,inv["fixtures"])
                 holds={h["event_id"]:h for h in records}
                 need(records and len(records)==len(holds) and all(h["reason"] for h in records),"HOLD_CENSUS")
+                s["availability_holds"] = {h["event_id"]: dict(reason=h["reason"],
+                    source_reason=(h.get("source_hold") or {}).get("reason")) for h in records}
+                s["availability_holds_sha256"] = m[r["availability_holds"]]
             s["fixture_rows"]=[{"event_id":x["event_id"],"home":x["home_team"],"away":x["away_team"],"start":x["start_time_utc"],
                                 "status":"NO_VERIFIED_PREGAME","reason":x.get("reason") or holds.get(x["event_id"],{}).get("reason") or r["status"],
+                                "availability_source_hold":(holds.get(x["event_id"],{}).get("source_hold") or {}).get("reason"),
                                 "winner_draws":None,"paired_scores":None} for x in inv["fixtures"]]
     if r["status"]=="BLOCKED_OR_FAILED" or label.startswith("raw-"):
         return dict(s,winner_rows_readback=None,winner_draws_readback=None,paired_score_draws_readback=None)

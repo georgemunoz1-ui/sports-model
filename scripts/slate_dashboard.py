@@ -270,9 +270,9 @@ def main():
         sw.write(root/'early-native-comparisons.json',
                  source_early_markets.build(args.day,root,args.prior,args.stages,audit))
     from . import source_timing, source_absence_ledger, source_mls_secondary
+    secondary = source_mls_secondary.acquire(args.day,root)
     source_absence_ledger.write_ledger(args.day,root,audit,args.stages)
     source_timing.write_timing(args.day,root,audit,started)
-    secondary = source_mls_secondary.acquire(args.day,root)
     if secondary['status'] != 'FAILED':
         if secondary != source_mls_secondary.verify(args.day,root):
             raise ValueError('MLS_SECONDARY_REPLAY')

@@ -17,6 +17,7 @@ from zipfile import ZipFile
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.daily_slot import CRONS
 from scripts.quote_clock_counts import clock_class
 from scripts.slate_research_monitor import enroll, gap_summary, prospective_cbb
 
@@ -62,7 +63,7 @@ def slot(day):
     # Refuse a schedule we no longer know how to interpret.
     workflow = (ROOT / ".github/workflows/daily-card.yml").read_text()
     schedules = re.findall(r"^\s+- cron: ['\"]([^'\"]+)['\"]$", workflow, re.M)
-    if len(schedules) != 1 or not re.fullmatch(r"\d+ \d+ \* \* \*", schedules[0]):
+    if tuple(schedules) != CRONS:
         raise ValueError("DAILY_WORKFLOW_FIXED_UTC_SLOT_REQUIRED")
     minute, hour, *_ = schedules[0].split()
     # Preserve the original schedule when reviewing archived December runs.

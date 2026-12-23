@@ -137,3 +137,56 @@ def test_bound_native_scope_keeps_non_d1_tip_and_time_apart(monkeypatch):
     rec["run_attempt"]="3"
     with pytest.raises(ValueError,match="ABSENCE_RECEIPT"):
         ledger._fixture_reasons("stage",audit,"CBB",dict(stage=s))
+
+
+@pytest.mark.parametrize("counts", [[], [False], [0,0], [1], [1,0], ["0"]])
+def test_silent_nhl_feed_never_proves_no_games(counts):
+    from scripts.nhl_empty_scope import zero_game_week
+    data = dict(games=[], currentDate=DAY, gameWeek=[dict(date=DAY,numberOfGames=n) for n in counts])
+    with pytest.raises(ValueError, match="NHL_"):
+        zero_game_week(data, DAY)
+
+
+def test_held_availability_producer_replays_inventory_and_sources(tmp_path):
+    from scripts import daily_card_workflow as daily, research_coverage_readback as reader
+    from scripts.capture_availability_reports import preflight_holds
+    audit = dict(date_pt=DAY,run_id="100",run_attempt="1",code_sha="a"*40)
+    folder = tmp_path / f"evidence-nba-{DAY}-100-1"
+    event = dict(event_id="NBA:7", start_time_utc=START, home_team="A",away_team="B",home_id="1",away_id="2")
+    bundle = dict(league="nba",evaluated_utc=STAMP,events={"NBA:7":dict(event=event,hold=dict(reason="AVAILABILITY_STALE"))})
+    pkg = dict(events=[dict(event,slate_date=DAY)])
+    holds = preflight_holds(bundle,pkg["events"],DAY,"nba",False)
+    inv = dict(date=DAY,league="nba",action_authority=False,fixtures=[dict(event,source_sha256="b"*64)])
+    daily.write(folder/"fixture_inventory.json", inv)
+    daily.write(folder/"availability/bundle.json",bundle)
+    daily.write(folder/"packages/nba/package.json",pkg)
+    daily.write(folder/"availability-holds.json",holds)
+    producer = dict(runtime={"python":"3"},commit=audit["code_sha"],execution="github_actions",
+                    code_changes_sha256=None,run_id="100",run_attempt="1")
+    status = "AVAILABILITY_FIT_UNENROLLED"
+    receipt = dict(schema="sports.daily_card_stage.v1",date=DAY,stage="nba",run_id="100",run_attempt="1",
+                   code_sha=audit["code_sha"],producer=producer,started_at_utc=STAMP,finished_at_utc=STAMP,
+                   status=status,action_authority=False,official_units=0,qualification="NO_PICK",
+                   research_only=True,market_overlay=False,official_release=False,registration_eligible=False,
+                   publication_eligible=False,fixture_inventory="fixture_inventory.json",native_forecast_count=0,
+                   fixture_inventory_sha256=daily.digest(folder/"fixture_inventory.json"),
+                   availability_holds="availability-holds.json",source_bundle="availability/bundle.json")
+    daily.write(folder/"stage_receipt.json", receipt)
+    def describe():
+        path = folder/"stage_manifest.json"
+        path.write_text(json.dumps(daily.manifest(folder,"stage_manifest.json")))
+        return dict(status=status,stage=folder.name,receipt_sha256=daily.digest(folder/"stage_receipt.json"),
+                    manifest_sha256=daily.digest(path))
+    stage = describe()
+    reason = ledger._fixture_reasons(tmp_path,audit,"NBA",dict(stage=stage))
+    assert reason["reason_code"] == status and reason["disposition"] == "MODEL_NOT_APPROVED"
+    assert reason["source_holds"] == {"AVAILABILITY_STALE":1}
+    assert reason["fixtures"][0]["availability_source_hold"] == "AVAILABILITY_STALE"
+    with pytest.raises(ValueError,match="HOLD_ATTEMPT"):
+        ledger._retained_hold(tmp_path,dict(audit,run_attempt="2"),"NBA",stage)
+    holds[0]["source_hold"]["reason"] = "FAKE"
+    (folder/"availability-holds.json").write_text(json.dumps(holds))
+    with pytest.raises(ValueError,match="HOLD_REPLAY"):
+        ledger._retained_hold(tmp_path,audit,"NBA",describe())
+    with pytest.raises(ValueError,match="CENSUS_HOLD_SCOPE"):
+        reader.validate_status(folder,dict(receipt,status=reader.CENSUS_HOLD),{})

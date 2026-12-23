@@ -1,10 +1,11 @@
 name: Daily Card Generation
 
 on:
-  # Fixed UTC: 00:11 PST / 01:11 PDT. One same-day run with room for scheduler delays.
+  # Fixed UTC: 00:11 PST / 01:11 PDT. Two wake-ups share one serialized producer.
   # Scheduled execution runs from the reviewed default branch.
   schedule:
     - cron: '11 8 * * *'
+    - cron: '23 8 * * *'
   workflow_dispatch:
     inputs:
       date:
@@ -18,6 +19,10 @@ on:
       - '.github/workflows/daily-card.yml'
       - 'scripts/slate_*'
       - 'scripts/source_*.py'
+      - 'scripts/daily_slot.py'
+      - 'scripts/nba_official_availability.py'
+      - 'scripts/nhl_empty_scope.py'
+      - 'tests/test_nba_official_availability.py'
       - 'scripts/prepare_cfb_current.py'
       - 'scripts/capture_specialist_boards.py'
       - 'scripts/capture_public_book_board.py'
@@ -193,7 +198,45 @@ jobs:
                   print('CBB_REPLAY_PASS', run, expected, count, count * 100000, dict(groups))
           PY
 
+  slot_guard:
+    # Serial workflow concurrency plus prior source_date job evidence selects
+    # one run even if the reserve is delivered before the ordinary trigger.
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      admit: ${{ steps.slot.outputs.admit }}
+      day: ${{ steps.slot.outputs.day }}
+    steps:
+      - if: github.event_name == 'schedule'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/daily_slot.py
+      - id: slot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAILY_TRIGGER_CRON: ${{ github.event.schedule }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            python3 scripts/daily_slot.py
+          else
+            echo 'admit=true' >> "$GITHUB_OUTPUT"
+          fi
+      - if: always() && github.event_name == 'schedule'
+        uses: actions/upload-artifact@v4
+        with:
+          name: schedule-admission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: schedule-admission.json
+          if-no-files-found: error
+          retention-days: 30
+
   checks:
+    needs: slot_guard
+    if: needs.slot_guard.outputs.admit == 'true'
     permissions:
       contents: read
       actions: read
@@ -254,7 +297,7 @@ jobs:
       - name: Offline contracts and native CLI smoke tests
         run: |
           python -m py_compile scripts/daily_card_workflow.py
-          python -m pytest -q tests/test_specialist_acquisition.py tests/test_source_*.py
+          python -m pytest -q tests/test_specialist_acquisition.py tests/test_source_*.py tests/test_nba_official_availability.py
           python -m pytest -q tests/test_daily_research_eligibility.py tests/test_forecast_control_audit.py tests/test_p0p1_*.py
           python -m unittest discover -s tests -p test_daily_nfl_status_capture.py -v
           python -m unittest discover -s tests -p test_daily_fixture_coverage.py -v
@@ -423,8 +466,9 @@ jobs:
         run: python scripts/health_gate_status.py --receipt health-evidence/receipt.json --log health-evidence/healthcheck.txt --expected-sha "$GITHUB_SHA"
 
   source_date:
+    needs: slot_guard
     # Capture read-only source bytes while offline checks run.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
+    if: ${{ needs.slot_guard.outputs.admit == 'true' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -439,7 +483,7 @@ jobs:
           python-version: '3.12'
       - id: date
         env:
-          REQUESTED_DATE: ${{ inputs.date }}
+          REQUESTED_DATE: ${{ needs.slot_guard.outputs.day || inputs.date }}
         run: python scripts/daily_card_workflow.py validate
 
   validate:
@@ -647,6 +691,7 @@ jobs:
     timeout-minutes: 90
     env:
       LEAGUE: ${{ matrix.league }}
+      RJ005_CATALOG_SHA256: ${{ matrix.league == 'wnba' && vars.RJ005_CATALOG_SHA256 || '' }}
       DATE: ${{ needs.native_admission.outputs.date }}
       VALIDATED_ATTEMPT: ${{ needs.native_admission.outputs.attempt }}
       DAILY_NATIVE_SCOPE: ${{ needs.native_admission.outputs.scope }}
@@ -658,6 +703,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements-consolidated.txt
+      - name: Enable WNBA PDF section checks when an external catalog is bound
+        if: matrix.league == 'wnba' && env.RJ005_CATALOG_SHA256 != ''
+        continue-on-error: true
+        run: |
+          if ! command -v pdftotext >/dev/null || ! command -v pdfinfo >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y poppler-utils
+          fi
       - name: Download recovery inputs
         id: download
         continue-on-error: true
@@ -711,6 +763,13 @@ jobs:
         with:
           name: evidence-raw-operational-${{ needs.native_admission.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: inputs
+      - name: Enable independent NBA bulletin parsing
+        if: matrix.league == 'nba'
+        continue-on-error: true
+        run: |
+          if ! command -v pdftotext >/dev/null || ! command -v pdfinfo >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y poppler-utils
+          fi
       - name: History, scoped package, native inference and verification
         run: python scripts/daily_card_workflow.py shared --league "$LEAGUE" --date "$DATE" --inputs "inputs/$DATE" --output artifact
       - name: Verify NHL hidden-file transport allowlist
@@ -1133,6 +1192,9 @@ jobs:
           merge-multiple: false
       - name: Retain paired forecasts, eight matchup panels and reliability
         run: python -m scripts.slate_dashboard --day "$DATE" --output refresh --stages research_inputs --prior initial
+      - name: Replay both source packets and reconcile unique market use
+        if: ${{ !cancelled() && hashFiles('initial/source-run-audit.json') != '' && hashFiles('refresh/source-run-audit.json') != '' }}
+        run: python -m scripts.source_pass_readback "$DATE" initial refresh research_inputs
       - name: Build versioned council panels independently of selection
         if: ${{ !cancelled() && hashFiles('refresh/card.json') != '' }}
         run: python scripts/council_views.py refresh research/council_baseline

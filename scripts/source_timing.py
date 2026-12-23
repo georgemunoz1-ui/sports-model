@@ -6,17 +6,17 @@ import os
 from zoneinfo import ZoneInfo
 
 from scripts import source_workflow as sw
+from scripts.daily_slot import CRONS, PRIMARY as CRON
 from scripts.slate_native import clock, check
 
-CRON = "11 8 * * *"
 PT = ZoneInfo("America/Los_Angeles")
 
 
 def planned(day, trigger, expression):
     if trigger != "schedule":
         return None
-    check(expression == CRON, "UNRECOGNIZED_DAILY_CRON")
-    minute, hour = [int(n) for n in expression.split()[:2]]
+    check(expression in CRONS, "UNRECOGNIZED_DAILY_CRON")
+    minute, hour = [int(n) for n in CRON.split()[:2]]
     date = dt.date.fromisoformat(day)
     target = dt.datetime.combine(date,dt.time(hour,minute),dt.timezone.utc)
     check(target.astimezone(PT).date() == date, "WRONG_SCHEDULE_DAY")
@@ -94,6 +94,7 @@ def write_timing(day,root,audit,started):
     check(sum(x["records"] for x in leagues.values())==len(rows),"TIMING_LEAGUE")
     output = dict(schema="research.pregame_timing.v1",date_pt=day,trigger=audit["trigger"],
         run_id=audit["run_id"],attempt=audit["run_attempt"],code_sha=audit["code_sha"],
+        scheduled_trigger=os.getenv("DAILY_TRIGGER_CRON") if nominal else None,
         nominal_schedule_utc=nominal.isoformat() if nominal else None,pass_started_utc=started,
         pass_start_offset_seconds=(beginning-nominal).total_seconds() if nominal and beginning else None,
         ledger_sha256=sw.scanner.digest(root/"source-absence-ledger.json"),

@@ -1,0 +1,317 @@
+{
+  "action_authority": false,
+  "actions": {
+    "REL-ARCHIVE-001": "Verified 59 published objects and 788 scheduled games against the pinned archive. Scheduled run 51147425113 and dispatch 51238471065 both verified hydration. Repeated the schedule retrieval and 126 provisional comparisons. Seven date discrepancies still require review.",
+    "REL-HISTORICAL-001": "Replayed the September 3 blocked gate and checked its original acquisition digest. The dated CBB collection test passed with 102 eligible records, zero authenticated spreads and no official release.",
+    "REL-RECOVERY-001": "Verified all nine recovery jobs and the prior disposition lineage. Seven are terminal. RJ-005 (11/17) and RJ-006 (5/6) remain overdue, maintaining four open blockers. The registry self-test passed and rejected all 11 mutations. The recovery and triage suite passed 43 checks.",
+    "RJ-005-AVAILABILITY-01": "Verified all 5 evidence pins for slot 1 and confirmed its quarantine. The canonical team, event, date and official artifact remain unbound. No original receipt or independent catalog was supplied.",
+    "RJ-005-AVAILABILITY-02": "Verified all 5 evidence pins for slot 2 and confirmed its quarantine. The canonical team, event, date and official artifact remain unbound. No original receipt or independent catalog was supplied.",
+    "RJ-005-AVAILABILITY-03": "Verified all 5 evidence pins for slot 3 and confirmed its quarantine. The canonical team, event, date and official artifact remain unbound. No original receipt or independent catalog was supplied.",
+    "RJ-005-AVAILABILITY-04": "Verified all 5 evidence pins for slot 4 and confirmed its quarantine. The canonical team, event, date and official artifact remain unbound. No original receipt or independent catalog was supplied.",
+    "RJ-005-AVAILABILITY-05": "Verified all 5 evidence pins for slot 5 and confirmed its quarantine. The canonical team, event, date and official artifact remain unbound. No original receipt or independent catalog was supplied.",
+    "RJ-005-AVAILABILITY-06": "Verified all 5 evidence pins for slot 6 and confirmed its quarantine. The canonical team, event, date and official artifact remain unbound. No original receipt or independent catalog was supplied.",
+    "RJ-005-WNBA-FEATURE-PIPELINE": "Rechecked the locked 11/17 job and all six quarantined child records. Verified five retrospective team sections and the Washington omission against the original PDFs. All retrieved after tip. No pregame credit.",
+    "RJ-006-NFL-MODEL-RESTORATION": "Rechecked the two Dec 20 successors after the earlier 1/6 review. All nine v2 files, the v1 invalidation, 15 source pins, 54 coefficients and the isolated offline lookup verified. The twelve dated raw inputs were absent. The retained Dec 21 pull-request paper receipt demonstrates no scheduled activation. Keep the final unit open."
+  },
+  "admission_job": 158270277198,
+  "archive": {
+    "august_31_games": 12,
+    "commit": "ca4a5216f58cd9c28eee478f2d85c3966c98a963",
+    "date_differences": [
+      "823357",
+      "823519",
+      "823523",
+      "823598",
+      "824414",
+      "824490",
+      "824735"
+    ],
+    "exceptions": [
+      {
+        "away": "ATL",
+        "date": "2026-07-29",
+        "home": "NYM",
+        "legacy_away_home_score": [
+          2,
+          3
+        ],
+        "legacy_id": "mlb:2026:ws0729-ATLNYM",
+        "official_candidates": [
+          823596,
+          823598
+        ],
+        "status": "AMBIGUOUS_IDENTITY"
+      },
+      {
+        "away": "ATL",
+        "date": "2026-07-29",
+        "home": "NYM",
+        "legacy_away_home_score": [
+          1,
+          0
+        ],
+        "legacy_id": "mlb:2026:ws0729-ATLNYMb",
+        "official_candidates": [
+          823596,
+          823598
+        ],
+        "status": "AMBIGUOUS_IDENTITY"
+      },
+      {
+        "away": "LAA",
+        "date": "2026-08-07",
+        "game_pk": 823836,
+        "home": "MIA",
+        "legacy_away_home_score": [
+          4,
+          2
+        ],
+        "legacy_id": "mlb:2026:ws0807-LAAMIA",
+        "official_away_home_score": [
+          4,
+          3
+        ],
+        "official_candidates": [
+          823836
+        ],
+        "status": "SCORE_CONFLICT"
+      }
+    ],
+    "fresh_schedule": {
+      "action_authority": false,
+      "aug31_ids": 12,
+      "changed": [],
+      "extra": [],
+      "final_url": "https://statsapi.mlb.com/api/v1/schedule?sportId=1&gameTypes=R&startDate=2026-07-01&endDate=2026-08-31",
+      "game_ids": 788,
+      "historical_availability_proven": false,
+      "http": 200,
+      "july29_doubleheader": [
+        {
+          "date": "2026-07-29",
+          "game_number": 1,
+          "id": 823596,
+          "score": [
+            2,
+            3
+          ],
+          "teams": [
+            144,
+            121
+          ]
+        },
+        {
+          "date": "2026-07-29",
+          "game_number": 2,
+          "id": 823598,
+          "score": [
+            1,
+            0
+          ],
+          "teams": [
+            144,
+            121
+          ]
+        }
+      ],
+      "july_ids": 371,
+      "missing": [],
+      "retrieved_utc": "2026-12-23T03:37:20.310182+00:00",
+      "sha256": "218799efa255a0a7b430c872cba357fdba859c5beef51b54c4f29c646b98b9a8",
+      "size": 1042027,
+      "url": "https://statsapi.mlb.com/api/v1/schedule?sportId=1&gameTypes=R&startDate=2026-07-01&endDate=2026-08-31"
+    },
+    "games": 788,
+    "july_games": 371,
+    "original_historical_retrieval_verified": false,
+    "parser_rejections": {
+      "conflicting_event_in_pa": 0,
+      "mid_pa_pitcher_change_attributed_to_first": 0,
+      "null_field_rows": 0,
+      "unknown_event:stolen_base_3b": 1
+    },
+    "per_pitch_completeness_verified": false,
+    "provisional_scores": {
+      "AMBIGUOUS_IDENTITY": 2,
+      "SCORE_CONFIRMED": 123,
+      "SCORE_CONFLICT": 1
+    },
+    "published_pitch_rows": 233872,
+    "remaining": "Hosted scheduled hydration and local replay verified. Keep per-pitch completeness and original retrieval unverified. Review the seven file-date differences and unknown stolen_base_3b event. Do not assign the July 29 doubleheader from scores or order. The August 7 discrepancy requires a separately linked correction.",
+    "source_health": true,
+    "verified_files": 59
+  },
+  "base": "318196aee48161d8d31f3cdd8403429bfc95abee",
+  "checks_job": 158268856664,
+  "checks_log_sha256": "11a6ce1c506de4058b3ebfb467aaeb47b0db3cfbece2f307e6e54fc62b7e3202",
+  "daily_run": 51238471065,
+  "historical": {
+    "action_authority": "NO",
+    "artifact_problems": [],
+    "cbb_candidate": {
+      "official_release_eligible": false,
+      "official_units": 0,
+      "quarantined_jobs": [
+        "RJ-005-WNBA-FEATURE-PIPELINE",
+        "RJ-006-NFL-MODEL-RESTORATION"
+      ],
+      "receipt": {
+        "authenticated_spreads": 0,
+        "date": "2026-12-05",
+        "eligible": 102,
+        "public_grades": 0,
+        "public_spreads": 102,
+        "scheduled": 121,
+        "verified_finals": 0
+      },
+      "scope": "CBB_RESEARCH_COLLECTION",
+      "status": "PASS"
+    },
+    "contract_problems": [],
+    "gate_exit": 1,
+    "release_id": "DAILY-UPDATE-2026-09-03",
+    "remaining": "Preserve the original blocked September 3 decision. The December 5 CBB collection-only replay does not demonstrate a new prospective all-sport profile, registration or pre-cutoff publication.",
+    "status": "BLOCKED"
+  },
+  "nfl_history": [
+    {
+      "note": "Restored immutable v2, v1 invalidation and original source pins. Raw schedule and PBP verified in owner backup. No activation or workflow arming.",
+      "status": "BLOCKED_EXTERNAL",
+      "units_done": 4,
+      "utc": "2026-12-20T23:40:12Z"
+    },
+    {
+      "note": "Resolved original NFL role through active isolated offline registry. Source replay was local. Current hosted readback checks metadata only. Prospective workflow unarmed.",
+      "status": "BLOCKED_EXTERNAL",
+      "units_done": 5,
+      "utc": "2026-12-20T23:43:29Z"
+    }
+  ],
+  "official_release_eligible": false,
+  "official_units": 0,
+  "previous_errors": [
+    "REL-ARCHIVE-001:ESCALATION_REVIEW_OVERDUE",
+    "REL-RECOVERY-001:ESCALATION_REVIEW_OVERDUE",
+    "REL-HISTORICAL-001:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-WNBA-FEATURE-PIPELINE:ESCALATION_REVIEW_OVERDUE",
+    "RJ-006-NFL-MODEL-RESTORATION:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-01:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-02:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-03:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-04:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-05:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-06:ESCALATION_REVIEW_OVERDUE"
+  ],
+  "previous_register_sha256": "d51d7ab7ffad39dbc33aa1cf8e450d59425aad0560a97ca93fe9260832779e2d",
+  "previous_session_sha256": "a08017debdbe4227a7f191a1ea0a08ca3239904b1aa60432888f1c489d071d58",
+  "recovery_intake": {
+    "RJ-005": {
+      "RJ-005-AVAILABILITY-01": "BLOCKED OBLIGATION_CATALOG_UNBOUND",
+      "RJ-005-AVAILABILITY-02": "BLOCKED OBLIGATION_CATALOG_UNBOUND",
+      "RJ-005-AVAILABILITY-03": "BLOCKED OBLIGATION_CATALOG_UNBOUND",
+      "RJ-005-AVAILABILITY-04": "BLOCKED OBLIGATION_CATALOG_UNBOUND",
+      "RJ-005-AVAILABILITY-05": "BLOCKED OBLIGATION_CATALOG_UNBOUND",
+      "RJ-005-AVAILABILITY-06": "BLOCKED OBLIGATION_CATALOG_UNBOUND"
+    },
+    "RJ-006": "OFFLINE_ONLY_PAPER_UNARMED",
+    "action_authority": false,
+    "credited_units": 0,
+    "publication": false,
+    "registration": false
+  },
+  "reviewed_at_utc": "2026-12-23T03:39:15.181571+00:00",
+  "scope": "Maintainer review of retained and hosted evidence for daily research admission. Existing owner assignments are unchanged. No external acknowledgment, new risk acceptance, model activation, production approval or unit credit.",
+  "source_hashes": {
+    ".github/workflows/rj006-paper.yml": "934eb5c240c5fdf85d6c3081bdffd04575ee1a22f79e4c8b7136ac61f3508b91",
+    "data/acquisition/2026-09-03_update.json": "15a06fa465ee6882cbffd0896a7378d763e8f8e23677543e2ec36f6d9d6ff7de",
+    "data/audit/2026-08-25_system_failure_wnba_feature_pipeline.json": "5c58f36bbe46ebf688534692fe7c2f2f71935406723daabca1b733b87237b262",
+    "data/nfl/contextual_v1/recovered_parameters.json": "131cb804353530ab1e764b32abb0a88f44f09e10713bece30e0c76f296e8aeca",
+    "data/nfl/model/INPUT_CONTRACT_V0_2.json": "0fd19b7b09a1042efd621943188f9b9c0945b4bc07fff81149503d816192a2a4",
+    "data/nfl/model/MANIFEST_V0_2.json": "7925d7137e2345cce3116f1a174077b707f60a2f47d7366e7153c8f381fb5f82",
+    "data/nfl/model/NFL_RS_EPA_0_2_PREREG.json": "8e8c935db36c73852d0a4c0cea7c2ed79483d122cc0e585c2cd479e62667fa6b",
+    "data/nfl/model/recovered/NFL_V0_2_REPORTING_DISPOSITION_2026-08-11.json": "b4fbc2d66d81652bf0220efb1f6ec54901bdfc49a807126f8b45b8fb273a5989",
+    "data/nfl/model/recovered/STATUS.json": "6935de06e3f4d25e93880b2f29f29252aaf711260fbf35342c6b3bb6bd0469ef",
+    "data/nfl/model/recovered/walk_forward_metrics.json": "9ae70459bf8762aba12ec9f52f7b611a2ab00e85c23ece0e1ee54bdae805a8aa",
+    "data/nfl/model/registry_v4.json": "2efa3b4ee8e998c4e13323f89c3c01bf0e15de1c2bb870cb72483bd2ae5b50e7",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v1/INVALIDATION.json": "e1caf83ada38b8eb80f6515665b3366f9270e2448ec5f778bb03389107c98e8a",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v1/RUN_STATUS.json": "dca513c3d53d531cb01a566753f992ebab14d04f085413e8ae20ab6a7cc6e8e3",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v1/walk_forward_metrics.json": "a44f32f6a614ddac339410389bf75426e8fce1d30a61aaf93e14b3ce6a77ffa6",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/RUN_STATUS.json": "74d47d99c33663fb259747cc06744f57f80b8d6fdbf0e04cc5c26b9abcd5623b",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/features.csv": "fa1bfdf5fd41c084762f321ed4cab566fbd90ce1c08ad158e1cfc21c842d2755",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/final_shadow.joblib": "1d72eb8f27d5edfda781373455167ea921ef01a0b736e1096f337bf2a81cf18b",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/final_shadow_metadata.json": "1042de457955baaf9fed1e7531834c9ea0bd304a85a8cedbbdba151e328ccab3",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/source_audit.json": "b38af59f1f265b488a22175bf9a0520720d093d26698589ee17d106ed121665a",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/standardized_coefficients.csv": "6f4f1ae3891030692319f058d2f3a64411ac9feca3b052eba7d8ee386b1057a6",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/walk_forward_folds.json": "881caa7d0060f9a2b8dc2ddcac40e7e49fedd1ac05ef4abdb8133168b42859b8",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/walk_forward_metrics.json": "9ae70459bf8762aba12ec9f52f7b611a2ab00e85c23ece0e1ee54bdae805a8aa",
+    "data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2/walk_forward_predictions.csv": "4e883ac469a84fa19485346f13c4ae8968adec2d3bced5d67487aa6da9be9220",
+    "data/nfl/source/nflverse_2026-08-10T1930Z/SOURCE_MANIFEST.json": "0ed62004d5e51979b8da56f2da52aaa1d222fb2fdc78d026f4b6d444c2b191b4",
+    "data/registry/recovery_jobs.json": "41e169d346c5f76314c762de4d61e14cb60048578f6ab09067a5b123106e14a1",
+    "data/registry/wnba_feature_state.json": "496bf478d5a4b5db61328d828f973985e1f244a12828cecac72f5eb0508ddf47",
+    "data/releases/2026-09-03_release.json": "d1f8ff727bb8eb3744a06240ca11de3692860a5ab47f46c74413f7c20e201414",
+    "docs/releases/2026-09-16-health-escalation/binding-audit.json": "37aeb942b785c548760c5ae0ba332a7ee48583fe3e70c9a08e2482919e42c600",
+    "docs/releases/2026-09-16-health-triage/archive-candidate.json": "36f7b43d254a0407358a9036ad7761680ec7264d72d5d93985f79682e5d0757f",
+    "docs/releases/2026-09-16-health-triage/local-archive-verification.json": "6c17319219405b5e4a0195070e71a8aa0f46e3d2c3c23829a47df33499451da9",
+    "docs/releases/2026-09-16-health-triage/remote-archive-verification.json": "a784424f19ef9b623c50f7c875d955b61f22f5fe4259bb7cf2ea7e7919af37f7",
+    "docs/releases/2026-09-16-health-triage/remote-health-summary.json": "02431e0726344a02ad65dab42a36dd60aae0cfcf7765e50299e58da6586d02c9",
+    "docs/releases/2026-12-05-archive/current-coverage.json": "2b33eaab2a22e7f2a1c29383aa94fe5efd446de2388b27ba962cb7627b41af9e",
+    "docs/releases/2026-12-05-archive/escalation-review.json": "72ac0f02d52324fab0c19b89c4c06cd09e6cad263ac710d611693fb56f6790f1",
+    "docs/releases/2026-12-05-archive/mlb-schedule.json.gz": "c0f08900f6289c389dd6f7adcd450706bf37f733e31db20aa5f9f1fcea6217c5",
+    "docs/releases/2026-12-05-archive/september-candidate-coverage.json": "a4e3c82dee48bf1195e5a56d291cc09cfa3e1abd6b1af870535a113f2ca2d44e",
+    "docs/releases/2026-12-05-cbb-rc/recovery-dispositions.json": "1b40cab99b4bf21b3667d1b2fad53464e20901375c8710670a000873bdf49ab0",
+    "docs/releases/2026-12-05-cbb-rc/validation.json": "c278c0642eaa90e19d5a10c672e308f6cf6819db3d993d7429418b7fc03c0d8d",
+    "docs/releases/2026-12-12-standing-review/review.json": "de338f2621b660cc770bd81fa8e47f8e5a54d7197ef6f499c66e8dccfb6ae712",
+    "docs/releases/2026-12-20-rj006-recovery/originals.json": "7b3bc092f74c1f15eb80fb8c8d3e0b12218f907459b6d373315080b627f19515",
+    "docs/releases/2026-12-20-rj006-recovery/source-restore.json": "c7dca78fe9955165bc0f4c4f4f2ed17c8a24a6cf5035025cfa26abbf28e4ad44",
+    "docs/releases/2026-12-20-standing-review/review.json": "2342dc7f43be39984357c8fa153c2bb2afdaee9137f2f3e525e1a8deeed9e817",
+    "docs/releases/2026-12-21-recovery/20260825_WASPHX_book.pdf": "0b0c88b6594c38834a29dd877f36aa0587d11d1b17258bc2de540e0f43b41773",
+    "docs/releases/2026-12-21-recovery/Injury-Report_2026-08-24_07_15PM.pdf": "5f2a86e8f7f85772e3a5b781017b784b607fdfdb39e4e97675c1cac9d446f2da",
+    "docs/releases/2026-12-21-recovery/Injury-Report_2026-08-24_07_30PM.pdf": "aa1e9f2657ca44311021eefa54d60f9487187940a27a9f5895bda4a09849bc45",
+    "docs/releases/2026-12-21-recovery/Injury-Report_2026-08-25_06_45PM.pdf": "826751ea4006f092036fdc320642eb8c5f6aff6354dcf464e9cdba43daf697c3",
+    "docs/releases/2026-12-21-recovery/Injury-Report_2026-08-25_07_45PM.pdf": "d3770c33f49476c0c83297492b0883f7e0a07d103a03a163bfb185ec3d06fcc2",
+    "docs/releases/2026-12-21-recovery/Injury-Report_2026-08-25_09_45PM.pdf": "2aa384e30e7c6863734bb697cf3dfdbe3df6b3745bad87e5179201ad475d2075",
+    "docs/releases/2026-12-21-recovery/manifest.json": "a2d1f7c2cdfc389cd60bd2e23108f20ab50c8f1a1ad51850094028cc8aa0fe6f",
+    "docs/releases/2026-12-21-recovery/nfl-paper-receipt.json": "24e1fc69d144f7f3b713108305a4d389e461100267537dcd0489ad29b3ea9ec1",
+    "docs/releases/2026-12-21-recovery/postgame.json": "59cb6ccde0997d35b747979bc16b9a4abedbd68ee46df840afa1ee3aa9d1ce14",
+    "harness/healthcheck.py": "651f300e6f7c0e42fb1938c8850d572dd0cb0b32d7511d6b59e0582924a48c94",
+    "harness/ingest_lancebroz.py": "f2e43cf64c597adc30909d1ac11ff3b6644c7a0600a4e85a3e914618b0a8d616",
+    "harness/recovery_jobs.py": "14aa53d73c362767a36f40761a04db090ddeabfa3b2c8f825f9426f3b438f1d3",
+    "harness/release_gate.py": "660d41d46ac80897a4b0a0b80d9ce564a4e0faf9e0b465459a5bf9642ba2fd2a",
+    "harness/wnba_feature_pipeline.py": "d8b4fe6f4681a79834b7533cdf46ba5966e6ff0039cc15ce85e0aace5594649b",
+    "models/nfl/contextual/base_features.py": "f017a95578e056c1da799aaf29d218bf46bd480fbb4d214ecaad120f7f88cf68",
+    "scripts/current_recovery.py": "f40543d9bc9117dc630f5de582e66e96814618a99fca8e679c96f51df3c8ff00",
+    "scripts/nfl_shadow_registry.py": "d28345823240248c8d618dba4215416e2d0f456683f447d50eaf78ecf53ec08e",
+    "scripts/recovery_intake.py": "01d0d3b95ce31281107b6bc1d4aad1c0713b6ef55f03f0ad2549af0c65994749",
+    "scripts/replay_nfl_source.py": "f21a49a2ea81371143296117a89e95808a6955c4a99d4af72570596528f887a2",
+    "scripts/rj005_archive.py": "e1f078cf233b98e26ff603132b8f8dbf297eb26ee11de60ba1e63258ec7dc2cb",
+    "scripts/rj006_acceptance.py": "464b53d223852dce0d87c43fbea2eeac2cd0b6048af915a5c8b56b4285a5d71b",
+    "scripts/rj006_capture.py": "4e7565afaaba014634bcb77c5230dcff3bcc27201fe56a1ed053d6abe4c48412",
+    "scripts/rj006_recovery.py": "7614d618f3c7f0e8fac39bcb0a1f4052c4c27acd9a7913913662428280c86a9f",
+    "scripts/rj006_seed.py": "08afd4bb1ef59bb0be2ce8038ba49c29a7496e8705ac60828e14b18d113abd29",
+    "scripts/standing_health_triage.py": "d72fb5b7dc66f4d34ef6f589c594f8a6c360c0b88f513b5529aa3590b7aa5927",
+    "tests/test_nfl_shadow_registry.py": "20dc6990f8f04e8ed86d8f8e48cd3836bcb06798117d23378a7ce6cfd4a2f21f",
+    "tests/test_recovery_governance.py": "fe0d5959dbcbca2ae3befbd2003b31c63bf0dec25945807f14c95bed69f3eaff",
+    "tests/test_recovery_intake.py": "23fcfe6d7de510638d3e70cc902e58f78fe0e634237d314077e00c902a14d8b2",
+    "tests/test_rj006_paper.py": "18dbb784a278cd0153658b3fd93bfcb6e5e2bf668733752387e1c6275f8131ea",
+    "tests/test_rj006_recovery.py": "0e388e871d8e67ef5c7d9e6d9ed41cb6568af3618a8cfd0d18a1f589a021f378",
+    "tests/test_standing_health_triage.py": "b991dcd7999b6b6140a7d874671d3965020fd48d7d7332998d7b984af03709ab"
+  },
+  "trend_explanation": "Retain the material dates except for the documented Dec 20 NFL restoration. Review timestamps do not establish progress. The two overdue jobs remain blocked.",
+  "wnba": {
+    "action_authority": false,
+    "archive_sections": 5,
+    "credited_pregame_units": 0,
+    "eligible_for_features": false,
+    "eligible_for_grading": false,
+    "index_sha256": "a2d1f7c2cdfc389cd60bd2e23108f20ab50c8f1a1ad51850094028cc8aa0fe6f",
+    "prior_to_tip_captures": 0,
+    "teams": {
+      "CHI": "ARCHIVE_ONLY",
+      "CON": "ARCHIVE_ONLY",
+      "DAL": "ARCHIVE_ONLY",
+      "PDX": "ARCHIVE_ONLY",
+      "PHX": "ARCHIVE_ONLY",
+      "WAS": "UNRESOLVED_TEAM_OMITTED"
+    }
+  }
+}

@@ -21,8 +21,11 @@ on:
       - 'scripts/source_*.py'
       - 'scripts/daily_slot.py'
       - 'scripts/nba_official_availability.py'
+      - 'scripts/nba_availability_readiness.py'
       - 'scripts/nhl_empty_scope.py'
       - 'tests/test_nba_official_availability.py'
+      - 'tests/test_nba_availability_readiness.py'
+      - 'data/cfb/reviewed_bowl_notes_2026.json'
       - 'scripts/prepare_cfb_current.py'
       - 'scripts/capture_specialist_boards.py'
       - 'scripts/capture_public_book_board.py'
@@ -297,7 +300,7 @@ jobs:
       - name: Offline contracts and native CLI smoke tests
         run: |
           python -m py_compile scripts/daily_card_workflow.py
-          python -m pytest -q tests/test_specialist_acquisition.py tests/test_source_*.py tests/test_nba_official_availability.py
+          python -m pytest -q tests/test_specialist_acquisition.py tests/test_source_*.py tests/test_nba_official_availability.py tests/test_nba_availability_readiness.py
           python -m pytest -q tests/test_daily_research_eligibility.py tests/test_forecast_control_audit.py tests/test_p0p1_*.py
           python -m unittest discover -s tests -p test_daily_nfl_status_capture.py -v
           python -m unittest discover -s tests -p test_daily_fixture_coverage.py -v
@@ -703,8 +706,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements-consolidated.txt
-      - name: Enable WNBA PDF section checks when an external catalog is bound
-        if: matrix.league == 'wnba' && env.RJ005_CATALOG_SHA256 != ''
+      - name: Enable WNBA pregame bulletin and historical report checks
+        if: matrix.league == 'wnba'
         continue-on-error: true
         run: |
           if ! command -v pdftotext >/dev/null || ! command -v pdfinfo >/dev/null; then

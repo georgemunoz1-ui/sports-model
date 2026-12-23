@@ -16,12 +16,13 @@ import re
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import source_alt_books as alt, source_bettingpros as bp, source_scoresandodds as sao
+from scripts import source_bettingpros_mls as mls
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 SLUGS = {"NBA": "nba", "NFL": "nfl", "CFB": "college-football",
          "CBB": "college-basketball", "NHL": "nhl"}
-LEAGUES = tuple(alt.VEGAS_SLUGS)
+LEAGUES = (*alt.VEGAS_SLUGS, "MLS")
 ET = ZoneInfo("America/New_York")
 
 
@@ -31,6 +32,8 @@ def require(ok, message):
 
 
 def addresses(league, day=None):
+    if league == "MLS":
+        return {mls.ROUTE: mls.index_url(day)} if day is not None else {}
     routes = {"VegasInsider": alt.vegas_url(league)}
     if league in SLUGS:
         routes["SportsLine"] = f"https://www.sportsline.com/{SLUGS[league]}/odds/"
@@ -44,7 +47,7 @@ def addresses(league, day=None):
 
 def parser_hashes():
     return {module.__name__: hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
-            for module in (alt, bp, sao)}
+            for module in (alt, bp, sao, mls)}
 
 
 def publisher(route):
@@ -206,12 +209,41 @@ def vsin(body, league, day):
     return dict(rows=rows, holds=dict(holds), page_events=len({x for x, _ in seen}))
 
 
+def _detail_route(parent):
+    return mls.ROUTE + "-" + str(parent["fixture"]["event_id"])
+
+
+def expected_routes(folder, report, day):
+    """Reconstruct the exact MLS detail page set from the immutable public index."""
+    expected = {(lg, route) for lg in LEAGUES for route in addresses(lg, day)}
+    pages = [x for x in report["pages"] if x["league"] == "MLS"]
+    index, = (x for x in pages if x["route"] == mls.ROUTE)
+    require(index["url"] == mls.index_url(day) and "index_event" not in index, "MLS_INDEX")
+    if index["status"] != "FAILED":
+        name = "MLS-" + mls.ROUTE + ".html"
+        require(index["file"] == name and index["http"] == 200, "MLS_INDEX_FILE")
+        replay = extract((folder/name).read_bytes(), index, "MLS", mls.ROUTE, day)
+        for request in replay["detail_requests"]:
+            key = _detail_route(request)
+            detail, = (x for x in pages if x["route"] == key)
+            require(detail["index_event"] == request and detail["url"] == request["fixture"]["url"],
+                    "MLS_INDEX_BINDING")
+            expected.add(("MLS", key))
+    return expected
+
+
 def extract(body, receipt, league, route, day, events=None):
-    require(receipt["url"] == addresses(league, day)[route], "URL")
+    if league == "MLS" and "index_event" in receipt:
+        require(route == _detail_route(receipt["index_event"]), "MLS_ROUTE")
+    else:
+        require(receipt["url"] == addresses(league, day)[route], "URL")
     require(receipt["final_url"] == receipt["url"], "REDIRECT")
     require(hashlib.sha256(body).hexdigest() == receipt["sha256"], "CONTENT")
     stamp = receipt["retrieved_utc"]
     instant(stamp)
+    if league == "MLS":
+        require(receipt["file"] == "MLS-" + route + ".html" and receipt["http"] == 200, "MLS_PAGE_FILE")
+        return mls.parse(body, day, receipt)
     if route == "ScoresAndOdds":
         context = receipt["schedule"]
         require(context["url"] == context["final_url"] == sao.urls(league,day)[1], "SCHEDULE_URL")
@@ -255,8 +287,12 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     pages = []
     for league in dict.fromkeys(args.leagues):
-        for route, url in addresses(league, args.date).items():
+        pending = [(route, url, None) for route,url in addresses(league,args.date).items()]
+        while pending:
+            route, url, parent = pending.pop(0)
             entry = dict(league=league, provider=publisher(route), route=route, url=url, status="FAILED")
+            if parent:
+                entry["index_event"] = parent
             pages.append(entry)
             try:
                 events = None
@@ -266,6 +302,8 @@ def main():
                 b = _fetch(args.output, f"{league}-{route}.html", entry)
                 entry.update(extract(b, entry, league, route, args.date, events))
                 entry["status"] = "PARSED" if entry["rows"] else "NO_MATCHED_ROWS"
+                if league == "MLS" and route == mls.ROUTE:
+                    pending.extend((_detail_route(x),x["fixture"]["url"],x) for x in entry["detail_requests"])
             except (OSError, http.client.HTTPException, ValueError, KeyError, IndexError, TypeError, AttributeError, OverflowError) as exc:
                 entry.update(error=str(exc)[:160], finished=dt.datetime.now(dt.timezone.utc).isoformat())
             print(league, route, entry["status"], len(entry.get("rows", [])), entry.get("error", ""), flush=True)

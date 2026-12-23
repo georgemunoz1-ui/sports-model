@@ -120,7 +120,7 @@ def _download(url):
 
 
 def _pdf_text(raw, expected):
-    """Poppler is only needed for the manual incident audit."""
+    """Verify the edition before using its text in the incident or prospective audit."""
     if not raw.startswith(b"%PDF-"):
         raise ValueError("WNBA_PDF")
     info = subprocess.check_output(["pdfinfo", "-isodates", "-"], input=raw, timeout=10).decode()

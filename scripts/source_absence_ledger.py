@@ -439,10 +439,11 @@ def write_ledger(day: str, root: Path, audit: dict, stages=None) -> dict:
     check(all(r["source"] in PUBLISHERS for r in rows), "UNKNOWN_PRICE_PROVENANCE")
     for row in rows:
         row["native_stage_status"] = audit["leagues"][row["league"]]["stage"]["status"]
+        row["native_route"] = "DIRECT_NATIVE" if "native_disposition" in row else "NONE"
         if "native_disposition" not in row:
             event = games.get(("dashboard",row["event_id"]))
             if event and event["use"]=="NATIVE_PAIRS" and event["trusted"]:
-                row.update(native_disposition=row["disposition"], native_reason_code=row["reason_code"],
+                row.update(native_route="NATIVE_PAIRS", native_disposition=row["disposition"], native_reason_code=row["reason_code"],
                            native_event_id=events["dashboard",row["event_id"]].get("native_event_id"))
             else:
                 row.update(native_disposition="NOT_REVIEWED",native_reason_code="NO_NATIVE_PRICE_REPORT")
@@ -488,7 +489,9 @@ def write_ledger(day: str, root: Path, audit: dict, stages=None) -> dict:
             check(len(prices)==entry["markets"]["captured"] and
                   compared == entry["markets"]["by_layer"]["dashboard"], "PRICE_CENSUS")
         if "compared" in entry["markets"]:
-            check(compared+result["native_comparisons"] == entry["markets"]["compared"], "COMPARISON_CENSUS")
+            evaluations = entry["markets"].get("evaluations", entry["markets"]["compared"])
+            check(compared+result["native_comparisons"] == evaluations, "COMPARISON_CENSUS")
+            result["distinct_compared_prices"] = entry["markets"]["compared"]
     summary = rollup(dashboard,rows)
     summary["failed_schedule_publishers"] = [dict(league=x["league"],url=x.get("url"),error=x.get("error"))
                                                for x in schedules if x.get("status")=="FAILED"]

@@ -37,7 +37,7 @@ Run the source tests with `python -m pytest -q tests/test_source_*.py tests/test
 
 For the Feb 19 through May 8, 2027 MLS Sprint regular season, the official MLS match feed supplies an additional Pacific-day check. The bounded parser verifies the season and competition, 210 unique matches, and seven home and seven away dates per club for 30 clubs. It excludes unconfirmed times. An exact two-club and UTC match can supply the existing rest calculation, with both native input hashes preserved. Outside that season the separate official check is out of scope. American Soccer Analysis remains historical only. Run `python scripts/source_mls.py --date 2027-02-19 --output NEW_PATH` and repeat with `--verify`. [MLS schedule announcement](https://www.mlssoccer.com/2027mlssprintseason/news/2027-mls-sprint-season-schedule-unveiled)
 
-Refresh workers also retain native-book-comparisons.json. Only authorized research imports qualify. For MLB, WNBA, NBA, NHL and regular CFB this requires a verified native winner and retained winner array. It cannot infer a spread or total from a binary outcome. MLS requires both goal arrays. CBB and the distinct NFL paired arm follow slate_native. Ordinary registration and legacy grading contracts retain their original price definitions. Archived results remain unchanged.
+Refresh workers also retain native-book-comparisons.json. Only authorized research imports qualify. For MLB, WNBA, NBA, NHL and regular CFB this requires a verified native winner and retained winner array. It cannot infer a spread or total from a binary outcome. MLS requires both goal arrays. CBB and the distinct NFL paired arm still follow slate_native for imported draws. Their direct products are described below. Ordinary registration and legacy grading contracts retain their original price definitions. Archived results remain unchanged.
 
 Public availability varies by host. During the Dec 22 Pacific branch test, VSiN denied requests on the Actions runner and the WNBA endpoint returned HTML. VSiN display data is optional. A response code alone cannot certify data quality. Sportsbook Review returned no eligible rows on the tested Sept 13 and 20 dates for MLB, WNBA, MLS and NFL. Missing rows do not establish a missing event. A time-stamped authenticated feed would be needed to verify closing prices consistently.
 
@@ -82,3 +82,39 @@ may reflect movement. They do not establish a closing line or consensus.
   catalog. A candidate report requires review and gains no automatic recovery credit.
 * CFB retains `packages/bowl-readiness.json` for schedule agreement and regular-season
   samples. January bowls stay on the fall season. The postseason approval veto remains.
+
+## Direct native comparisons and recovery evidence
+
+The refresh checks all eight native stages. A usable native product requires a verified pregame
+forecast and the corresponding retained model output. CBB and NFL also require the exact
+input trace to replay. New price observations never enter these models.
+
+| Product | Direct comparison | Additional checks |
+| --- | --- | --- |
+| CBB Division I | Winning probability, margin and total mass functions | Card, input, state, score-pair digest, support and winner mass. Record pushes and normalize decisive outcomes. |
+| NFL selected QB | Binary moneyline with ties refunded | Verify team orientation, analytic probability and retained binary draws. Leave tie probability unknown. Combined-arm pairs keep their own model ID and cutoff. |
+| MLS | Regulation goals, including the draw for 1X2 | Bind the BettingPros index and linked details. Exclude three-way handicaps from two-way spreads. |
+| MLB, WNBA, NBA, NHL, regular-season CFB | Verified winner only | Retain original holds and abstentions. A binary model supplies no spread or total. |
+
+The per-pass audit separates `evaluations` from distinct `compared` quotes. The same physical
+observation can have both direct and imported evaluations, each with its own cutoff.
+Use `early-native-comparisons.json` for the first observation against retained native
+outputs. See `two-pass-readback.json` for `direct_native`, `native_pair_imports`,
+`direct_also_imported`, `direct_only`, `native_union` and per-league `direct_diagnostic`.
+A zero can mean no eligible stage, a rejected input trace, an unsupported product,
+an unmatched board, a conflict or late retrieval. Examine the reasons and price ledger.
+A reported opener is its own vintage. Retrieval does not certify publication time or closing odds.
+
+NBA team bulletins now retain the official active player index, team-specific ID matches
+and unresolved labels. Check saved NBA stages with
+`python -m scripts.nba_availability_readiness --history STAGE_DIR ...`.
+The historical fit still requires the original named source, a valid parent, a final
+and separately reviewed enrollment. A roster match alone cannot refresh expired inputs.
+
+WNBA active dates get separate `wnba-bulletins/` receipts. The latest elapsed edition
+is tested first. Only a 404 permits an earlier edition. Require a matching creation
+minute, header, game date, team pair and start, and a pre-tip retrieval. Named sections,
+omissions and missing submissions remain distinct. The archive cannot assign itself
+to the six rolling recovery slots. Empty dated ScoresAndOdds boards require the explicit
+empty message on both documents and three empty market bodies. This establishes
+only the state of the publisher's board.

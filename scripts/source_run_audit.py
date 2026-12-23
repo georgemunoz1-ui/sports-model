@@ -8,6 +8,7 @@ import numpy as np
 
 from scripts import slate_draws as draws, slate_native as native, source_workflow as sw
 from scripts.slate_native import check, clock
+from scripts.source_native_laws import quote_id
 
 LEAGUES = ("MLB", "WNBA", "NBA", "NHL", "NFL", "CFB", "CBB", "MLS")
 ERRORS = (KeyError, ValueError, TypeError, OSError, AttributeError, IndexError, ImportError)
@@ -165,7 +166,9 @@ def _markets(events, reports):
             else:
                 event["compared_rows"].append(index)
                 accepted.append(r)
-    return dict(compared=len(accepted), excluded=dict(excluded),
+    evaluations = len(accepted)
+    accepted = list({quote_id(row):row for row in accepted}.values())
+    return dict(compared=len(accepted), evaluations=evaluations, excluded=dict(excluded),
                 forecasts_by_layer=dict(Counter(e["layer"] for e in events if e["compared_rows"])),
                 by_layer={k:sum(len(e["compared_rows"]) for e in events if e["layer"] == k)
                           for k in ("dashboard", "native")},

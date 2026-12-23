@@ -87,6 +87,22 @@ def retain(recovery, operational, day, output, target, *, clock=None):
         inventory["rolling_obligations"] = _rolling(original, clock)
     except (KeyError, ValueError, TypeError, OSError, AttributeError) as exc:
         inventory["rolling_obligations"] = dict.fromkeys(intake.SLOTS, "BLOCKED " + str(exc)[:160])
+    if agrees and current:
+        # Bind new reports to today's actual games independently of the unassigned archive.
+        from scripts import source_wnba_pregame as live
+        base = output/"wnba-bulletins"
+        events = [games[k] for k in sorted(current)]
+        binding = dict(schedule_sha256=receipt["raw_sha256"], date_pt=day, producer=ctx)
+        try:
+            checked = d.now()
+            report = live.collect(base,events,checked,binding)
+            live.collect(base,events,checked,binding,saved=d.read(base/"report.json"))
+            inventory["pregame_reports"] = dict(status="REPLAYED", sha256=d.digest(base/"report.json"),
+                                                team_sections=report["team_sections"], numerical_model_use=False)
+        except (IndexError, *live.ERRORS) as exc:
+            inventory["pregame_reports"] = dict(status="UNVERIFIED", reason=str(exc)[:140])
+    else:
+        inventory["pregame_reports"] = dict(status="NO_SLATE" if agrees else "SCHEDULE_CONFLICT")
     d.write(output / "wnba-inventory.json", inventory)
     intake.check(agrees, "WNBA_OFFICIAL_PROVIDER_SCHEDULE_CONFLICT")
     return inventory

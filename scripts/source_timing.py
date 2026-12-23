@@ -54,6 +54,16 @@ def split(rows):
                 by_kind=dict(Counter(x["kind"] for x in rows)),by_reason=dict(reasons))
 
 
+def native_routes(row, imported):
+    """Validate every accepted route using its own cutoff, even on a shared quote."""
+    direct = row.get("native_route") == "DIRECT_NATIVE" and row.get("native_disposition") == "COMPARED"
+    pair = row["event_id"] in imported and row["disposition"] == "COMPARED"
+    for used, name in ((pair,"cutoff"), (direct,"native_cutoff")):
+        if used:
+            check(clock(row["captured_at"]) <= clock(row[name]) < clock(row["start"]), "NATIVE_PRICE_CLOCK")
+    return direct, pair
+
+
 def write_timing(day,root,audit,started):
     ledger = sw.read(root/"source-absence-ledger.json")
     check(ledger["date_pt"] == audit["date_pt"] == day and all(ledger[k]==audit[k] for k in
@@ -76,16 +86,17 @@ def write_timing(day,root,audit,started):
         native = [e for e in data["events"] if e["layer"]=="native" and e["trusted"]]
         first = min((clock(e["start"]) for e in dashboard),default=None)
         imported = {e["event_id"] for e in dashboard if e["use"]=="NATIVE_PAIRS" and e["trusted"]}
-        comparisons = [x for x in observations if x.get("native_disposition")=="COMPARED" or
-                       (x["event_id"] in imported and x["disposition"]=="COMPARED")]
-        for row in comparisons:
-            cutoff = row["cutoff"] if row["event_id"] in imported else row["native_cutoff"]
-            check(clock(row["captured_at"]) <= clock(cutoff) < clock(row["start"]), "NATIVE_PRICE_CLOCK")
+        routes = [native_routes(x,imported) for x in observations]
+        comparisons = [x for x,used in zip(observations,routes) if any(used)]
+        prior = previous.get("leagues",{}).get(code,{})
         leagues[code]=dict(**split(observations),stage=data["stage"]["status"],
             dashboard_prestart_count=len(dashboard), native_verified=len(native),
             dashboard_compared=ledger["leagues"][code]["compared"]["count"],
             native_price_rows_this_pass=len(comparisons),
-            native_price_rows_from_initial=previous.get("leagues",{}).get(code,{}).get("compared"),
+            direct_native_this_pass=sum(d for d,p in routes), pair_imports_this_pass=sum(p for d,p in routes),
+            both_routes_this_pass=sum(d and p for d,p in routes),
+            native_price_rows_from_initial=prior.get("compared"), direct_native_from_initial=prior.get("direct_native"),
+            pair_imports_from_initial=prior.get("pair_imports"), both_routes_from_initial=prior.get("both_routes"),
             first_remaining_start_utc=first.isoformat() if first else None,
             first_remaining_lead_seconds=(first-beginning).total_seconds() if first and beginning else None,
             native_timestamp_coverage=dict(denominator=len(comparisons),

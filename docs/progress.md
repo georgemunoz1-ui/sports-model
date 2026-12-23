@@ -5161,3 +5161,20 @@ Move the single daily slot from 12:17 to 08:11 UTC and its start observer to 08:
 [Run 189](https://github.com/georgemunoz1-ui/sports-model/actions/runs/51372565317) started 27,234 seconds after the planned 08:11 UTC slot with zero creation-to-start delay. The reserve trigger shares a serialized job check. See [source readback](SOURCE_SCAN.md#run-189-follow-up) for the duplicate and clock rules. Replaying the original two passes with the original parsers produced 1,472 distinct publisher offers, including 452 CBB native pair imports and 1,020 NBA research offers. No additional direct native comparisons. New CBB names recovered 24 first-pass SportsLine matches in a separate diagnostic replay. Leave the original run unchanged.
 
 Require the independent NHL calendar for a new empty-scope receipt. Preserve the old census hold. Separate NBA stale player clocks, official team sections and fit approval. The later NBA bulletin is independent of the original run. Retain MLS publisher failures alongside calendar evidence. Bind WNBA incident and rolling evidence separately. RJ-005 is still 11/17. NFL RJ-006 remains 6/6 for paper research. Four bowl games have independent schedule corroboration and regular-season priors only. No personnel, training or model approval credit. No change to eligibility, registration, selection, health, market overlay, publication or action authority. Verify deployment and future use separately.
+
+## 2026-12-23 UTC — Direct native markets after run 189
+
+On parent 25925e5 the direct path omitted CBB and NFL. Added CBB discrete full-game
+laws and a separate NFL selected-QB conditional moneyline. Verified trace and draw
+bindings, independent cutoffs and overlapping consumers. The isolated replay of
+run 51372565317 attempt 1 retained the original source parsers and frozen forecasts.
+It produced 476 eligible first-pass CBB comparisons on nine events, all overlapping
+the imported route. The refresh arrived after cutoff. The actual run remains at
+zero direct and 452 imported comparisons. No new forecasts or scheduled credit.
+
+Added official NBA player matching and historical input checks, prospective WNBA
+bulletin capture, event-bound bowl personnel evidence and MLS BettingPros detail
+replay. A Dec 24 source-only check matched 89 NFL and 104 bowl prices. Price matching
+does not establish model use. Fit enrollment, the independent RJ-005 obligation
+catalog, bowl qualification and posted MLS pregame prices remain separate dependencies.
+No changes to model selection, health gates, publication or action authority.

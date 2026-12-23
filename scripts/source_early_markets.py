@@ -9,6 +9,7 @@ import json
 from collections import Counter
 from zoneinfo import ZoneInfo
 from scripts import source_workflow as sw
+from scripts.source_native_laws import quote_id
 
 
 def _identity(first, current, day):
@@ -25,22 +26,30 @@ def _count(reports, audit):
     """Require both a verified forecast in the refresh and a full pair by its cutoff."""
     results = {}
     for league, entry in audit["leagues"].items():
-        trusted = {(e["layer"], e["event_id"], e["model_id"], e["forecast_sha256"], e["cutoff"])
-                   for e in entry["events"] if e["trusted"] and
+        trusted = {(e["layer"], e["event_id"], e["model_id"], e["forecast_sha256"], e["cutoff"]):
+                   e.get("native_event_id") or e["event_id"] for e in entry["events"] if e["trusted"] and
                    (e["layer"] == "native" or e["use"] == "NATIVE_PAIRS")}
-        rows, matched, events = [], 0, set()
+        rows, matched, events = {}, set(), set()
+        routes = {"native":set(),"pairs":set()}
+        evaluations = 0
         for layer, samples in reports.items():
             for report in samples.values():
                 for row in report["rows"]:
                     if row["league"] != league:
                         continue
-                    matched += 1
+                    observation = quote_id(row)
+                    matched.add(observation)
                     key = (layer,row["event_id"],row["model_id"],row["forecast_sha256"],row["cutoff"])
                     if (key in trusted and row["period"] == "FG" and row["status"] == "DIAGNOSTIC"
                             and row["conflict"] is False and row["timing"] == "CAPTURED_BY_CUTOFF"):
-                        rows.append(row)
-                        events.add(row["event_id"])
-        results[league] = dict(matched=matched, compared=len(rows), events=sorted(events),
+                        evaluations += 1
+                        routes["native" if layer=="native" else "pairs"].add(observation)
+                        rows[observation] = row
+                        events.add(trusted[key])
+        rows = list(rows.values())
+        results[league] = dict(matched=len(matched), compared=len(rows), evaluations=evaluations,
+            direct_native=len(routes["native"]), pair_imports=len(routes["pairs"]),
+            both_routes=len(routes["native"] & routes["pairs"]), events=sorted(events),
             **{"by_"+k:dict(Counter(r[k] for r in rows)) for k in ("market","provider","kind","operator")})
     return results
 

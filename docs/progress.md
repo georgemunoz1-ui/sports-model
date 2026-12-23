@@ -5130,6 +5130,14 @@ were recovered from retained copies and verified against the unchanged
 September ZIP digests and all 61 manifest entries. The source replay remains
 retrospective only. RED/HOLD, NO_PICK, ACTION_OFF, official units 0.
 
-## 2026-12-22 — Scheduled NFL paper recovery and Daily Card evidence review
+## 2026-12-23 UTC · Independent schedules and book comparisons
+
+The existing daily research entry points now check sources separately from forecast files. Retain the original identities, hashes and pregame clocks. The initial branch run 51238471065 completed operational capture, recovery and both dashboard passes. It encountered 11 overdue escalation reviews and did not admit native research. One remaining fixture had no matched offer. VSiN denied hosted requests. A replay of those book bytes against 84 earlier research simulations yielded 1,698 retrospective comparisons across 72 games. None was available by the original cutoff.
+
+A separate Dec 23 Pacific local probe replayed 15 NBA venue inputs and 45 SportsLine reported opening totals on nine games. These are diagnostic checks. No historical availability, tradeability, forecast improvement or independent sample size follows from the counts. See docs/SOURCE_SCAN.md.
+
+Rechecked the 11 escalations against pinned evidence and retained the standing review. The Dec 20 NFL work reached 5/6 in the recovery registry. WNBA remains 11/17. Both jobs remain overdue. No change to release, artifact, eligibility, selection, registration or wagering controls.
+
+## 2026-12-23 UTC — Scheduled NFL paper restoration and remaining WNBA hold
 
 Run 51148309807 and artifact 17586375111 complete the sixth NFL recovery component under the separate weekly paper policy. Rechecked 224 prior games, 38,996 play rows and 16 pre-kickoff Week 16 records. The historical registry remains offline. The dated review at docs/releases/2026-12-22-recovery/review.json records the health transcript and unresolved WNBA obligations. Five retrospective team sections carry zero historical availability credit. The six slots lack an authenticated mapping. Daily research admission requires the exact remaining WNBA failure and all safety checks. Official health enforcement remains active. RED/HOLD, NO_PICK, ACTION_OFF, zero official units, market overlay off and zero qualification credit.

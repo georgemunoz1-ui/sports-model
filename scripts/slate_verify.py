@@ -49,6 +49,11 @@ def verify(root, prior=None):
             assert not any(k in g for k in ('markets','meta','grid','sweep','refresh','n'))
             counts['cfb_held'] += 1
             continue
+        if 'meta' not in g:
+            assert 'markets' not in g and 'n' not in g and g['issues']
+            assert not g['quote']
+            counts['unpaired_held'] += 1
+            continue
         m=g['meta']
         stamp=lambda t:datetime.fromisoformat(t.replace('Z','+00:00'))
         assert stamp(m['created'])<=stamp(d['built'])<stamp(g['start'])
@@ -100,7 +105,7 @@ def verify(root, prior=None):
                 t=margin+line if key=='ATS' else total-line
                 assert [w,p,l]==[np.mean(t>0),np.mean(t==0),np.mean(t<0)]
                 counts['sweep_lines']+=1
-        if prior and k in index:
+        if prior and k in index and 'markets' in index[k]:
             o=index[k]
             assert all(g.get(f)==o.get(f) for f in ('hid','aid','start','league','neutral'))
             assert g['prior_quote'] == o['quote']
@@ -130,5 +135,7 @@ if __name__=='__main__':
             w=csv.DictWriter(f,fieldnames=records[0])
             w.writeheader()
             w.writerows(records)
+    if result['counts'].get('unpaired_held'):
+        raise SystemExit('Partial coverage. Held games lack verified paired draws.')
     if result['counts'].get('cfb_held'):
         raise SystemExit('Partial coverage: CFB offline only. Retained independent readback.')

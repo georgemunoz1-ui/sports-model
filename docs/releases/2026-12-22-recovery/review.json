@@ -1,7 +1,7 @@
 {
   "reviewed_at_utc": "2026-12-23T03:40:49.914131+00:00",
-  "base": "1045aa2fda48d4760acaa1314b7111baff70587e",
-  "previous_register_sha256": "d51d7ab7ffad39dbc33aa1cf8e450d59425aad0560a97ca93fe9260832779e2d",
+  "base": "d4dddcb3da41586f0cfd630e9de117dd9ffc9de6",
+  "previous_register_sha256": "20406b3477c033fea876b7ffeb4dc6c62aedebd0df9b39ed1759d55b14190680",
   "input_health": {
     "receipt": {
       "checked_out_sha": "b445877f138d2979089eb8f235f14e43350f5cfd",
@@ -156,5 +156,13 @@
   "release_clearance": false,
   "action_authority": false,
   "qualification_credit": 0,
-  "official_units": 0
+  "official_units": 0,
+  "intervening_review": "docs/releases/2026-12-23-standing-review/review.json",
+  "reconciled_utc": "2026-12-23T03:49:33.605797+00:00",
+  "prior_pr_check": {
+    "run": 51240401037,
+    "artifact": 17624501929,
+    "digest": "bd3044c47d200143829f9d6026d3918adde337a6adec7a9770d98025840245a5",
+    "scope": "First WNBA-only health transcript on the pre-230 PR checkout. Separate from the new merge check."
+  }
 }

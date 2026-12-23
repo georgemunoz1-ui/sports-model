@@ -114,3 +114,14 @@ def test_no_first_half_fabricated_from_missing_cells():
             row("home", "B")+'</tr></tbody></table>')
     result = boards.vsin(body.encode(), "CFB", DAY)
     assert result["holds"]["EMPTY_PANEL"] == 1 and not result["rows"]
+
+
+def test_scheduled_routes_exclude_legacy_displays_and_pin_parsers():
+    assert set(boards.LEAGUES) == set(sbr.LEAGUES) - {"MLS"}
+    for league in boards.LEAGUES:
+        urls = boards.addresses(league, DAY)
+        assert "VegasInsider" in urls and all("vsin" not in u.lower() for u in urls.values())
+        assert len([v for k,v in urls.items() if k.startswith("BettingPros-") and str(DAY) in v]) == 3
+        assert len(set(urls.values())) == len(urls)
+    assert len(boards.parser_hashes()) == 2
+    assert f"season={DAY.year}&regionId=1" in sources.routes(DAY)["WNBA"]

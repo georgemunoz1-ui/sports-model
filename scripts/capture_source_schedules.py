@@ -13,6 +13,9 @@ import io
 import json
 from pathlib import Path
 import re
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import source_wnba_recovery as wnba
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -26,7 +29,7 @@ def routes(day):
         "NBA": f"https://www.nba.com/games?date={day}",
         "NHL": f"https://api-web.nhle.com/v1/score/{day}",
         "MLB": f"https://statsapi.mlb.com/api/v1/schedule?sportId=1&date={day}&hydrate=probablePitcher,linescore",
-        "WNBA": "https://cdn.wnba.com/static/json/staticData/scheduleLeagueV2_1.json",
+        "WNBA": wnba.schedule_url(day.year),
         "CBB": f"https://ncaa-api.henrygd.me/scoreboard/basketball-men/d1/{day:%Y/%m/%d}/all-conf",
         "CFB": "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/"
                f"schedules/parquet/cfb_schedules_{season}.parquet",
@@ -133,9 +136,14 @@ def capture(path, day, league, url):
         row.update(retrieved_utc=dt.datetime.now(UTC).isoformat(), sha256=hashlib.sha256(b).hexdigest(), file=league+".raw")
         with (path/row["file"]).open("xb") as f:
             f.write(b)
+        if league == "WNBA":
+            if url != wnba.schedule_url(day.year):
+                raise ValueError("WNBA_SEASON_ROUTE")
+            row["season_parser_sha256"] = hashlib.sha256(Path(wnba.__file__).read_bytes()).hexdigest()
+            list(wnba.schedule_events(b, day))
         data = parse(b, league, day)
         row.update(events=data, status="PARSED" if data else "NO_MATCHED_FIXTURES")
-    except (OSError, http.client.HTTPException, ValueError, AttributeError, TypeError, KeyError, OverflowError) as e:
+    except (OSError, ImportError, http.client.HTTPException, ValueError, AttributeError, TypeError, KeyError, OverflowError) as e:
         row.update(error=str(e)[:160], finished=dt.datetime.now(UTC).isoformat())
     return row
 

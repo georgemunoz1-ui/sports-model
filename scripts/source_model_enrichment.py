@@ -163,6 +163,9 @@ def _official(root, day, league, at, ttl, audit):
     _check(age >= dt.timedelta(0), "FUTURE_SCHEDULE")
     if age > dt.timedelta(hours=ttl):
         raise FileNotFoundError("STALE_SCHEDULE")
+    if league == "wnba" and "season_parser_sha256" in row:
+        _check(row["season_parser_sha256"] == _hash(Path(schedules.wnba.__file__).read_bytes()), "SEASON_PARSER")
+        list(schedules.wnba.schedule_events(raw, date))
     rows = schedules.parse(raw, league.upper(), date)
     _check(rows == row["events"] and row["status"] == ("PARSED" if rows else "NO_MATCHED_FIXTURES"),
            "SCHEDULE_REPLAY")

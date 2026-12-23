@@ -10,6 +10,7 @@ from pathlib import Path
 import sys
 import urllib.request
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from scripts import source_wnba_recovery as wnba
 from scripts.recovery_capture import ROUTES,capture,save_json
 
 
@@ -36,13 +37,21 @@ def main():
     for offset in range(-22,8):
         day=today+dt.timedelta(days=offset)
         specs.append(('mlb','official_schedule',f'https://statsapi.mlb.com/api/v1/schedule?sportId=1&date={day}&hydrate=probablePitcher,linescore,venue',1))
-    specs.append(('wnba','official_schedule','https://cdn.wnba.com/static/json/staticData/scheduleLeagueV2.json',1))
+    specs.append(('wnba','official_schedule',wnba.schedule_url(2026),1))
     with ThreadPoolExecutor(max_workers=6) as pool: results=list(pool.map(lambda s:capture(a.output,s),specs))
     details={}
     for r,j in results:
         if not j or r['kind']!='official_schedule':continue
         if r['league']=='wnba':
-            for day in j['leagueSchedule']['gameDates']:
+            # The fitted recovery state is scoped to 2026 even when the rolling calendar advances.
+            try:
+                if r['http_status']!=200 or r['final_url']!=wnba.schedule_url(2026):
+                    raise ValueError('WNBA_SCHEDULE_ROUTE')
+                schedule=wnba.parse_schedule((a.output/r['raw_path']).read_bytes(),2026)
+            except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
+                r.update(status='FAILED',error=str(exc)[:160])
+                continue
+            for day in schedule['gameDates']:
                 for game in day['games']:
                     gid=str(game['gameId'])
                     if gid.startswith('102') and game['gameStatus']==3 and game['gameDateTimeUTC'][:10]>'2026-08-30':

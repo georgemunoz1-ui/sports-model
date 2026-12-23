@@ -59,6 +59,8 @@ _ALIASES = {
     "NFL": _aliases(("Los Angeles Rams", "LA Rams"), ("Los Angeles Chargers", "LA Chargers")),
 }
 _MARKETS = {"moneyline": "ML", "spread": "ATS", "total": "TOTAL"}
+_PRESTART = {"SBR": "6", "SportsLine": "SCHEDULED", "VegasInsider": "https://schema.org/EventScheduled",
+             "BettingPros": "scheduled"}
 _ET = ZoneInfo("America/New_York")
 
 
@@ -289,7 +291,7 @@ def review(scan_root: Path, games: list[dict]) -> dict:
         try:
             if not book or not row["operator"]:
                 raise ValueError("MISSING_BOOK")
-            if provider == "SportsLine" and market != "ML":
+            if provider != "SBR" and market != "ML":
                 if line is None or (q["lines"].get("under") != line if market == "TOTAL" else
                                     q["lines"].get("away") != -line):
                     raise ValueError("UNPAIRED_LINE")
@@ -297,10 +299,13 @@ def review(scan_root: Path, games: list[dict]) -> dict:
             captured, cutoff, start = map(_clock, (capture, game.get("cutoff"), game["start"]))
             if not captured or (issued is not None and (not _clock(issued) or _clock(issued) > captured)):
                 raise ValueError("UNBOUND_PRICE_CLOCK")
-            if provider == "SBR" and _clock(q.get("timestamp_captured")) != captured:
+            if q.get("side_update_labels"):
+                row["side_update_labels"] = q["side_update_labels"]
+            if row["kind"] == "PRESTART_RETRIEVAL_ONLY" and _clock(q.get("timestamp_captured")) != captured:
                 raise ValueError("CAPTURE_CLOCK_MISMATCH")
             if row["kind"] == "PRESTART_RETRIEVAL_ONLY":
-                if captured >= start or q.get("provider_status") != "6":
+                if (captured >= start or provider not in _PRESTART
+                        or q.get("provider_status") != _PRESTART[provider]):
                     raise ValueError("STARTED_OR_UNKNOWN")
             elif row["kind"] != "REPORTED_OPEN":
                 raise ValueError("UNSUPPORTED_PRICE_VINTAGE")

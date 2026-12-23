@@ -1,4 +1,4 @@
-"""Admit native research stages for the two recorded overdue recovery jobs only."""
+"""Admit native research stages for the recorded overdue WNBA recovery job only."""
 import argparse
 import hashlib
 import json
@@ -7,10 +7,9 @@ from pathlib import Path
 import re
 from zipfile import ZipFile
 
-FAILURE = "recovery jobs (9 registered, 2 overdue, 4 defect(s) still owned)"
+FAILURE = "recovery jobs (9 registered, 1 overdue, 3 defect(s) still owned)"
 OVERDUE = {
     "! OVERDUE RJ-005-WNBA-FEATURE-PIPELINE 11/17 due 2026-09-16T17:00:00Z",
-    "! OVERDUE RJ-006-NFL-MODEL-RESTORATION 5/6 due 2026-09-09T00:00:00Z",
 }
 ENFORCEMENT = "Enforce retained repository health as the final checks verdict"
 REQUIRED_STEPS = {
@@ -108,7 +107,7 @@ def verify_health(receipt, transcript, run_id, attempt, sha):
             break
         detail.append(line.strip())
     if len(detail) != len(OVERDUE) or set(detail) != OVERDUE:
-        raise ValueError("Recovery details differ from the two known overdue jobs")
+        raise ValueError("Recovery details differ from the sole recorded WNBA obligation")
     readiness = [line for line in lines if line.startswith("CURRENT_DATA_READINESS:")]
     if readiness not in (["CURRENT_DATA_READINESS: CURRENT"], ["CURRENT_DATA_READINESS: STALE_SNAPSHOT"]):
         raise ValueError("Missing or unknown readiness evidence")

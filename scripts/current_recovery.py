@@ -87,6 +87,19 @@ def current_jobs():
     row["remaining_components"] = parent["components"][5:]
     from scripts import rj006_acceptance
     row["verified_recovery"]["paper_validation"] = rj006_acceptance.verify(ROOT)
+    # The frozen offline registry remains unarmed. An independently pinned
+    # weekly policy ran on main after the scheduled Daily Card completed.
+    from scripts import rj006_scheduled
+    scheduled = rj006_scheduled.verify(ROOT)
+    row, error = recovery.advance(
+        row, now_utc="2026-12-23T03:39:07Z", status=recovery.COMPLETE, units_done=6,
+        disposition="RESTORED", note="Scheduled paper run 51148309807 verified at review. "
+        "Week 16 frozen before kickoff. No release, registration or qualification credit.")
+    if error:
+        raise ValueError(error)
+    row["verified_recovery"].update(scheduled_paper=scheduled, scheduled_activation_proven=True,
+                                    parent_prospective_paper_armed=False, prospective_paper_armed=True)
+    row["remaining_components"] = []
     registry[nfl.JOB] = row
     from scripts import rj005_archive
     registry[rj005_archive.JOB]["historical_readback"] = rj005_archive.verify(ROOT)

@@ -28,12 +28,24 @@ def validate_jobs(jobs):
         raise ValueError(str(report["integrity_problems"]))
     excluded = []
     for key, job in jobs.items():
-        if job["status"] in recovery_jobs.TERMINAL_STATUSES:
+        # Completion of the separate NFL paper policy grants no access
+        # to quarantined historical objects. Validate their scope even
+        # after recovery and reject unknown aliases of a held job.
+        if key != job["job_id"]:
+            raise ValueError("Unassessed recovery dependency: " + key)
+        restored_paper = (
+            key == "RJ-006-NFL-MODEL-RESTORATION"
+            and job["status"] == recovery_jobs.COMPLETE
+            and job.get("terminal_disposition") == "RESTORED"
+            and job["units_done"] == job["units_total"] == 6
+            and job.get("verified_recovery", {}).get("scheduled_activation_proven") is True
+        )
+        if job["status"] in recovery_jobs.TERMINAL_STATUSES and key not in HOLDS:
             continue
         quarantine = job.get("quarantine", {})
         if (
             key not in HOLDS
-            or job["status"] != recovery_jobs.BLOCKED_EXTERNAL
+            or (job["status"] != recovery_jobs.BLOCKED_EXTERNAL and not restored_paper)
             or quarantine.get("status") != "QUARANTINED"
             or quarantine.get("scope") != HOLDS[key]
             or not quarantine.get("objects")

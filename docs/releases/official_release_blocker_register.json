@@ -138,8 +138,8 @@
       "specific": "Seven terminal jobs and two overdue jobs remain in the nine-job register. WNBA has 11 of 17 units and NFL has 5 of 6.",
       "status": "FIX-IN-PROGRESS",
       "owner": "repository maintainer (Codex)",
-      "why_unresolved": "Two historical jobs remain overdue with explicit quarantine. The MLB and dateless-join recovery successors have been exercised.",
-      "next_action": "Reconcile child blockers and exact phase counts on the next recovery evidence revision. Preserve original deadlines and rerun negative tests and remote health.",
+      "why_unresolved": "RJ-005 remains overdue at 11/17 and owns three WNBA defects.",
+      "next_action": "Compare the next hosted health transcript with the one overdue WNBA job and review any new catalog evidence.",
       "due_at_utc": "2026-09-17T04:26:41.997358+00:00",
       "closure_criteria": [
         "Closed RJ-003 not overdue",
@@ -178,6 +178,10 @@
         {
           "path": "docs/releases/2026-12-23-standing-review/review.json",
           "sha256": "d1cc29e1cb20c916f563875869464d1aea3468c3c0c586c458b1a4e3d48a0670"
+        },
+        {
+          "path": "docs/releases/2026-12-22-recovery/review.json",
+          "sha256": "7e2bcf150c1d6340199b1a1c0a57e779639944fd435098adc558525fc14ec4af"
         }
       ],
       "dependency_assessment": "Global health dependency retained; official_pregame_v1 is a requested profile name, not an implemented verified dependency graph.",
@@ -185,10 +189,10 @@
       "release_blocking": true,
       "opened_at_utc": null,
       "opened_at_basis": "First-ever record not established; do not infer from deadline",
-      "last_verified_at_utc": "2026-12-13T07:03:51.063602+00:00",
+      "last_verified_at_utc": "2026-12-23T03:49:33.605797+00:00",
       "last_material_change_at_utc": "2026-09-16T04:26:41.997358+00:00",
-      "last_touched_at_utc": "2026-12-13T07:03:51.063602+00:00",
-      "previous_record_sha256": "646f16dcd579f4928cf1c010155e3cf13276485b4233e6f6b505bb8fc33d825a",
+      "last_touched_at_utc": "2026-12-23T03:49:33.605797+00:00",
+      "previous_record_sha256": "7342886fbee98a8ff60f513420eebb7e92e73baf1b89d5329d38680c0b50b4e6",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -235,16 +239,15 @@
         "owner_confirmed": "repository maintainer (Codex)",
         "escalation_owner": "repository maintainer (Codex)",
         "decision": "CONTINUE_REMEDIATION",
-        "recorded_at_utc": "2026-12-23T03:39:15.181571+00:00",
+        "recorded_at_utc": "2026-12-23T03:49:33.605797+00:00",
         "next_action_at_utc": "2026-12-25T18:00:00Z",
-        "blocker": "Two historical jobs remain overdue with explicit quarantine. The MLB and dateless-join recovery successors have been exercised.",
-        "last_completed_action": "Verified all nine recovery jobs and the prior disposition lineage. Seven are terminal. RJ-005 (11/17) and RJ-006 (5/6) remain overdue, maintaining four open blockers. The registry self-test passed and rejected all 11 mutations. The recovery and triage suite passed 43 checks.",
-        "last_completed_action_evidence": "docs/releases/2026-12-23-standing-review/review.json",
-        "next_action": "Reconcile child blockers and exact phase counts on the next recovery evidence revision. Preserve original deadlines and rerun negative tests and remote health.",
+        "blocker": "RJ-005 remains overdue at 11/17 and owns three WNBA defects.",
+        "last_completed_action": "Rechecked all nine jobs and validated scheduled NFL 6/6 from run 51148309807. Six WNBA units stay quarantined.",
+        "last_completed_action_evidence": "docs/releases/2026-12-22-recovery/review.json",
+        "next_action": "Compare the next hosted health transcript with the one overdue WNBA job and review any new catalog evidence.",
         "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
         "release_override": false
       },
-      "record_sha256": "7342886fbee98a8ff60f513420eebb7e92e73baf1b89d5329d38680c0b50b4e6",
       "prior_escalations": [
         {
           "owner_confirmed": "repository maintainer (Codex)",
@@ -258,8 +261,27 @@
           "next_action": "Reconcile the underlying recovery-job phases and retain a separate resolution for each open job.",
           "rationale": "Maintain the existing release block until the recorded dependency is verified.",
           "release_override": false
+        },
+        {
+          "owner_confirmed": "repository maintainer (Codex)",
+          "escalation_owner": "repository maintainer (Codex)",
+          "decision": "CONTINUE_REMEDIATION",
+          "recorded_at_utc": "2026-12-23T03:39:15.181571+00:00",
+          "next_action_at_utc": "2026-12-25T18:00:00Z",
+          "blocker": "Two historical jobs remain overdue with explicit quarantine. The MLB and dateless-join recovery successors have been exercised.",
+          "last_completed_action": "Verified all nine recovery jobs and the prior disposition lineage. Seven are terminal. RJ-005 (11/17) and RJ-006 (5/6) remain overdue, maintaining four open blockers. The registry self-test passed and rejected all 11 mutations. The recovery and triage suite passed 43 checks.",
+          "last_completed_action_evidence": "docs/releases/2026-12-23-standing-review/review.json",
+          "next_action": "Reconcile child blockers and exact phase counts on the next recovery evidence revision. Preserve original deadlines and rerun negative tests and remote health.",
+          "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
+          "release_override": false
         }
-      ]
+      ],
+      "revision_verification": {
+        "artifact": "docs/releases/2026-12-22-recovery/review.json",
+        "base": "d4dddcb3da41586f0cfd630e9de117dd9ffc9de6",
+        "reviewed_at_utc": "2026-12-23T03:49:33.605797+00:00"
+      },
+      "record_sha256": "84fe88dc6c16808e7ccfb757d26530a4f45a15c8dd367496115b7155792fa728"
     },
     {
       "issue_id": "REL-HISTORICAL-001",
@@ -917,11 +939,11 @@
     },
     {
       "issue_id": "RJ-006-NFL-MODEL-RESTORATION",
-      "specific": "The offline shadow lineage now has 5 of 6 recovery units. Scheduled prospective paper execution is unverified.",
-      "status": "BLOCKED",
+      "specific": "Restored all six EPA v0.2 components, including separately governed weekly paper execution.",
+      "status": "RESOLVED",
       "owner": "model_registry maintainer (Codex)",
-      "why_unresolved": "The offline entry explicitly disallows prospective operation. The separate paper policy has no verified scheduled activation in the reviewed evidence.",
-      "next_action": "Review separately authorized prospective paper activation with exact policy identity, current source receipts and evidence of scheduled execution. Preserve the offline role and all release blocks.",
+      "why_unresolved": "Recovery complete. Independent paper execution confers no production or selection authority.",
+      "next_action": "Monitor weekly schedule, input completeness and pre-kickoff timing. Preserve the historical quarantine.",
       "due_at_utc": "2026-09-17T04:26:41.997358+00:00",
       "closure_criteria": [
         "Recover and hash original EPA v0.2 run directory, v0.1 invalidation record and source pins with original chronology distinguished from recovery time.",
@@ -964,76 +986,62 @@
         {
           "path": "docs/releases/2026-12-23-standing-review/review.json",
           "sha256": "d1cc29e1cb20c916f563875869464d1aea3468c3c0c586c458b1a4e3d48a0670"
+        },
+        {
+          "path": "docs/releases/2026-12-22-recovery/review.json",
+          "sha256": "7e2bcf150c1d6340199b1a1c0a57e779639944fd435098adc558525fc14ec4af"
+        },
+        {
+          "path": "docs/releases/2026-12-22-recovery/scheduled-receipt.json",
+          "sha256": "9e301bf8682426c0755d77a80d9ebe1678f0331dcf2df77351dc928b0713b589"
+        },
+        {
+          "path": "docs/releases/2026-12-22-recovery/scheduled-readback.json",
+          "sha256": "04e680b691a87e00dc0398b6c21a7b7b593d5e0b72b47d93e6a3bc63fe68fae1"
+        },
+        {
+          "path": "docs/releases/2026-12-20-rj006-recovery/originals.json",
+          "sha256": "7b3bc092f74c1f15eb80fb8c8d3e0b12218f907459b6d373315080b627f19515"
+        },
+        {
+          "path": "docs/releases/2026-12-21-recovery/nfl-paper-receipt.json",
+          "sha256": "24e1fc69d144f7f3b713108305a4d389e461100267537dcd0489ad29b3ea9ec1"
         }
       ],
       "dependency_assessment": "Historical records quarantined from CBB collection. Original availability or run provenance is still required for use in the affected sport.",
       "release_profile": "official_pregame_v1 (not implemented/verified)",
-      "release_blocking": true,
+      "release_blocking": false,
       "opened_at_utc": "2026-08-27T08:43:15Z",
       "opened_at_basis": "First retained history entry; not proof of earlier first occurrence",
-      "last_verified_at_utc": "2026-12-13T07:03:51.063602+00:00",
-      "last_material_change_at_utc": "2026-12-20T23:43:29Z",
-      "last_touched_at_utc": "2026-12-13T07:03:51.063602+00:00",
-      "previous_record_sha256": "0a0f138ab66fabe63af89c467612f3716b1fe906d2cfc03b724f4574aed49ee4",
+      "last_verified_at_utc": "2026-12-23T03:49:33.605797+00:00",
+      "last_material_change_at_utc": "2026-12-23T03:40:49.914131+00:00",
+      "last_touched_at_utc": "2026-12-23T03:49:33.605797+00:00",
+      "previous_record_sha256": "c8b2bf632ffee04db00ca1f6f8db526df8ea8d7d2481765a3f185704e0e396f8",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
-        "fixed": "Only the executed action/evidence described in this card",
-        "not_established": "Official release eligibility, historical registration or forecasting superiority",
-        "remaining": "Mandatory health and current-event gates remain",
-        "next_evidence": [
-          "Declared component evidence retained with hashes",
-          "Component regression/closure checks pass; no merely renamed progress"
-        ]
+        "fixed": "Original lineage, offline registry and separate scheduled paper policy verified.",
+        "not_established": "Production use, accuracy qualification or current roster coverage.",
+        "remaining": "Monitor weekly receipts.",
+        "next_evidence": "Next scheduled paper receipt."
       },
       "escalation_path": "Repository maintainer decision: after third consecutive blocked session require explicit dated risk acceptance or evidenced descope; otherwise OVERDUE-ESCALATED, never automatic clearance.",
       "original_deadline_utc": "2026-09-09T00:00:00Z",
       "legacy_progress": "1/6",
       "phases": {},
       "legacy_overdue_before_repair": true,
-      "external_dependency": "Separate authorization and evidence for the prospective paper workflow.",
       "severity": "P0_RELEASE_BLOCKER",
-      "reproduce": {
-        "clean_checkout": true,
-        "commands": [
-          "git clone https://github.com/georgemunoz1-ui/sports-model.git && cd sports-model",
-          "git checkout e13b9d767f6448413c7fb7a724db4fb47b410486",
-          "python3 -m pip install -r requirements-consolidated.txt",
-          "python3 -m pytest tests -q",
-          "python3 scripts/standing_health_triage.py"
-        ],
-        "expected_result": {
-          "tests": "342 passed in clean Python 3.12 CI",
-          "triage_validation_errors": [],
-          "official_release_eligible": false
-        },
-        "scope": "Reproduces governance/contract checks, not unrecovered historical raw inputs",
-        "external_requirements": [
-          "Authorized repository read access",
-          "Archive verification additionally requires declared upstream snapshot and workflow runner"
-        ]
-      },
+      "reproduce": "python3 -m scripts.rj006_scheduled /path/to/original-artifact.zip",
       "verification": {
-        "kind": "CLEAN_REMOTE_CI",
-        "commit": "e13b9d767f6448413c7fb7a724db4fb47b410486",
-        "workflow_run_id": 35055900817,
-        "scope": "Software/triage contracts and archive candidate; not unperformed historical recovery",
-        "url": "https://github.com/georgemunoz1-ui/sports-model/actions/runs/35055900817"
+        "kind": "HOSTED_SCHEDULED_ARTIFACT_READBACK",
+        "workflow_run_id": 51148309807,
+        "commit": "b445877f138d2979089eb8f235f14e43350f5cfd",
+        "artifact": "docs/releases/2026-12-22-recovery/review.json"
       },
-      "escalation": {
-        "owner_confirmed": "model_registry maintainer (Codex)",
-        "escalation_owner": "model_registry maintainer (Codex)",
-        "decision": "BLOCKED_EXTERNALLY",
-        "recorded_at_utc": "2026-12-23T03:39:15.181571+00:00",
-        "next_action_at_utc": "2026-12-25T18:00:00Z",
-        "blocker": "The offline entry explicitly disallows prospective operation. The separate paper policy has no verified scheduled activation in the reviewed evidence.",
-        "last_completed_action": "Rechecked the two Dec 20 successors after the earlier 1/6 review. All nine v2 files, the v1 invalidation, 15 source pins, 54 coefficients and the isolated offline lookup verified. The twelve dated raw inputs were absent. The retained Dec 21 pull-request paper receipt demonstrates no scheduled activation. Keep the final unit open.",
-        "last_completed_action_evidence": "docs/releases/2026-12-23-standing-review/review.json",
-        "next_action": "Review separately authorized prospective paper activation with exact policy identity, current source receipts and evidence of scheduled execution. Preserve the offline role and all release blocks.",
-        "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
-        "release_override": false
+      "revision_verification": {
+        "artifact": "docs/releases/2026-12-22-recovery/review.json",
+        "base": "d4dddcb3da41586f0cfd630e9de117dd9ffc9de6",
+        "reviewed_at_utc": "2026-12-23T03:49:33.605797+00:00"
       },
-      "revision_verification": "Current escalation/card revision requires its own test receipt; prior verification field refers only to the cited earlier commit.",
-      "record_sha256": "c8b2bf632ffee04db00ca1f6f8db526df8ea8d7d2481765a3f185704e0e396f8",
       "prior_escalations": [
         {
           "owner_confirmed": "model_registry maintainer (Codex)",
@@ -1047,8 +1055,28 @@
           "next_action": "Locate original data/nfl/model/runs/2026-08-10_nflverse_2015_2025_oof_v2 and invalidation record in owner backup; verify exact source pins before assigning units.",
           "rationale": "Maintain the existing release block until the recorded dependency is verified.",
           "release_override": false
+        },
+        {
+          "owner_confirmed": "model_registry maintainer (Codex)",
+          "escalation_owner": "model_registry maintainer (Codex)",
+          "decision": "BLOCKED_EXTERNALLY",
+          "recorded_at_utc": "2026-12-23T03:39:15.181571+00:00",
+          "next_action_at_utc": "2026-12-25T18:00:00Z",
+          "blocker": "The offline entry explicitly disallows prospective operation. The separate paper policy has no verified scheduled activation in the reviewed evidence.",
+          "last_completed_action": "Rechecked the two Dec 20 successors after the earlier 1/6 review. All nine v2 files, the v1 invalidation, 15 source pins, 54 coefficients and the isolated offline lookup verified. The twelve dated raw inputs were absent. The retained Dec 21 pull-request paper receipt demonstrates no scheduled activation. Keep the final unit open.",
+          "last_completed_action_evidence": "docs/releases/2026-12-23-standing-review/review.json",
+          "next_action": "Review separately authorized prospective paper activation with exact policy identity, current source receipts and evidence of scheduled execution. Preserve the offline role and all release blocks.",
+          "rationale": "Retain every existing release block and external dependency. Escalation review confers no release authority or completion credit.",
+          "release_override": false
         }
-      ]
+      ],
+      "current_progress": "6/6",
+      "closure_evidence": [
+        "docs/releases/2026-12-22-recovery/review.json",
+        "docs/releases/2026-12-22-recovery/scheduled-readback.json",
+        "docs/releases/2026-12-22-recovery/scheduled-receipt.json"
+      ],
+      "record_sha256": "abbf086892258c514f93a8b052db71cc4eb8f14da6b4cd8412c06f6b6670de81"
     },
     {
       "issue_id": "RJ-007-DATELESS-JOIN-REMEDIATION",
@@ -1948,7 +1976,7 @@
       ]
     }
   ],
-  "revision_note": "December 23 UTC review of eleven overdue escalations. Preserve the original recovery deadlines and all release blocks. Record the December 20 NFL offline evidence separately from the review clock.",
+  "revision_note": "Scheduled NFL recovery 6/6 follows the December 23 UTC eleven-card review. Retain the WNBA hold, remaining review times and original deadlines. No release credit.",
   "obligation_groups": [
     {
       "parent_issue_id": "RJ-005-WNBA-FEATURE-PIPELINE",
@@ -1956,7 +1984,7 @@
       "component": "OFFICIAL_INJURY_AVAILABILITY"
     }
   ],
-  "updated_at_utc": "2026-12-23T03:39:15.181571+00:00",
+  "updated_at_utc": "2026-12-23T03:49:33.605797+00:00",
   "trend_baseline": {
     "week_of": "2026-09-15",
     "aged_items": 2,

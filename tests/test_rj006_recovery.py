@@ -11,14 +11,30 @@ from scripts import rj006_recovery as n, daily_research_eligibility as gate
 class Recovery(unittest.TestCase):
     def test_restored_but_quarantined(self):
         job = c.current_jobs()[n.JOB]
-        self.assertEqual((job["units_done"],job["units_total"],job["status"]),(5,6,"BLOCKED_EXTERNAL"))
+        self.assertEqual((job["units_done"],job["units_total"],job["status"]),(6,6,"COMPLETE"))
         self.assertFalse(job["quarantine"]["eligible_for_features"])
         self.assertFalse(job["quarantine"]["eligible_for_grading"])
         self.assertEqual(job["deadline_utc"],"2026-09-09T00:00:00Z")
         self.assertTrue(job["verified_recovery"]["offline_lookup"])
         self.assertFalse(job["verified_recovery"]["default_eligible"])
-        self.assertFalse(job["verified_recovery"]["prospective_paper_armed"])
-        self.assertEqual(job["remaining_components"],["PROSPECTIVE_PAPER_WORKFLOW_ARMED"])
+        proof = job["verified_recovery"]
+        self.assertFalse(proof["parent_prospective_paper_armed"])
+        self.assertFalse(proof["paper_validation"]["scheduled_activation_proven"])
+        self.assertTrue(proof["prospective_paper_armed"])
+        self.assertEqual(job["remaining_components"], [])
+        self.assertEqual(job["terminal_disposition"], "RESTORED")
+        paper = proof["scheduled_paper"]
+        self.assertEqual((paper["paper_events"], paper["prior_games"]), (16, 224))
+        self.assertFalse(paper["action_authority"])
+        self.assertEqual(paper["qualification_credit"], 0)
+
+    def test_invalid_scheduled_evidence_cannot_finish_unit_six(self):
+        from unittest.mock import patch
+        from scripts import rj006_scheduled as scheduled
+        for name in scheduled.PINS:
+            with self.subTest(name=name), patch.dict(scheduled.PINS, {name: "0"*64}):
+                with self.assertRaisesRegex(ValueError, "DIGEST_MISMATCH"):
+                    c.current_jobs()
 
     def test_offline_lookup_is_required(self):
         from unittest.mock import patch
@@ -51,6 +67,6 @@ class Recovery(unittest.TestCase):
         self.assertTrue(out["overdue_transcript_matches"])
         self.assertFalse(out["registration_authority"])
         self.assertIsNotNone(out["research_exception_transcript_rejection"])
-        self.assertFalse(h.report(r,body.replace("5/6","4/6"),**args)["overdue_transcript_matches"])
+        self.assertFalse(h.report(r,body.replace("11/17","12/17"),**args)["overdue_transcript_matches"])
         with self.assertRaises(ValueError):
             h.report(dict(r,run_id="2"),body,**args)

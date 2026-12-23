@@ -1,6 +1,7 @@
 """Run independent public source captures, or check a saved scan, without running a forecast."""
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from hashlib import sha256
 import json
@@ -61,12 +62,17 @@ def main():
     root = args.output
     if not args.verify:
         root.mkdir(parents=True, exist_ok=False)
-        for label in dict.fromkeys(args.stages):
+        def collect(label):
             name = STAGES[label]
             cmd = [sys.executable, str(HERE/(name+".py")), "--date", str(args.date), "--output", str(root/label)]
             if label == "books":
                 cmd.append("--first-half")
-            subprocess.run(cmd, check=False)
+            rc = subprocess.run(cmd, check=False).returncode
+            if rc not in (0,2):
+                raise RuntimeError("SOURCE_WORKER_FAILURE_" + label)
+        # Separate publishers, separate output paths. Requests to each host remain serial.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(collect, dict.fromkeys(args.stages)))
     report = inventory(root, args.date, args.stages)
     manifest = root/"scan.json"
     if args.verify:

@@ -70,4 +70,21 @@ def prepare(source,output):
     save(output/'cfb/package.json',pkg);print(json.dumps(pkg['model_lineage']));return pkg
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--source',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();prepare(a.source,a.output)
+    p=argparse.ArgumentParser()
+    p.add_argument('--source',type=Path,required=True)
+    p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--scope-day')
+    a=p.parse_args()
+    try:
+        prepare(a.source,a.output)
+    except ValueError as exc:
+        if not a.scope_day:
+            raise
+        from scripts.source_bowl_scope import diagnose
+        hold=diagnose(a.source,a.scope_day,exc)
+        if not hold:
+            raise
+        a.output.mkdir(parents=True,exist_ok=True)
+        with (a.output/'bowl-hold.json').open('x') as out:
+            json.dump(hold,out,allow_nan=False,sort_keys=True)
+        raise SystemExit(3)

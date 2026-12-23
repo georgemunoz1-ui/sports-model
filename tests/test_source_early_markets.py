@@ -25,3 +25,15 @@ def test_only_verified_native_evidence_by_cutoff():
     assert early._count(report,audit)["CBB"]["compared"] == 1
     event["trusted"] = False
     assert early._count(report,audit)["CBB"]["compared"] == 0
+
+
+def test_elapsed_requires_exact_earlier_game_and_refresh_start_evidence():
+    q=dict(id="5",league="CBB",start="2026-12-23T20:00Z",captured="2026-12-23T19:20Z")
+    a,b=dict(games=[q]),dict(games=[],built="2026-12-23T20:02Z")
+    live=dict(q,excluded="STATUS_IN_PROGRESS")
+    assert early._elapsed(a,b,[live])==[q]
+    for expired in [[], [dict(live,start="2026-12-23T20:01Z")], [dict(live,excluded="STATUS_CANCELED")],
+                    [dict(live,league="NFL")],[live,dict(live,excluded="STATUS_POSTPONED")]]:
+        assert not early._elapsed(a,b,expired)
+    assert not early._elapsed(a,dict(b,games=[q]),[live])
+    assert not early._elapsed(a,dict(b,built="2026-12-23T19:30Z"),[live])

@@ -127,9 +127,9 @@ class IndependentTimerTests(unittest.TestCase):
 
     def test_window_and_no_duplicate_or_substitute(self):
         from scripts import pregame_watchdog as wd
-        for date_s in ["2026-12-14", "2026-07-14"]:
-            for minute, permitted in [(22,False),(23,True),(29,True),(30,False),(37,False)]:
-                t = control.instant(f"{date_s}T12:{minute}Z")
+        for date_s in ["2026-12-14", "2027-07-14"]:
+            for offset, permitted in [(5,False),(6,True),(12,True),(13,False),(20,False)]:
+                t = control.slot(date.fromisoformat(date_s)) + control.timedelta(minutes=offset)
                 self.assertEqual(wd.evaluate(t, [])["fallback_possible"], permitted)
                 for event in ("schedule", "workflow_dispatch"):
                     row = dict(id=1, event=event, status="queued", head_branch="main",

@@ -405,7 +405,7 @@ class WorkflowContracts(unittest.TestCase):
     def test_workflow_shell_and_paths(self):
         wf = yaml.load((d.ROOT / ".github/workflows/daily-card.yml").read_text(), Loader=yaml.BaseLoader)
         self.assertIn("workflow_dispatch", wf["on"])
-        self.assertEqual(wf["on"]["schedule"][0]["cron"], "17 12 * * *")
+        self.assertEqual(wf["on"]["schedule"][0]["cron"], "11 8 * * *")
         self.assertNotIn("push", wf["on"])
         self.assertEqual(wf["jobs"]["validate"]["if"],
                          "${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}")

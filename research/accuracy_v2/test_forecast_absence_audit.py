@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for forecast_absence_audit — fail-closed taxonomy, anti-laundering, wiring map."""
 import unittest
-from forecast_absence_audit import *
+from .forecast_absence_audit import *
 
 # ------------------------ selftest (repo convention: python -m unittest) ------------------------
 

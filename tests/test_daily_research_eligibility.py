@@ -43,9 +43,10 @@ def test_cli_binds_uploaded_bytes_to_checks(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("before,after", [
-    ("11/17", "12/17"), ("RJ-006", "RJ-099"), ("5/6", "1/6"), ("5/6", "4/6"), ("5/6", "6/6"),
+    ("11/17", "12/17"), ("RJ-005", "RJ-099"), ("1 overdue", "2 overdue"),
+    ("[OK ] next check", "       ! OVERDUE RJ-006-NFL-MODEL-RESTORATION 5/6 due 2026-09-09T00:00:00Z"),
     ("[OK ] next check", "  TRIAGE_ERROR: inconsistent"),
-    ("       ! OVERDUE RJ-006", "       ! integrity error\n       ! OVERDUE RJ-006"),
+    ("       ! OVERDUE RJ-005", "       ! integrity error\n       ! OVERDUE RJ-005"),
     ("[OK ] next check", "[FAIL] extra"), ("1 fail, 1 warn", "2 fail, 1 warn"),
     ("CURRENT_DATA_READINESS: STALE_SNAPSHOT", ""), ("Fix FAILs before", "Aborted before"),
 ])

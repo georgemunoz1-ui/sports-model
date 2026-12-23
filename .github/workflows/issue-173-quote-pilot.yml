@@ -1,0 +1,59 @@
+name: Issue 173 manual NBA quote pilot
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_free_plan_and_terms:
+        description: I confirm source rights and authorize one US NBA h2h GET on the existing free plan (one credit maximum)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: issue-173-manual-pilot
+  cancel-in-progress: false
+
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require manual main dispatch and block all retries
+        env:
+          CONFIRMED: ${{ inputs.confirm_free_plan_and_terms }}
+        run: |
+          test "$GITHUB_REPOSITORY" = georgemunoz1-ui/sports-model
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRMED" = true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Capture one snapshot in private temporary storage
+        id: pilot
+        env:
+          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+          CONFIRM_FREE_PLAN_AND_TERMS: ${{ inputs.confirm_free_plan_and_terms }}
+        run: python3 -S -m scripts.issue_173_quote_pilot capture "$RUNNER_TEMP/quote-summary"
+      - name: Retain aggregate result including any acquisition failure
+        id: seal
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-173-aggregate-${{ github.run_id }}
+          path: ${{ runner.temp }}/quote-summary/summary.json
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: false
+      - name: Retrieve the immutable artifact by ID
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.seal.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/quote-readback
+      - name: Verify content, run identity, posture and fail on held acquisition
+        env:
+          EXPECTED_DIGEST: ${{ steps.pilot.outputs.digest }}
+        run: python3 -S -m scripts.issue_173_quote_pilot verify "$RUNNER_TEMP/quote-readback"

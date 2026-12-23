@@ -1,0 +1,160 @@
+{
+  "reviewed_at_utc": "2026-12-23T03:40:49.914131+00:00",
+  "base": "1045aa2fda48d4760acaa1314b7111baff70587e",
+  "previous_register_sha256": "d51d7ab7ffad39dbc33aa1cf8e450d59425aad0560a97ca93fe9260832779e2d",
+  "input_health": {
+    "receipt": {
+      "checked_out_sha": "b445877f138d2979089eb8f235f14e43350f5cfd",
+      "run_id": "51147425113",
+      "run_attempt": "1",
+      "observed_at_utc": "2026-12-22T19:21:22.727558+00:00",
+      "exit_code": 1,
+      "release_clearance": false,
+      "action_authority": false
+    },
+    "artifact": {
+      "id": 17585880187,
+      "digest": "sha256:fd038b5f39f25a24e1f852676758f90971d862de6e177e261fcc6523dba0f9d9",
+      "name": "health-51147425113-1",
+      "created_at": "2026-12-22T19:21:23Z",
+      "sha": "b445877f138d2979089eb8f235f14e43350f5cfd"
+    },
+    "errors": [
+      "REL-ARCHIVE-001:ESCALATION_REVIEW_OVERDUE",
+      "REL-RECOVERY-001:ESCALATION_REVIEW_OVERDUE",
+      "REL-HISTORICAL-001:ESCALATION_REVIEW_OVERDUE",
+      "RJ-005-WNBA-FEATURE-PIPELINE:ESCALATION_REVIEW_OVERDUE",
+      "RJ-006-NFL-MODEL-RESTORATION:ESCALATION_REVIEW_OVERDUE",
+      "RJ-005-AVAILABILITY-01:ESCALATION_REVIEW_OVERDUE",
+      "RJ-005-AVAILABILITY-02:ESCALATION_REVIEW_OVERDUE",
+      "RJ-005-AVAILABILITY-03:ESCALATION_REVIEW_OVERDUE",
+      "RJ-005-AVAILABILITY-04:ESCALATION_REVIEW_OVERDUE",
+      "RJ-005-AVAILABILITY-05:ESCALATION_REVIEW_OVERDUE",
+      "RJ-005-AVAILABILITY-06:ESCALATION_REVIEW_OVERDUE"
+    ],
+    "summary": [
+      "[OK ] lancebroz production source ({'ok': True, 'source_directory': '/home/runner/work/_temp/verified-pitch-archive/data/raw/2026/daily', 'source_commit': 'ca4a5216f58cd9c28eee478f2d85c3966c98a963', 'n_files': 59, 'expected_files': 59, 'window': {'from_inclusive': '2026-07-01', 'to_exclusive': '2026-09-01'}, 'verification_scope': 'PUBLISHED_GIT_OBJECT_WINDOW_ONLY', 'schedule_completeness_verified': False, 'historical_retrieval_proven': False, 'failure': None, 'problems': []})",
+      "[FAIL] recovery jobs (9 registered, 2 overdue, 4 defect(s) still owned)",
+      "[FAIL] standing-health issue evidence and hash chain",
+      "REPOSITORY_HEALTH_RED \u2014 2 fail, 7 warn",
+      "CURRENT_DATA_READINESS: STALE_SNAPSHOT"
+    ]
+  },
+  "paper_validation": {
+    "trigger_run": 51147425113,
+    "event": "workflow_run",
+    "job": 157961744329,
+    "run": {
+      "id": 51148309807,
+      "name": "NFL recovery paper validation",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 8,
+      "jobs_url": "https://api.github.com/repos/georgemunoz1-ui/sports-model/actions/runs/51148309807/jobs",
+      "logs_url": "https://api.github.com/repos/georgemunoz1-ui/sports-model/actions/runs/51148309807/logs",
+      "workflow_id": 462832718
+    },
+    "artifact": {
+      "id": 17586375111,
+      "digest": "sha256:170336a3fdbedc80df73843fae348399803c26e9487bfcd20b53e1ab749b5191",
+      "name": "nfl-paper-b445877f138d2979089eb8f235f14e43350f5cfd-51148309807-1",
+      "created_at": "2026-12-22T19:24:49Z",
+      "sha": "b445877f138d2979089eb8f235f14e43350f5cfd",
+      "branch": "main"
+    }
+  },
+  "verified_recovery": {
+    "receipt_sha256": "7b3bc092f74c1f15eb80fb8c8d3e0b12218f907459b6d373315080b627f19515",
+    "v2_files": 9,
+    "v1_invalidation_verified": true,
+    "source_pins": 15,
+    "raw_input_replay": false,
+    "action_authority": false,
+    "registry_activated": true,
+    "official_units": 0,
+    "offline_lookup": true,
+    "model_id": "nfl.rs.epa_logit_ridge.v0_2.shadow",
+    "role": "REGULAR_SEASON_OFFLINE_SHADOW",
+    "registry_sha256": "2efa3b4ee8e998c4e13323f89c3c01bf0e15de1c2bb870cb72483bd2ae5b50e7",
+    "source_replay_sha256": "c7dca78fe9955165bc0f4c4f4f2ed17c8a24a6cf5035025cfa26abbf28e4ad44",
+    "default_eligible": false,
+    "prospective_paper_armed": true,
+    "paper_validation": {
+      "hosted_validation_run": 50862917113,
+      "artifact_id": 17463638276,
+      "artifact_sha256": "bea3fb3fc65d54e815a4d9c19c2ab2860853fbcbea263a6abdca343cff865ed8",
+      "checked_zip": false,
+      "policy_id": "nfl.rj006.paper.weekly.2026.v1",
+      "generated_utc": "2026-12-21T17:54:24.389925+00:00",
+      "event": "2026_15_NE_KC",
+      "trigger": "pull_request",
+      "scheduled_activation_proven": false,
+      "official_units": 0,
+      "action_authority": false
+    },
+    "scheduled_paper": {
+      "workflow_run": 51148309807,
+      "artifact_id": 17586375111,
+      "trigger": "workflow_run following scheduled Daily Card",
+      "sha": "b445877f138d2979089eb8f235f14e43350f5cfd",
+      "receipt_sha256": "9e301bf8682426c0755d77a80d9ebe1678f0331dcf2df77351dc928b0713b589",
+      "artifact_sha256": "170336a3fdbedc80df73843fae348399803c26e9487bfcd20b53e1ab749b5191",
+      "cutoff": "2026-12-22T19:24:45.506145+00:00",
+      "issued": "2026-12-22T19:24:47.602150+00:00",
+      "first_start": "2026-12-25T01:15:00+00:00",
+      "prior_games": 224,
+      "raw_pbp_rows": 38996,
+      "prior_missing_pbp": 0,
+      "week": 16,
+      "paper_events": 16,
+      "scheduled_paper_execution_observed": true,
+      "registry_changed": false,
+      "qualification_credit": 0,
+      "action_authority": false,
+      "official_units": 0,
+      "checked_zip_this_run": false
+    },
+    "scheduled_activation_proven": true,
+    "parent_prospective_paper_armed": false
+  },
+  "remaining_jobs": {
+    "WNBA_FEATURE_STALENESS": [
+      "RJ-005-WNBA-FEATURE-PIPELINE"
+    ],
+    "WNBA_ACTION_BLOCKED": [
+      "RJ-005-WNBA-FEATURE-PIPELINE"
+    ],
+    "SYSTEM_FAILURE_WNBA_FEATURE_PIPELINE": [
+      "RJ-005-WNBA-FEATURE-PIPELINE"
+    ]
+  },
+  "historical_wnba": {
+    "teams": {
+      "CHI": "ARCHIVE_ONLY",
+      "CON": "ARCHIVE_ONLY",
+      "PDX": "ARCHIVE_ONLY",
+      "DAL": "ARCHIVE_ONLY",
+      "WAS": "UNRESOLVED_TEAM_OMITTED",
+      "PHX": "ARCHIVE_ONLY"
+    },
+    "archive_sections": 5,
+    "index_sha256": "a2d1f7c2cdfc389cd60bd2e23108f20ab50c8f1a1ad51850094028cc8aa0fe6f",
+    "prior_to_tip_captures": 0,
+    "credited_pregame_units": 0,
+    "eligible_for_features": false,
+    "eligible_for_grading": false,
+    "action_authority": false
+  },
+  "remaining_ordinal_ids": [
+    "RJ-005-AVAILABILITY-01",
+    "RJ-005-AVAILABILITY-02",
+    "RJ-005-AVAILABILITY-03",
+    "RJ-005-AVAILABILITY-04",
+    "RJ-005-AVAILABILITY-05",
+    "RJ-005-AVAILABILITY-06"
+  ],
+  "release_clearance": false,
+  "action_authority": false,
+  "qualification_credit": 0,
+  "official_units": 0
+}

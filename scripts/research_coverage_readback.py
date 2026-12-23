@@ -293,6 +293,33 @@ HELD={"AVAILABILITY_FIT_UNENROLLED","AVAILABILITY_SOURCE_HELD"}
 UNKNOWN="MISSING_OR_INVALID_ARTIFACT"
 
 
+def native_execution(stages):
+    """Report what each native producer proved, independently of CI job color."""
+    from scripts.daily_card_workflow import LEAGUES as producers, EMPTY_FBS_STATUS, EMPTY_PROVIDER
+    need(set(producers) == set(LEAGUES) and len(producers) == len(LEAGUES),
+         "NATIVE_PRODUCER_CENSUS")
+    outcomes = {}
+    for league in LEAGUES:
+        s = stages[league]
+        status, winners = s["receipt_status"], s["winner_rows_readback"]
+        if status == UNKNOWN:
+            outcome = "ARTIFACT_ABSENT" if s.get("artifact_absent") else "EVIDENCE_REJECTED"
+        elif status == "BLOCKED_OR_FAILED":
+            outcome = "PRODUCER_BLOCKED"
+        elif status in HELD or status == "POST_START_NO_NEW_FORECAST":
+            outcome = "HELD"
+        elif status in {EMPTY_PROVIDER, EMPTY_FBS_STATUS, "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE"}:
+            outcome = "NO_EVENTS_IN_SOURCE_SCOPE"
+        elif status in CARD_STATUSES and type(winners) is int and winners > 0:
+            outcome = "WINNERS_READ_BACK" if status == "VERIFIED_NATIVE_OUTPUT" else "PARTIAL_WINNERS_READ_BACK"
+        else:
+            outcome = "NO_VERIFIED_OUTPUT"
+        outcomes[league] = outcome
+    return {"expected_leagues": list(LEAGUES), "outcomes": outcomes,
+            "leagues_with_winner_evidence": [k for k, v in outcomes.items()
+                                             if v in {"WINNERS_READ_BACK", "PARTIAL_WINNERS_READ_BACK"}]}
+
+
 def validate_status(root,r,m):
     from scripts.daily_card_workflow import check_stage_status, EMPTY_PROVIDER, EMPTY_FBS_STATUS
     from scripts.forecast_provenance import check_producer
@@ -367,7 +394,8 @@ def build(inputs,day,run,attempt,sha,asof):
         p=inputs/f"evidence-{label}-{day}-{run}-{attempt}"
         try:stages[label]=stage_report(p,label,day,run,attempt,sha)
         except Exception as e:
-            stages[label]={"receipt_status":UNKNOWN,"reason":type(e).__name__+":"+str(e),"fixture_rows":[],
+            stages[label]={"receipt_status":UNKNOWN,"artifact_absent":not p.exists(),
+                           "reason":type(e).__name__+":"+str(e),"fixture_rows":[],
                            "winner_rows_readback":None,"winner_draws_readback":None,"paired_score_draws_readback":None}
     provider=stages["raw-operational"].get("provider_inventory",{})
     for league in LEAGUES:
@@ -396,6 +424,7 @@ def build(inputs,day,run,attempt,sha,asof):
             "source_code_sha":sha,"observed_at_utc":asof,"status":"RESEARCH_EVIDENCE_ONLY_NOT_DELIVERY",
             "full_slate_certified":False,"official_release":False,"production_card":False,"registration_eligible":False,"feature_readiness_installed":False,
             "action_authority":False,"market_overlay":False,"official_units":0,"qualification":"NO_PICK","stages":stages,
+            "native_execution":native_execution(stages),
             "verified_winner_rows":total("winner_rows_readback"),
             "verified_paired_score_draws":total("paired_score_draws_readback"),
             "winner_leagues_counted":winners,"paired_leagues_counted":pairs,
@@ -415,6 +444,12 @@ def main():
            "| Stage | Receipt status | Winner rows read back | Paired draws read back |","|---|---|---:|---:|"]
     for k,s in r["stages"].items():
         lines.append("| "+k+" | "+s["receipt_status"]+" | "+str(s.get("winner_rows_readback"))+" | "+str(s.get("paired_score_draws_readback"))+" |")
+    execution = r["native_execution"]
+    lines.extend(["", "## Native model evidence", "",
+                  f"{len(execution['leagues_with_winner_evidence'])}/{len(LEAGUES)} leagues have verified winner rows.",
+                  "Empty schedules and holds contribute no forecasts.", "",
+                  "| League | Outcome |", "|---|---|"])
+    lines.extend(f"| {k.upper()} | {v} |" for k, v in execution["outcomes"].items())
     lines.extend(["", "## Accuracy research · RED/HOLD",
                   "NFL joint rows verified: " + str(accuracy.get("joint_rows")),
                   "NFL personnel holds: " + str(accuracy.get("personnel_holds")),

@@ -5129,3 +5129,7 @@ endpoints unavailable. Original GitHub artifacts 10525312986 and 10536523716
 were recovered from retained copies and verified against the unchanged
 September ZIP digests and all 61 manifest entries. The source replay remains
 retrospective only. RED/HOLD, NO_PICK, ACTION_OFF, official units 0.
+
+## 2026-12-22 — Scheduled NFL paper recovery and Daily Card evidence review
+
+Run 51148309807 and artifact 17586375111 complete the sixth NFL recovery component under the separate weekly paper policy. Rechecked 224 prior games, 38,996 play rows and 16 pre-kickoff Week 16 records. The historical registry remains offline. The dated review at docs/releases/2026-12-22-recovery/review.json records the health transcript and unresolved WNBA obligations. Five retrospective team sections carry zero historical availability credit. The six slots lack an authenticated mapping. Daily research admission requires the exact remaining WNBA failure and all safety checks. Official health enforcement remains active. RED/HOLD, NO_PICK, ACTION_OFF, zero official units, market overlay off and zero qualification credit.

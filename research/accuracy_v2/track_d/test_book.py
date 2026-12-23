@@ -118,3 +118,22 @@ class BookTest(unittest.TestCase):
                 setattr(signal, key, True)
             with self.assertRaises(ValueError):
                 replace(signal, **{key: True})
+
+    def test_seal_and_versioned_wire(self):
+        import json
+        from hashlib import sha256
+
+        def consume(raw, **patch):
+            args = dict(schema="kalshi.ws.v2.unbatched", digest=sha256(raw).hexdigest(),
+                        observed_ms=1500, sealed_ms=1600, max_age_ms=1100)
+            return self.book.replay_receipt(raw, **(args | patch))
+
+        raw = json.dumps(frame(1, snap=True)).encode()
+        for patch in (dict(schema="legacy"), dict(digest="0"*64), dict(max_age_ms=20),
+                      dict(observed_ms=1601)):
+            self.blocked(consume(raw, **patch))
+        self.blocked(consume(b'{"sid":2,' + raw[1:]))
+        self.assertEqual(consume(raw).status, "SNAPSHOT")
+        self.blocked(consume(json.dumps(frame(2)).encode(), sealed_ms=2000))
+        self.blocked(consume(raw))
+        self.blocked(self.feed(3, snap=True))

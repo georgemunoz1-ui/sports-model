@@ -24,6 +24,9 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(out["input_sha256"],
                          "0ef24a890d195c3a2149d71ef6c218c0c77978e15678ce3182a824b46d5d7995")
         self.assertEqual(out["n"], 34)
+        self.assertEqual(out["evaluation"]["status"], "BLOCKED")
+        self.assertIsNone(out["evaluation"]["scores"])
+        self.assertEqual(out["cbb"]["verified_consumption"], 0)
         self.assertAlmostEqual(out["gap_pp"], -3.282752587)
         self.assertAlmostEqual(out["model_brier"], .271933746)
         self.assertAlmostEqual(out["market_brier"], .248328256)

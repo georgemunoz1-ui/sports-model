@@ -7,6 +7,8 @@ on reconnect or maintenance. Conflated streams are unsupported.
 """
 from __future__ import annotations
 
+import json
+from hashlib import sha256
 import math
 from threading import RLock
 import re
@@ -130,6 +132,7 @@ class KalshiOrderBookShadow:
         self._seq = None
         self._observed = 0
         self._sent = 0
+        self._sealed = 0
 
     @property
     def resync_required(self):
@@ -138,6 +141,43 @@ class KalshiOrderBookShadow:
     def _halt(self, reason):
         self._books.clear()
         return MicrostructureSignal(reason)
+
+    def replay_receipt(self, payload, *, schema, digest, observed_ms, sealed_ms, max_age_ms):
+        """Replay one archived WS envelope only after its complete write.
+
+        Do not mix this interface with apply on the same subscription. The seal
+        and digest check local consistency only. Neither authenticates the source.
+        """
+        def unique(items):
+            obj = dict(items)
+            if len(obj) != len(items):
+                raise ValueError("duplicate JSON key")
+            return obj
+
+        def invalid(value):
+            raise ValueError("nonfinite JSON token")
+
+        with self._lock:
+            try:
+                sealed = _uint(sealed_ms)
+                if sealed < self._sealed:
+                    return self._halt("SEAL_REGRESSION")
+                self._sealed = sealed
+                if sealed >= self._issued or _uint(observed_ms) > sealed:
+                    return self._halt("SEAL_CUTOFF")
+                if (schema != "kalshi.ws.v2.unbatched" or type(payload) is not bytes
+                        or sha256(payload).hexdigest() != digest):
+                    return self._halt("INVALID_RECEIPT")
+                frame = json.loads(payload.decode("utf-8"), object_pairs_hook=unique,
+                                   parse_constant=invalid)
+                sent = _uint(frame["sending_ts_ms"])
+                event = (_uint(frame["msg"]["ts_ms"])
+                         if frame["type"] == "orderbook_delta" else sent)
+                if self._issued - event > _uint(max_age_ms):
+                    return self._halt("STALE_RECEIPT")
+                return self._apply(frame, observed_ms)
+            except (KeyError, TypeError, ValueError, RecursionError):
+                return self._halt("INVALID_RECEIPT")
 
     def apply(self, frame, *, observed_ms):
         """Consume a decoded envelope. Invalid data emits no stale or synthetic price."""
@@ -153,7 +193,7 @@ class KalshiOrderBookShadow:
         if _uint(observed) < self._observed:
             return self._halt("RECEIPT_REGRESSION")
         self._observed = observed
-        if observed >= self._issued:
+        if max(observed, self._sealed) >= self._issued:
             return self._halt("ISSUE_CUTOFF")
         if not isinstance(frame, dict) or _uint(frame["sid"]) != self._sid:
             return self._halt("WRONG_SUBSCRIPTION")

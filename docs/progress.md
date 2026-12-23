@@ -5155,3 +5155,13 @@ The second collection pass also binds ScoresAndOdds full-game grids to a separat
 The [reconciliation](releases/2026-12-23-timing/README.md) separates two December 22 Pacific manual passes from two December 23 local studies. All 4,171 refresh observations were late. The 41 unmatched research prices split 21 reversed and 20 outside the day. WVU Tech at Marshall separately lacks support. Retain 11/17 WNBA availability and RJ-005 overdue. Preserve CFB's no-approved-bowl-arm veto with explicit evidence. MLS 2026 secondary coverage is historical closing only.
 
 Move the single daily slot from 12:17 to 08:11 UTC and its start observer to 08:31. Retain the actual runner date, earlier eligible observations, per-fixture and per-price reasons, and exact native bindings. Recheck the scheduled main artifact before claiming use. No change to release controls, enrollment or model selection. RED/HOLD, NO_PICK, action off, zero units.
+
+## 2026-12-23 Pacific — Key-free pregame price comparison
+
+Replayed both retained page sets from run 51372565317 attempt 1 at 09d25faa.
+28 of 29 games had at least one same-book, same-line pair for each of ML, ATS
+and total. WVU Tech at Marshall had none. Among 595 unique game/market/book
+groups, 504 shared a line, two changed lines and 89 had a publisher disagreement.
+Zero source update clocks were present. This is an offline replay. The new
+refresh export awaits scheduled verification on main. No new requests,
+qualification, certified closes, model input or change to RED/HOLD and zero units.

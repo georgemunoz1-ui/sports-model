@@ -276,6 +276,15 @@ def main():
     if secondary['status'] != 'FAILED':
         if secondary != source_mls_secondary.verify(args.day,root):
             raise ValueError('MLS_SECONDARY_REPLAY')
+    if args.prior:
+        # Independent post-forecast export, included in the existing refresh archive.
+        from . import source_keyfree_quotes
+        try:
+            source_keyfree_quotes.export(args.prior, root, root / 'keyfree-quotes')
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+            sw.write(root / 'keyfree-hold.json', dict(status='HOLD', authority=False,
+                     reason=type(exc).__name__, detail=str(exc)[:160]))
+            print('::warning::Public quote replay held. See keyfree-hold.json')
     if summary['prior_only'] or not summary['sources'] or summary['games'] != summary['paired'] or summary['archive']:
         raise SystemExit('Partial coverage, retaining evidence')
 

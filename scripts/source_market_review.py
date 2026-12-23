@@ -234,7 +234,7 @@ def _scores(g):
     return s
 
 
-def review(scan_root: Path, games: list[dict]) -> dict:
+def review(scan_root: Path, games: list[dict], *, observation_only=False) -> dict:
     """Join preverified reports to immutable model identities without modifying either.
 
     Prices and model values are probabilities in [0, 1]. Model outcomes at
@@ -325,6 +325,13 @@ def review(scan_root: Path, games: list[dict]) -> dict:
                 grouped[idx, row["operator"], row["period"], market].append(row)
             if row["period"] != "FG":
                 raise ValueError("NO_PERIOD_LAW")
+            if observation_only:
+                # No forecast, score or selection is needed to record a complete
+                # public price. Keep it outside the model comparison population.
+                row["reason"] = "OBSERVATION_ONLY"
+                record["held"] += 1
+                holds[row["reason"]] += 1
+                continue
             if cutoff is None or cutoff >= start:
                 raise ValueError("NO_PREGAME_CUTOFF")
             if not game.get("model_id") or not re.fullmatch("[0-9a-f]{64}", str(game.get("forecast_sha256"))):

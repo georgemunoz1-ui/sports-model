@@ -171,6 +171,7 @@ def build(day, root, games, fallback, verified, prior=None):
     for g in rows:
         g['archive'] = datetime.fromisoformat(g['start'].replace('Z','+00:00')) <= datetime.fromisoformat(built)
     card = dict(day=day,built=built,games=rows,run=os.getenv('GITHUB_RUN_ID','local'),
+                run_attempt=os.getenv('GITHUB_RUN_ATTEMPT'), trigger=os.getenv('GITHUB_EVENT_NAME'),
                 revision=os.getenv('GITHUB_SHA','local'),feeds=read(root/'sources.json',{}).get('complete_sources',False),
                 calibration=read(HERE.parent/'reliability.json',{}),authority=False)
     removed = sorted(set(old) - {g['id'] for g in rows})
@@ -258,6 +259,13 @@ def main():
     sw.write(root/'source-model-readback.json',sw.replay_models(args.day,root))
     summary = build(args.day,root,games,fallback,verified,args.prior)
     sw.write(root/'book-readback.json',sw.audit(args.day,root))
+    from . import source_run_audit
+    audit = source_run_audit.build(args.day,root,args.stages)
+    sw.write(root/'source-run-audit.json',audit)
+    if args.prior and args.stages:
+        from . import source_early_markets
+        sw.write(root/'early-native-comparisons.json',
+                 source_early_markets.build(args.day,root,args.prior,args.stages,audit))
     if summary['prior_only'] or not summary['sources'] or summary['games'] != summary['paired'] or summary['archive']:
         raise SystemExit('Partial coverage, retaining evidence')
 

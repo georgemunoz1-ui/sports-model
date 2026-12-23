@@ -74,10 +74,15 @@ def verify_boards(day, root):
         report = check_stage(root, day, stage)
         expected = ({(l,p,m) for l in sbr.LEAGUES for p in ("FG", "1H") for m in sbr.MARKETS
                     if p=="FG" or l in {"CFB","NFL","CBB","NBA","WNBA"}} if stage == "books" else
-                    {(l,k) for l in specialist.SLUGS for k in specialist.addresses(l)})
+                    {(l,k) for l in specialist.LEAGUES for k in specialist.addresses(l,date)})
+        if stage == "specialists" and (report.get("parsers") != specialist.parser_hashes()
+                or report.get("schema") != "research.specialist_boards.v2"):
+            raise ValueError("SPECIALIST_PARSER_BINDING")
         for r in report["pages"]:
             league = r["league"]
-            key = (league,r["period"],r["market"]) if stage=="books" else (league,r["provider"])
+            key = (league,r["period"],r["market"]) if stage=="books" else (league,r["route"])
+            if stage=="specialists" and r["provider"] != specialist.publisher(r["route"]):
+                raise ValueError("PROVIDER_BINDING")
             if key not in expected:
                 raise ValueError("UNEXPECTED_BOARD")
             expected.remove(key)
@@ -93,7 +98,12 @@ def verify_boards(day, root):
                 replay = sbr.parse(body,league,r["market"],r["period"],day,r["retrieved"])
                 active = bool(replay["quotes"])
             else:
-                replay = specialist.extract(body,r,league,r["provider"],date)
+                context = None
+                if r["route"] == "ScoresAndOdds":
+                    if r["schedule"]["file"] != f"{league}-ScoresAndOdds-events.html":
+                        raise ValueError("CONTEXT_FILE")
+                    context = (root/stage/r["schedule"]["file"]).read_bytes()
+                replay = specialist.extract(body,r,league,r["route"],date,context)
                 active = bool(replay["rows"])
             if any(r[k] != v for k,v in replay.items()) or active != (r["status"] == "PARSED"):
                 raise ValueError("BOARD_REPLAY")

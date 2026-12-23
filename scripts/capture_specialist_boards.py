@@ -1,8 +1,7 @@
-"""Manual collector for public SportsLine and VSiN boards, isolated from model inputs.
+"""Retain public full-game board pages and separately label reported openers.
 
-SportsLine openers require a complete pair. VSiN reports a one-sided opener
-and two separate undated price rows. Retain the latter as raw strings only.
-Neither provider proves an executable price, a close, or a canonical event.
+All active pairs are observed at capture time only. The legacy VSiN reader
+remains available for archived displays. No prices are sent to model input.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -14,11 +13,15 @@ import json
 import math
 from pathlib import Path
 import re
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import source_alt_books as alt, source_bettingpros as bp, source_scoresandodds as sao
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 SLUGS = {"NBA": "nba", "NFL": "nfl", "CFB": "college-football",
          "CBB": "college-basketball", "NHL": "nhl"}
+LEAGUES = tuple(alt.VEGAS_SLUGS)
 ET = ZoneInfo("America/New_York")
 
 
@@ -27,11 +30,25 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def addresses(league):
-    return {
-        "SportsLine": f"https://www.sportsline.com/{SLUGS[league]}/odds/",
-        "VSiN": f"https://data.vsin.com/{SLUGS[league]}/vegas-odds-linetracker/",
-    }
+def addresses(league, day=None):
+    routes = {"VegasInsider": alt.vegas_url(league)}
+    if league in SLUGS:
+        routes["SportsLine"] = f"https://www.sportsline.com/{SLUGS[league]}/odds/"
+    if day is not None:
+        routes.update(bp.urls(league, day))
+        pair = sao.urls(league,day)
+        if pair:
+            routes["ScoresAndOdds"] = pair[0]
+    return routes
+
+
+def parser_hashes():
+    return {module.__name__: hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
+            for module in (alt, bp, sao)}
+
+
+def publisher(route):
+    return route.partition("-")[0]
 
 
 def instant(s):
@@ -189,45 +206,70 @@ def vsin(body, league, day):
     return dict(rows=rows, holds=dict(holds), page_events=len({x for x, _ in seen}))
 
 
-def extract(body, receipt, league, provider, day):
-    require(receipt["url"] == addresses(league)[provider], "URL")
-    allowed = {receipt["url"]}
-    if provider == "VSiN":
-        allowed.add("https://data.vsin.com/vegas-odds-linetracker/?sportid="+league.lower())
-    require(receipt["final_url"] in allowed, "REDIRECT")
+def extract(body, receipt, league, route, day, events=None):
+    require(receipt["url"] == addresses(league, day)[route], "URL")
+    require(receipt["final_url"] == receipt["url"], "REDIRECT")
     require(hashlib.sha256(body).hexdigest() == receipt["sha256"], "CONTENT")
-    instant(receipt["retrieved_utc"])
-    return (sportsline if provider == "SportsLine" else vsin)(body, league, day)
+    stamp = receipt["retrieved_utc"]
+    instant(stamp)
+    if route == "ScoresAndOdds":
+        context = receipt["schedule"]
+        require(context["url"] == context["final_url"] == sao.urls(league,day)[1], "SCHEDULE_URL")
+        require(context["http"] == 200 and events is not None and
+                hashlib.sha256(events).hexdigest() == context["sha256"], "SCHEDULE_CONTENT")
+        lag = instant(stamp) - instant(context["retrieved_utc"])
+        require(dt.timedelta() <= lag <= dt.timedelta(minutes=2), "SCHEDULE_CLOCK")
+        return sao.parse(body, events, league, day, stamp)
+    if route == "VegasInsider":
+        return alt.vegas(body, league, day, stamp)
+    if publisher(route) == "BettingPros":
+        return bp.parse(body, league, day, stamp, route.split("-", 1)[1])
+    require(route == "SportsLine", "PROVIDER")
+    opening = sportsline(body, league, day)
+    active = alt.current(body, league, day, stamp)
+    opening["rows"].extend(active["rows"])
+    opening["holds"].update({"CURRENT_" + k: v for k,v in active["holds"].items()})
+    return opening
+
+
+def _fetch(folder, name, details):
+    url = details["url"]
+    with urlopen(Request(url, headers={"User-Agent": "sports-model-research/1"}), timeout=15) as r:
+        details.update(final_url=r.url, http=r.status)
+        require(r.status == 200 and r.url == url, "HTTP_STATUS_OR_REDIRECT")
+        body = r.read(9000001)
+    require(len(body) <= 9000000, "BODY_LIMIT")
+    details.update(file=name, sha256=hashlib.sha256(body).hexdigest(),
+                   retrieved_utc=dt.datetime.now(dt.timezone.utc).isoformat())
+    with (folder/name).open("xb") as f:
+        f.write(body)
+    return body
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--date", type=dt.date.fromisoformat, required=True, help="Eastern date, current public boards only")
-    ap.add_argument("--leagues", choices=SLUGS, nargs="+", default=list(SLUGS))
+    ap.add_argument("--leagues", choices=LEAGUES, nargs="+", default=list(LEAGUES))
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     pages = []
     for league in dict.fromkeys(args.leagues):
-        for provider, url in addresses(league).items():
-            entry = dict(league=league, provider=provider, url=url, status="FAILED")
+        for route, url in addresses(league, args.date).items():
+            entry = dict(league=league, provider=publisher(route), route=route, url=url, status="FAILED")
             pages.append(entry)
             try:
-                with urlopen(Request(url, headers={"User-Agent": "sports-model-research/1"}), timeout=15) as r:
-                    b = r.read(9000001)
-                    entry.update(final_url=r.url, http=r.status)
-                require(len(b) <= 9000000, "BODY_LIMIT")
-                path = args.output/f"{league}-{provider}.html"
-                entry.update(file=path.name, sha256=hashlib.sha256(b).hexdigest(),
-                             retrieved_utc=dt.datetime.now(dt.timezone.utc).isoformat())
-                with path.open("xb") as f:
-                    f.write(b)
-                entry.update(extract(b, entry, league, provider, args.date))
+                events = None
+                if route == "ScoresAndOdds":
+                    entry["schedule"] = dict(url=sao.urls(league,args.date)[1])
+                    events = _fetch(args.output, f"{league}-{route}-events.html", entry["schedule"])
+                b = _fetch(args.output, f"{league}-{route}.html", entry)
+                entry.update(extract(b, entry, league, route, args.date, events))
                 entry["status"] = "PARSED" if entry["rows"] else "NO_MATCHED_ROWS"
-            except (OSError, http.client.HTTPException, ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
+            except (OSError, http.client.HTTPException, ValueError, KeyError, IndexError, TypeError, AttributeError, OverflowError) as exc:
                 entry.update(error=str(exc)[:160], finished=dt.datetime.now(dt.timezone.utc).isoformat())
-            print(league, provider, entry["status"], len(entry.get("rows", [])), entry.get("error", ""), flush=True)
-    report = dict(schema="research.specialist_boards.v1", pages=pages, date_et=args.date.isoformat(),
+            print(league, route, entry["status"], len(entry.get("rows", [])), entry.get("error", ""), flush=True)
+    report = dict(schema="research.specialist_boards.v2", parsers=parser_hashes(), pages=pages, date_et=args.date.isoformat(),
                   parser_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                   approval=False, close_verified=False, forecast_input=False, action_authority=False)
     with (args.output/"report.json").open("x") as out:

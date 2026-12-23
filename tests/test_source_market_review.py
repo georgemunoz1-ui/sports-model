@@ -203,3 +203,30 @@ def test_standard_library_vsin_parser_keeps_cells_and_period_separate():
         vsin(html.replace(b'colspan="3"', b'colspan="2"'), "CFB", day)
     with pytest.raises(ValueError, match="DUPLICATE_EVENT"):
         vsin(html + html, "CFB", day)
+
+
+@pytest.mark.parametrize("provider,expected", [
+    ("VegasInsider","https://schema.org/EventScheduled"), ("BettingPros","scheduled")])
+def test_current_exact_book_pair_reaches_review_only_with_verified_time_and_status(tmp_path, provider, expected):
+    q = dict(event_id=41, home="Washington Huskies", away="Arizona State Sun Devils",
+             book="DraftKings", period="FG", start=START, timestamp_captured=CAPTURE, quote_time=None,
+             kind="PRESTART_RETRIEVAL_ONLY", provider_status=expected, market="spread",
+             lines={"home":-9.5, "away":9.5}, american={"home":-108, "away":-112})
+    for patch, reason in [({},None), ({"provider_status":"closed"}, "STARTED_OR_UNKNOWN"),
+                          ({"timestamp_captured":LATE}, "CAPTURE_CLOCK_MISMATCH"),
+                          ({"lines":{"home":-9.5,"away":9}}, "UNPAIRED_LINE")]:
+        save(tmp_path,[q|patch],provider)
+        row, = review(tmp_path,[game()])["rows"]
+        assert row.get("reason") == reason
+        assert ("gap_pp" in row) == (reason is None)
+        if not reason:
+            assert row["timing"] == "CAPTURED_BY_CUTOFF" and row["price_time"] is None
+            assert row["line"] == -9.5 and row["operator"] == "draftkings"
+
+
+def test_southeastern_louisiana_and_reversed_pair(tmp_path):
+    assert same_team("CBB","SE Louisiana Lions","Southeastern Louisiana Lions")
+    assert not same_team("CBB","SE Louisiana Lions","Louisiana Ragin' Cajuns")
+    save(tmp_path, [price(home="Arizona State",away="Washington")])
+    result = review(tmp_path, [game()])
+    assert not result["rows"] and result["holds"]["SBR_REVERSED_ORIENTATION"] == 1

@@ -17,6 +17,14 @@ on:
       - 'skills-lock.json'
       - '.github/workflows/daily-card.yml'
       - 'scripts/slate_*'
+      - 'scripts/source_*.py'
+      - 'scripts/capture_specialist_boards.py'
+      - 'scripts/capture_public_book_board.py'
+      - 'scripts/capture_model_recovery.py'
+      - 'scripts/capture_source_schedules.py'
+      - 'scripts/run_source_scan.py'
+      - 'tests/test_specialist_acquisition.py'
+      - 'tests/test_source_*.py'
       - 'scripts/card_simulation_view.py'
       - 'tests/test_card_visual_native.py'
       - 'data/visual_references/**'
@@ -245,6 +253,7 @@ jobs:
       - name: Offline contracts and native CLI smoke tests
         run: |
           python -m py_compile scripts/daily_card_workflow.py
+          python -m pytest -q tests/test_specialist_acquisition.py tests/test_source_*.py
           python -m pytest -q tests/test_daily_research_eligibility.py tests/test_forecast_control_audit.py tests/test_p0p1_*.py
           python -m unittest discover -s tests -p test_daily_nfl_status_capture.py -v
           python -m unittest discover -s tests -p test_daily_fixture_coverage.py -v
@@ -1070,7 +1079,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install numpy==2.2.6
+      - run: python -m pip install numpy==2.2.6 pyarrow==19.0.1
       - name: Retain paired forecasts, eight matchup panels and reliability
         run: python -m scripts.slate_dashboard --day "$DATE" --output initial
       - name: Build versioned council panels independently of selection
@@ -1107,7 +1116,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install numpy==2.2.6
+      - run: python -m pip install numpy==2.2.6 pyarrow==19.0.1
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:

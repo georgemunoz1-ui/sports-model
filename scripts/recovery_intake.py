@@ -4,7 +4,9 @@ import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+import subprocess
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 
 SLOTS = tuple(f'RJ-005-AVAILABILITY-{i:02}' for i in range(1, 7))
 MODEL = 'nfl.rs.epa_logit_ridge.v0_2.shadow'
@@ -33,7 +35,7 @@ def utc(value):
     return datetime.fromisoformat(value[:-1] + '+00:00')
 
 
-def inspect_wnba(catalog, pin, folder, now):
+def inspect_wnba(catalog, pin, folder, now, *, games=None):
     """Catalog digest must be supplied separately by an independent evidence custodian."""
     table = read_pinned(catalog, pin)
     check(table['schema'] == 'rj005.catalog.v1' and set(table['slots']) == set(SLOTS),
@@ -48,24 +50,47 @@ def inspect_wnba(catalog, pin, folder, now):
             identities.setdefault(identity, []).append(slot)
             start = utc(r['start_utc'])
             events.setdefault(identity[0], {})[slot] = start
+            if games is not None:
+                game = games[identity[0]]
+                check(identity[1] in {str(game[k]['teamId']) for k in ('awayTeam', 'homeTeam')}
+                      and start == utc(game['gameDateTimeUTC']), 'OFFICIAL_TEAM_EVENT_TIP')
             published = utc(r['published_utc'])
             captured = utc(r['captured_utc'])
             check(published <= captured <= now and published < start, 'TIME_CONFLICT')
             url = urlsplit(r['url'])
-            check(url.scheme == 'https' and url.hostname and not url.username and
-                  (url.hostname == 'wnba.com' or url.hostname.endswith('.wnba.com')), 'SOURCE')
+            # The official PDF store has a distinct league-specific path on the NBA CMS.
+            # A pinned report is only a candidate for review, never automatic evidence.
+            pdf = published.astimezone(ZoneInfo('America/New_York')).strftime(
+                'https://ak-static.cms.nba.com/referee/wnba_injury/Injury-Report_%Y-%m-%d_%I_%M%p.pdf')
+            cms = r['url'] == pdf
+            check(cms or (url.scheme == 'https' and url.hostname and url.netloc == url.hostname
+                          and (url.hostname == 'wnba.com' or url.hostname.endswith('.wnba.com'))), 'SOURCE')
             p = folder / (slot + '.report')
             check(not p.is_symlink() and p.is_file(), 'REPORT_ABSENT')
             raw = p.read_bytes()
             check(raw and hashlib.sha256(raw).hexdigest() == r['report_sha256'], 'REPORT_DIGEST')
+            if cms:
+                # Exact official CMS reports require both schedule identity and
+                # a named section. An omitted team never means available.
+                from scripts.source_wnba_recovery import _pdf_text, _sections
+                check(games is not None, 'OFFICIAL_SCHEDULE_REQUIRED')
+                minute = published.replace(second=0, microsecond=0).astimezone(ZoneInfo('America/New_York'))
+                text, created = _pdf_text(raw, minute)
+                check(datetime.fromisoformat(created) <= captured, 'PDF_CREATED_AFTER_CAPTURE')
+                row, = [s for s in _sections(text, game) if s['team_id'] == identity[1]]
+                check(row['status'] == 'ARCHIVE_SECTION_ONLY', 'OFFICIAL_SECTION_' + row['status'])
             lo, hi = r['section_bytes']
             check(type(lo) is type(hi) is int and 0 <= lo < hi <= len(raw), 'SECTION_BOUNDS')
             check(hashlib.sha256(raw[lo:hi]).hexdigest() == r['section_sha256'], 'SECTION_DIGEST')
             sections.setdefault((r['report_sha256'], lo, hi), []).append(slot)
             result[slot] = 'ARCHIVE_ONLY' if captured >= start else 'PRESTART_REVIEW_REQUIRED'
-        except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
+        except (ValueError, KeyError, TypeError, OSError, AttributeError, subprocess.SubprocessError) as exc:
             result[slot] = 'BLOCKED ' + str(exc)
     # Reject both sides of contradictory evidence, independent of catalog order.
+    for (digest_a, a, b), left in sections.items():
+        for (digest_b, c, d), right in sections.items():
+            if digest_a == digest_b and (a, b) != (c, d) and a < d and c < b:
+                result.update(dict.fromkeys(left + right, 'BLOCKED OVERLAPPING_REPORT_SECTION'))
     for group in events.values():
         if len(set(group.values())) > 1:
             result.update(dict.fromkeys(group, 'BLOCKED CONFLICTING_TIP'))

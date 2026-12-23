@@ -59,6 +59,8 @@ def original_stage(tmp_path, monkeypatch):
                          "raw_path": "raw/empty.json", "raw_sha256": raw_hash, "requested_at_utc": cutoff,
                          "retrieved_at_utc": cutoff} for lg, route in workflow.ROUTES.items()
                         for d in ("20261204", "20261205", "20261206")]
+            for capture in captures:
+                capture["final_url"] = capture["url"]
             nfl_sources = []
             if kind == "operational":
                 # The archived NFL calendar has 272 2026 fixtures and no Dec 5 game.
@@ -76,6 +78,19 @@ def original_stage(tmp_path, monkeypatch):
             workflow.write(bundle / "manifest.json", workflow.manifest(bundle))
             result = {"status": "ACQUIRED", "bundle": f"{day}/{kind}", "source_failures": 0,
                       "bundle_manifest_sha256": workflow.digest(bundle / "manifest.json")}
+            if kind == "operational":
+                from scripts import source_workflow as sw
+                scan = bundle.parent / "source-checks"
+                def synthetic_nhl(directory, date, code, url):
+                    raw = directory / "NHL.raw"
+                    workflow.write(raw, dict(currentDate=day, games=[], gameWeek=[dict(date=day,numberOfGames=0)]))
+                    return dict(league=code, date_et=day, url=url, final_url=url, http=200, historical_only=False,
+                                retrieved_utc=cutoff, status="NO_MATCHED_FIXTURES", events=[],
+                                file=raw.name, sha256=workflow.digest(raw))
+                with patch.object(sw.schedules, "capture", synthetic_nhl):
+                    sw.acquire_schedules(day, scan, {"NHL"})
+                result.update(schema="sports.daily_card_stage.v1", finished_at_utc=cutoff,
+                              schedule_scan_sha256=workflow.digest(scan/"scan.json"))
         elif league == "cfb":
             native = other / "retained_card.json"
             workflow.write(native, {"league": league, "card_date": day, "scheduled_game_count": 0, "forecasts": []})
@@ -97,6 +112,14 @@ def original_stage(tmp_path, monkeypatch):
             workflow.write(other / "schedule.json", {**evidence, "date": day, "games": []})
             result = {**evidence, "status": "NO_SCHEDULED_EVENTS_IN_RECONCILED_SCOPE",
                       "native_scheduled": 0, "native_forecast_count": 0}
+        elif league == "nhl":
+            other.mkdir()
+            op = inputs / f"evidence-raw-operational-{day}-17-1" / day
+            with patch.object(workflow, "now", return_value=workflow.instant(cutoff)):
+                monkeypatch.setenv("GITHUB_SHA", producer["commit"])
+                result = workflow.shared("nhl", day, op, other)
+            assert result["status"] == workflow.EMPTY_PROVIDER
+            assert not (other/"history").exists()
         else:
             census = other / "schedule_census.json"
             workflow.write(census, {"league": league, "date": day, "events": [], "scope": "CAPTURED_PROVIDER_ONLY",
@@ -292,3 +315,16 @@ def test_mls_receipt_crosschecks_structured_census_and_signed_ids():
         workflow.verify_mls_provider_slate(stage,other,report)
     with pytest.raises(ValueError,match="MLS_PROVIDER_IDS_UNVERIFIED"):
         workflow.verify_mls_provider_slate({**stage,"provider_ids":None},card,report)
+
+def test_nhl_empty_replays_same_attempt_and_original_source(original_stage):
+    day, inputs, _ = original_stage
+    root = inputs / f"evidence-nhl-{day}-17-1"
+    receipt = workflow.read(root/"stage_receipt.json")
+    hashes = workflow.read(root/"stage_manifest.json")
+    workflow.check_stage_status(root, receipt, hashes)
+    with pytest.raises((OSError, ValueError)):
+        workflow.check_stage_status(root, dict(receipt, run_attempt="2"), hashes)
+    raw = inputs / f"evidence-raw-operational-{day}-17-1" / day / "source-checks/schedule/NHL.raw"
+    raw.write_text("{}")
+    with pytest.raises(ValueError, match="SOURCE_RECEIPT"):
+        workflow.check_stage_status(root, receipt, hashes)

@@ -15,6 +15,8 @@ import math
 import re
 from pathlib import Path
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+import time
 from zoneinfo import ZoneInfo
 
 EAST = ZoneInfo("America/New_York")
@@ -153,12 +155,31 @@ def utc():
     return dt.datetime.now(dt.timezone.utc).isoformat()
 
 
+def _response(url, rec):
+    request = Request(url, headers={"User-Agent": "sports-model-research/1"})
+    for attempt in range(2):
+        try:
+            return urlopen(request, timeout=15)
+        except (HTTPError, URLError, TimeoutError, ConnectionResetError) as exc:
+            status = getattr(exc, "code", None)
+            if (attempt or getattr(exc, "url", url) != url or
+                    not (status in (502, 503, 504) or isinstance(getattr(exc, "reason", exc),
+                                                                (TimeoutError, ConnectionResetError)))):
+                raise
+            # Denials, throttling, redirects and parse errors are never retried.
+            if isinstance(exc, HTTPError):
+                exc.close()
+            rec["retry"] = dict(first_failure=utc(), status=status, error=type(exc).__name__)
+            time.sleep(1)
+            rec["retry"]["requested"] = utc()
+
+
 def capture(folder, date, league, period, market):
     url = url_for(league, market, period, date)
     rec = dict(league=league, period=period, market=market, url=url, requested=utc(),
                date_et=date, quotes=[], events=[], holds={}, status="FAILED")
     try:
-        with urlopen(Request(url, headers={"User-Agent": "sports-model-research/1"}), timeout=15) as response:
+        with _response(url, rec) as response:
             rec.update(http=response.status, final_url=response.url)
             check(response.url == url, "REDIRECT_REVIEW")
             b = response.read(LIMIT+1)

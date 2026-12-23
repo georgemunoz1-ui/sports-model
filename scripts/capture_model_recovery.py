@@ -11,6 +11,8 @@ import sys
 import urllib.request
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts import source_wnba_recovery as wnba
+from scripts.daily_cfb_scope import season as cfb_season
+from zoneinfo import ZoneInfo
 from scripts.recovery_capture import ROUTES,capture,save_json
 
 
@@ -31,13 +33,18 @@ def binary(root, spec):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);a=p.parse_args()
-    a.output.mkdir(parents=True,exist_ok=False);today=dt.datetime.now(dt.timezone.utc).date()
+    a.output.mkdir(parents=True,exist_ok=False);now=dt.datetime.now(dt.timezone.utc)
+    today=now.date()
+    slate=now.astimezone(ZoneInfo('America/Los_Angeles')).date()
     specs=[]
     specs.append(('mlb','official_season',f'https://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate={today.year}-03-01&endDate={today}&gameType=R',1))
     for offset in range(-22,8):
         day=today+dt.timedelta(days=offset)
         specs.append(('mlb','official_schedule',f'https://statsapi.mlb.com/api/v1/schedule?sportId=1&date={day}&hydrate=probablePitcher,linescore,venue',1))
     specs.append(('wnba','official_schedule',wnba.schedule_url(2026),1))
+    # Keep the 2026 fit isolated from the next season's schedule census.
+    if slate.year != 2026:
+        specs.append(('wnba','official_calendar',wnba.schedule_url(slate.year),1))
     with ThreadPoolExecutor(max_workers=6) as pool: results=list(pool.map(lambda s:capture(a.output,s),specs))
     details={}
     for r,j in results:
@@ -72,7 +79,7 @@ def main():
     c=manifest['source']['commit'];binaries=[]
     for f in manifest['files']:
         binaries.append((f['path'],f'https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/{c}/'+f['path'],f['sha256']))
-    binaries.append(('cfb_current.parquet',f'https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/schedules/parquet/cfb_schedules_{today.year}.parquet',None))
+    binaries.append(('cfb_current.parquet',f'https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/schedules/parquet/cfb_schedules_{cfb_season(slate)}.parquet',None))
     binaries.extend([
         ('nba_schedule_master.parquet','https://raw.githubusercontent.com/sportsdataverse/hoopR-data/main/nba_schedule_master.parquet',None),
         ('nhl_schedule_master.parquet','https://raw.githubusercontent.com/sportsdataverse/fastRhockey-data/main/nhl_schedule_master.parquet',None),

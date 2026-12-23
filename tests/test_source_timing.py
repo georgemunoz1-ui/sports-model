@@ -7,10 +7,11 @@ from scripts import source_timing as t
 
 def test_single_pacific_day_and_lead():
     wf = yaml.load(Path('.github/workflows/daily-card.yml').read_text(),Loader=yaml.BaseLoader)
-    assert wf['on']['schedule'] == [dict(cron=t.CRON)]
+    assert wf['on']['schedule'] == [dict(cron=c) for c in t.CRONS]
     for n in range(730):
         day = date(2026,1,1)+timedelta(days=n)
         at = t.planned(day.isoformat(),"schedule",t.CRON).astimezone(t.PT)
+        assert t.planned(day.isoformat(),"schedule",t.CRONS[1]).astimezone(t.PT) == at
         assert at.date()==day and at.hour in (0,1) and at.minute==11
     assert t.planned("2026-12-23","workflow_dispatch",t.CRON) is None
     with pytest.raises(ValueError):

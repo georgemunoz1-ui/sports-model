@@ -21,6 +21,11 @@ ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/
 TTL = dt.timedelta(hours=6)
 
 
+def season(day):
+    """Use the fall season for January bowls, as the slate schedule collector does."""
+    return day.year - int(day.month <= 2)
+
+
 def _require(condition, reason):
     if not condition:
         raise ValueError("CFB_SCOPE_" + reason)
@@ -87,7 +92,7 @@ def _current_schedule(root, report, start, created, day, clock):
     rows = [s for s in report["binary_sources"] if s.get("name") == "cfb_current.parquet"]
     _require(len(rows) == 1, "ONE_CURRENT_SEASON_SOURCE_REQUIRED")
     source = rows[0]
-    year = dt.date.fromisoformat(day).year
+    year = season(dt.date.fromisoformat(day))
     url = ("https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/"
            f"schedules/parquet/cfb_schedules_{year}.parquet")
     _require(source.get("status") == "CAPTURED" and source.get("url") == url
@@ -177,7 +182,7 @@ def _espn(root, report, start, created, day, clock, source_days):
         body = d.read(path)
         leagues = body.get("leagues", [])
         _require(len(leagues) == 1 and leagues[0].get("slug") == "college-football"
-                 and leagues[0].get("season", {}).get("year") == int(day[:4]), "ESPN_SEASON_SCOPE")
+                 and leagues[0].get("season", {}).get("year") == season(dt.date.fromisoformat(day)), "ESPN_SEASON_SCOPE")
         raw_events = body.get("events")
         _require(isinstance(raw_events, list) and len(raw_events) < 1000
                  and not body.get("error") and not body.get("errors"), "ESPN_RESPONSE_AMBIGUITY")

@@ -19,6 +19,15 @@ def write(path, value):
         json.dump(value, out, sort_keys=True, allow_nan=False)
 
 
+def asa_transport_failure(row):
+    """Only retry a failed transport, before the immutable response file exists."""
+    error = row.get("error", "")
+    return (row.get("league") == "MLS" and row.get("status") == "FAILED" and not row.get("file")
+            and (error in {"The read operation timed out", "timed out", "<urlopen error timed out>",
+                           "Remote end closed connection without response", "[Errno 104] Connection reset by peer"}
+                 or error.startswith(("HTTP Error 502:", "HTTP Error 503:", "HTTP Error 504:"))))
+
+
 def acquire_schedules(day, root, leagues=None):
     """No price files are passed to the native workers. Keep a separate receipt."""
     date = dt.date.fromisoformat(day)
@@ -29,7 +38,12 @@ def acquire_schedules(day, root, leagues=None):
         if leagues and league not in leagues:
             continue
         try:
-            sources.append(schedules.capture(directory, date, league, url))
+            source = schedules.capture(directory, date, league, url)
+            if asa_transport_failure(source) and not (directory/"MLS.raw").exists():
+                retry = schedules.capture(directory, date, league, url)
+                retry["previous_attempts"] = [source]
+                source = retry
+            sources.append(source)
         except (ImportError, ArithmeticError, LookupError) as exc:
             # Slim dashboard workers have no Parquet reader. Operational has it.
             sources.append(dict(league=league, status="FAILED", date_et=day, url=url,

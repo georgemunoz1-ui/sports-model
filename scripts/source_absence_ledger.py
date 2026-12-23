@@ -34,25 +34,42 @@ def _empty_scope(day, root, code, schedule, census):
                    for x in excluded):
                 return dict(absence_class="TIMING_HOLD",reason_code="NO_REMAINING_PREGAME_EVENTS",
                             excluded_events=excluded, first_capture=first.isoformat(), evidence_ref="sources.json")
-        check(code in {"NHL","NFL","MLB","WNBA","MLS"} and
-              schedule["status"] == "NO_MATCHED_FIXTURES" and schedule["league"] == code
-              and schedule["date_et"] == day and schedule["http"] == 200
-              and schedule["url"] == schedule["final_url"] == sw.schedules.routes(date)[code]
-              and CLOCK(schedule["retrieved_utc"]) and schedule["events"] == [], "NO_EMPTY_SCHEDULE")
-        raw = (root/"schedule-scan"/"schedule"/(code+".raw")).read_bytes()
-        check(sha(raw) == schedule["sha256"] and not sw.schedules.parse(raw, code, date),
-              "SCHEDULE_DRIFT")
+        check(code in {"NHL","NFL","MLB","WNBA","MLS"} and schedule["league"] == code
+              and schedule["date_et"] == day and schedule["url"] == sw.schedules.routes(date)[code],
+              "NO_EMPTY_SCHEDULE")
+        asa_failed = code == "MLS" and sw.asa_transport_failure(schedule)
+        reason = "NO_SLATE_DAY" if code == "NFL" else "NO_EVENTS_IN_CAPTURED_SCOPE"
+        if not asa_failed:
+            check(schedule["status"] == "NO_MATCHED_FIXTURES" and schedule["http"] == 200
+                  and schedule["url"] == schedule["final_url"] and CLOCK(schedule["retrieved_utc"])
+                  and schedule["events"] == [], "NO_EMPTY_SCHEDULE")
+            raw = (root/"schedule-scan"/"schedule"/(code+".raw")).read_bytes()
+            check(sha(raw) == schedule["sha256"] and not sw.schedules.parse(raw, code, date),
+                  "SCHEDULE_DRIFT")
         if code == "NHL":
-            data = json.loads(raw)
-            proof["league_game_counts"] = {x["date"]:x["numberOfGames"] for x in data["gameWeek"]}
-            check(proof["league_game_counts"][day] == 0 and data["games"] == [], "NHL_CENSUS")
+            from scripts.nhl_empty_scope import zero_game_week
+            proof["league_game_counts"] = zero_game_week(json.loads(raw), day)
         if code == "MLB":
             check(json.loads(raw)["totalGames"] == 0, "MLB_CENSUS")
         if code == "MLS":
-            # ASA is historical. Require the same day's ESPN scope and Sprint scope too.
-            from scripts import source_mls
-            proof["sprint_status"] = source_mls.verify(day,root/"schedule-scan")["status"]
-            check(proof["sprint_status"] in ("OUT_OF_SCOPE","NO_MATCHED_FIXTURES"), "MLS_SCOPE")
+            # ASA contains historical results only. A transport error remains a
+            # publisher failure even when independent dated sources prove absence.
+            from scripts import source_mls, source_mls_secondary as secondary
+            check(schedule["historical_only"] is True, "ASA_SCOPE")
+            proof["asa_error"] = schedule.get("error")
+            proof["previous_attempts"] = schedule.get("previous_attempts", [])
+            sprint = source_mls.verify(day,root/"schedule-scan")
+            proof["sprint_status"] = sprint["status"]
+            check(sprint["status"] in ("OUT_OF_SCOPE","NO_MATCHED_FIXTURES"), "MLS_SCOPE")
+            if secondary.FINAL < date < secondary.NEXT:
+                archive = secondary.verify(day, root)
+                check(archive["status"] == "BETWEEN_SEASONS" and not archive["live_eligible"]
+                      and not archive["events"], "MLS_SEASON_CENSUS")
+                proof.update(season_status=archive["status"], closing_triplets=archive["closing_triplets"],
+                             live_eligible=False, secondary_sha256=sw.scanner.digest(root/"mls-secondary/report.json"))
+                reason = "BETWEEN_SEASONS"
+            elif asa_failed:
+                check(sprint["status"] == "NO_MATCHED_FIXTURES", "MLS_NO_INDEPENDENT_CENSUS")
         feeds = [x for x in census["sources"] if x["league"] == code]
         check(census["day"] == day and census["counts"][code] == 0 and
               len(feeds) == 2 and {x["date"] for x in feeds} ==
@@ -60,10 +77,14 @@ def _empty_scope(day, root, code, schedule, census):
         proof["scoreboards"] = [x["sha256_raw"] for x in feeds]
         for x in feeds:
             body = gzip.decompress((root/"raw"/f"{code}_{x['date']}.json.gz").read_bytes())
-            check(x["status"] == "ok" and sha(body) == x["sha256_raw"]
+            from scripts.slate_sources import SLUGS
+            expected = f"https://site.api.espn.com/apis/site/v2/sports/{SLUGS[code]}/scoreboard?dates={x['date']}&limit=500"
+            payload = json.loads(body)
+            check(x["status"] == "ok" and sha(body) == x["sha256_raw"] and x["url"] == expected
+                  and CLOCK(x["captured"]) and not payload.get("error") and not payload.get("errors")
+                  and isinstance(payload["events"],list) and x["n"] == len(payload["events"]) < 500
                   and not any(CLOCK(e["date"]).astimezone(PT).date() == date
-                              for e in json.loads(body)["events"]), "SCOREBOARD_NOT_EMPTY")
-        reason = "NO_SLATE_DAY" if code == "NFL" else "NO_EVENTS_IN_CAPTURED_SCOPE"
+                              for e in payload["events"]), "SCOREBOARD_NOT_EMPTY")
         return dict(absence_class="OUT_OF_SCOPE", reason_code=reason, schedule=proof)
     except (KeyError, ValueError, TypeError, AttributeError, OSError, EOFError, ImportError) as exc:
         return dict(absence_class="PIPELINE_FAILURE", reason_code="EMPTY_SCOPE_UNVERIFIED",
@@ -242,10 +263,38 @@ def _cohorts(rows):
     return [dict(zip(fields,key),count=n) for key,n in counts.items()]
 
 
+def _retained_hold(stages, audit, code, stage):
+    from scripts import research_coverage_readback as reader
+    from scripts.daily_card_workflow import EMPTY_PROVIDER
+    status = stage["status"]
+    if (stages is None or code not in {"NHL","NBA"}
+            or status not in reader.HELD | {reader.CENSUS_HOLD, EMPTY_PROVIDER}):
+        return None
+    folder = "evidence-{}-{}-{}-{}".format(code.lower(),audit["date_pt"],audit["run_id"],audit["run_attempt"])
+    check(stage["stage"] == folder, "HOLD_ATTEMPT")
+    report = reader.stage_report(stages/folder,code.lower(),audit["date_pt"],audit["run_id"],
+                                 audit["run_attempt"],audit["code_sha"])
+    check(report["receipt_status"] == status and report["winner_rows_readback"] == 0
+          and all(report[k] == stage[k] for k in ("manifest_sha256","receipt_sha256")), "HOLD_BINDING")
+    if status == EMPTY_PROVIDER:
+        return dict(disposition="OUT_OF_SCOPE", reason_code=status, evidence_sha256=stage["receipt_sha256"])
+    if status == reader.CENSUS_HOLD:
+        return dict(disposition="SCHEDULE_HOLD", reason_code=status, evidence_sha256=stage["receipt_sha256"])
+    holds = report["availability_holds"]
+    return dict(disposition="MODEL_NOT_APPROVED" if status=="AVAILABILITY_FIT_UNENROLLED" else "INPUTS_MISSING",
+                reason_code=status, evidence_sha256=report["availability_holds_sha256"],
+                counts=Counter(h["reason"] for h in holds.values()),
+                source_holds=Counter(h["source_reason"] for h in holds.values() if h["source_reason"]),
+                fixtures=report["fixture_rows"])
+
+
 def _fixture_reasons(stages, audit, code, entry):
     """Explain an empty producer with the bound native inventory, independently of price timing."""
     from scripts import slate_native
     stage = entry["stage"]
+    retained = _retained_hold(stages, audit, code, stage)
+    if retained:
+        return retained
     if (stages is None or stage.get("status") not in {"PARTIAL_NATIVE_OUTPUT","VERIFIED_NATIVE_OUTPUT"}
             or stage.get("verified") != 0 or code not in {"CBB","NHL","NBA","MLB","MLS","WNBA"}):
         return None
@@ -441,6 +490,8 @@ def write_ledger(day: str, root: Path, audit: dict, stages=None) -> dict:
         if "compared" in entry["markets"]:
             check(compared+result["native_comparisons"] == entry["markets"]["compared"], "COMPARISON_CENSUS")
     summary = rollup(dashboard,rows)
+    summary["failed_schedule_publishers"] = [dict(league=x["league"],url=x.get("url"),error=x.get("error"))
+                                               for x in schedules if x.get("status")=="FAILED"]
     summary["unknown_native_stages"] = [code for code,v in leagues.items()
                                          if v["native_scope"]["reason_code"]=="UNCLASSIFIED"]
     summary["native_inventory_failures"] = [code for code,v in leagues.items()
@@ -459,6 +510,6 @@ def write_ledger(day: str, root: Path, audit: dict, stages=None) -> dict:
     _csv(root/"source-price-ledger.csv", rows)
     data["evidence_sha256"] = {name:sw.scanner.digest(root/name) for name in (
         "source-run-audit.json","paired/errors.json","paired/CBB.json",
-        "source-absence-ledger.csv","source-price-ledger.csv") if (root/name).exists()}
+        "source-absence-ledger.csv","source-price-ledger.csv","mls-secondary/report.json") if (root/name).exists()}
     sw.write(root/"source-absence-ledger.json",data)
     return data

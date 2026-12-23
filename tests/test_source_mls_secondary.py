@@ -121,3 +121,64 @@ def test_replay_rejects_tamper(archive, tmp_path, tamper):
     (folder / "report.json").write_text(json.dumps(report))
     with pytest.raises(ValueError):
         mls.verify(DAY, tmp_path)
+
+
+def test_asa_timeout_is_separate_from_official_calendar_and_retains_failure(archive, tmp_path, monkeypatch):
+    import gzip
+    from scripts import source_absence_ledger as ledger, source_workflow as sw
+
+    def timeout(*args, **kwargs):
+        raise TimeoutError("The read operation timed out")
+
+    monkeypatch.setattr(sw.schedules, "urlopen", timeout)
+    scan = tmp_path / "schedule-scan"
+    sw.acquire_schedules(DAY, scan, {"MLS"})
+    row, = sw.check_stage(scan, DAY, "schedule")["sources"]
+    assert row["status"] == row["previous_attempts"][0]["status"] == "FAILED"
+    assert "previous_attempts" not in row["previous_attempts"][0]
+    (tmp_path/"raw").mkdir()
+    feeds = []
+    for date in ("20261223", "20261224"):
+        raw = b'{"events":[]}'
+        (tmp_path/"raw"/f"MLS_{date}.json.gz").write_bytes(gzip.compress(raw))
+        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates={date}&limit=500"
+        feeds.append(dict(league="MLS", status="ok", n=0, url=url, date=date,
+                          captured=DAY+"T12:00:00Z", sha256_raw=sha256(raw).hexdigest()))
+    census = dict(day=DAY, counts=dict(MLS=0), sources=feeds)
+    def check():
+        return ledger._empty_scope(DAY, tmp_path, "MLS", row, census)
+    assert check()["absence_class"] == "PIPELINE_FAILURE"
+    mls.acquire(DAY, tmp_path)
+    result = check()
+    assert result["absence_class"] == "OUT_OF_SCOPE" and result["reason_code"] == "BETWEEN_SEASONS"
+    assert result["schedule"]["status"] == "FAILED" and not result["schedule"]["live_eligible"]
+    assert result["schedule"]["closing_triplets"] == 538
+    with monkeypatch.context() as patch:
+        patch.setitem(feeds[1], "url", feeds[0]["url"])
+        assert check()["absence_class"] == "PIPELINE_FAILURE"
+    with monkeypatch.context() as patch:
+        patch.setitem(row, "error", "MLS_SEASON_MISMATCH")
+        assert check()["absence_class"] == "PIPELINE_FAILURE"
+    (tmp_path/"mls-secondary/cup.html").write_text("stale")
+    assert check()["absence_class"] == "PIPELINE_FAILURE"
+
+
+@pytest.mark.parametrize("error", ["The read operation timed out", "HTTP Error 503: unavailable",
+                                   "HTTP Error 403: forbidden", "HTTP Error 429: rate limit", "REDIRECT_REVIEW"])
+def test_asa_retry_is_bounded_and_preserves_attempt(tmp_path, monkeypatch, error):
+    from scripts import source_workflow as sw
+    attempts = []
+    def capture(directory, date, league, url):
+        attempts.append(url)
+        row = dict(league=league,date_et=str(date),url=url)
+        if len(attempts) == 1:
+            return dict(row, status="FAILED", error=error)
+        return dict(row, status="NO_MATCHED_FIXTURES")
+    monkeypatch.setattr(sw.schedules, "capture", capture)
+    sw.acquire_schedules(DAY, tmp_path, {"MLS"})
+    row, = sw.check_stage(tmp_path,DAY,"schedule")["sources"]
+    if "timed out" in error or "503" in error:
+        assert len(attempts) == 2 and len(set(attempts)) == 1
+        assert row["status"] == "NO_MATCHED_FIXTURES" and row["previous_attempts"][0]["error"] == error
+    else:
+        assert len(attempts) == 1 and row["status"] == "FAILED"

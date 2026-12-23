@@ -71,6 +71,12 @@ def main():
         parser.error("The native package must cover the requested date and league")
     args.output.mkdir(parents=True,exist_ok=False)
     rows=collect(league,[e for e in pkg["events"] if e["slate_date"]==args.date],args.output)
+    # Independent NBA bulletin, retained separately from the enrolled source.
+    # Never replace a missing ESPN player designation with a team-level PDF.
+    sources = None
+    if league == "nba" and rows:
+        from scripts import nba_official_availability
+        sources = nba_official_availability.acquire(args.output)
     cutoff = writer_clock()
     for item in rows.values():
         if item.get("hold"):
@@ -85,6 +91,8 @@ def main():
     bundle = {"league":league,"events":rows,"evaluated_utc":cutoff}
     if args.fit is not None:
         bundle["fit"] = put(args.output,args.fit.read_bytes())
+    if sources is not None:
+        bundle["official_availability"] = nba_official_availability.retain(args.output, bundle, sources)
     write_once(args.output/"bundle.json",bundle)
     return 1 if any("hold" in row for row in rows.values()) else 0
 

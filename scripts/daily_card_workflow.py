@@ -34,7 +34,8 @@ DRAWS = 100000
 EMPTY_FBS_STATUS = "NO_SCHEDULED_EVENTS_IN_FBS_SOURCE_SCOPE"
 SHA = re.compile(r"[0-9a-f]{64}")
 SCHEDULE_BASE = "https://site.api.espn.com/apis/site/v2/sports/"
-ROUTES = {"nba": "basketball/nba", "nhl": "hockey/nhl", "nfl": "football/nfl", "mlb":"baseball/mlb", "mls":"soccer/usa.1", "wnba":"basketball/wnba"}
+ROUTES = {"nba": "basketball/nba", "nhl": "hockey/nhl", "nfl": "football/nfl", "mlb":"baseball/mlb", "mls":"soccer/usa.1", "wnba":"basketball/wnba",
+          "cfb":"football/college-football"}
 NFL_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
 
 
@@ -278,6 +279,8 @@ def stage(output, day, label, fn):
         if getattr(exc, "findings", None):
             receipt["gate_failures"] = exc.findings
         rc = 2
+    if label == "wnba" and (output / "wnba-inventory.json").is_file():
+        receipt["wnba_inventory_sha256"] = digest(output / "wnba-inventory.json")
     inventory = output / "fixture_inventory.json"
     if inventory.is_file():
         receipt["fixture_inventory_sha256"] = digest(inventory)
@@ -635,6 +638,9 @@ def shared(league, day, inputs, output, operational_inputs=None):
         verify_manifest(operational)
         receipts,captured = captured_schedule(operational,league,day)
         target=[rec for rec in captured.values() if instant(rec["event"]["date"]).astimezone(PACIFIC).date().isoformat()==day]
+        if league == "wnba" and operational_inputs is not None:
+            from scripts.source_wnba_inventory import retain
+            retain(recovery, operational, day, output, target)
         if not target:
             write(output / "schedule_census.json", {"league":league, "date":day, "request_sha256":[r["raw_sha256"] for r in receipts],
                   "events":[], "scope":"CAPTURED_PROVIDER_ONLY"})
@@ -664,6 +670,8 @@ def shared(league, day, inputs, output, operational_inputs=None):
                     or not hold.get("reason","").startswith("MODEL_NOT_APPROVED:CFB_POSTSEASON")
                     or hold.get("card") or hold.get("action_authority",False) is not False):
                 raise ValueError("INVALID_BOWL_SCOPE_RECEIPT")
+            from scripts.source_bowl_scope import retain_readiness
+            hold["bowl_readiness"] = retain_readiness(recovery, operational, packages, hold)
             return hold
         roots = [recovery]
     else:
@@ -672,6 +680,17 @@ def shared(league, day, inputs, output, operational_inputs=None):
         # operational window for source-bound provider-season inference.
         price_sources, captured = captured_schedule(operational, league, day)
         retain_fixture_inventory(league, day, captured, operational, output)
+        if league == "nhl" and not any(instant(rec["event"]["date"]).astimezone(PACIFIC).date().isoformat() == day
+                                        for rec in captured.values()):
+            from scripts.nhl_empty_scope import proof
+            official = proof(operational, day, now(), dict(run_id=os.getenv("GITHUB_RUN_ID"),
+                             run_attempt=os.getenv("GITHUB_RUN_ATTEMPT"), code_sha=os.getenv("GITHUB_SHA")), price_sources)
+            write(output / "schedule_census.json", dict(league=league, date=day, events=[],
+                  request_sha256=[r["raw_sha256"] for r in price_sources], official_schedule=official,
+                  scope="CAPTURED_PROVIDER_ONLY"))
+            return dict(status=EMPTY_PROVIDER, native_scheduled=None, observed_provider_events=0,
+                        source_scope_census_sha256=digest(output / "schedule_census.json"),
+                        native_forecast_count=0, independent_full_slate_census_verified=False)
         history = output / "history"
         if league == "nba":
             current = operational
@@ -1162,6 +1181,12 @@ def check_stage_status(root, receipt, stage_hashes):
                 or (census.get("league"), census.get("date"), census.get("events"), census.get("scope"))
                     != (stage, day, [], "CAPTURED_PROVIDER_ONLY")):
             raise ValueError("EMPTY_PROVIDER_SCOPE_CENSUS")
+        if stage == "nhl":
+            from scripts.nhl_empty_scope import proof
+            official = proof(operational, day, instant(receipt["started_at_utc"]),
+                             {k:receipt[k] for k in ("run_id","run_attempt","code_sha")}, captured)
+            if official != census.get("official_schedule"):
+                raise ValueError("NHL_OFFICIAL_CENSUS")
     elif status == EMPTY_FBS_STATUS:
         census = read(inside(root, "cfb_scope_census.json"))
         retained = inside(root, receipt["retained_empty_card"])

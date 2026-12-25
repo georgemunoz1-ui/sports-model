@@ -191,3 +191,32 @@ Constraint notes recorded at adoption time:
   Bulk-CSV endpoints unusable; JSON APIs usable with verbatim-extraction prompts. Numeric
   cross-checks between independent sources are mandatory before a number enters a ledger
   (provenance discipline per corrections log #1–#5).
+
+## 2026-12-25T09:43Z — PROGRAM B PATH LOCK: PATH 1, STRICT V3 (research/llm training lane)
+
+**AUTH-8 (Program B forecaster — strict V3, no raw LLM probability tokens).** Ruled on
+research/llm/README.md Appendix B item 1, the V3-vs-Program-B tension: §1's rule row ("Program
+B may only emit probabilities through the statistical layer, with deterministic replay from
+persisted typed values") governs; §4 (RLVR raw-probability forecaster) never defines a lane.
+DECISION: Program B operates as Path 1 — it emits persisted typed feature/residual/band values
+(e.g., STORM_FLAG total-shift priors, verified opt-out/QB shocks) that feed the deterministic
+statistical engine, never a raw probability token. Grounds, in decreasing weight:
+  1. V3 is the governing architecture — Path 2 scores an LLM arm "alongside statistical arms,"
+     which amends V3 BY PRACTICE; contract changes here are AUTH entries, not side effects.
+  2. Gate 6 discipline — under the six-gate separation, production authority is its own gate;
+     a probability-token emitter is a standing pick generator one config flag from gate 6, and
+     fail-closed doctrine says don't stand up what you must permanently refuse to wire.
+  3. Deterministic replay is the evidence chain — a probability token is a function of
+     weights/temperature/decoding and cannot be re-scored honestly across checkpoints, so the
+     AUTH-5 scoreboard cannot bind it the way it binds statistical arms; it also strains the
+     R1 no-invented-numbers rule by construction.
+  4. Corpus scarcity — the lane's own roadmap starts at 200-500 verified rows; spending them on
+     a program whose own definition said "zero admission path until V3 is amended" buys nothing
+     the gate can use.
+PATH 2 IS DEFERRED, NOT BANNED: escape hatch = a dated V3-amendment AUTH entry (with graded
+evidence in hand) BEFORE any RLVR kit lands in the lane. Programs A (research/coding agent) and
+C (council reviewer) are untouched. Nothing of demonstrated value is lost: Program B still
+produces typed adjustments for the statistical layer.
+CONSEQUENCE: research/llm/README.md Appendix B item 1 -> RESOLVED (Path 1, this entry); its §4
+is reframed as paper-only proposal material, not a lane program. Phases 4-5 of that README's
+roadmap proceed only against statistical arms until/unless a V3 amendment lands.

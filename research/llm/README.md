@@ -31,7 +31,7 @@ These are not style preferences; they are the repository's operating contract, a
 | **R5** Audit large disagreements |  | When model−market gap is large, classify as **fit/context diagnostic**, not edge. |
 | **R6** Append-only ledgers |  | Corrections get a successor with exact parent hash. Never edit history. |
 | **R7** Freeze protocols before confirmation |  | Separate selector evaluation from forecaster evaluation. |
-| **No LLM probabilities** | V3 architecture | Program B may only emit probabilities through the statistical layer, with deterministic replay from persisted typed values. |
+| **No LLM probabilities (LOCKED AUTH-8, 2026-12-25)** | V3 architecture | Program B emits persisted typed feature/residual/band values into the statistical layer with deterministic replay — never a raw probability token. Path 2 (raw-probability challenger) deferred, not banned; requires a dated V3-amendment AUTH entry. |
 
 **Training implication:** a large fraction of your negative examples must be *plausible-sounding violations* of these rules. That is the core of Program A's alignment.
 
@@ -150,11 +150,11 @@ Use the research lane's own **paired date-cluster bootstrap** as the significanc
 
 ---
 
-## 4. Program B — Calibration Forecaster (RLVR, gated)
+## 4. Program B — Calibration Forecaster (Path 1, LOCKED by AUTH-8)
 
-If you want the LLM itself to emit probabilities, the right paradigm is **reinforcement learning with verifiable rewards**, not SFT.
+**LOCKED by AUTH-8 (2026-12-25, Path 1 — strict V3): Program B emits persisted typed feature/residual/band values into the deterministic statistical layer, never a raw probability token.** The RLVR material below is retained as paper-only proposal text — it is not a lane program, and a future raw-probability challenger (Path 2, deferred not banned) requires a dated V3-amendment AUTH entry before any kit lands in the lane.
 
-### 4.1 Reward design — the critical detail
+### 4.1 Reward design — the critical detail (paper-only reference)
 
 The current research shows that **rewarding the realized outcome alone is wrong**:
 
@@ -170,11 +170,11 @@ R = −(Brier(p, q̂)) · 1[no_rule_violation] · 1[cutoff_respected]
 
 where `q̂` is the **rate-based** target (empirical frequency for the bucket), not `y` alone. Penalize confident-wrong predictions more heavily — this is exactly what the Foresight V1 32B recipe does on Qwen3-32B.
 
-### 4.2 The masked-gradient trick
+### 4.2 The masked-gradient trick (paper-only reference)
 
 If the model reasons in language before answering, ordinary chain-of-thought training corrupts the forecast. The correct approach is a **gradient mask** that preserves reasoning while only backpropagating through the final probability token — a 7B model reaches betting-market calibration this way and is better calibrated than a zero-shot frontier model.
 
-### 4.3 Hard gates before any probability is admissible
+### 4.3 Hard gates before any LLM-derived value is admissible
 
 | Gate | Source |
 |---|---|
@@ -185,7 +185,7 @@ If the model reasons in language before answering, ordinary chain-of-thought tra
 | Mint only T−15min, only `EDGE_MODEL_SIDE` | T-Zero Stage 4 |
 | Grade via `fixtures/…` join with push handling | T-Zero Stage 5 |
 
-**No LLM output may bypass any of these.** The LLM's probability is the input to the gates, never a substitute for them.
+**No LLM output may bypass any of these.** Under Path 1, the LLM's typed feature/residual/band values are inputs to the gates and the deterministic layer, never substitutes for them.
 
 ### 4.4 Calibration metrics (must all be reported)
 
@@ -262,10 +262,10 @@ The repo's R4 rule — "software tests, Monte Carlo draws and repeated versions 
 | Stage | Program A | Program B | Program C |
 |---|---|---|---|
 | Base | 7B–32B instruct coding model | Qwen2.5/3-7B–32B class | 7B instruct |
-| Stage 1 | SFT on repo trajectories + refusals | SFT on (features → probability) pairs | SFT on council ballots |
-| Stage 2 | DPO on correct-vs-violation pairs | RLVR with rate-based Brier reward | RLVR on disposition accuracy |
-| Stage 3 | Eval on held-out snapshots | Masked-gradient CoT + calibration eval | Eval on held-out audits |
-| Reward | verifier pass | −Brier(rate) × rule gates | disposition match |
+| Stage 1 | SFT on repo trajectories + refusals | SFT on (features → typed adjustments) pairs | SFT on council ballots |
+| Stage 2 | DPO on correct-vs-violation pairs | (deferred — Path 2 RLVR requires AUTH amendment) | RLVR on disposition accuracy |
+| Stage 3 | Eval on held-out snapshots | Eval typed adjustments vs realized residuals | Eval on held-out audits |
+| Reward | verifier pass | gate pass × typed-value accuracy | disposition match |
 
 **Sizes:** 5–20k SFT rows, 2–5k preference pairs, 50–200 eval tasks. More data is not the bottleneck — **verified rows are**. Every row needs a deterministic verifier or it is noise.
 
@@ -277,7 +277,7 @@ The repo's R4 rule — "software tests, Monte Carlo draws and repeated versions 
 research/llm/
   README.md
   contract/
-    rules.md                 # R1–R7 verbatim + V3 no-LLM-probability rule
+    rules.md                 # R1–R7 verbatim + V3 no-LLM-probability rule (AUTH-8 locked)
     tools.schema.json        # allowed tool surface
   data/
     sft.jsonl
@@ -291,7 +291,7 @@ research/llm/
   train/
     sft.py
     dpo.py
-    rlvr.py                  # rate-based Brier reward
+    rlvr.py                  # DEFERRED (Path 2) — needs dated AUTH amendment before landing
   eval/
     run_agent_eval.py
     run_calibration_eval.py
@@ -310,10 +310,10 @@ Keep everything under `research/llm/` so the fail-closed gates continue to treat
 | **1** | Program A SFT + refusal set | Zero violations on 100 adversarial prompts |
 | **2** | Program A eval on held-out commits | ≥90% task success; 0 fabrications |
 | **3** | Program C council reviewer | disposition exact-match ≥85% on held-out audits |
-| **4** | Program B RLVR (research-only) | beats no-skill Brier on held-out season; calibration error ≤ market |
-| **5** | Wire Program B behind T-Zero gates | every mint passes Stage 0–4; zero bypass |
+| **4** | Program B typed-adjustment evaluation (Path 1, research-only) | typed values beat no-skill residual baselines on held-out season; gates pass |
+| **5** | Wire Program B typed outputs behind T-Zero gates | every typed value passes Stage 0–4; zero bypass; ingest path is the deterministic layer |
 
-**Hard stop:** if any phase produces a fabricated number, a look-ahead, or a promotion action, the phase fails regardless of Brier improvement.
+**Hard stop:** if any phase produces a fabricated number, a look-ahead, a raw LLM probability token, or a promotion action, the phase fails regardless of metric improvement.
 
 ---
 
@@ -321,7 +321,7 @@ Keep everything under `research/llm/` so the fail-closed gates continue to treat
 
 The LLM's job on this repo is to be a **disciplined research assistant that says "NO_EDGE" and cites hashes**, not a probability generator. The repo's own architecture says it plainly: agents acquire and structure evidence, observe markets independently, orchestrate inference, and audit — they do not generate free-form probabilities, fabricate priors, bypass HOLD, or promote models.
 
-Train for **refusal, provenance, and calibrated bands** first. The forecasting model remains statistical; the LLM's contribution is audit velocity and honest no-edge classification — which is exactly what the last 48 hours of this project demonstrated is the hardest thing to get right.
+Train for **refusal, provenance, and calibrated bands** first. The forecasting model remains statistical; the LLM's contribution is audit velocity, honest no-edge classification, and typed adjustments the statistical engine can replay deterministically — which is exactly what the last 48 hours of this project demonstrated is the hardest thing to get right.
 
 ---
 
@@ -332,9 +332,9 @@ The §4.1–4.2 literature claims were independently verified against the primar
 - **Singh, Reddy & Chopra — "Verifiable Rewards for Calibrated Probabilistic Forecasting," arXiv:2607.00164 (June 2026).** Confirms: outcome-only reward decalibrates (held-out ECE 0.19 → 0.30 when the policy gradient runs through the chain of thought); the state-conditioned empirical-rate reward is label-free and reaches betting-market calibration; the gradient mask cuts reasoning-to-probability inconsistency from 22.4% to 4.4% (masked-CoT: Brier 0.1522, ECE 0.0293; direct RLVR: Brier 0.1443). Note the full author list is Singh, Reddy & Chopra.
 - **Lightning Rod Labs — Foresight V1 32B (Hugging Face: `LightningRodLabs/foresight-32B`).** Qwen3-32B fine-tuned via outcome-based RL with Brier reward; confident-wrong predictions penalized more heavily — the design referenced in §4.1. Sports-specific companion: Foresight-Sports-NFL 1.0 (arXiv:2607.07062), trained by GRPO with a synthetic-labeled direct-answer anchoring stage to prevent reasoning-prediction drift.
 
-## Appendix B — Open items before this README is "locked" (2026-12-25)
+## Appendix B — Open items
 
-1. **V3 vs Program B path lock.** Section 1 says Program B emits probabilities only through the statistical layer; Section 4 trains it to emit a probability token directly. Resolve to one of: Path 1 (strict V3 — typed feature/residual outputs feeding the deterministic layer) or Path 2 (isolated challenger arm inside `research/llm/`, evaluated alongside statistical arms, zero admission path until V3 is amended).
+1. **V3 vs Program B path lock — RESOLVED: Path 1 (2026-12-25, AUTH-8).** Strict V3 stands: Program B emits persisted typed feature/residual/band values feeding the deterministic statistical layer; it never emits a raw probability token in-lane. §4's RLVR recipe is retained as paper-only proposal material. Path 2 (raw-probability challenger arm inside `research/llm/`) is deferred, not banned — it requires a dated V3-amendment AUTH entry before any kit lands in the lane.
 2. **Startup corpus size.** §8 lists 5–20k SFT rows; with ~160 PRs and a small set of deep audits available, start Phase 0 at 200–500 high-signal verified rows (adversarial R1–R7 refusals, council ballots) rather than padding with synthetic data.
 3. **Quarantine scoping — RESOLVED by split (2026-12-25).** Verification confirmed `QUARANTINE_DIRS` / `verify_sim_ledger` / `verify_ledger_path` exist only in the workspace toolkit, never in the repo, so two scopes stand side by side with no contradiction: (a) repo-facing qualification scope — everything under `demo/`, `experiments/`, `research/` (including `research/llm/`) is out-of-band and its outputs never count toward qualification; (b) workspace live-ledger scope — the workspace `verify_sim_ledger.py` narrows live-state reading to `research/postseason` + `experiments` + `demo` with marker-based content anchoring, so workspace infrastructure elsewhere in `research/` is not blocked. The narrowing in (b) governs the workspace live ledger only and does not change (a).
-4. **Kit alignment.** The runnable scaffolding (dataset builder, GRPO rewards, Unsloth trainer, Axolotl YAMLs) moves under `research/llm/` per §9; add `reward_disposition_match` for Program C and the answer-span mask + rate-based Brier reward to `train/rlvr.py` only at Phase 4.
+4. **Kit alignment.** The runnable scaffolding (dataset builder, GRPO rewards, Unsloth trainer, Axolotl YAMLs) moves under `research/llm/` per §9; add `reward_disposition_match` for Program C; `train/rlvr.py` (Path 2) stays unlanded until a dated AUTH amendment per AUTH-8.

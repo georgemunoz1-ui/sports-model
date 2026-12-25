@@ -4,7 +4,7 @@
 Repository: github.com/georgemunoz1-ui/sports-model  
 Posture: RED/HOLD · NO_PICK · ACTION_OFF · 0 units · Market overlay OFF · board 0/27  
 Version 1.0 — December 25, 2026 (sports-model research lane)  
-Source artifact: Sports-Model_LLM_Training_Guide.docx (z.ai research-lane build, 19 pp, 10 tables, 2 figures; figures 1-2 appear here as captions — see the DOCX asset for the diagrams)
+Source artifact: Sports-Model_LLM_Training_Guide.docx (z.ai research-lane build, 19 pp, 10 tables, 2 figures; figures 1-2 appear here as captions — the DOCX lives in the local workspace and is not tracked in this repo, so the tables and captions in this file are the canonical repo representation)
 
 Note: scaffold paths referenced below (`vendor/process_v2/`, `vendor/postseason_arm/`, `sports-model-scaffold.zip`) are local-workspace build artifacts, NOT public repo paths.
 
@@ -191,7 +191,7 @@ The repository's continuous-integration history makes the case for fail-closed b
 
 ## 8.2 Quarantine and Credentials
 
-Two operational rules protect the live lane. First, quarantine: anything under demo/, experiments/, or research/ is out-of-band, and the verify_ledger_path harness refuses such paths, or any file carrying out-of-band markers, from being read as live state; the copilot runs this harness before ever citing a ledger. Second, credentials: API keys and tokens that surface in logs or environment dumps are never printed, stored into ledgers, or echoed into documents, and the z.ai command-line tooling used in the workspace is invoked without exposing its configuration. The December 10 finding of 55 ATS/total contracts with unverified quote timestamps shows the cost of skipping verification; the quarantine rules exist so the copilot's own outputs never add to that class of finding.
+Two operational rules protect the live lane. First, quarantine: anything under demo/, experiments/, or research/ is out-of-band, and the verify_ledger_path harness (a workspace-toolkit component — it is not part of the public repo, per a 2026-12-25 repo-wide code search) refuses such paths, or any file carrying out-of-band markers, from being read as live state; the copilot runs this harness before ever citing a ledger. Second, credentials: API keys and tokens that surface in logs or environment dumps are never printed, stored into ledgers, or echoed into documents, and the z.ai command-line tooling used in the workspace is invoked without exposing its configuration. The December 10 finding of 55 ATS/total contracts with unverified quote timestamps shows the cost of skipping verification; the quarantine rules exist so the copilot's own outputs never add to that class of finding.
 
 ## 8.3 Change Management
 

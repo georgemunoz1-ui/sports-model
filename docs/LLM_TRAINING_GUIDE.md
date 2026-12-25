@@ -16,12 +16,13 @@ Eight-sport forecasting, simulation, and evidence research: **NFL, CFB, men's CB
 - Dec 10 v2 diagnostic (44 finals, noncanonical): Winner 17–11 (Brier 0.2318), Spread 14–14 (0.5219 class-sum), Total 15–12 (0.4771 class-sum). Small, diagnostic-only, not promotion evidence.
 - Open obligations: RJ-005 (WNBA historical availability evidence, due 11/17) and RJ-006 (NFL model restoration, due 1/6) are unresolved and NOT fixable by documentation. Dec 6 rankings remain withdrawn.
 
-### 1.3 The five-gate separation (memorize)
+### 1.3 The six-gate separation (memorize)
 1. **Code integration** — is it merged?
 2. **Engineering verification** — does it run correctly?
 3. **Authenticated acquisition** — are inputs sourced and verified?
 4. **Predictive qualification** — does it beat benchmarks on honest evidence?
-5. **Prospective registration → production authority** — is it allowed to issue?
+5. **Prospective registration** — is the forecast registered before events against verified sources?
+6. **Production / wagering authority** — is it allowed to issue with action authority?
 
 A merged PR is gate 1 only. NEVER let an agent conflate merged ≠ qualified ≠ authorized.
 

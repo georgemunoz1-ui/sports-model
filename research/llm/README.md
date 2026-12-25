@@ -298,7 +298,7 @@ research/llm/
   reports/
 ```
 
-Keep everything under `research/llm/` so the quarantine harness (`QUARANTINE_DIRS = {"demo","experiments","research"}`) and the fail-closed gates continue to treat it as non-authoritative.
+Keep everything under `research/llm/` so the fail-closed gates continue to treat it as non-authoritative. Note: the quarantine-harness constants named in this program (`QUARANTINE_DIRS`, `verify_sim_ledger.py`, `verify_ledger_path`) live in the local-workspace toolkit, not in this repository — a repo-wide code search (2026-12-25) returns zero hits for all three. The repo-side rule that matters: `research/` outputs are out-of-band and never count toward qualification.
 
 ---
 
@@ -336,5 +336,5 @@ The §4.1–4.2 literature claims were independently verified against the primar
 
 1. **V3 vs Program B path lock.** Section 1 says Program B emits probabilities only through the statistical layer; Section 4 trains it to emit a probability token directly. Resolve to one of: Path 1 (strict V3 — typed feature/residual outputs feeding the deterministic layer) or Path 2 (isolated challenger arm inside `research/llm/`, evaluated alongside statistical arms, zero admission path until V3 is amended).
 2. **Startup corpus size.** §8 lists 5–20k SFT rows; with ~160 PRs and a small set of deep audits available, start Phase 0 at 200–500 high-signal verified rows (adversarial R1–R7 refusals, council ballots) rather than padding with synthetic data.
-3. **Quarantine scoping.** Verbatim `QUARANTINE_DIRS={"demo","experiments","research"}` would block real repo infrastructure under `research/`; the adopted narrowing is `QUARANTINE_PATHS={'research/postseason','experiments','demo'}` with marker-based content anchoring.
+3. **Quarantine scoping — RESOLVED by split (2026-12-25).** Verification confirmed `QUARANTINE_DIRS` / `verify_sim_ledger` / `verify_ledger_path` exist only in the workspace toolkit, never in the repo, so two scopes stand side by side with no contradiction: (a) repo-facing qualification scope — everything under `demo/`, `experiments/`, `research/` (including `research/llm/`) is out-of-band and its outputs never count toward qualification; (b) workspace live-ledger scope — the workspace `verify_sim_ledger.py` narrows live-state reading to `research/postseason` + `experiments` + `demo` with marker-based content anchoring, so workspace infrastructure elsewhere in `research/` is not blocked. The narrowing in (b) governs the workspace live ledger only and does not change (a).
 4. **Kit alignment.** The runnable scaffolding (dataset builder, GRPO rewards, Unsloth trainer, Axolotl YAMLs) moves under `research/llm/` per §9; add `reward_disposition_match` for Program C and the answer-span mask + rate-based Brier reward to `train/rlvr.py` only at Phase 4.

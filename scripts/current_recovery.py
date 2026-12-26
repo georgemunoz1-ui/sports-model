@@ -1,5 +1,6 @@
 """Read the dated recovery dispositions without changing frozen historical registries."""
 
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -17,7 +18,39 @@ def digest(row):
     ).hexdigest()
 
 
-def current_jobs():
+WNBA = "RJ-005-WNBA-FEATURE-PIPELINE"
+REFRESH = "RJ-010-WNBA-PROSPECTIVE-REFRESH"
+DECISION = "2026-12-26T23:39:39Z"
+WNBA_PARENT = "bb9c12449f76c6d53e4e549a0291a2f194820b961110df80e564c12549441fc2"
+
+
+def wnba_successors(parent):
+    """Close the historical attempt as failed. No missing slot can become credit."""
+    if digest(parent) != WNBA_PARENT:
+        raise ValueError("Reconcile changed RJ-005 evidence")
+    failed, error = recovery.advance(
+        parent, now_utc=DECISION, units_done=11, status=recovery.FAILED_TERMINAL,
+        disposition="UNRESOLVABLE_WITH_STATED_REASON",
+        note="Owner authorized historical failure at 11/17. Six rolling slots lack "
+             "authenticated assignments and pre-tip captures. Permanent quarantine. "
+             "Neither the archived team reports nor new captures can fill those slots.")
+    if error:
+        raise ValueError(error)
+    failed["permanently_excluded"] = list(parent["quarantine"]["objects"])
+    failed["next_run_utc"] = None
+    # Prospective refresh owns the continuing holds. No historical unit transfer.
+    refresh = recovery._job(
+        REFRESH, "Verify five current WNBA feature components before any future use",
+        parent["owner_subsystem"], "2026-12-27T08:11:00Z", "2027-01-02T08:11:00Z",
+        5, parent["blocks"], notes="Inspect the next WNBA inventory and independent pre-tip "
+        "captures. A calendar alone earns no unit. No activation, grading or overlay.")
+    refresh.update(components=list(parent["components"]), created_at_utc=DECISION,
+                   historical_credit=0, action_authority=False, eligible_for_features=False,
+                   eligible_for_grading=False, market_overlay=False)
+    return failed, refresh
+
+
+def current_jobs(as_of=None):
     registry = recovery.load(ROOT / recovery.JOBS_PATH)
     record = json.loads(DISPOSITIONS.read_bytes())
     if (
@@ -103,4 +136,9 @@ def current_jobs():
     registry[nfl.JOB] = row
     from scripts import rj005_archive
     registry[rj005_archive.JOB]["historical_readback"] = rj005_archive.verify(ROOT)
+    at = as_of if as_of is not None else datetime.now(timezone.utc)
+    if at >= datetime.fromisoformat(DECISION.replace("Z", "+00:00")):
+        if REFRESH in registry:
+            raise ValueError("Duplicate prospective WNBA job")
+        registry[WNBA], registry[REFRESH] = wnba_successors(registry[WNBA])
     return registry

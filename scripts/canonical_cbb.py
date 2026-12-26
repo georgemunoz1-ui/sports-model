@@ -15,6 +15,7 @@ import zipfile
 
 import numpy as np
 
+from scripts import training_boundary as boundary
 from scripts import canonical_forecasts as canonical
 from scripts import daily_card_workflow as daily
 from scripts.register_mlb_calibration import dt, registry_lock, utcnow
@@ -54,7 +55,9 @@ def download(artifact, destination, context):
 
 
 def validate_stage(stage, receipt, day):
-    card = daily.read(stage / "native/card.json")
+    boundary.forward_record(receipt)
+    boundary.check_stage(stage)
+    card = boundary.forward_json(stage / "native/card.json", references=True)
     card_sha = daily.digest(stage / "native/card.json")
     verifier = daily.read(stage / "verification.json")
     inputs = daily.read(stage / "inputs/manifest.json")
@@ -140,6 +143,8 @@ def winner(card, row, draw_path):
 
 def freeze(source, target):
     """Install only complete content-addressed files. Interrupted preparations are reusable."""
+    boundary.forward_path(source)
+    boundary.forward_path(target)
     expected = target.stem
     if target.exists():
         if daily.digest(target) != expected:
@@ -160,12 +165,15 @@ def freeze(source, target):
 
 
 def verify_receipt(root, receipt):
+    boundary.forward_record(receipt)
     card_sha = receipt["card_sha256"]
     if not SHA.fullmatch(card_sha) or not SHA.fullmatch(receipt["draw_file_sha256"]):
         raise ValueError("CBB_RECEIPT_HASH_INVALID")
     card_path = root / "cards" / (card_sha + ".json")
-    card = daily.read(card_path)
+    card = boundary.forward_json(card_path)
     source = {k: root / "cbb-proof" / (v + ".json") for k, v in receipt["proof_sha256"].items() if SHA.fullmatch(v)}
+    for path in source.values():
+        boundary.check_file(path)
     if (set(source) not in (set(PROOF_FILES), {*PROOF_FILES, "stage-provenance.json"}) or daily.digest(card_path) != card_sha
             or any(daily.digest(path) != receipt["proof_sha256"][k] for k, path in source.items())):
         raise ValueError("CBB_REGISTERED_PROOF_HASH")
@@ -203,9 +211,12 @@ def verify_receipt(root, receipt):
 
 def register(card_path, artifact, context, root):
     from scripts.register_daily_card import select_artifact, verify_stage_provenance
+    boundary.forward_record(artifact)
+    boundary.forward_path(root / "registry.json")
+    card = boundary.forward_json(card_path, references=True)
     select_artifact({"artifacts": [artifact], "total_count": 1}, "cbb", context)
     stage = card_path.parents[1]
-    card = daily.read(card_path)
+    boundary.check_stage(stage)
     pin = daily.digest(card_path)
     proof = {k: daily.digest(stage / k) for k in PROOF_FILES}
     bound_artifact = {**{k: artifact[k] for k in ("id", "digest", "name", "created_at")},
@@ -225,7 +236,7 @@ def register(card_path, artifact, context, root):
     path = root / "registry.json"
     added, existing, prior, late = [], [], [], []
     with registry_lock(path):
-        registry = daily.read(path) if path.exists() else {"schema": canonical.SCHEMA, "forecasts": {}}
+        registry = boundary.forward_json(path) if path.exists() else {"schema": canonical.SCHEMA, "forecasts": {}}
         if registry["schema"] != canonical.SCHEMA:
             raise ValueError("CBB_REGISTRY_SCHEMA")
         candidates = {}

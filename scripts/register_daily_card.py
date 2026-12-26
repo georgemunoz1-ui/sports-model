@@ -17,6 +17,7 @@ from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts import training_boundary as boundary
 from scripts import daily_card_workflow as daily
 
 REPOSITORY = "georgemunoz1-ui/sports-model"
@@ -92,6 +93,9 @@ def download_artifact(artifact, destination, context):
 
 def verify_stage_provenance(stage, card_path, receipt, context):
     from scripts import forecast_provenance as provenance
+    boundary.forward_record(receipt)
+    boundary.forward_path(stage)
+    boundary.forward_path(card_path)
     producer = receipt.get("producer") or {}
     if (producer.get("execution") != "github_actions" or producer.get("code_changes_sha256") is not None
             or (producer.get("commit"), producer.get("run_id"), producer.get("run_attempt")) !=
@@ -107,13 +111,15 @@ def verify_stage_provenance(stage, card_path, receipt, context):
             or manifest.get("stage_receipt.json") != daily.digest(stage / "stage_receipt.json")
             or manifest.get(str(card_path.relative_to(stage))) != receipt["card_sha256"]):
         raise ValueError("REGISTRATION_STAGE_PROVENANCE_MANIFEST")
-    if daily.read(file) != provenance.stage_evidence(stage, receipt, daily.read(card_path)):
+    if boundary.forward_json(file) != provenance.stage_evidence(stage, receipt, boundary.forward_json(card_path, references=True)):
         raise ValueError("REGISTRATION_STAGE_PROVENANCE_MISMATCH")
 
 
 def validate_stage(stage, league, context):
+    boundary.forward_path(stage)
     if stage.is_symlink() or not stage.is_dir() or any(p.is_symlink() for p in stage.rglob("*")):
         raise ValueError("REGISTRATION_STAGE_SYMLINK_OR_DIRECTORY_INVALID")
+    boundary.check_stage(stage)
     daily.verify_manifest(stage, "stage_manifest.json")
     receipt = daily.read(stage / "stage_receipt.json")
     if (receipt.get("schema") != "sports.daily_card_stage.v1"
@@ -211,6 +217,8 @@ def blocked_attempt(path, context, league, reason):
 
 def register_all(context, inputs, reports, registry, leagues=LEAGUES):
     """Continue independent leagues; this function never pushes or rewrites cards."""
+    for directory in (inputs, reports, registry):
+        boundary.forward_path(directory)
     inputs.mkdir(parents=True, exist_ok=False)
     outcomes = {}
     for league in leagues:
@@ -319,10 +327,12 @@ def main():
     parser.add_argument("--source-sha")
     parser.add_argument("--root", type=Path, default=ROOT / "data/grading/canonical")
     args = parser.parse_args()
+    for directory in (args.inputs, args.root, args.report):
+        boundary.forward_path(directory)
     reports = args.report.resolve()
     reports.mkdir(parents=True, exist_ok=False)
     try:
-        event = daily.read(os.environ["GITHUB_EVENT_PATH"])
+        event = boundary.forward_json(os.environ["GITHUB_EVENT_PATH"])
         checkout_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         context = runtime_context(args.date, args.source_sha, env=os.environ,
                                   event=event, checkout_sha=checkout_sha)

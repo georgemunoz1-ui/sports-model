@@ -15,6 +15,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import training_boundary as boundary
 from scripts.accumulate_mlb_calibration import finite_prob, forecast_output_hash, home_probability
 
 
@@ -101,9 +102,10 @@ def validate_card(card, card_date, registered_at):
 
 
 def validate_registration(card_path, entry, card_date):
-    if digest(card_path) != entry.get("card_sha256"):
+    boundary.forward_record(entry)
+    if digest(boundary.forward_path(card_path)) != entry.get("card_sha256"):
         raise ValueError("REGISTERED_CARD_HASH_MISMATCH")
-    card = json.loads(Path(card_path).read_text())
+    card = boundary.forward_json(card_path)
     ids = validate_card(card, card_date, entry["registered_at_utc"])
     artifact = entry.get("artifact") or {}
     if not artifact.get("id") or not artifact.get("digest") or int(artifact.get("run_id", 0)) != int(entry["run_id"]):
@@ -130,10 +132,12 @@ def validate_registration(card_path, entry, card_date):
 def register(card_path, registry_path, run_id, artifact):
     """Called after artifact upload; the caller cannot supply the writer clock."""
     card_path, registry_path = Path(card_path), Path(registry_path)
-    card = json.loads(card_path.read_text())
+    boundary.forward_path(registry_path)
+    boundary.forward_record(artifact)
+    card = boundary.forward_json(card_path, references=True)
     card_date = card["card_date"]
     with registry_lock(registry_path):
-        registry = json.loads(registry_path.read_text()) if registry_path.exists() else {"schema_version": "mlb_calibration_registry_v1", "cards": {}}
+        registry = boundary.forward_json(registry_path) if registry_path.exists() else {"schema_version": "mlb_calibration_registry_v1", "cards": {}}
         existing = registry["cards"].get(card_date)
         sha = digest(card_path)
         if existing:
@@ -173,6 +177,8 @@ def main():
     parser.add_argument("--run-id", required=True, type=int)
     parser.add_argument("--artifact-id", required=True, type=int)
     args = parser.parse_args()
+    boundary.forward_path(args.registry)
+    boundary.forward_json(args.card, references=True)
     repository = os.environ["GITHUB_REPOSITORY"]
     meta = json.loads(subprocess.check_output(["gh", "api", f"repos/{repository}/actions/artifacts/{args.artifact_id}"], text=True))
     if meta.get("expired") or meta["workflow_run"]["id"] != args.run_id:
@@ -180,6 +186,7 @@ def main():
     # Bind the local card to the actual uploaded artifact, not caller-supplied metadata.
     with tempfile.TemporaryDirectory() as work:
         subprocess.run(["gh", "run", "download", str(args.run_id), "--repo", repository, "--name", meta["name"], "--dir", work], check=True)
+        boundary.check_stage(work)
         matches = list(Path(work).rglob("diagnostic_card.json"))
         if len(matches) != 1 or digest(matches[0]) != digest(args.card):
             raise SystemExit("UPLOADED_CARD_MISMATCH")

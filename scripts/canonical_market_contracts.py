@@ -16,6 +16,7 @@ from models.common import discrete_research as D
 from models.current import availability
 from pipelines.cards.forecast_review import BINARY_SETTLEMENT, score_contract, scoreboard_context
 from pipelines.cards.selection_integration import settle_target
+from scripts import training_boundary as boundary
 from scripts import canonical_cbb, canonical_forecasts, canonical_results, daily_card_workflow as daily
 from scripts.card_market_directions import market_cells
 from scripts.card_summary_evidence import event_reviews
@@ -139,7 +140,10 @@ def save_receipt(path, record, deadline):
 
 
 def enroll(card_path, stage, artifact, context, canonical):
-    card = daily.read(card_path)
+    boundary.forward_path(canonical / "registry.json")
+    boundary.forward_record(artifact)
+    boundary.check_stage(stage)
+    card = boundary.forward_json(card_path, references=True)
     league = card["league"].lower()
     require(league in ("cbb", "nba", "nhl"), "UNSUPPORTED_MARKET_REGISTRY_LEAGUE")
     review_file = (stage if league == "cbb" else card_path.parent) / "forecast_review.json"

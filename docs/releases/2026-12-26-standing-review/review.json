@@ -1,0 +1,230 @@
+{
+  "accepted_risk_release_override": false,
+  "action_authority": false,
+  "actions": {
+    "REL-ARCHIVE-001": "Re-read ten hash-pinned July files. For all seven date discrepancies, each game shares exactly the same play IDs across both files. The seven intersections total 1,989 IDs. The 126-score comparison retains two ambiguous identities and one conflicting final.",
+    "REL-HISTORICAL-001": "Reproduced the blocked September 3 release with intact artifact and contract checks. Replayed the December 5 CBB research candidate, 102 eligible records and zero authenticated spreads. No official release credit.",
+    "REL-RECOVERY-001": "Matched the pre-disposition nine-job inventory to the hosted health refusal. NFL was complete. The sole overdue WNBA job had six missing official sections. Preserve all six as unresolved after the owner-approved failed historical disposition.",
+    "RJ-005-AVAILABILITY-01": "Verified all 6 existing evidence hashes for slot 1. No authenticated obligation mapping or matching original pre-tip capture. Keep quarantined with zero credit.",
+    "RJ-005-AVAILABILITY-02": "Verified all 6 existing evidence hashes for slot 2. No authenticated obligation mapping or matching original pre-tip capture. Keep quarantined with zero credit.",
+    "RJ-005-AVAILABILITY-03": "Verified all 6 existing evidence hashes for slot 3. No authenticated obligation mapping or matching original pre-tip capture. Keep quarantined with zero credit.",
+    "RJ-005-AVAILABILITY-04": "Verified all 6 existing evidence hashes for slot 4. No authenticated obligation mapping or matching original pre-tip capture. Keep quarantined with zero credit.",
+    "RJ-005-AVAILABILITY-05": "Verified all 6 existing evidence hashes for slot 5. No authenticated obligation mapping or matching original pre-tip capture. Keep quarantined with zero credit.",
+    "RJ-005-AVAILABILITY-06": "Verified all 6 existing evidence hashes for slot 6. No authenticated obligation mapping or matching original pre-tip capture. Keep quarantined with zero credit.",
+    "RJ-005-WNBA-FEATURE-PIPELINE": "Checked all original slot evidence and hashed archive references. Five August 25 sections were acquired after tip and Washington was omitted. Independent historical obligations remain unbound. The owner-approved FAILED_TERMINAL disposition preserves 11/17 and gives no credit."
+  },
+  "archive": {
+    "commit": "ca4a5216f58cd9c28eee478f2d85c3966c98a963",
+    "files_sha256": {
+      "2026-07-10": "f6945f66676574cf07cd3e0f421a923e3ec0c0d54569f29be10db8be9552bf1b",
+      "2026-07-11": "be1e9b3cacc76f32831a43a05a3bfc3f79e2e24ebeb464b5d9452c68870df376",
+      "2026-07-17": "3f1614a13db6d65049bb384e4f20a87f3d1382d0b6bdb818dc4060d7fd00254b",
+      "2026-07-18": "63e1db8ec548fa6893e20adce49306be15663afe4b5d3e7131692f03bbb3739f",
+      "2026-07-19": "b0bd23bd629f0d69352581de5cd871eea1f418764d9eec3fb606f9243da2962c",
+      "2026-07-21": "065588379fabd905033557c0eb26e835a0ad5b84b8c86712d29889958fa1a30b",
+      "2026-07-22": "59b0a450e756d0077c4591304df2df3c9dd60d82000d172035ecff9742795d0d",
+      "2026-07-27": "1527d813532baad0548d4444a403b642e36421ea7cae2b32b9a5d871a6c3d593",
+      "2026-07-28": "48ddda1eef265b300e57d65ad9664d2fb0b6a273a94d2ca7bfa31d3c0eca64b4",
+      "2026-07-29": "656b96200a54b73bc076b9454d904cfe0dd8a564c58e7c57019c257b835eee3c"
+    },
+    "games": {
+      "823357": {
+        "official_date": "2026-07-11",
+        "ordered_key_set_sha256": "325174f4bc3d276813e9808d086f228ab950560c39459682ae830ff367d6f29d",
+        "play_ids_shared": 333,
+        "published_file_dates": [
+          "2026-07-10",
+          "2026-07-11"
+        ],
+        "row_game_dates": [
+          "2026-07-11"
+        ],
+        "symmetric_difference": 0
+      },
+      "823519": {
+        "official_date": "2026-07-22",
+        "ordered_key_set_sha256": "faeed84b3b7baf109f17b04c4008166c2b3f17a069154fed5ce3f735fcf30925",
+        "play_ids_shared": 233,
+        "published_file_dates": [
+          "2026-07-21",
+          "2026-07-22"
+        ],
+        "row_game_dates": [
+          "2026-07-22"
+        ],
+        "symmetric_difference": 0
+      },
+      "823523": {
+        "official_date": "2026-07-19",
+        "ordered_key_set_sha256": "de6706e7685d6a389fe5a9b68b944cf0e37dc18d5385113745c91eaccf00eb68",
+        "play_ids_shared": 308,
+        "published_file_dates": [
+          "2026-07-18",
+          "2026-07-19"
+        ],
+        "row_game_dates": [
+          "2026-07-19"
+        ],
+        "symmetric_difference": 0
+      },
+      "823598": {
+        "official_date": "2026-07-29",
+        "ordered_key_set_sha256": "9e2e29fb25fc7658144a640935e3b0b908d216293ac654deb326ec52ea4dc6c8",
+        "play_ids_shared": 289,
+        "published_file_dates": [
+          "2026-07-28",
+          "2026-07-29"
+        ],
+        "row_game_dates": [
+          "2026-07-29"
+        ],
+        "symmetric_difference": 0
+      },
+      "824414": {
+        "official_date": "2026-07-18",
+        "ordered_key_set_sha256": "f3309a11000002324a89de16148a049e4538d85ed835d3470ea93c2988504263",
+        "play_ids_shared": 265,
+        "published_file_dates": [
+          "2026-07-17",
+          "2026-07-18"
+        ],
+        "row_game_dates": [
+          "2026-07-18"
+        ],
+        "symmetric_difference": 0
+      },
+      "824490": {
+        "official_date": "2026-07-28",
+        "ordered_key_set_sha256": "c07e2b01015a84fc897de4d4b734a0ba525798154b3789316326339e16e6f865",
+        "play_ids_shared": 320,
+        "published_file_dates": [
+          "2026-07-27",
+          "2026-07-28"
+        ],
+        "row_game_dates": [
+          "2026-07-28"
+        ],
+        "symmetric_difference": 0
+      },
+      "824735": {
+        "official_date": "2026-07-22",
+        "ordered_key_set_sha256": "edd3876d68885490d58778a8696e1c24d1bee34e89fe11e65629414a0e6cbe17",
+        "play_ids_shared": 241,
+        "published_file_dates": [
+          "2026-07-21",
+          "2026-07-22"
+        ],
+        "row_game_dates": [
+          "2026-07-22"
+        ],
+        "symmetric_difference": 0
+      }
+    },
+    "repository": "lancebroz/mlb-pitcher-data",
+    "scope": "Unique play IDs, game dates and partition membership only. Pitch payload equivalence, original availability and the isolated stolen-base event remain unverified."
+  },
+  "before_disposition": {
+    "open_blockers": {
+      "SYSTEM_FAILURE_WNBA_FEATURE_PIPELINE": [
+        "RJ-005-WNBA-FEATURE-PIPELINE"
+      ],
+      "WNBA_ACTION_BLOCKED": [
+        "RJ-005-WNBA-FEATURE-PIPELINE"
+      ],
+      "WNBA_FEATURE_STALENESS": [
+        "RJ-005-WNBA-FEATURE-PIPELINE"
+      ]
+    },
+    "overdue": 1,
+    "terminal": 8
+  },
+  "cbb": {
+    "official_release_eligible": false,
+    "official_units": 0,
+    "quarantined_jobs": [
+      "RJ-005-WNBA-FEATURE-PIPELINE",
+      "RJ-006-NFL-MODEL-RESTORATION"
+    ],
+    "receipt": {
+      "authenticated_spreads": 0,
+      "date": "2026-12-05",
+      "eligible": 102,
+      "public_grades": 0,
+      "public_spreads": 102,
+      "scheduled": 121,
+      "verified_finals": 0
+    },
+    "scope": "CBB_RESEARCH_COLLECTION",
+    "status": "PASS"
+  },
+  "historical_release": "BLOCKED",
+  "hosted_before": [
+    "2026-12-26T23:21:34.8366294Z [OK ] lancebroz production source ({'ok': True, 'source_directory': '/home/runner/work/_temp/verified-pitch-archive/data/raw/2026/daily', 'source_commit': 'ca4a5216f58cd9c28eee478f2d85c3966c98a963', 'n_files': 59, 'expected_files': 59, 'window': {'from_inclusive': '2026-07-01', 'to_exclusive': '2026-09-01'}, 'verification_scope': 'PUBLISHED_GIT_OBJECT_WINDOW_ONLY', 'schedule_completeness_verified': False, 'historical_retrieval_proven': False, 'failure': None, 'problems': []})",
+    "2026-12-26T23:21:34.8367236Z [FAIL] recovery jobs (9 registered, 1 overdue, 3 defect(s) still owned)",
+    "2026-12-26T23:21:34.8367508Z        ! OVERDUE RJ-005-WNBA-FEATURE-PIPELINE 11/17 due 2026-09-16T17:00:00Z",
+    "2026-12-26T23:21:34.8367959Z [OK ] CBB research release candidate and grading replay",
+    "2026-12-26T23:21:34.8370146Z [FAIL] standing-health issue evidence and hash chain",
+    "2026-12-26T23:21:34.8381105Z        TRIAGE_ERROR: REL-ARCHIVE-001:ESCALATION_REVIEW_OVERDUE",
+    "2026-12-26T23:21:34.8381328Z        TRIAGE_ERROR: REL-RECOVERY-001:ESCALATION_REVIEW_OVERDUE",
+    "2026-12-26T23:21:34.8381557Z        TRIAGE_ERROR: REL-HISTORICAL-001:ESCALATION_REVIEW_OVERDUE",
+    "2026-12-26T23:21:34.8381803Z        TRIAGE_ERROR: RJ-005-WNBA-FEATURE-PIPELINE:ESCALATION_REVIEW_OVERDUE",
+    "2026-12-26T23:21:34.8382056Z        TRIAGE_ERROR: RJ-005-AVAILABILITY-01:ESCALATION_REVIEW_OVERDUE",
+    "2026-12-26T23:21:34.8382302Z        TRIAGE_ERROR: RJ-005-AVAILABILITY-02:ESCALATION_REVIEW_OVERDUE",
+    "2026-12-26T23:21:34.8382538Z        TRIAGE_ERROR: RJ-005-AVAILABILITY-03:ESCALATION_REVIEW_OVERDUE",
+    "2026-12-26T23:21:34.8382772Z        TRIAGE_ERROR: RJ-005-AVAILABILITY-04:ESCALATION_REVIEW_OVERDUE",
+    "2026-12-26T23:21:34.8383008Z        TRIAGE_ERROR: RJ-005-AVAILABILITY-05:ESCALATION_REVIEW_OVERDUE",
+    "2026-12-26T23:21:34.8383242Z        TRIAGE_ERROR: RJ-005-AVAILABILITY-06:ESCALATION_REVIEW_OVERDUE",
+    "2026-12-26T23:21:34.8383486Z REPOSITORY_HEALTH_RED \u2014 2 fail, 8 warn"
+  ],
+  "hosted_job": "https://github.com/georgemunoz1-ui/sports-model/actions/runs/52023927102/job/160854811405",
+  "official_release_eligible": false,
+  "official_units": 0,
+  "owner_decision": "FAILED_TERMINAL at 11/17, six slots quarantined and release holds intact",
+  "previous_session": "39b0446a4baf00be21eb21ab27b913b0d320a540178bd160dbfc0b602aaab4a1",
+  "prior_errors": [
+    "REL-ARCHIVE-001:ESCALATION_REVIEW_OVERDUE",
+    "REL-RECOVERY-001:ESCALATION_REVIEW_OVERDUE",
+    "REL-HISTORICAL-001:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-WNBA-FEATURE-PIPELINE:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-01:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-02:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-03:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-04:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-05:ESCALATION_REVIEW_OVERDUE",
+    "RJ-005-AVAILABILITY-06:ESCALATION_REVIEW_OVERDUE"
+  ],
+  "review_limits": "Missed December 25 review retained. Set the next evidence review only. No deadline, last material-change clock, historical score or original receipt changed.",
+  "reviewed_remote_head": "5c38469f614350bf8dd5a5daeb721c2d80c96aa1",
+  "reviewed_utc": "2026-12-26T23:39:59.397672+00:00",
+  "schema": "standing-review.20261226.v1",
+  "score_checks": {
+    "AMBIGUOUS_IDENTITY": 2,
+    "SCORE_CONFIRMED": 123,
+    "SCORE_CONFLICT": 1
+  },
+  "slot_review": {
+    "RJ-005-AVAILABILITY-01": "BLOCKED OBLIGATION_CATALOG_UNBOUND",
+    "RJ-005-AVAILABILITY-02": "BLOCKED OBLIGATION_CATALOG_UNBOUND",
+    "RJ-005-AVAILABILITY-03": "BLOCKED OBLIGATION_CATALOG_UNBOUND",
+    "RJ-005-AVAILABILITY-04": "BLOCKED OBLIGATION_CATALOG_UNBOUND",
+    "RJ-005-AVAILABILITY-05": "BLOCKED OBLIGATION_CATALOG_UNBOUND",
+    "RJ-005-AVAILABILITY-06": "BLOCKED OBLIGATION_CATALOG_UNBOUND"
+  },
+  "wnba_archive": {
+    "action_authority": false,
+    "archive_sections": 5,
+    "credited_pregame_units": 0,
+    "eligible_for_features": false,
+    "eligible_for_grading": false,
+    "index_sha256": "a2d1f7c2cdfc389cd60bd2e23108f20ab50c8f1a1ad51850094028cc8aa0fe6f",
+    "prior_to_tip_captures": 0,
+    "teams": {
+      "CHI": "ARCHIVE_ONLY",
+      "CON": "ARCHIVE_ONLY",
+      "DAL": "ARCHIVE_ONLY",
+      "PDX": "ARCHIVE_ONLY",
+      "PHX": "ARCHIVE_ONLY",
+      "WAS": "UNRESOLVED_TEAM_OMITTED"
+    }
+  }
+}

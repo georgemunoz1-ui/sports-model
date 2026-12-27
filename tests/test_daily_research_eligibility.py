@@ -132,7 +132,8 @@ def test_research_only_scope(monkeypatch):
     monkeypatch.setenv("DAILY_NATIVE_SCOPE", "")
     with pytest.raises(ValueError):
         d.research_only_stage()
-    jobs = yaml.safe_load(Path(".github/workflows/daily-card.yml").read_text())["jobs"]
+    path = Path(__file__).resolve().parents[1] / ".github/workflows/daily-card.yml"
+    jobs = yaml.safe_load(path.read_text())["jobs"]
     for name in ("basketball_hockey", "cfb_card", "seasonal_models", "cbb_card", "nfl_card"):
         assert "needs.native_admission.outputs.scope" in jobs[name]["env"]["DAILY_NATIVE_SCOPE"]
         assert "write" not in jobs[name].get("permissions", {}).values()
@@ -156,7 +157,8 @@ def test_red_nfl_card_stops_before_supplements(tmp_path, monkeypatch):
 
 
 def test_diagnostic_readback_is_a_terminal_consumer():
-    jobs = yaml.safe_load(Path(".github/workflows/daily-card.yml").read_text())["jobs"]
+    path = Path(__file__).resolve().parents[1] / ".github/workflows/daily-card.yml"
+    jobs = yaml.safe_load(path.read_text())["jobs"]
     name = "research_coverage_readback"
     assert jobs[name]["permissions"] == {"actions": "read", "contents": "read"}
     assert set(jobs[name]["needs"]) <= jobs.keys()

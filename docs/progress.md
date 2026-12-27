@@ -5194,3 +5194,16 @@ registry targets. They do not prove execution or schedule a new run.
 Ten escalations were reviewed with the original due dates and age retained.
 Next review is December 29 at 18:00 UTC. Neither the historical failure nor
 the review supplies current data, official release clearance or promotion.
+
+## 2026-12-27 — PR 244 P0 matchup research
+
+PR #244 targets the reviewed #241 head 6269362cf1e224123e04db631c3317d956f88c0d.
+The two reviewed commits db9668c9910d84d40cb1c553536ec3417d44cb57 and
+d670f06f26f57fb9f267e87104c17b211216c318 add offline Lab comparisons and
+anchor two workflow tests to their module. Prediction remains market-blind.
+The stacked PR excludes the main-only full suites. Commit
+0a3a419b8c7f1e7e3d6844ef20c99b1f262d39c1 added explicit P0 collection.
+All 17 regressions passed in push run 52148345638 and PR run 52148350927.
+Daily Card run 52148350832 recorded stale inputs and no release clearance.
+Keep the challenger in research. No forward credit, registration or promotion.
+RED/HOLD · NO_PICK · ACTION_OFF · 0 official units · Market overlay OFF.

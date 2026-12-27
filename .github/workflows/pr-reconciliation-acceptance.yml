@@ -3,6 +3,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'AUTHORIZATIONS.md'
       - '.agents/**'
       - 'skills-lock.json'
       - '.github/workflows/pr-reconciliation-acceptance.yml'
@@ -38,19 +39,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/pr-evidence"
           git rev-parse HEAD > "$RUNNER_TEMP/pr-evidence/checkout.txt"
-          python - <<'PY'
-          import json, subprocess
-          base = '4cb28e9912614a4d2f7a9f277be7680b431b8bae'
-          protected = ['models/current', 'models/nfl/contextual', 'models/nfl/modes', 'pipelines/cards/adapters', 'data', 'AUTHORIZATIONS.md']
-          changed = subprocess.check_output(['git', 'diff', '--name-status', '--diff-filter=MDR', base, 'HEAD', '--', *protected], text=True)
-          assert not changed, 'Protected original files changed: ' + changed
-          before = json.loads(subprocess.check_output(['git', 'show', base + ':state.json']))
-          after = json.load(open('state.json'))
-          assert all(after.get(k) == v for k, v in before.items()), 'Existing state changed'
-          prior_journal = subprocess.check_output(['git', 'show', base + ':docs/progress.md'])
-          assert open('docs/progress.md', 'rb').read().startswith(prior_journal), 'Journal rewritten'
-          print('ORIGINAL_FORECASTS_STATES_DEFAULTS_NUMERICAL_SOURCES_PRESERVED')
-          PY
+          python scripts/check_reconciliation_freeze.py
       - name: Full repository and imported research tests
         shell: bash
         run: |

@@ -5178,3 +5178,17 @@ replay. A Dec 24 source-only check matched 89 NFL and 104 bowl prices. Price mat
 does not establish model use. Fit enrollment, the independent RJ-005 obligation
 catalog, bowl qualification and posted MLS pregame prices remain separate dependencies.
 No changes to model selection, health gates, publication or action authority.
+
+## 2026-12-27 UTC — December 26 Pacific research guard and reconciliation
+
+Added offline spread, eligibility and grade replay checks in 131188db.
+No production caller or ledger changed. Rehash protection is mitigated,
+external trusted pins pending. The two archived NFL replays establish
+reproducibility only. Closing prices and a separate Elo run remain unverified.
+The original 25 additional cases produced 15 behavior differences, seven
+reason-only differences and three shared passes under an API adapter.
+
+Reused the reviewed AUTH-8 comparison from the PR 241 branch after run
+52067415872 failed on the ledger already present on main. The original
+freeze remains in force for numerical sources and the ledger must match
+5d0a02a exactly. No approval, promotion or release authority changed.

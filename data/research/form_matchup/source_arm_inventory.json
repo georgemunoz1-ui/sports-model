@@ -1,0 +1,238 @@
+{
+  "source_repository": "georgemunoz1-ui/sports-model",
+  "source_ref": "7293f0ec67633d628afd1f437eef7a468d825246",
+  "source_path": "docs/research/p0_native_features_20261127/native_feature_inventory.v1.json",
+  "scope": "Named declarations and selected computation paths, not exhaustive discovery of every legacy, experimental, or open-PR feature. No event-level evidence admitted.",
+  "arms": [
+    {
+      "league": "NFL",
+      "arm_id": "nfl.integrated_context.base.v1.research",
+      "targets": [
+        "home_win",
+        "home_margin",
+        "total_points"
+      ]
+    },
+    {
+      "league": "NFL",
+      "arm_id": "nfl.integrated_context.qb.v1.research",
+      "targets": [
+        "home_win",
+        "home_margin",
+        "total_points"
+      ]
+    },
+    {
+      "league": "NFL",
+      "arm_id": "nfl.integrated_context.availability.v1.research",
+      "targets": [
+        "home_win",
+        "home_margin",
+        "total_points"
+      ]
+    },
+    {
+      "league": "NFL",
+      "arm_id": "nfl.integrated_context.travel.v1.research",
+      "targets": [
+        "home_win",
+        "home_margin",
+        "total_points"
+      ]
+    },
+    {
+      "league": "NFL",
+      "arm_id": "nfl.integrated_context.combined.v1.research",
+      "targets": [
+        "home_win",
+        "home_margin",
+        "total_points"
+      ]
+    },
+    {
+      "league": "CFB",
+      "arm_id": "cfb.fbs.elo_form_logit_ridge.v1_0.shadow",
+      "targets": [
+        "winner",
+        "margin"
+      ]
+    },
+    {
+      "league": "CFB",
+      "arm_id": "cfb_efficiency:efficiency",
+      "targets": [
+        "winner",
+        "margin"
+      ]
+    },
+    {
+      "league": "CFB",
+      "arm_id": "cfb_efficiency:personnel",
+      "targets": [
+        "winner",
+        "margin"
+      ]
+    },
+    {
+      "league": "NBA",
+      "arm_id": "nba.initial_causal_score.research.v1",
+      "targets": [
+        "winner",
+        "margin",
+        "total"
+      ]
+    },
+    {
+      "league": "NHL",
+      "arm_id": "nhl.initial_causal_score.research.v1",
+      "targets": [
+        "winner",
+        "margin",
+        "total"
+      ]
+    },
+    {
+      "league": "MLS",
+      "arm_id": "mls.initial_causal_score.research.v1",
+      "targets": [
+        "home_goals",
+        "away_goals",
+        "regulation_1x2"
+      ]
+    },
+    {
+      "league": "NBA",
+      "arm_id": "nba_efficiency:efficiency",
+      "targets": [
+        "winner",
+        "possessions",
+        "efficiency"
+      ]
+    },
+    {
+      "league": "NBA",
+      "arm_id": "nba_efficiency:joint",
+      "targets": [
+        "winner",
+        "possessions",
+        "efficiency"
+      ]
+    },
+    {
+      "league": "NBA",
+      "arm_id": "nba_efficiency:personnel",
+      "targets": [
+        "winner",
+        "possessions",
+        "efficiency"
+      ]
+    },
+    {
+      "league": "NBA",
+      "arm_id": "nba.efficiency_monte_carlo.v1",
+      "targets": [
+        "score",
+        "winner",
+        "margin",
+        "total"
+      ]
+    },
+    {
+      "league": "NBA",
+      "arm_id": "nba.efficiency_monte_carlo.v1_1.defense_direction_fix.shadow",
+      "targets": [
+        "score",
+        "winner",
+        "margin",
+        "total"
+      ]
+    },
+    {
+      "league": "WNBA",
+      "arm_id": "wnba.rs.ff7_logit_ridge.v1_0.shadow:winner_margin",
+      "targets": [
+        "winner",
+        "margin"
+      ]
+    },
+    {
+      "league": "WNBA",
+      "arm_id": "wnba.rs.ff7_logit_ridge.v1_0.shadow:total",
+      "targets": [
+        "total"
+      ]
+    },
+    {
+      "league": "WNBA",
+      "arm_id": "wnba.efficiency_monte_carlo.v1",
+      "targets": [
+        "score",
+        "winner",
+        "margin",
+        "total"
+      ]
+    },
+    {
+      "league": "WNBA",
+      "arm_id": "wnba.efficiency_monte_carlo.v1_1.defense_direction_fix.shadow",
+      "targets": [
+        "score",
+        "winner",
+        "margin",
+        "total"
+      ]
+    },
+    {
+      "league": "MLB",
+      "arm_id": "mlb.v13.current_input.research.v1",
+      "targets": [
+        "winner"
+      ]
+    },
+    {
+      "league": "MLB",
+      "arm_id": "mlb.postseason.context.workload.v2",
+      "targets": [
+        "winner"
+      ]
+    },
+    {
+      "league": "MLB",
+      "arm_id": "mlb.postseason.context.lineup.v3",
+      "targets": [
+        "winner"
+      ]
+    },
+    {
+      "league": "MLB",
+      "arm_id": "mlb.postseason.context.bullpen.v4",
+      "targets": [
+        "winner"
+      ]
+    },
+    {
+      "league": "MLB",
+      "arm_id": "mlb.postseason.context.temperature.v5",
+      "targets": [
+        "winner"
+      ]
+    },
+    {
+      "league": "NHL",
+      "arm_id": "sportsim.NHLSimulator",
+      "targets": [
+        "score"
+      ]
+    },
+    {
+      "league": "CBB",
+      "arm_id": "cbb.men.d1.opponent_adjusted_score_residual.v1.research",
+      "targets": [
+        "score",
+        "winner",
+        "margin",
+        "total"
+      ]
+    }
+  ]
+}

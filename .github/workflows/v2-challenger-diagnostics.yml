@@ -1,0 +1,42 @@
+name: V2 challenger diagnostics
+on:
+  push:
+    branches: [research/v2-rolling-goalie-matchup]
+    paths: ['models/experiments/*v2*','models/experiments/nhl_goalie_mixture_v1.py','research/v2_challenger_readback.py','tests/test_v2_challengers.py','.github/workflows/v2-challenger-diagnostics.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy pytest
+      - name: Test chronology, formula and scenario math
+        run: python -m pytest -q tests/test_v2_challengers.py
+      - uses: actions/checkout@v4
+        with:
+          ref: d5bac4a5eebc1cb8ebb33ba5ee621579938f0b90
+          path: original-research
+          persist-credentials: false
+      - name: Retrieve exact original paired historical artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16252163813/zip > original-paired.zip
+          echo 'dc567ce67bed590ded57107b06b9b7553e5379b3e82d91c29634dc2e13680002  original-paired.zip' | sha256sum -c -
+      - name: Execute historical v2 point diagnostics; no enrollment
+        run: python -m research.v2_challenger_readback --paired original-paired.zip --source original-research/data/research/form_matchup/cbb_2025_2027.json.gz --out v2-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-challenger-evidence
+          path: v2-evidence/
+          if-no-files-found: warn
+          retention-days: 30

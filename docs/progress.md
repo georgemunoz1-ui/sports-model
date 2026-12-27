@@ -5178,3 +5178,19 @@ replay. A Dec 24 source-only check matched 89 NFL and 104 bowl prices. Price mat
 does not establish model use. Fit enrollment, the independent RJ-005 obligation
 catalog, bowl qualification and posted MLS pregame prices remain separate dependencies.
 No changes to model selection, health gates, publication or action authority.
+
+## 2026-12-26 — PR 241 research intake and recovery review
+
+The reconciliation check keeps the original numerical, state and journal freeze.
+The only accepted ledger extension is the byte-exact AUTH-8 already on main.
+The signed-off RJ-005 historical failure ends at 11/17. All six unknown availability
+slots are permanently excluded. No late document can earn pre-tip credit.
+RJ-010 owns the three continuing WNBA blocks under a new five-component
+prospective refresh with zero transferred units. Inspect the next official
+calendar, roster/transactions, availability, as-of results and independent
+quote capture. Keep market overlay off. The first review target is December 27
+at 08:11 UTC and the new job deadline is January 2 at 08:11 UTC. These are
+registry targets. They do not prove execution or schedule a new run.
+Ten escalations were reviewed with the original due dates and age retained.
+Next review is December 29 at 18:00 UTC. Neither the historical failure nor
+the review supplies current data, official release clearance or promotion.

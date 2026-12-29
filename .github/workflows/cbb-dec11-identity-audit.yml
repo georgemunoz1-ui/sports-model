@@ -1,0 +1,40 @@
+name: CBB Dec 11 exact identity regression (read-only)
+on:
+  push:
+    branches: [repair/cbb-dec11-exact-identity]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v4
+        with:
+          ref: 7efcddbba8d7b5fcc410cb6c4120be1fce44c522
+          path: cbb-research
+          persist-credentials: false
+      - name: Retrieve immutable Dec 11 CBB evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16523042422/zip > original.zip
+          echo '34c8cdf92ee8a744c5e758c8c100877d62f5b23663f6ec57f5986964c447f259  original.zip' | sha256sum -c -
+      - name: Apply exact aliases and replay identity only
+        run: |
+          git -C cbb-research apply --index "$PWD/scripts/cbb_reviewed_identity.patch"
+          python scripts/audit_dec11_cbb_aliases.py --archive original.zip --checkout cbb-research --patch scripts/cbb_reviewed_identity.patch --output alias-audit-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cbb-dec11-exact-identity-audit
+          path: alias-audit-output/
+          if-no-files-found: warn
+          retention-days: 30

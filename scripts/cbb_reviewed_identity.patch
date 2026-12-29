@@ -1,6 +1,6 @@
 --- a/scripts/capture_cbb_daily.py
 +++ b/scripts/capture_cbb_daily.py
-@@ -83,6 +83,12 @@
+@@ -83,6 +83,14 @@
  # Reviewed ESPN team ID -> exact NCAA (short name, SEO identity).
  # Do not extend this table from fuzzy matches or results.
  REVIEWED_NCAA_ALIASES = {
@@ -10,10 +10,12 @@
 +    "2117": ("Central Mich.", "central-mich"),
 +    "2197": ("Eastern Ill.", "eastern-ill"),
 +    "2453": ("North Ala.", "north-ala"),
++    "2634": ("Tennessee St.", "tennessee-st"),
++    "2710": ("Western Ill.", "western-ill"),
      "2458": ("Northern Colo.", "northern-colo"),
      "2198": ("Eastern Ky.", "eastern-ky"),
      "2016": ("Alcorn", "alcorn"),
-@@ -639,6 +645,16 @@
+@@ -639,6 +647,16 @@
              # Candidate matches that fail venue admission still reserve the
              # contest in uniqueness accounting; never promote them silently.
              result["candidate_contest_ids"] = ids

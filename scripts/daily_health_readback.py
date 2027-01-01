@@ -14,7 +14,7 @@ def report(receipt, transcript, *, run_id, attempt, sha):
     stamp = datetime.fromisoformat(receipt["observed_at_utc"])
     if stamp.utcoffset() is None:
         raise ValueError("Missing clock zone")
-    jobs = current_recovery.current_jobs()
+    jobs = current_recovery.current_jobs(as_of=stamp)
     status = current_recovery.recovery.status_report(
         jobs, stamp.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     overdue = [j for j in status["jobs"] if j["overdue"]]

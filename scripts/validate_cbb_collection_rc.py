@@ -26,6 +26,12 @@ def validate_jobs(jobs):
     report = recovery_jobs.status_report(jobs, datetime.now(timezone.utc).isoformat())
     if report["integrity_problems"]:
         raise ValueError(str(report["integrity_problems"]))
+    # Cross-check both WNBA records against the independently reconstructed registry.
+    # Only the historical quarantine belongs to this frozen CBB candidate.
+    expected = current_recovery.current_jobs()
+    for name in (current_recovery.WNBA, current_recovery.REFRESH):
+        if name not in jobs or jobs[name] != expected[name]:
+            raise ValueError("Unassessed recovery dependency: " + name)
     excluded = []
     for key, job in jobs.items():
         # Completion of the separate NFL paper policy grants no access
@@ -33,6 +39,9 @@ def validate_jobs(jobs):
         # after recovery and reject unknown aliases of a held job.
         if key != job["job_id"]:
             raise ValueError("Unassessed recovery dependency: " + key)
+        if key == current_recovery.REFRESH:
+            continue
+        failed_history = key == current_recovery.WNBA and job["status"] == recovery_jobs.FAILED_TERMINAL
         restored_paper = (
             key == "RJ-006-NFL-MODEL-RESTORATION"
             and job["status"] == recovery_jobs.COMPLETE
@@ -45,7 +54,7 @@ def validate_jobs(jobs):
         quarantine = job.get("quarantine", {})
         if (
             key not in HOLDS
-            or (job["status"] != recovery_jobs.BLOCKED_EXTERNAL and not restored_paper)
+            or (job["status"] != recovery_jobs.BLOCKED_EXTERNAL and not restored_paper and not failed_history)
             or quarantine.get("status") != "QUARANTINED"
             or quarantine.get("scope") != HOLDS[key]
             or not quarantine.get("objects")

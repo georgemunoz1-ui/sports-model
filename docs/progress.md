@@ -5178,3 +5178,13 @@ replay. A Dec 24 source-only check matched 89 NFL and 104 bowl prices. Price mat
 does not establish model use. Fit enrollment, the independent RJ-005 obligation
 catalog, bowl qualification and posted MLS pregame prices remain separate dependencies.
 No changes to model selection, health gates, publication or action authority.
+
+## 2027-01-01 — Council recovery and NBA draw verification
+
+PR #246 merged at 1d2bfae0. PR #247 at 8efae652 verifies retained NBA draws and
+the existing AUTH-8 extension. The active WNBA check now reads RJ-010. RJ-005
+failed at 11/17 with six permanent exclusions and zero credit carried forward.
+Rebound the reviewed healthcheck evidence and preserved all release holds.
+Issue #248 remains open. NBA fit enrollment, four hosted role bindings and
+12 hosted simulation receipts remain unverified. Local research is separate.
+The September runtime snapshot is stale. No change to publication or action.

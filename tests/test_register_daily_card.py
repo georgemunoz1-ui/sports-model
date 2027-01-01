@@ -47,7 +47,8 @@ class DailyRegistrationContracts(unittest.TestCase):
             suffix = "" if league == "nfl" else ".semantic-v2"
             folder = stage / "card/draws" / (event.replace(":", "_") + suffix)
             folder.mkdir(parents=True)
-            draws = np.tile(np.array([1, 1, 1, 0], dtype="u1"), r.daily.DRAWS // 4)
+            count = r.daily.draws_per_event(league)
+            draws = np.tile(np.array([1, 1, 1, 0], dtype="u1"), count // 4)
             np.save(folder / "winner_draws.npy", draws, allow_pickle=False)
             r.daily.write(folder / "manifest.json", r.daily.manifest(folder))
             row = {"event_id": event, "forecast_status": "FORECAST_GENERATED", "model_id": "synthetic.v1",
@@ -55,14 +56,14 @@ class DailyRegistrationContracts(unittest.TestCase):
                    "model_p": .75, "sim_p": .75, "input_snapshot_hash": "e" * 64,
                    "model_state_config_hash": "d" * 64, "action_authority": False, "dose": 0,
                    "start_time_utc": "2026-11-29T20:00:00Z", "simulation": {"draw_directory": str(folder),
-                       "binary": {"count": r.daily.DRAWS, "seed": 1, "home_win_probability": .75,
+                       "binary": {"count": count, "seed": 1, "home_win_probability": .75,
                                   "sha256": hashlib.sha256(draws.tobytes()).hexdigest()}}}
             row["provenance"] = {"source_fetches": [{"source": "https://example.invalid/synthetic",
                                   "fetched_at_utc": "2026-11-29T10:58:00Z", "sha256": "f" * 64}]}
             if league != "nfl":
                 row["identity_semantics"] = "market_blind_numeric.v2"
             card = {"card_date": "2026-11-29", "league": league.upper(), "actionable": False,
-                    "authority": "SHADOW_ONLY", "simulation_count": r.daily.DRAWS,
+                    "authority": "SHADOW_ONLY", "simulation_count": count,
                     "generated_at_utc": "2026-11-29T11:00:00Z", "as_of_utc": "2026-11-29T10:59:00Z",
                     "pit_provenance": {"source_attestation": {"status": "RAW_BYTES_AND_RECEIPTS_VERIFIED"},
                                        "pit_status": "PIT_ORDERED"}, "forecast_count": 1,

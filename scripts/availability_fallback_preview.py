@@ -20,7 +20,6 @@ from pipelines.cards import forecast_review as review
 from scripts.availability_preview_gate import gate_reason, require_verified_source
 
 PREVIEW_IDS={l:f"{l}.availability_fallback.team_history.preview.v1.research" for l in ("nba","nhl")}
-DRAW_COUNT=100000
 
 @contextmanager
 def package_environment(path):
@@ -55,6 +54,7 @@ def quantiles(x,p):
     return {str(q):int(x[min(len(x)-1,int(np.searchsorted(c,q)))]) for q in (.05,.1,.25,.5,.75,.9,.95)}
 
 def numerical_preview(league,event,package,cutoff,out):
+    draw_count=daily.draws_per_event(league)
     pkg,ph=package
     common.current(pkg,cutoff)
     if pkg["model_id"]!=baseline.IDS[league]:
@@ -68,13 +68,13 @@ def numerical_preview(league,event,package,cutoff,out):
     if not all(map(math.isfinite,(p,m,t))) or not 0<=p<=1:
         raise ValueError("FALLBACK_NUMERIC_DOMAIN")
     mid=PREVIEW_IDS[league]
-    identity=D.digest(dict(model_id=mid,fit=pkg["model_sha256"],event=event,features=x,cutoff=cutoff,n=DRAW_COUNT))
+    identity=D.digest(dict(model_id=mid,fit=pkg["model_sha256"],event=event,features=x,cutoff=cutoff,n=draw_count))
     rng=np.random.Generator(np.random.PCG64(int(identity[:16],16)))
-    draws=rng.binomial(1,p,DRAW_COUNT).astype("u1")
+    draws=rng.binomial(1,p,draw_count).astype("u1")
     out.mkdir(parents=True,exist_ok=False)
     np.save(out/"winner_draws.npy",draws,allow_pickle=False)
     winner=dict(model_id=mid,parent_model_id=pkg["model_id"],model_state_sha256=pkg["model_sha256"],input_sha256=D.digest(x),
-                home_probability=p,away_probability=1-p,simulation_home_probability=float(draws.mean()),draw_count=DRAW_COUNT,
+                home_probability=p,away_probability=1-p,simulation_home_probability=float(draws.mean()),draw_count=draw_count,
                 draw_sha256=daily.digest(out/"winner_draws.npy"),seed=int(identity[:16],16),model_home_margin=m,model_total=t,
                 features=x,package_sha256=ph)
     row={**event,"model_id":pkg["model_id"],"model_state_config_hash":pkg["model_sha256"]}
@@ -88,7 +88,7 @@ def numerical_preview(league,event,package,cutoff,out):
     for product,law in products.items():
         try:
             support,masses=D.validate(law)
-            sampled,sim=D.simulate(law,draws=DRAW_COUNT)
+            sampled,sim=D.simulate(law,draws=draw_count)
             np.save(out/(product+"_draws.npy"),sampled,allow_pickle=False)
             path=out/(product+"_law.json")
             daily.write(path,law)
@@ -104,7 +104,7 @@ def numerical_preview(league,event,package,cutoff,out):
     daily.verify_manifest(out)
     return winner,laws,failures
 
-def verify_numeric_row(row,root):
+def verify_numeric_row(row,root,league):
     if row["state"]!="AVAILABILITY_FALLBACK":
         if "winner" in row or "laws" in row: raise ValueError("HELD_NUMERICAL_ROW")
         return
@@ -114,15 +114,20 @@ def verify_numeric_row(row,root):
         raise ValueError("FALLBACK_WRITER_CLOCK")
     path=root/"draws"/row["event_id"].replace(":","_")
     daily.verify_manifest(path)
+    draw_count=daily.draws_per_event(league)
     w=row["winner"]
+    if league=="nba" and (w.get("draw_count")!=draw_count or w.get("model_id")!=PREVIEW_IDS[league]):
+        raise ValueError("FALLBACK_WINNER_DRAW_IDENTITY")
     arr=np.load(path/"winner_draws.npy",allow_pickle=False)
-    if arr.shape!=(DRAW_COUNT,) or not np.isin(arr,[0,1]).all() or daily.digest(path/"winner_draws.npy")!=w["draw_sha256"] or abs(float(arr.mean())-w["simulation_home_probability"])>1e-12:
+    if arr.shape!=(draw_count,) or not np.isin(arr,[0,1]).all() or daily.digest(path/"winner_draws.npy")!=w["draw_sha256"] or abs(float(arr.mean())-w["simulation_home_probability"])>1e-12:
         raise ValueError("FALLBACK_WINNER_DRAW_READBACK")
     for product,rec in row["laws"].items():
+        if league=="nba" and rec["simulation"].get("count")!=draw_count:
+            raise ValueError("FALLBACK_PMF_DRAW_COUNT")
         law=daily.read(path/(product+"_law.json"))
         support,masses=D.validate(law)
         arr=np.load(path/(product+"_draws.npy"),allow_pickle=False)
-        if law["distribution_sha256"]!=rec["distribution_sha256"] or daily.digest(path/(product+"_law.json"))!=rec["law_file_sha256"] or arr.shape!=(DRAW_COUNT,) or not np.isin(arr,support).all() or daily.digest(path/(product+"_draws.npy"))!=rec["draw_file_sha256"] or hashlib.sha256(arr.astype("<i8").tobytes()).hexdigest()!=rec["simulation"]["draw_sha256"]:
+        if law["distribution_sha256"]!=rec["distribution_sha256"] or daily.digest(path/(product+"_law.json"))!=rec["law_file_sha256"] or arr.shape!=(draw_count,) or not np.isin(arr,support).all() or daily.digest(path/(product+"_draws.npy"))!=rec["draw_file_sha256"] or hashlib.sha256(arr.astype("<i8").tobytes()).hexdigest()!=rec["simulation"]["draw_sha256"]:
             raise ValueError("FALLBACK_PMF_DRAW_READBACK")
 
 def write_fallback(league,day,packages,current,captured,holds,out):
@@ -177,7 +182,7 @@ def write_fallback(league,day,packages,current,captured,holds,out):
                         else:continue
                         contracts.append({"quote":q,"probabilities":probs,"quote_time_status":"QUOTE_TIME_UNVERIFIED","qualification":"NO_PICK"})
                     row.update(state="AVAILABILITY_FALLBACK",reason=None,flags=["NO_PLAYER_AVAILABILITY_FEATURES","NOT_GOALIE_CONDITIONED","NO_JOINT_SCORE_LAW","NO_PRIMARY_OR_REGISTRATION_AUTHORITY"],input_cutoff_utc=stamp,issued_utc=issued.isoformat(),winner=winner,laws=laws,law_failures=failures,contracts=contracts)
-                    verify_numeric_row(row,out)
+                    verify_numeric_row(row,out,league)
                 except Exception as exc:
                     for k in ("winner","laws","contracts","issued_utc","input_cutoff_utc"):row.pop(k,None)
                     row.update(state="UNAVAILABLE",reason=type(exc).__name__+":"+str(exc))

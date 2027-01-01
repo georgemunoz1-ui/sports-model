@@ -31,12 +31,18 @@ SCOPE = ROOT / "research/nhl-season-scope-2026-27-v2.json"
 LEAGUES = ("cfb", "cbb", "nba", "nhl", "nfl", "mlb", "wnba", "mls")
 EMPTY_PROVIDER = "NO_SCHEDULED_EVENTS_IN_CAPTURED_PROVIDER_SCOPE"
 DRAWS = 100000
+NBA_DRAWS = 150000
 EMPTY_FBS_STATUS = "NO_SCHEDULED_EVENTS_IN_FBS_SOURCE_SCOPE"
 SHA = re.compile(r"[0-9a-f]{64}")
 SCHEDULE_BASE = "https://site.api.espn.com/apis/site/v2/sports/"
 ROUTES = {"nba": "basketball/nba", "nhl": "hockey/nhl", "nfl": "football/nfl", "mlb":"baseball/mlb", "mls":"soccer/usa.1", "wnba":"basketball/wnba",
           "cfb":"football/college-football"}
 NFL_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
+
+
+def draws_per_event(league):
+    """Daily generation and retained-array verification share one fixed count."""
+    return NBA_DRAWS if league == "nba" else DRAWS
 
 
 def now():
@@ -466,8 +472,9 @@ def verify_draws(card_path, day, league, expected_model=None):
         from models.current import availability as availability_adapter
     card_path = Path(card_path)
     card = read(card_path)
+    expected_count = draws_per_event(league)
     if (card["card_date"] != day or card["league"].lower() != league or card["actionable"] is not False
-            or card["authority"] != "SHADOW_ONLY" or card["simulation_count"] != DRAWS):
+            or card["authority"] != "SHADOW_ONLY" or card["simulation_count"] != expected_count):
         raise ValueError("CARD_IDENTITY_OR_AUTHORITY")
     if card["pit_provenance"]["source_attestation"]["status"] != "RAW_BYTES_AND_RECEIPTS_VERIFIED":
         raise ValueError("SOURCE_ATTESTATION_REQUIRED")
@@ -479,6 +486,7 @@ def verify_draws(card_path, day, league, expected_model=None):
     if len({r["event_id"] for r in rows}) != len(rows) or len(rows) != card["forecast_count"]:
         raise ValueError("FORECAST_COUNT_OR_DUPLICATE")
     verified, late = [], []
+    retained_count = 0
     for r in rows:
         if (r.get("action_authority") is not False or r.get("dose") != 0
                 or not r.get("model_id") or not r.get("input_snapshot_hash") or not r.get("model_state_config_hash")):
@@ -494,9 +502,17 @@ def verify_draws(card_path, day, league, expected_model=None):
         folder = card_path.parent / "draws" / folder_name
         verify_manifest(folder)
         arrays = {p.stem: np.load(p, allow_pickle=False) for p in folder.glob("*.npy")}
-        if not arrays or any(len(a) != DRAWS for a in arrays.values()):
+        if not arrays or any(len(a) != expected_count for a in arrays.values()):
             raise ValueError("DRAW_COUNT_MISMATCH")
-        probability = retained_winner_probability(league, arrays, r, DRAWS)
+        probability = retained_winner_probability(league, arrays, r, expected_count)
+        if league == "nba":
+            binary = r["simulation"].get("binary", {})
+            if binary.get("count") != expected_count:
+                raise ValueError("NBA_BINARY_DRAW_COUNT")
+            if binary.get("sha256") != hashlib.sha256(arrays["winner_draws"].tobytes()).hexdigest():
+                raise ValueError("NBA_BINARY_DRAW_HASH")
+        # All retained arrays above have the same event count.
+        retained_count += len(next(iter(arrays.values())))
         if not math.isclose(probability, float(r["sim_p"]), rel_tol=0, abs_tol=1e-12):
             raise ValueError("DRAW_PROBABILITY_MISMATCH")
         if availability_adapter is not None and r["model_id"] == availability_adapter.IDS[league]:
@@ -509,7 +525,7 @@ def verify_draws(card_path, day, league, expected_model=None):
             verified.append(r["event_id"])
     return {"card_sha256": digest(card_path), "native_scheduled": card["scheduled_game_count"],
             "native_forecast_count": len(rows), "verified_event_ids": verified, "late_event_ids": late,
-            "retained_winner_draws_verified": len(rows) * DRAWS, "native_incidents": len(card["incidents"]),
+            "retained_winner_draws_verified": retained_count, "native_incidents": len(card["incidents"]),
             "missing_pregame_ids": card.get("coverage_breach_event_ids", []),
             "pit_status": card["pit_provenance"]["pit_status"],
             "qualification": "NO_PICK", "action_authority": False}
@@ -768,7 +784,7 @@ def shared(league, day, inputs, output, operational_inputs=None):
             context_args = ["--context", context_path]
     card_dir = output / "card"
     native_rc = run("generate_card_force", "--league", league, "--date", day, "--as-of-utc", now().isoformat(),
-        "--simulations", DRAWS, "--identity-semantics", "market_blind_numeric.v2", "--output-dir", card_dir,
+        "--simulations", draws_per_event(league), "--identity-semantics", "market_blind_numeric.v2", "--output-dir", card_dir,
         *flags, env=env, allowed=(0, 2))
     result = verify_draws(card_dir / "diagnostic_card.json", day, league, expected_model)
     if not research_only_stage():

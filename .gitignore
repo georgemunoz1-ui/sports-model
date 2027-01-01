@@ -184,3 +184,7 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 # packaging
+
+# Local training captures are never forward registrations.
+/data/training/
+/data/forward/schedules/

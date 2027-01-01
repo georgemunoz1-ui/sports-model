@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import training_boundary as boundary
 from scripts.canonical_results import verify_result_source
 from scripts.register_mlb_calibration import atomic_json, registry_lock, dt, utcnow, digest
 from scripts.accumulate_mlb_calibration import finite_prob, home_probability, save_ledger, load_ledger
@@ -33,9 +34,10 @@ def draw_relative(row):
 
 def selection_attachment(path, card_sha, registered_at):
     from pipelines.cards.selection_integration import verify_sidecar
-    if not path.is_file():
+    if not boundary.forward_path(path).is_file():
         return None
     raw = path.read_bytes()
+    boundary.check_bytes(raw)
     document = json.loads(raw)
     verify_sidecar(document, source_card_sha256=card_sha)
     if document['execution_mode'] != 'UNREGISTERED_RESEARCH':
@@ -70,6 +72,7 @@ def card_rows(card, registered_at):
     league = card.get('league')
     if league not in LEAGUES:
         raise ValueError('UNSUPPORTED_LEAGUE')
+    boundary.forward_record(card)
     firewall(card)
     pit = card.get('pit_provenance') or {}
     if pit.get('pit_status') not in {'PIT_ORDERED', 'PIT_ALIGNED'}:
@@ -142,7 +145,7 @@ def card_rows(card, registered_at):
 
 def validate_draws(path, simulation):
     import numpy as np
-    draws = np.load(path, allow_pickle=False)
+    draws = np.load(boundary.forward_path(path), allow_pickle=False)
     if draws.ndim != 1 or len(draws) != simulation['count'] or not np.isin(draws, [0, 1]).all():
         raise ValueError('DRAW_COUNT_OR_SUPPORT_MISMATCH')
     if hashlib.sha256(draws.tobytes()).hexdigest() != simulation['sha256']:
@@ -154,11 +157,13 @@ def validate_draws(path, simulation):
 
 def register(card_path, root, run_id, artifact):
     root, card_path = Path(root), Path(card_path)
-    card = json.loads(card_path.read_text())
+    boundary.forward_path(root / "registry.json")
+    boundary.forward_record(artifact)
+    card = boundary.forward_json(card_path, references=True)
     sha = digest(card_path)
     with registry_lock(root / 'registry.json'):
         path = root / 'registry.json'
-        registry = json.loads(path.read_text()) if path.exists() else {'schema': SCHEMA, 'forecasts': {}}
+        registry = boundary.forward_json(path) if path.exists() else {'schema': SCHEMA, 'forecasts': {}}
         # Exact retry uses the original writer clock, never manufactures a new timestamp.
         entries = [r for r in registry['forecasts'].values() if r['card_sha256'] == sha and r['run_id'] == run_id]
         now = entries[0]['registered_at_utc'] if entries else utcnow()
@@ -174,6 +179,7 @@ def register(card_path, root, run_id, artifact):
                 raise ValueError("UPLOADED_PRODUCER_PROVENANCE_REQUIRED")
             proof_source = (card_path.parents[1] if kind == "stage-provenance.json" else card_path.parent) / kind
             sha_proof = artifact["producer_proof_sha256"]
+            boundary.check_file(proof_source)
             if digest(proof_source) != sha_proof:
                 raise ValueError("UPLOADED_PRODUCER_PROVENANCE_CHANGED")
         if not exact_retry:
@@ -258,13 +264,14 @@ def register(card_path, root, run_id, artifact):
 
 
 def verify_receipt(root, receipt):
+    boundary.forward_record(receipt)
     if receipt.get('league') == 'CBB':
         from scripts.canonical_cbb import verify_receipt as verify_cbb
         return verify_cbb(Path(root), receipt)
     path = Path(root) / 'cards' / (receipt['card_sha256'] + '.json')
-    if digest(path) != receipt['card_sha256']:
+    if digest(boundary.forward_path(path)) != receipt['card_sha256']:
         raise ValueError('REGISTERED_CARD_HASH_MISMATCH')
-    card = json.loads(path.read_text())
+    card = boundary.forward_json(path)
     expected = dict(card_rows(card, receipt['registered_at_utc']))[receipt['receipt_id']]
     for key, value in expected.items():
         if receipt.get(key) != value:
@@ -279,9 +286,9 @@ def verify_receipt(root, receipt):
     if artifact.get("producer_proof"):
         sha = artifact["producer_proof_sha256"]
         proof = Path(root) / "producer-proof" / (sha + ".json")
-        if not re.fullmatch(r"[0-9a-f]{64}", sha) or digest(proof) != sha:
+        if not re.fullmatch(r"[0-9a-f]{64}", sha) or digest(boundary.forward_path(proof)) != sha:
             raise ValueError("REGISTERED_PRODUCER_PROVENANCE_HASH")
-        saved = json.loads(proof.read_bytes())
+        saved = boundary.forward_json(proof)
         if saved["card_content_sha256"] != identity(card) or saved["producer"]["commit"] != artifact["code_commit"]:
             raise ValueError("REGISTERED_PRODUCER_PROVENANCE_BINDING")
     if not artifact.get('id') or not artifact.get('digest') or artifact['run_id'] != receipt['run_id']:
@@ -467,21 +474,22 @@ def grade(root, results):
 
 
 def verified_artifact(card, run_id, artifact_id):
+    native_card = boundary.forward_json(card, references=True)
     repo = os.environ['GITHUB_REPOSITORY']
     meta = json.loads(subprocess.check_output(['gh', 'api', f'repos/{repo}/actions/artifacts/{artifact_id}'], text=True))
     if meta.get('expired') or meta['workflow_run']['id'] != run_id:
         raise ValueError('ARTIFACT_RUN_MISMATCH_OR_EXPIRED')
     with tempfile.TemporaryDirectory() as work:
         subprocess.run(['gh', 'run', 'download', str(run_id), '--repo', repo, '--name', meta['name'], '--dir', work], check=True)
+        boundary.check_stage(work)
         matches = list(Path(work).rglob('diagnostic_card.json'))
         if len(matches) != 1 or digest(matches[0]) != digest(card):
             raise ValueError('UPLOADED_CARD_MISMATCH')
-        for row in json.loads(Path(card).read_text()).get('forecasts', []):
+        for row in native_card.get('forecasts', []):
             if row.get('forecast_status') == 'FORECAST_GENERATED':
                 relative = draw_relative(row)
-                if digest(matches[0].parent / relative) != digest(Path(card).parent / relative):
+                if digest(boundary.forward_path(matches[0].parent / relative)) != digest(boundary.forward_path(Path(card).parent / relative)):
                     raise ValueError('UPLOADED_DRAW_MISMATCH')
-        native_card = json.loads(Path(card).read_bytes())
         from scripts import forecast_provenance as provenance
         local, uploaded = Path(card), matches[0]
         proof = {}
@@ -532,6 +540,8 @@ def main():
     p.add_argument('--report', type=Path, required=True)
     a = p.parse_args()
     if a.operation == 'register':
+        boundary.forward_path(a.root)
+        boundary.forward_path(a.report)
         if not a.card or not a.run_id or not a.artifact_id:
             raise ValueError('REGISTER_REQUIRES_CARD_RUN_AND_UPLOADED_ARTIFACT')
         report = register(a.card, a.root, a.run_id, verified_artifact(a.card, a.run_id, a.artifact_id))

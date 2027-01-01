@@ -602,7 +602,8 @@ except Exception as e:
 try:
     import json as _json, wnba_feature_pipeline as _WF
     _fs=_json.load(open("data/registry/wnba_feature_state.json"))
-    _jobs2=_RJ.load()
+    # A frozen pre-disposition job must never satisfy the active refresh requirement.
+    _jobs2=current_jobs()
     _age=(_dt.date.today()-_dt.date.fromisoformat(_fs["as_of"])).days
     _g=_WF.staleness_gate(_age, list(_jobs2.values()))
     check(f"wnba feature staleness (age {_age}d) is held by an active five-component job",

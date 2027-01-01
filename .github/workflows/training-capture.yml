@@ -1,0 +1,152 @@
+name: Research training capture
+on:
+  schedule:
+    - cron: '17 7 * * *'
+      timezone: 'America/Los_Angeles'
+    - cron: '29 7 * * *'
+      timezone: 'America/Los_Angeles'
+  pull_request:
+    paths:
+      - '.github/workflows/training-capture.yml'
+      - 'scripts/*training*.py'
+      - 'scripts/pull_forward_census.py'
+      - 'tests/test_forward_census.py'
+      - 'scripts/register_*.py'
+      - 'scripts/canonical_*.py'
+      - 'scripts/card_admission.py'
+      - 'harness/forecast_registry.py'
+      - 'scripts/nfl_product_registry.py'
+      - 'tests/test_training*.py'
+      - 'tests/test_nba_training.py'
+
+permissions:
+  contents: read
+
+# PR checks cannot evict a pending reserve. Hold the lock through artifact upload.
+concurrency:
+  group: training-capture-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  contracts:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 PyYAML==6.0.2 pyarrow==25.0.1
+      - name: Reject direct backfill and independently reject copied training receipts
+        env:
+          PYTHONPATH: tests
+        run: |
+          python -m unittest -v \
+            test_training_boundary.TrainingBoundaryTests.test_training_path_blocked_before_read_by_actual_writers \
+            test_training_boundary.TrainingBoundaryTests.test_moved_marked_file_blocked_independent_of_path
+          python -m unittest -v test_training_boundary
+      - name: Verify clocks, duplicate suppression, timeouts and observer
+        run: |
+          python -m unittest discover -s tests -p 'test_training_capture.py' -v
+          python -m unittest discover -s tests -p 'test_training_keepalive.py' -v
+          python -m unittest discover -s tests -p 'test_nba_training.py' -v
+
+      - name: Exercise isolated sources and check every release after redirects
+        env:
+          CHECK_RELEASE_URLS: "1"
+        run: |
+          python scripts/pull_forward_census.py --selftest
+          python -m unittest discover -s tests -p 'test_forward_census.py' -v
+          python -m unittest discover -s tests -p 'test_training_lane.py' -v
+
+  guard:
+    if: github.event_name == 'schedule' && github.repository == 'georgemunoz1-ui/sports-model' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    timeout-minutes: 4
+    outputs:
+      admit: ${{ steps.guard.outputs.admit }}
+      day: ${{ steps.guard.outputs.day }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CAPTURE_CRON: ${{ github.event.schedule }}
+        run: python3 -m scripts.training_slot
+
+  capture:
+    name: Capture training schedules
+    needs: guard
+    if: needs.guard.outputs.admit == 'true' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Collect isolated scoreboards
+        env:
+          PACIFIC_DAY: ${{ needs.guard.outputs.day }}
+        run: python3 -m scripts.capture_training
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: training-${{ needs.guard.outputs.day }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: data/training/scoreboards/${{ needs.guard.outputs.day }}/${{ github.run_id }}-1/
+          if-no-files-found: error
+          retention-days: 30
+
+      # Reuse the single guarded producer even when a scoreboard fails.
+      - name: Prepare isolated research pulls
+        if: always() && !cancelled()
+        id: runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Acquire NBA Stats possession release
+        if: "!cancelled() && steps.runtime.outcome == 'success'"
+        id: possessions
+        env:
+          DAY: ${{ needs.guard.outputs.day }}
+        run: |
+          python -m pip install --timeout 10 --retries 1 pyarrow==25.0.1
+          year=$(python -c 'from scripts.training_slot import season_in_window; import os; print(season_in_window(os.environ["DAY"]))')
+          python -m scripts.pull_training_lane --source nba_stats_possessions --season "$year"
+          python -c 'from scripts.training_slot import season_in_window; import os; print(season_in_window(os.environ["DAY"]))'
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled() && steps.possessions.outcome == 'success'"
+        with:
+          name: nba-training-${{ github.run_id }}
+          path: data/training/native/nba_stats_possessions/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Try pinned NCAA mirror with bounded startup
+        if: "!cancelled() && steps.runtime.outcome == 'success'"
+        run: |
+          timeout 45s docker run -d --name ncaa-api -p 127.0.0.1:3000:3000 \
+            henrygd/ncaa-api@sha256:4dce501f85a2f9d53e50d628b376bb1d4bf999860395fd7cb67ca8eb652b745a \
+            || echo "::warning::Local mirror unavailable, trying paced demo"
+      - name: Acquire separate CBB pregame schedule
+        if: "!cancelled() && steps.runtime.outcome == 'success'"
+        id: census
+        env:
+          DAY: ${{ needs.guard.outputs.day }}
+        run: |
+          python -c 'from scripts.training_slot import season_in_window; import os; print(season_in_window(os.environ["DAY"]))'
+          python scripts/pull_forward_census.py --date "$DAY"
+          python -c 'from scripts.training_slot import season_in_window; import os; print(season_in_window(os.environ["DAY"]))'
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled() && steps.census.outcome == 'success'"
+        with:
+          name: cbb-census-${{ github.run_id }}
+          path: data/forward/schedules/
+          if-no-files-found: error
+          retention-days: 30

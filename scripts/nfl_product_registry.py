@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from scripts import training_boundary as boundary
 from scripts import canonical_results
 from scripts.canonical_grading_preflight import read_json
 from scripts import daily_card_workflow as daily
@@ -123,6 +124,10 @@ def verify_product_evidence(root, evidence, r, binding, native_row, cutoff):
 
 
 def enroll(stage, stage_receipt, artifact, context, canonical):
+    boundary.forward_path(canonical / "nfl_products" / "registry.json")
+    boundary.forward_record(stage_receipt)
+    boundary.forward_record(artifact)
+    boundary.check_stage(stage)
     index_path = daily.inside(stage, stage_receipt["nfl_product_index"])
     check(daily.digest(index_path) == stage_receipt["nfl_product_index_sha256"], "NFL_REGISTRATION_INDEX_HASH")
     index = daily.read(index_path)

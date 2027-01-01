@@ -36,6 +36,8 @@ import sys
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(BASE)
 sys.path.insert(0, os.path.join(BASE, "harness"))
+sys.path.insert(1, BASE)
+from scripts import training_boundary as boundary
 
 DIR = "data/mlb/forecasts"
 FORECASTS = f"{DIR}/forecasts.jsonl"
@@ -97,12 +99,23 @@ def _payload_result_keys(obj):
 def validate_records(forecasts, grades, registry=None, artifact_hash_reader=None):
     """Pure rule engine — the falsification tests attack THIS. Returns a list of violations."""
     reg = registry if registry is not None else _registry()
-    read_sha = artifact_hash_reader or (lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
-                                        if os.path.exists(p) else None)
+    def read_sha(path):
+        target = boundary.forward_path(path)
+        if artifact_hash_reader is not None:
+            return artifact_hash_reader(path)
+        if not target.exists():
+            return None
+        boundary.check_file(target)
+        return hashlib.sha256(target.read_bytes()).hexdigest()
     v = []
     seen = set()
     for r in forecasts:
         fid = r.get("forecast_id", "<missing>")
+        try:
+            boundary.forward_record(r)
+        except ValueError as exc:
+            v.append(f"{fid}: {exc}")
+            continue
         for k in REQUIRED:
             if k not in r:
                 v.append(f"{fid}: missing required field {k}")
@@ -126,7 +139,11 @@ def validate_records(forecasts, grades, registry=None, artifact_hash_reader=None
         ar = r.get("artifact_ref")
         if ofh is not None:
             path = (ar or {}).get("path")
-            actual = read_sha(path) if path else None
+            try:
+                actual = read_sha(path) if path else None
+            except ValueError as exc:
+                v.append(f"{fid}: {exc}")
+                continue
             if actual is None:
                 v.append(f"{fid}: original_file_hash set but no artifact exists at {path!r} — fabricated hash")
             elif actual != ofh:
@@ -169,6 +186,10 @@ def validate_records(forecasts, grades, registry=None, artifact_hash_reader=None
 
 
 def append_forecast(rec):
+    boundary.forward_record(rec)
+    artifact = (rec.get("artifact_ref") or {}).get("path")
+    if artifact and boundary.forward_path(artifact).is_file():
+        boundary.check_file(artifact)
     probs = validate_records(_load(FORECASTS) + [rec], _load(GRADES))
     if probs:
         raise ValueError("refused append:\n  " + "\n  ".join(probs[:8]))

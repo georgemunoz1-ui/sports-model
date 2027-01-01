@@ -5,6 +5,7 @@ import math
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from scripts import training_boundary as boundary
 from models.common.discrete_research import digest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,7 +60,10 @@ def bound_file(root, entry):
     relative = Path(entry["path"])
     path = (root / relative).resolve()
     require(not relative.is_absolute() and path.is_relative_to(root.resolve()), "SOURCE_PATH")
+    boundary.forward_record(entry)
+    boundary.forward_path(root / relative)
     raw = path.read_bytes()
+    boundary.check_bytes(raw)
     require(hashlib.sha256(raw).hexdigest() == entry["sha256"], "SOURCE_DIGEST")
     return raw
 

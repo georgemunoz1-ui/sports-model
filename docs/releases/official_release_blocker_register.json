@@ -311,7 +311,7 @@
         },
         {
           "path": "harness/healthcheck.py",
-          "sha256": "651f300e6f7c0e42fb1938c8850d572dd0cb0b32d7511d6b59e0582924a48c94"
+          "sha256": "6cbcc5644a9fe5a97f7de44142f92d9537aec5f8272615d21f8fb2f0e1fa44df"
         },
         {
           "path": "data/acquisition/2026-09-03_update.json",
@@ -354,7 +354,7 @@
       "last_verified_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_material_change_at_utc": "2026-12-05T08:54:36.421480+00:00",
       "last_touched_at_utc": "2026-12-05T08:54:36.421480+00:00",
-      "previous_record_sha256": "1f22f002e8c7c347ddd34b10b70d21a9a6e8739b21bc61de42a85f4f2d41b993",
+      "previous_record_sha256": "46c53eccf0eafefcd45e5d076e8a21bee872a714a48b8c4396d102c7471cbf0d",
       "reproducibility_tier": "AUTOMATED_CONTRACT_CHECKS_WITH_EXPLICIT_RECOVERY_LIMITS",
       "residual_claim": {
         "fixed": "Only the executed action/evidence described in this card",
@@ -427,7 +427,7 @@
           "release_override": false
         }
       ],
-      "record_sha256": "46c53eccf0eafefcd45e5d076e8a21bee872a714a48b8c4396d102c7471cbf0d"
+      "record_sha256": "541917da1c3b7ebfff1a34de060d0237061dd1c31cd8aa2c9f78b1571f8b8dfb"
     },
     {
       "issue_id": "RJ-001-PROVENANCE",
@@ -2016,7 +2016,7 @@
       "record_sha256": "5de16ad0592dc9b5962d223c667380b86e3f1375ec48a908669dbdb6ae038904"
     }
   ],
-  "revision_note": "January 1 evidence review. Preserve all material dates, dispositions, escalation decisions, release blocks and zero action authority.",
+  "revision_note": "Bind REL-HISTORICAL-001 to reviewed healthcheck 8efae652. WNBA staleness now checks the active successor. Preserve the original release decision, evidence review deadlines and all holds.",
   "obligation_groups": [
     {
       "parent_issue_id": "RJ-005-WNBA-FEATURE-PIPELINE",
@@ -2024,7 +2024,7 @@
       "component": "OFFICIAL_INJURY_AVAILABILITY"
     }
   ],
-  "updated_at_utc": "2027-01-01T22:39:54.119707+00:00",
+  "updated_at_utc": "2027-01-01T23:34:04.215661+00:00",
   "trend_baseline": {
     "week_of": "2026-09-15",
     "aged_items": 2,

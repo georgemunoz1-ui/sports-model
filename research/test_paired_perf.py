@@ -43,7 +43,14 @@ def probe(pool, p, seed, fast):
     buf = io.BytesIO()
     _, archive = timed(lambda: np.savez_compressed(buf, home=h, away=a))
     packed, group = timed(lambda: panels.bundle(h, a, -3, 48.5) if fast else reference_bundle(h, a))
-    return (idx, hashlib.sha256(buf.getbuffer()).hexdigest(), packed), [
+    # Independent draw-level versus grouped settlements, retaining pushes/ties.
+    if fast:
+        x, y, w = np.asarray(packed['pairs']).T
+    else:
+        x, y, w = h, a, np.ones(len(h), dtype=np.int64)
+    settlements = [(int(w[v > 0].sum()), int(w[v == 0].sum()), int(w[v < 0].sum()))
+                   for v in (x-y, x-y-3, x+y-48.5)]
+    return (idx, hashlib.sha256(buf.getbuffer()).hexdigest(), packed, settlements), [
         sample, gather, archive, group, sample + gather + archive + group]
 
 
@@ -115,10 +122,21 @@ class PairedParity(unittest.TestCase):
                     return d.simulate(g,fit,'synthetic',Path(folder))['sha256']
                 if workers == 1:
                     return list(map(run,games))
+                if workers == 4:
+                    outcomes = d._simulate_slate(games, fit, 'synthetic', Path(folder),
+                                                 d.stamp("2026-01-01T00:00:00Z"))
+                    self.assertTrue(all(err is None for _, err in outcomes))
+                    return [result['sha256'] for result, _ in outcomes]
                 with ThreadPoolExecutor(workers) as executor:
                     return list(executor.map(run,games))
+        with tempfile.TemporaryDirectory() as folder:
+            mixed = [games[0], dict(games[1], start='2025-01-01T00:00:00Z')]
+            outcomes = d._simulate_slate(mixed, fit, 'synthetic', Path(folder),
+                                         d.stamp('2026-01-01T00:00:00Z'))
+            self.assertIsNone(outcomes[0][1])
+            self.assertEqual(outcomes[1], (None, 'History cutoff after scheduled start'))
         expected = batch(1)
-        for workers in (1,2,4,8,8,4,2,1):
+        for workers in (1,2,4,8,8,4,2,1,2,4,1,8,4,8,1,2):
             hashes, ms = timed(lambda: batch(workers))
             self.assertEqual(expected, hashes)
             print('BATCH_MS', workers, round(ms,2), flush=True)

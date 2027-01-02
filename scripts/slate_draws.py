@@ -198,6 +198,25 @@ def tilt(pool, center):
     return p
 
 
+def _sample_indices(p, seed, n):
+    """Match NumPy's weighted choice exactly, using a coarse inverse CDF as a lower bound."""
+    rng = np.random.default_rng(seed)
+    if (n < 50000 or len(p) > 16384 or p.dtype != np.float64 or p.ndim != 1
+            or not np.all(p >= 0) or abs(p.sum() - 1) > 1e-10):
+        return rng.choice(len(p), size=n, p=p)
+    cdf = p.cumsum()
+    cdf /= cdf[-1]
+    # Power-of-two scaling keeps the lower edge exact. Search again wherever
+    # the uniform crossed one or more CDF boundaries inside its bucket.
+    bins = 1 << min(16, max(12, (len(p) * 16 - 1).bit_length()))
+    lower = cdf.searchsorted(np.arange(bins) / bins, side="right")
+    u = rng.random(n)
+    indices = lower[(u * bins).astype(np.intp)]
+    crossed = u >= cdf[indices]
+    indices[crossed] = cdf.searchsorted(u[crossed], side="right")
+    return indices
+
+
 def simulate(g, predict, digest, root):
     if g['league'] in ('FBS','FCS'):
         raise ValueError('CFB_HISTORY_OFFLINE_ONLY')
@@ -207,8 +226,8 @@ def simulate(g, predict, digest, root):
     mu,pool,n,pooled = predict(g)
     p = tilt(pool,mu)
     seed = int(sha(packed([identity,digest,VERSION,N]))[:16],16)
-    idx = np.random.default_rng(seed).choice(len(pool),size=N,p=p)
-    home,away = pool[idx].T
+    idx = _sample_indices(p, seed, N)
+    home,away = pool.take(idx, axis=0).T
     filename = f"paired/{g['id']}.npz"
     out = root/filename
     out.parent.mkdir(exist_ok=True,parents=True)

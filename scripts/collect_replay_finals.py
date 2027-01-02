@@ -46,7 +46,7 @@ def pull(url, receipt):
                            retrieved_at_utc=datetime.now(UTC).isoformat())
             return data
         except OSError as exc:
-            if attempt == 2 or getattr(exc, 'code', None) in (401, 403, 404, 429):
+            if attempt == 2 or getattr(exc, 'code', None) in (400, 401, 403, 404, 429):
                 raise
             time.sleep(2**attempt)
 
@@ -68,6 +68,11 @@ def score(value):
 
 def parse(event, lg):
     season = event['season']
+    if 'seasonType' in event:
+        st=event['seasonType']
+        if (st.get('name')!='Regular Season' if lg=='MLS' else str(st.get('type'))!='2'):
+            return
+        season={'type':2}
     slug = season.get('slug')
     if lg != 'MLS' and (slug != 'regular-season' if slug else str(season.get('type')) != '2'):
         return
@@ -84,7 +89,7 @@ def parse(event, lg):
     if set(sides) != {'home', 'away'} or len(c['competitors']) != 2:
         raise ValueError('Invalid sides')
     h, a = sides['home'], sides['away']
-    ids = [str(s['team']['id']) for s in (h, a)]
+    ids = [str(s['team']['id'] if 'team' in s else s['id']) for s in (h, a)]
     key = str(event['id'])
     if ids[0] == ids[1] or not all(x.isdigit() and int(x) > 0 for x in [key, *ids]):
         raise ValueError('Invalid identity')
@@ -102,14 +107,24 @@ def parse(event, lg):
 
 
 def jobs():
+    # Use one season schedule per team. The lookup is for discovery only.
     for lg, (sport, first, last, days) in WINDOWS.items():
-        start, end = map(date.fromisoformat, [first, last])
-        while start <= end:
-            until = min(end, start + timedelta(days=days - 1))
-            dates = f'{start:%Y%m%d}-{until:%Y%m%d}'
-            url = f'https://site.api.espn.com/apis/site/v2/sports/{sport}/scoreboard?dates={dates}&limit=500'
-            yield lg, url + (f'&groups={GROUP[lg]}' if lg in GROUP else '')
-            start = until + timedelta(days=1)
+        if lg=='FBS':
+            continue
+        base=f'https://site.api.espn.com/apis/site/v2/sports/{sport}/teams'
+        index = dict(league=lg)
+        try:
+            obj=json.loads(pull(base+'?limit=500'+(f'&groups={GROUP[lg]}' if lg in GROUP else ''),index))
+            ids=sorted({str(r['team']['id']) for r in obj['sports'][0]['leagues'][0]['teams']},key=int)
+            year=2024 if lg in ('NFL','FCS') else 2025
+            for team in ids[:(52 if lg in ('CBB','FCS') else 14)]:
+                yield lg,base+f'/{team}/schedule?season={year}'+('' if lg=='MLS' else '&seasontype=2')
+        except Exception as exc:
+            print('TEAM_INDEX_ERROR',lg,str(exc)[:90],flush=True)
+        if lg=='FCS':
+            for i in range(13):
+                day=date(2024,8,31)+timedelta(days=i*7)
+                yield lg,f'https://site.api.espn.com/apis/site/v2/sports/{sport}/scoreboard?dates={day:%Y%m%d}&limit=500&groups=81'
 
 
 def page(job):
@@ -144,7 +159,12 @@ def divisions(source):
               'completed start_date start_time_tbd neutral_site home_points away_points').split()
     table = pq.ParquetFile(io.BytesIO(pull(CFB, source))).read(columns=fields)
     out = {'FBS': {}, 'FCS': {}}
+    eligible = set()
     for r in table.to_pylist():
+        if r['season'] == 2024:
+            for side in ('home','away'):
+                if str(r[side+'_division']).upper() == 'FCS':
+                    eligible.add(str(r[side+'_id']))
         lg = str(r['home_division']).upper()
         if (lg not in out or str(r['away_division']).upper() != lg or r['season'] != 2024
                 or r['season_type'] != 'regular' or r['completed'] is not True
@@ -156,6 +176,7 @@ def divisions(source):
         x, y = score(r['home_points']), score(r['away_points'])
         if x != y:
             out[lg][key] = [h, a, x, y, r['neutral_site'], utc(r['start_date'])]
+    source['verified_fcs_members'] = sorted(eligible)
     return out
 
 
@@ -174,6 +195,7 @@ def collect(out_dir):
     for lg, bad in conflicts.items():
         for key in bad:
             rows[lg].pop(key, None)
+    print('PARSED', {lg:len(a) for lg,a in rows.items()}, Counter(s.get('error') for s in sources),flush=True)
     proof = {}
     try:
         verified = divisions(proof)
@@ -184,6 +206,12 @@ def collect(out_dir):
                 del rows[lg][key]
     else:
         proof['scope'] = 'BOTH_TEAMS_SAME_DIVISION_2024'
+        # FBS schedules identify FCS visitors by division, but omit most
+        # FCS-vs-FCS games. Admit only ESPN finals with both IDs verified.
+        known = set(proof['verified_fcs_members'])
+        for key, row in rows['FCS'].items():
+            if set(row[:2]) <= known and key not in rows['FBS']:
+                verified['FCS'].setdefault(key,row)
         for lg, finals in verified.items():
             quarantine = {k for k in rows[lg].keys() & finals.keys() if rows[lg][k][:4] != finals[k][:4]}
             conflicts[lg].update(quarantine)

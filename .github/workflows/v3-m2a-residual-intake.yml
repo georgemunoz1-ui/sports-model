@@ -1,0 +1,38 @@
+name: V3 M2a retained residual intake (no fit)
+on:
+  push:
+    branches: [research/v3-m2a-residual-intake-20261211]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve pinned pre-existing diagnostic archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16195572410/zip > nba.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16194124576/zip > cbb.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16523042422/zip > cbb-historical.zip
+      - name: Stage market-blind candidate residuals and refuse unadmitted fit
+        run: python scripts/stage_v3_m2a_candidates.py --nba nba.zip --cbb cbb.zip --cbb-historical cbb-historical.zip --output m2a-candidate-intake
+      - name: Test residual sign and earlier-only chronology
+        run: python -m unittest discover -s research/tests -p test_v3_e01_receipt_bindings.py -v
+      - name: Verify residual polarity and attempt exact receipt binding
+        run: python scripts/audit_v3_e01_receipt_bindings.py --intake m2a-candidate-intake --nba nba.zip --cbb cbb.zip --cbb-historical cbb-historical.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3-m2a-quarantined-candidate-intake
+          path: m2a-candidate-intake/
+          if-no-files-found: warn
+          retention-days: 30

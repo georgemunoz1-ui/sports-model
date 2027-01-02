@@ -1,0 +1,39 @@
+name: V3 reconstructed box parent development replay (not E01 admission)
+on:
+  push:
+    branches: [research/v3-m2a-residual-intake-20261211]
+    paths:
+      - 'scripts/reconstruct_v3_box_parent.py'
+      - '.github/workflows/v3-reconstruct-box-parent.yml'
+permissions:
+  contents: read
+jobs:
+  reconstruct:
+    strategy:
+      fail-fast: false
+      matrix:
+        league: [nba, cbb]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 59c1782a0c1d2234e2346c4ddeee8d255207ae45
+          path: historical-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy scikit-learn pyarrow
+      - name: Execute separate earlier-only reconstructed research parent
+        run: python scripts/reconstruct_v3_box_parent.py --league ${{ matrix.league }} --source-root historical-source --output reconstruction
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3-reconstructed-box-parent-${{ matrix.league }}
+          path: reconstruction/
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,36 @@
+name: Paired historical replay
+on:
+  push:
+    branches: ['research/paired-150k-20270102']
+    paths:
+      - '.github/workflows/paired-historical-replay.yml'
+      - 'scripts/collect_replay_finals.py'
+      - 'scripts/replay_paired_history.py'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 pyarrow==19.0.1
+      - run: python scripts/collect_replay_finals.py replay
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-facts
+          path: replay/*.json
+          retention-days: 14
+      - run: python -m scripts.replay_paired_history replay
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paired-replay
+          path: replay/
+          retention-days: 14
+          if-no-files-found: error

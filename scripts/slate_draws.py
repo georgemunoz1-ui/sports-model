@@ -247,6 +247,24 @@ def simulate(g, predict, digest, root):
     return info
 
 
+def _simulate_slate(slate, predict, digest, root, cutoff):
+    """Parallelize independent compression, preserving input order and per-event errors."""
+    def run(g):
+        try:
+            if cutoff >= stamp(g["start"]):
+                raise ValueError("History cutoff after scheduled start")
+            return simulate(g, predict, digest, root), None
+        except Exception as exc:
+            return None, str(exc)
+
+    # Never race two writers for the same archive, including int/string aliases.
+    workers = min(4, len(slate))
+    if workers < 2 or len({str(g['id']) for g in slate}) != len(slate):
+        return list(map(run, slate))
+    with concurrent.futures.ThreadPoolExecutor(workers) as ex:
+        return list(ex.map(run, slate))
+
+
 def generate(games, root:Path):
     grouped = collections.defaultdict(list)
     for g in games:
@@ -277,13 +295,12 @@ def generate(games, root:Path):
                    cutoff=cutoff.isoformat(),sources=sources,roster=roster,numpy=np.__version__,
                    code_sha256=sha(Path(__file__).read_bytes())))
             predict = fit(league,[history[k] for k in sorted(history)],members)
-            for g in slate:
-                try:
-                    if cutoff>=stamp(g["start"]):
-                        raise ValueError("History cutoff after scheduled start")
-                    results[g["id"]] = simulate(g,predict,digest,root)
-                except Exception as exc:
-                    errors[g["id"]] = str(exc)
+            outcomes = _simulate_slate(slate, predict, digest, root, cutoff)
+            for g, (result, error) in zip(slate, outcomes):
+                if error is None:
+                    results[g["id"]] = result
+                else:
+                    errors[g["id"]] = error
         except Exception as exc:
             errors.update({g['id']:str(exc) for g in slate})
     record(root/"paired"/"errors.json",errors)

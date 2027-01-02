@@ -18,19 +18,30 @@ SCHEMA = "matchup-panels.v1"
 def bundle(home_scores, away_scores, home_line, total, weights=None):
     """Losslessly group repeated pairs. Never estimate a joint law from marginal probabilities."""
     h, a = np.asarray(home_scores), np.asarray(away_scores)
-    k = np.ones_like(h) if weights is None else np.asarray(weights)
-    if not (h.shape == a.shape == k.shape and h.ndim == 1 and h.size
-            and all(x.dtype.kind in 'iuf' and np.isfinite(x).all() and x.min() >= 0
-                    and x.max() <= 2**30 and (x == np.floor(x)).all() for x in (h, a, k))
-            and k.min() > 0 and k.sum(dtype=float) <= 2**53-1):
+    k = None if weights is None else np.asarray(weights)
+
+    def valid(x):
+        if x.dtype.kind not in 'iuf' or not (x.min() >= 0 and x.max() <= 2**30):
+            return False
+        return x.dtype.kind != 'f' or (x == np.floor(x)).all()
+
+    if not (h.shape == a.shape and h.ndim == 1 and h.size and valid(h) and valid(a)
+            and (k is None or (k.shape == h.shape and valid(k) and k.min() > 0
+                               and k.sum(dtype=float) <= 2**53-1))):
         raise ValueError("Invalid paired score mass")
-    h, a, k = (x.astype('int64') for x in (h, a, k))
-    # Use int64 keys rather than allocating a rectangle up to the maximum score.
     stride = int(a.max()) + 1
-    keys, inverse = np.unique(h * stride + a, return_inverse=True)
-    counts = np.bincount(inverse, weights=k).astype('int64')
+    codes = h.astype('int64', copy=False) * stride
+    codes += a.astype('int64', copy=False)
+    # Bound working memory even for sparse, adversarially large scores.
+    if (int(h.max()) + 1) * stride <= min(4 * h.size, 1 << 18):
+        mass = np.bincount(codes, weights=k)
+        keys = np.flatnonzero(mass)
+        counts = mass[keys].astype('int64', copy=False)
+    else:
+        keys, inverse = np.unique(codes, return_inverse=True)
+        counts = np.bincount(inverse, weights=k).astype('int64', copy=False)
     x, y = keys // stride, keys % stride
-    n = int(k.sum())
+    n = h.size if k is None else int(k.sum(dtype='int64'))
     if counts.sum() != n:
         raise ValueError("Joint mass mismatch")
 

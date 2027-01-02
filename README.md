@@ -6,6 +6,47 @@ Eight-sport forecasting, simulation and evidence research: **NFL, CFB, men's CBB
 
 > **RED / HOLD · NO_PICK · ACTION_OFF · market overlay OFF · 0 official units.** Research and paper evaluation only. Code integration, engineering verification, authenticated acquisition, predictive qualification, prospective registration, and production/wagering authority are distinct.
 
+## December 18 research checkpoint — Forecast Intelligence V3.4.1
+
+**Development handoff:** [Issue #199](https://github.com/georgemunoz1-ui/sports-model/issues/199). Eight sports, nine forecasting tracks (CFB FBS and FCS separately). This checkpoint records reported local research and outstanding acceptance criteria, not deployed capabilities.
+
+| Research milestone | Reported evidence / boundary |
+|---|---|
+| V3.1–V3.2 | Immutable joint-score laws, deterministic bounded-memory streaming, cached settlement; 56 modeled fixtures × 150,000 draws = 8.4M retained outcomes; reported 680.4× warm settlement speedup, not full-pipeline speed or predictive accuracy |
+| V3.3 | Zero-resimulation product recovery; 66 fixtures, 198 slots: 56 ML, 53 captured-line ATS/totals, 59 missing-quote holds, 30 non-D1 abstentions |
+| V3.4 | Uploaded receipt reports 185/185 passes; source/commit/environment binding and independent reproduction outstanding |
+| V3.4.1 | Proposed 195 requirements: restore canonical INV-166–175, preserve ten cell-engine checks separately; not an executed 195-test suite |
+
+### December 18 research census
+
+| Track | Reported fixtures | Modeled |
+|---|---:|---:|
+| NBA | 12 | 12 |
+| Men's CBB | 42 | 32 |
+| NHL | 8 | 8 |
+| CFB FBS | 3 | 3 |
+| MLS | 1 | 1 |
+| NFL, CFB FCS, MLB, WNBA | 0 | 0 |
+| Total | 66 | 56 |
+
+Ten CBB non-D1 abstentions remain visible. Independent schedule authentication, current availability, missing quotes and ordinary hosted issuance remain acceptance obligations. Local research is not prospective registration.
+
+### Scientific qualification and controls
+
+- CBB C05: reported margin CRPS improvement 5.43% on 2,808 games / 78 date blocks, Holm-adjusted p=0.001 and cross-market noninferiority; prospective shadow only.
+- NFL lattice: reported out-of-time key-number and log-loss improvements on 816 games; CRPS interval crosses zero. No automatic CFB qualification.
+- NBA/NHL: covariance, availability, goalie and endgame calibration remain open. MLS venue calibration remains open.
+- FAU–UConn: fixture-wide quarantine; unsupported joint total 52.81 versus market reference 68.5. All three Dec 18 CFB totals remain HOLD pending actual generator provenance. Margin-only EPA cannot silently generate totals or count alongside its derivative as independent evidence.
+- MDA-01: dynamic source discovery, authenticated pregame clocks and hashes, bounded retries, conflict preservation, explicit holds; no market leakage.
+- Exact Joint Outcome Atlas V2: retained score counts, explicit team ownership, scope/tie mass, empirical dispersion, conditional matrices, dependence lift and alternate-line heatmaps. No invented prices or exposure. Equal ±0.5 cover probabilities are valid for no-tie full-game basketball; duplicate or silently clamped thresholds are not.
+- Separate forecasting and betting products; missing prices prohibit actual-price ROI. Hypothetical returns are not realized returns.
+
+### Next release gates
+
+P0: restore Phase A clock/registry/census controls; trace and repair CFB total provenance; enforce quarantine through every derived output; reconcile canonical invariant identities; restore hosted daily card generation. P1: commit-bound receipts, independent integration/mutation tests, matched chronological qualification, full-slate cold/warm benchmarks and browser verification.
+
+See [#199](https://github.com/georgemunoz1-ui/sports-model/issues/199) for the full checklist and evidence gaps. The historical sections below retain their December 11 inspection scope; they are not a fresh verification of main or PR status.
+
 ## Start here
 
 | View | Purpose |
